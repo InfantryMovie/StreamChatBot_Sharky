@@ -1,0 +1,167 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading.Tasks;
+using System.Windows.Documents;
+using System.Windows.Media.Imaging;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Interop;
+using Emoji.Wpf;
+using TextBlock = Emoji.Wpf.TextBlock;
+using Image = System.Windows.Controls.Image;
+using System.IO;
+using System.Net.Http;
+using System.Threading;
+using ChatBot_Sharky.Model;
+
+namespace ChatBot_Sharky
+{
+    public class CustomTextBlock : TextBlock
+    {
+        public static readonly DependencyProperty TextProperty =
+            DependencyProperty.Register("Text", typeof(string), typeof(CustomTextBlock),
+                new PropertyMetadata(string.Empty, OnTextChanged));
+
+        public new string Text
+        {
+            get { return (string)GetValue(TextProperty); }
+            set { SetValue(TextProperty, value); }
+        }
+
+        private static async void OnTextChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        {
+            var block = (CustomTextBlock)d;
+            block.Inlines.Clear();
+
+            if (e.NewValue == null)
+            {
+                return;
+            }
+            var text = (string)e.NewValue;
+            var emojiRegex = new Regex("(?<=:)(\\w+)");
+            var matches = emojiRegex.Matches(text);
+
+            if (matches.Count > 0)
+            {
+                string chatString = text.Trim();
+                string sPattern = @"(:[A-z\-_0-9]+)|([http\:\/\/|https\:\/\/][\w\.\-=\?\&_А-я]+[^ \n\r]*)";
+                //string[] result = Regex.Split(chatString, sPattern);
+                string[] result = Regex.Split(text, @"(\s+)");
+                try
+                {
+                    foreach (string item in result)
+                    {
+                        if (item.StartsWith(":"))
+                        {
+                            // Image
+                            if (StreamMessage.Emotes.TryGetValue(item.Substring(1), out string emoteUri))
+                            {
+                                var emojiImage = new Image
+                                {
+                                    Source = new BitmapImage(new Uri(emoteUri)),
+                                    Width = 26,
+                                    Height = 26
+                                };
+                                block.Inlines.Add(new InlineUIContainer(emojiImage));
+                            }
+                            else
+                            {
+                                /*if (YouTubeProvider.youtubeEmojis.TryGetValue(item, out string emotePathYouTube))
+                                {
+                                    var emojiImage = new Image
+                                    {
+                                        Source = new BitmapImage(new System.Uri(emotePathYouTube)),
+                                        Width = 26,
+                                        Height = 26
+                                    };
+                                    block.Inlines.Add(new InlineUIContainer(emojiImage));
+                                }
+                                else
+                                    block.Inlines.Add(new Run(item));*/
+                                block.Inlines.Add(new Run(item));
+                            }
+                        }
+                        else
+                        {
+                            block.Inlines.Add(new Run($" {item}"));
+                        }
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Service.AddCrashlog(ex);
+                    Service.SendMessage($"ошибка {ex.Message} в CustomTextBlock");
+                    throw;
+                }
+
+            }
+            else
+            {
+                block.Inlines.Add(new Run(text));
+            }
+
+
+        }
+        private static void OnTextChangedOld(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        {
+            var block = (CustomTextBlock)d;
+            block.Inlines.Clear();
+
+            var text = (string)e.NewValue;
+            var emojiRegex = new Regex("(?<=:)(\\w+)");
+            var matches = emojiRegex.Matches(text);
+
+            if (matches.Count == 0)
+            {
+                block.Inlines.Add(new Run(text));
+                return;
+            }
+            text = text.Replace(":", " :");
+            var parts = text.Split();
+
+            foreach (var item in parts)
+            {
+                if (item.StartsWith(":"))
+                {
+                    var emojiId = item.Substring(1);
+                    if (emojiId.StartsWith("sub"))
+                    {
+                        /*var emojiPath = $"https://custom-file.trovo.live/file/custom_emote/{emojiId}.png";
+
+                        var emojiImage = new Image
+                        {
+                            Source = new BitmapImage(new Uri(emojiPath)),
+                            Width = 26,
+                            Height = 26
+                        }; */
+
+                        block.Inlines.Add(new Run(item));
+                    }
+                    else
+                    {
+                        var emojiPath = $"https://img.trovo.live/emotes/{emojiId}.png";
+
+                        var emojiImage = new Image
+                        {
+                            Source = new BitmapImage(new Uri(emojiPath)),
+                            Width = 26,
+                            Height = 26
+                        };
+
+                        block.Inlines.Add(new InlineUIContainer(emojiImage));
+                    }
+
+                }
+                else
+                {
+                    block.Inlines.Add(new Run($" {item}"));
+                }
+            }
+
+
+        }
+    }
+}
