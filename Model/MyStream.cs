@@ -13,15 +13,19 @@ namespace ChatBot_Sharky.Model
     {
         //теги стрима, например #warface #tarkov и т д
         private List<string> streamTags;
-
+        private DateTime startedTime;
+        public DateTime StartedTime
+        {
+            get { return startedTime; }
+            set { startedTime = value; }
+        }
         public List<string> StreamTags
         {
             get { return streamTags; }
             set { streamTags = value; }
         }
-        private object BlockStreamTags = new object();
 
-        public void AddStreamTag(List<string> tag)
+        public virtual async Task AddStreamTag(List<string> tag)
         {
             /* данный метод должен быть вызван в процессе авторизации стрима на ютуб или другой площадке
              * и передать список тегов стрима/видео/канала смотря какая площадка
@@ -29,29 +33,26 @@ namespace ChatBot_Sharky.Model
              * сразу несколько игр ? в зависимости от этого, некоторые команды в чате будут видоизменяться 
              * например команда #command должна вывести доступные команды, но зачем на стриме по варфейс видеть команды для майна, #zombie и т.д.
              */
-            if(tag == null)
-                return;
 
-            Thread thread = new Thread(() =>
+            await Task.Run(() =>
             {
                 try
                 {
-                    lock (BlockStreamTags)
+                    if (tag == null)
+                        return;
+                    foreach (string item in tag)
                     {
-                        foreach (string item in tag)
-                        {
-                            StreamTags.Add(item);
+                        StreamTags.Add(item);
 
-                        }
                     }
                 }
                 catch (Exception ex)
                 {
                     Service.AddCrashlog(ex);
+                    Service.SendMessage($"ошибка: {ex.Message}. В методе AddStreamTag");
                 }
             });
 
-            thread.Start();
         }
     }
 }

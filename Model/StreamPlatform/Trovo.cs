@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace ChatBot_Sharky.Model.StreamPlatform
 {
-    public abstract class Trovo : StreamPlatform
+    public class Trovo 
     {
 
     }

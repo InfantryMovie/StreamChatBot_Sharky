@@ -1,4 +1,5 @@
-﻿using System;
+﻿using ChatBot_Sharky.ViewModel;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -21,7 +22,8 @@ namespace ChatBot_Sharky.Model
         private string imageModerator;
         private string imageVip;
         private bool dedicated;
-        private string platform;
+        private string platformUrl;
+        private string platformName;
 
 
         private string Id
@@ -91,13 +93,25 @@ namespace ChatBot_Sharky.Model
             set { dedicated = value; }
         }
 
-        
+        private string PlatformUrl
+        {
+            get { return platformUrl; }
+            set { platformUrl = value; }
+        }
+
+        private string PlatformName
+        {
+            get { return platformName; }
+            set { platformName = value; }
+        }
+
+
         public static Dictionary<string, string> Emotes = new Dictionary<string, string>();
         private static List<StreamMessage> streamMessages = new List<StreamMessage>();
         private static object BlockStreamMessages = new object();
 
         public StreamMessage(string id, string displayName, string profileImageUrl, string channelId, bool IsChatModerator, bool isChatOwner, string messageText,
-            bool showTihsMessage, string publishedAt, bool isVipUser, string imageModerator, string imageVip, bool dedicated, string platform)
+            bool showTihsMessage, string publishedAt, bool isVipUser, string imageModerator, string imageVip, bool dedicated, string platformUrl, string platformName)
         {
             this.id = id;
             this.displayName = displayName;
@@ -112,15 +126,12 @@ namespace ChatBot_Sharky.Model
             this.imageModerator = imageModerator;
             this.imageVip = imageVip;
             this.dedicated = dedicated;
-            this.platform = platform;
+            this.platformUrl = platformUrl;
+            this.platformName = platformName;
 
         }
 
-        private string Platform
-        {
-            get { return platform; }
-            set { platform = value; }
-        }
+       
 
         public static async Task<bool> ChekNewMessageAsync(string id)
         {
@@ -136,15 +147,24 @@ namespace ChatBot_Sharky.Model
         }
 
         public static async Task AddStreamMessageAsync(string id, string displayName, string profileImageUrl, string channelId, bool IsChatModerator, bool isChatOwner, string messageText,
-            bool showTihsMessage, string publishedAt, bool isVipUser, string imageModerator, string imageVip, bool dedicated, string platform)
+            bool showTihsMessage, string publishedAt, bool isVipUser, string imageModerator, string imageVip, bool dedicated, string platformUrl, string platformName)
         {
-            await Task.Run(() => 
+            await Task.Run(async () => 
             {
                 lock (BlockStreamMessages)
                 {
                     streamMessages.Add(new StreamMessage(id, displayName, profileImageUrl, channelId, IsChatModerator, isChatOwner, messageText, showTihsMessage, publishedAt,
-                        isVipUser, imageModerator, imageVip, dedicated, platform));
+                        isVipUser, imageModerator, imageVip, dedicated, platformUrl, platformName));
                 }
+
+                string nickColor = "#ffffff";
+                string msgColor = "#ffffff";
+                if (isVipUser)
+                {
+                    nickColor = "#ffc300";
+                }
+                await StreamMessageViewModel.AddStreamMessageViewModelAsync(id, messageText, displayName, publishedAt, profileImageUrl, platformUrl, platformName, msgColor, nickColor, IsChatModerator, isChatOwner,
+                    isVipUser, publishedAt, dedicated, imageModerator, imageVip);
             });
         }
 

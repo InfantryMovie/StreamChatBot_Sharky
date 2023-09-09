@@ -42,7 +42,7 @@ namespace ChatBot_Sharky.Model
             {
                 await System.Windows.Application.Current.Dispatcher.BeginInvoke(() => 
                 {
-                    StreamMessageViewModel message = new StreamMessageViewModel("bot_id", msg, "Bot Sharky", DateTime.Now.ToString("t"), BotAvatar, "", "#ffffff", "#ffffff",
+                    StreamMessageViewModel message = new StreamMessageViewModel("bot_id", msg, "Bot Sharky", DateTime.Now.ToString("t"), BotAvatar, "","", "#ffffff", "#ffffff",
                         false, false, false, DateTime.Now.ToString("t"), false, "", "");
                 });
             });

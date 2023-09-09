@@ -32,9 +32,18 @@ namespace ChatBot_Sharky.ViewModel
         private bool messageDedicated;
         private string moderatorAvatar;
         private string vipAvatar;
-
+        private string platformName;
         public string UserId { get; set; }
 
+        public string PlatformName
+        {
+            get { return platformName; }
+            set
+            {
+                platformName = value;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(this.platformName)));
+            }
+        }
         public string NickNameColor
         {
             get { return nickNameColor; }
@@ -201,7 +210,7 @@ namespace ChatBot_Sharky.ViewModel
         }
 
 
-        public StreamMessageViewModel(string id, string userMessage, string userName, string createdAt, string userAvatar, string platformAvatar, string messageColor,
+        public StreamMessageViewModel(string id, string userMessage, string userName, string createdAt, string userAvatar, string platformAvatar,string platformName, string messageColor,
             string nickNameColor, bool isModerator, bool isAdmin, bool isVipUser, string messageDate, bool messageDedicated, string moderatorAvatar, string vipAvatar)
         {
             this.id = id;
@@ -210,6 +219,7 @@ namespace ChatBot_Sharky.ViewModel
             this.createdAt = createdAt;
             this.userAvatar = userAvatar;
             this.platformAvatar = platformAvatar;
+            this.platformName = platformName;
             this.messageColor = messageColor;
             this.nickNameColor = nickNameColor;
             this.isModerator = isModerator;
@@ -234,7 +244,7 @@ namespace ChatBot_Sharky.ViewModel
             });
             return await Task.FromResult(result);
         }
-        public static async Task AddStreamMessageViewModelAsync(string id, string userMessage, string userName, string createdAt, string userAvatar, string platformAvatar,
+        public static async Task AddStreamMessageViewModelAsync(string id, string userMessage, string userName, string createdAt, string userAvatar, string platformAvatar, string platformName,
             string messageColor, string nickNameColor, bool isModerator, bool isAdmin, bool isVipUser, string messageDate, bool messageDedicated,
             string moderatorAvatar, string vipAvatar)
         {
@@ -246,7 +256,7 @@ namespace ChatBot_Sharky.ViewModel
                     {
                         try
                         {
-                            viewMessages.Add(new StreamMessageViewModel(id, userMessage, userName, createdAt, userAvatar, platformAvatar, messageColor, nickNameColor, isModerator,
+                            viewMessages.Add(new StreamMessageViewModel(id, userMessage, userName, createdAt, userAvatar, platformAvatar, platformName, messageColor, nickNameColor, isModerator,
                             isAdmin, isVipUser, messageDate, messageDedicated, moderatorAvatar, vipAvatar));
 
                         }

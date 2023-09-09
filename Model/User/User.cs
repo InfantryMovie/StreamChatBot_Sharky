@@ -6,19 +6,12 @@ using System.Threading;
 using System.Threading.Tasks;
 using static System.Formats.Asn1.AsnWriter;
 
-namespace ChatBot_Sharky.Model
+namespace ChatBot_Sharky.Model.User
 {
-    public class User
+    public class User : BaseUser
     {
         private static List<User> Users = new List<User>();
         private static object BlockUser = new object();
-
-        private int Id { get; set; }
-
-        private string Name { get; set; }
-
-        private string UserId { get; set; }
-
         private string Avatar { get; set; }
 
         private bool IsOwner { get; set; }
@@ -28,18 +21,13 @@ namespace ChatBot_Sharky.Model
         private bool IsVip { get; set; }
 
         private bool IsSub { get; set; }
-        private int SubLvl { get; set; }
 
         private int Score { get; set; }
         private int Karma { get; set; }
         private bool IsBan { get; set; }
 
-        public User()
-        {
 
-        }
-
-        public User(string name, string userId, string avatar, bool isOwner, bool isModerator, bool isVip, bool isSub, int subLvl, int score, int karma, bool isBan)
+        public User(string name, string userId, string avatar, bool isOwner, bool isModerator, bool isVip, bool isSub, int score, int karma, bool isBan) : base() 
         {
             int id = Users.Count() + 1;
             Id = id;
@@ -50,7 +38,6 @@ namespace ChatBot_Sharky.Model
             IsModerator = isModerator;
             IsVip = isVip;
             IsSub = isSub;
-            SubLvl = subLvl;
             Score = score;
             Karma = karma;
             IsBan = isBan;
@@ -64,19 +51,6 @@ namespace ChatBot_Sharky.Model
         public async Task<int> GetUserKarma()
         {
             return await Task.FromResult(Karma);
-        }
-        public async Task<int> GetUserSubLvl()
-        {
-            return await Task.FromResult(SubLvl);
-        }
-        public async Task<string> GetUserName()
-        {
-            return await Task.FromResult(Name);
-        }
-
-        public async Task<string> GetUserId()
-        {
-            return await Task.FromResult(UserId);
         }
 
         public async Task<string> GetAtavar()
@@ -105,14 +79,14 @@ namespace ChatBot_Sharky.Model
 
         public async Task AddUserList(User user)
         {
-            await Task.Run(() => 
+            await Task.Run(() =>
             {
                 lock (BlockUser)
                 {
                     Users.Add(user);
                 }
             });
-            
+
         }
 
         public async Task<int> GetUserScoreAsync()
@@ -127,7 +101,7 @@ namespace ChatBot_Sharky.Model
                 return;
             }
 
-            await Task.Run(() => 
+            await Task.Run(() =>
             {
                 lock (BlockUser) { Score += amount; }
             });
@@ -135,7 +109,7 @@ namespace ChatBot_Sharky.Model
 
         public async Task SubtractUserScoreAsync(int amount)
         {
-            await Task.Run(() => 
+            await Task.Run(() =>
             {
                 if (amount < 0)
                 {
