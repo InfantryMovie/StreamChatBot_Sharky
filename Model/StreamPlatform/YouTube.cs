@@ -27,6 +27,9 @@ using System.Collections.ObjectModel;
 using System.Security.Cryptography;
 using System.Threading.Channels;
 using ChatBot_Sharky.Model.User;
+using Google.Apis.Auth.OAuth2.Flows;
+using Google.Apis.Auth.OAuth2.Responses;
+using Google.Apis.Util.Store;
 
 namespace ChatBot_Sharky.Model.StreamPlatform
 {
@@ -72,7 +75,103 @@ namespace ChatBot_Sharky.Model.StreamPlatform
             PlatformUrl = platformUrl;
         }
 
-        public override async Task ConnectStream()
+        async Task MainAuth()
+        {
+            await Task.Run(async () => 
+            {
+                try
+                {
+                    _youTube = new YouTube("https://i.ibb.co/mXmDXQN/youtube.png");
+                    string clientId = File.ReadAllText("C:/Users/Дамир/Documents/Project/в разработке/Keys/clientId.TXT");
+                    string clientSecret = File.ReadAllText("C:/Users/Дамир/Documents/Project/в разработке/Keys/clientSecret.TXT");
+
+                    // Указываем пользовательское место хранения данных
+                    var dataStore = new FileDataStore("C:/custom/directory", true);
+
+                    // Проверяем наличие токена в хранилище
+                    TokenResponse token = await dataStore.GetAsync<TokenResponse>("mainToken");
+
+                    // Если токен отсутствует или устарел, перевыполняем авторизацию
+                    if (token == null || token.IsExpired(SystemClock.Default))
+                    {
+                        // Инициализируем OAuth2 авторизацию
+                        UserCredential credential;
+                        credential = GoogleWebAuthorizationBroker.AuthorizeAsync(
+                                new ClientSecrets
+                                {
+                                    ClientId = clientId,
+                                    ClientSecret = clientSecret,
+                                },
+                                new[] { "https://www.googleapis.com/auth/youtube.readonly", "https://www.googleapis.com/auth/youtube" },
+                                "user",
+                                CancellationToken.None,
+                                dataStore
+                            ).Result;
+
+                        // Получаем и сохраняем новый токен
+                        token = credential.Token;
+                        _userCredential = credential;
+                        _youTube.AccessToken = _userCredential.Token.AccessToken;
+                        await dataStore.StoreAsync("mainToken", token);
+                    }
+
+
+                    // Если токен устарел, обновляем его
+                    if (token.IsExpired(SystemClock.Default))
+                    {
+                        var refreshToken = token.RefreshToken;
+                        var credential = new UserCredential(new GoogleAuthorizationCodeFlow(
+                            new GoogleAuthorizationCodeFlow.Initializer()
+                            {
+                                ClientSecrets = new ClientSecrets
+                                {
+                                    ClientId = clientId,
+                                    ClientSecret = clientSecret
+                                },
+                                DataStore = dataStore
+                            }
+                        ), "user", token);
+                        credential.RefreshTokenAsync(CancellationToken.None).Wait();
+                        _userCredential = credential;
+                        _youTube.AccessToken = _userCredential.Token.AccessToken;
+                        await dataStore.StoreAsync("mainToken", token);
+                    }
+                    else
+                    {
+                        _userCredential = new UserCredential(new GoogleAuthorizationCodeFlow(
+                            new GoogleAuthorizationCodeFlow.Initializer
+                            {
+                                ClientSecrets = new ClientSecrets
+                                {
+                                    ClientId = clientId,
+                                    ClientSecret = clientSecret
+                                }
+                            }),
+                            "user",
+                            token);
+
+                        _youTube.AccessToken = _userCredential.Token.AccessToken;
+                    }
+
+                    var youtubeService = new YouTubeService(new BaseClientService.Initializer()
+                    {
+                        HttpClientInitializer = _userCredential
+                    });
+                    _youtubeService = youtubeService;
+
+                    Service.SendMessage("Youtube: Owner успешно авторизирован");
+                }
+                catch (Exception ex)
+                {
+
+                    Service.AddCrashlog(ex);
+                    Service.SendMessage($"ошибка: {ex.Message}. В методе YouTube.MainAuth");
+                }
+                
+            });
+        }
+
+        async Task SharkyAuth()
         {
             await Task.Run(async () =>
             {
@@ -81,33 +180,101 @@ namespace ChatBot_Sharky.Model.StreamPlatform
                     _youTube = new YouTube("https://i.ibb.co/mXmDXQN/youtube.png");
                     string clientId = File.ReadAllText("C:/Users/Дамир/Documents/Project/в разработке/Keys/clientId.TXT");
                     string clientSecret = File.ReadAllText("C:/Users/Дамир/Documents/Project/в разработке/Keys/clientSecret.TXT");
-                    //извлекаем токен
-                    string[] scopes = { "https://www.googleapis.com/auth/youtube.readonly", "https://www.googleapis.com/auth/youtube" };
-                    var credentials = GoogleWebAuthorizationBroker.AuthorizeAsync(
-                        new ClientSecrets
-                        {
-                            ClientId = clientId,
-                            ClientSecret = clientSecret,
-                        },
-                        scopes, "user", CancellationToken.None).Result;
-                    await GoogleWebAuthorizationBroker.ReauthorizeAsync(credentials, CancellationToken.None);
 
-                    //если токен устарел, обновляем его
-                    if (credentials.Token.IsExpired(SystemClock.Default))
-                        credentials.RefreshTokenAsync(CancellationToken.None).Wait();
+                    // Указываем пользовательское место хранения данных
+                    var dataStore = new FileDataStore("C:/custom/directory", true);
 
-                    _userCredential = credentials;
-                    _youTube.AccessToken = _userCredential.Token.AccessToken;
+                    // Проверяем наличие токена в хранилище
+                    TokenResponse token = await dataStore.GetAsync<TokenResponse>("sharkyToken");
+
+                    // Если токен отсутствует или устарел, перевыполняем авторизацию
+                    if (token == null || token.IsExpired(SystemClock.Default))
+                    {
+                        // Инициализируем OAuth2 авторизацию
+                        UserCredential credential;
+                        credential = GoogleWebAuthorizationBroker.AuthorizeAsync(
+                                new ClientSecrets
+                                {
+                                    ClientId = clientId,
+                                    ClientSecret = clientSecret,
+                                },
+                                new[] { "https://www.googleapis.com/auth/youtube.readonly", "https://www.googleapis.com/auth/youtube" },
+                                "user",
+                                CancellationToken.None,
+                                dataStore
+                            ).Result;
+
+                        // Получаем и сохраняем новый токен
+                        token = credential.Token;
+                        _userCredentialSharky = credential;
+                        _youTube.AccessTokenSharky = _userCredential.Token.AccessToken;
+                        await dataStore.StoreAsync("sharkyToken", token);
+                    }
+
+
+                    // Если токен устарел, обновляем его
+                    if (token.IsExpired(SystemClock.Default))
+                    {
+                        var refreshToken = token.RefreshToken;
+                        var credential = new UserCredential(new GoogleAuthorizationCodeFlow(
+                            new GoogleAuthorizationCodeFlow.Initializer()
+                            {
+                                ClientSecrets = new ClientSecrets
+                                {
+                                    ClientId = clientId,
+                                    ClientSecret = clientSecret
+                                },
+                                DataStore = dataStore
+                            }
+                        ), "user", token);
+                        credential.RefreshTokenAsync(CancellationToken.None).Wait();
+                        _userCredentialSharky = credential;
+                        _youTube.AccessTokenSharky = _userCredential.Token.AccessToken;
+                        await dataStore.StoreAsync("sharkyToken", token);
+                    }
+                    else
+                    {
+                        _userCredential = new UserCredential(new GoogleAuthorizationCodeFlow(
+                            new GoogleAuthorizationCodeFlow.Initializer
+                            {
+                                ClientSecrets = new ClientSecrets
+                                {
+                                    ClientId = clientId,
+                                    ClientSecret = clientSecret
+                                }
+                            }),
+                            "user",
+                            token);
+
+                        _youTube.AccessTokenSharky = _userCredential.Token.AccessToken;
+                    }
 
                     var youtubeService = new YouTubeService(new BaseClientService.Initializer()
                     {
-                        HttpClientInitializer = credentials
+                        HttpClientInitializer = _userCredential
                     });
-                    _youtubeService = youtubeService;
-                    Service.SendMessage("Youtube: Owner успешно авторизирован");
+                    _youtubeServiceSharky = youtubeService;
 
+                    Service.SendMessage("Youtube: Owner успешно авторизирован");
+                }
+                catch (Exception ex)
+                {
+
+                    Service.AddCrashlog(ex);
+                    Service.SendMessage($"ошибка: {ex.Message}. В методе YouTube.SharkyAuth");
+                }
+                
+            });
+        }
+
+        public override async Task ConnectStream()
+        {
+            await Task.Run(async () =>
+            {
+                try
+                {
                     string[] streamInfo = { "snippet", "statistics", "status" };
-                    var request = youtubeService.LiveBroadcasts.List(streamInfo);
+                    var request = _youtubeService.LiveBroadcasts.List(streamInfo);
                     request.Mine = true;
                     var listRequest = await request.ExecuteAsync();
 
@@ -128,6 +295,7 @@ namespace ChatBot_Sharky.Model.StreamPlatform
                             _videoId = item.Id;
                             LiveChatId = item.Snippet.LiveChatId;
                             ChannelId = item.Snippet.ChannelId;
+                            _youTube.IsOnline = true;
 
                             //получаем теги стрима
                             var videosListRequest = _youtubeService.Videos.List("snippet");

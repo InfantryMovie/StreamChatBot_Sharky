@@ -27,6 +27,7 @@ namespace ChatBot_Sharky.Model.StreamPlatform
             get { return accessToken; }
             set { accessToken = value; }
         }
+
         protected string AccessTokenSharky
         {
             get { return accessTokenSharky; }
