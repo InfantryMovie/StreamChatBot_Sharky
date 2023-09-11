@@ -42,6 +42,9 @@ namespace ChatBot_Sharky.Model
                         return;
                     foreach (string item in tag)
                     {
+                        if (item == null)
+                            continue;
+
                         StreamTags.Add(item);
 
                     }

@@ -40,10 +40,11 @@ namespace ChatBot_Sharky.Model
         {
             Thread thread = new Thread(async () =>
             {
-                await System.Windows.Application.Current.Dispatcher.BeginInvoke(() => 
+                await System.Windows.Application.Current.Dispatcher.BeginInvoke(async () => 
                 {
-                    StreamMessageViewModel message = new StreamMessageViewModel("bot_id", msg, "Bot Sharky", DateTime.Now.ToString("t"), BotAvatar, "","", "#ffffff", "#ffffff",
+                    await StreamMessageViewModel.AddStreamMessageViewModelAsync("bot_id", msg, "Bot Sharky", DateTime.Now.ToString("t"), BotAvatar, "", "", "#ffffff", "#ffffff",
                         false, false, false, DateTime.Now.ToString("t"), false, "", "");
+                    
                 });
             });
             thread.Start();

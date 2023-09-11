@@ -6,6 +6,8 @@ using System.ComponentModel;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Windows.Controls;
+using System.Windows.Media;
 
 namespace ChatBot_Sharky.ViewModel
 {
@@ -41,7 +43,7 @@ namespace ChatBot_Sharky.ViewModel
             set
             {
                 platformName = value;
-                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(this.platformName)));
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(this.PlatformName)));
             }
         }
         public string NickNameColor
@@ -50,7 +52,7 @@ namespace ChatBot_Sharky.ViewModel
             set
             {
                 nickNameColor = value;
-                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(this.nickNameColor)));
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(this.NickNameColor)));
             }
         }
 
@@ -60,7 +62,7 @@ namespace ChatBot_Sharky.ViewModel
             set
             {
                 vipAvatar = value;
-                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(this.vipAvatar)));
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(this.VipAvatar)));
             }
         }
 
@@ -70,7 +72,7 @@ namespace ChatBot_Sharky.ViewModel
             set
             {
                 platformAvatar = value;
-                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(this.platformAvatar)));
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(this.PlatformAvatar)));
             }
         }
 
@@ -80,7 +82,7 @@ namespace ChatBot_Sharky.ViewModel
             set
             {
                 moderatorAvatar = value;
-                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(this.moderatorAvatar)));
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(this.ModeratorAvatar)));
             }
         }
 
@@ -91,7 +93,7 @@ namespace ChatBot_Sharky.ViewModel
             {
                 messageDedicated = value;
                 if (MessageDedicated == true) MessageColor = "#3d3d3d";
-                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(this.messageDedicated)));
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(this.MessageDedicated)));
             }
         }
 
@@ -101,7 +103,7 @@ namespace ChatBot_Sharky.ViewModel
             set
             {
                 messageDate = value;
-                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(this.messageDate)));
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(this.MessageDate)));
             }
         }
 
@@ -111,7 +113,7 @@ namespace ChatBot_Sharky.ViewModel
             set
             {
                 userAvatar = value;
-                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(this.userAvatar)));
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(this.UserAvatar)));
             }
         }
 
@@ -121,7 +123,7 @@ namespace ChatBot_Sharky.ViewModel
             set
             {
                 messageColor = value;
-                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(this.messageColor)));
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(this.MessageColor)));
             }
         }
 
@@ -131,26 +133,26 @@ namespace ChatBot_Sharky.ViewModel
             set
             {
                 createdAt = value;
-                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(this.createdAt)));
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(this._CreatedAt)));
             }
         }
 
         public string UserMessage
         {
-            get { return this.UserMessage; }
+            get { return this.userMessage; }
             set
             {
-                UserMessage = value;
+                userMessage = value;
                 PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(this.UserMessage)));
             }
         }
 
         public string UserName
         {
-            get { return this.UserName; }
+            get { return this.userName; }
             set
             {
-                UserName = value;
+                userName = value;
                 PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(this.UserName)));
             }
         }
@@ -161,7 +163,7 @@ namespace ChatBot_Sharky.ViewModel
             set
             {
                 id = value;
-                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(this.id)));
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(this.Id)));
             }
         }
 
@@ -172,7 +174,7 @@ namespace ChatBot_Sharky.ViewModel
             {
                 isModerator = value;
                 if (isModerator == true) MessageColor = "#3d3d3d";
-                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(this.isModerator)));
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(this.UserIsModerator)));
             }
         }
 
@@ -183,7 +185,7 @@ namespace ChatBot_Sharky.ViewModel
             {
                 isAdmin = value;
                 if (isAdmin == true) MessageColor = "#3d3d3d";
-                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(this.isAdmin)));
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(this.UserIsAdmin)));
             }
         }
 
@@ -194,7 +196,7 @@ namespace ChatBot_Sharky.ViewModel
             {
                 isBoostySub = value;
                 if (isBoostySub == true) MessageColor = "#3d3d3d";
-                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(this.isBoostySub)));
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(this.UserIsBoostySub)));
             }
         }
 
@@ -205,7 +207,7 @@ namespace ChatBot_Sharky.ViewModel
             {
                 isVipUser = value;
                 if (isVipUser == true) MessageColor = "#3d3d3d";
-                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(this.isVipUser)));
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(this.IsVipUser)));
             }
         }
 
@@ -265,6 +267,13 @@ namespace ChatBot_Sharky.ViewModel
                             Service.SendMessage($"ошибка: {ex.Message}. В методе AddStreamMessageViewModel");
                             Service.AddCrashlog(ex);
                         }
+                    }
+
+                    if (VisualTreeHelper.GetChildrenCount(MainWindow.listChat) > 0)
+                    {
+                        Decorator border = VisualTreeHelper.GetChild(MainWindow.listChat, 0) as Decorator;
+                        ScrollViewer scrollViewer = border.Child as ScrollViewer;
+                        scrollViewer.ScrollToEnd();
                     }
                 });
                 

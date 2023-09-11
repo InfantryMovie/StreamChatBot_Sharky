@@ -37,7 +37,7 @@ namespace ChatBot_Sharky.Model.StreamPlatform
     {
         private Dictionary<string, string> youtubeEmojis = new Dictionary<string, string>();
 
-        private YouTube _youTube;
+        private static YouTube _youTube = new YouTube();
         private static YouTubeService _youtubeService;
         private static YouTubeService _youtubeServiceSharky;
         private static UserCredential _userCredential;
@@ -70,18 +70,29 @@ namespace ChatBot_Sharky.Model.StreamPlatform
             set { dislikeCount = value; }
         }
 
-        public YouTube(string platformUrl) : base()
+        public YouTube() : base()
         {
-            PlatformUrl = platformUrl;
+            StreamTags = new List<string>();
         }
 
+        public static async Task StartYouTube()
+        {
+            await Task.Run(async () => 
+            {
+                YouTube youTube = new YouTube();
+                youTube.PlatformUrl = "https://i.ibb.co/mXmDXQN/youtube.png";
+                _youTube = youTube;
+                await _youTube.MainAuth();
+                await _youTube.SharkyAuth();
+                await _youTube.ConnectStream();
+            });
+        }
         async Task MainAuth()
         {
             await Task.Run(async () => 
             {
                 try
                 {
-                    _youTube = new YouTube("https://i.ibb.co/mXmDXQN/youtube.png");
                     string clientId = File.ReadAllText("C:/Users/Дамир/Documents/Project/в разработке/Keys/clientId.TXT");
                     string clientSecret = File.ReadAllText("C:/Users/Дамир/Documents/Project/в разработке/Keys/clientSecret.TXT");
 
@@ -177,7 +188,6 @@ namespace ChatBot_Sharky.Model.StreamPlatform
             {
                 try
                 {
-                    _youTube = new YouTube("https://i.ibb.co/mXmDXQN/youtube.png");
                     string clientId = File.ReadAllText("C:/Users/Дамир/Documents/Project/в разработке/Keys/clientId.TXT");
                     string clientSecret = File.ReadAllText("C:/Users/Дамир/Documents/Project/в разработке/Keys/clientSecret.TXT");
 
@@ -292,10 +302,10 @@ namespace ChatBot_Sharky.Model.StreamPlatform
 
                         if (item.Status.LifeCycleStatus == "live" || item.Status.LifeCycleStatus == "ready") // если стрим уже запущен или ожидает запуска
                         {
-                            _videoId = item.Id;
+                            VideoId = item.Id;
                             LiveChatId = item.Snippet.LiveChatId;
                             ChannelId = item.Snippet.ChannelId;
-                            _youTube.IsOnline = true;
+                            IsOnline = true;
 
                             //получаем теги стрима
                             var videosListRequest = _youtubeService.Videos.List("snippet");
@@ -313,6 +323,10 @@ namespace ChatBot_Sharky.Model.StreamPlatform
 
                             ConnectChat();
                             break;
+                        }
+                        else
+                        {
+                            Service.SendMessage($"YouTube: Стрим не найден");
                         }
                     }
                 }

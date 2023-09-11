@@ -1,4 +1,6 @@
-﻿using System;
+﻿using ChatBot_Sharky.Model.StreamPlatform;
+using ChatBot_Sharky.ViewModel;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -21,9 +23,13 @@ namespace ChatBot_Sharky
     /// </summary>
     public partial class MainWindow : Window
     {
+        public static ListBox listChat = new ListBox();
         public MainWindow()
         {
             InitializeComponent();
+
+            listMessage.ItemsSource = StreamMessageViewModel.viewMessages;
+            listChat = listMessage;
         }
 
         private void btn_addVip_Click(object sender, RoutedEventArgs e)
@@ -39,6 +45,56 @@ namespace ChatBot_Sharky
         private void btn_stat_Click(object sender, RoutedEventArgs e)
         {
 
+        }
+
+        private void btn_teammate_addGame_Click(object sender, RoutedEventArgs e)
+        {
+
+        }
+
+        private void btn_teammate_gameEnd_Click(object sender, RoutedEventArgs e)
+        {
+
+        }
+
+        private async void CheckBox_youtubeConnect_Checked(object sender, RoutedEventArgs e)
+        {
+            await YouTube.StartYouTube();
+        }
+
+        private void CheckBox_youtubeConnect_Unchecked(object sender, RoutedEventArgs e)
+        {
+
+        }
+
+        private void CheckBox_donationAlertsConnect_Checked(object sender, RoutedEventArgs e)
+        {
+
+        }
+
+        private void CheckBox_donationAlertsConnect_Unchecked(object sender, RoutedEventArgs e)
+        {
+
+        }
+
+        private void CheckBox_TrovoConnect_Checked(object sender, RoutedEventArgs e)
+        {
+
+        }
+
+        private void CheckBox_TrovoConnect_Unchecked(object sender, RoutedEventArgs e)
+        {
+
+        }
+
+        private void btn_Setting_Click(object sender, RoutedEventArgs e)
+        {
+
+        }
+
+        private void btn_Exit_Click(object sender, RoutedEventArgs e)
+        {
+            Environment.Exit(0);
         }
     }
 

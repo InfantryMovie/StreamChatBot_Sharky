@@ -25,9 +25,9 @@
         </Grid.ColumnDefinitions>
         <Grid.RowDefinitions>
             <RowDefinition Height="2*" />
-            <RowDefinition Height="495*" />
-            <RowDefinition Height="39*" />
-            <RowDefinition Height="445*" />
+            <RowDefinition Height="501*" />
+            <RowDefinition Height="9*" />
+            <RowDefinition Height="469*" />
             <RowDefinition Height="83*" />
         </Grid.RowDefinitions>
 
@@ -35,7 +35,8 @@
             x:Name="GridlistChat"
             Grid.Row="1"
             Grid.RowSpan="3"
-            Grid.Column="3"
+            Grid.Column="2"
+            Margin="5,5,5,5"
             Background="#212121">
             <Border
                 x:Name="borderListChat"
@@ -113,7 +114,7 @@
                                                     Margin="0,0,0,0"
                                                     HorizontalAlignment="Left"
                                                     VerticalAlignment="Center"
-                                                    Source="{Binding PlatformImageUrl}" />
+                                                    Source="{Binding PlatformAvatar}" />
                                                 <Image
                                                     x:Name="imageModerators"
                                                     Width="auto"
@@ -121,7 +122,7 @@
                                                     Margin="0,0,2,0"
                                                     HorizontalAlignment="Left"
                                                     VerticalAlignment="Center"
-                                                    Source="{Binding ImageModerator}" />
+                                                    Source="{Binding ModeratorAvatar}" />
 
 
                                                 <Image
@@ -136,7 +137,7 @@
                                                             Rect="0,0,42,42" />
                                                     </Image.Clip>
                                                     <Image.Source>
-                                                        <BitmapImage UriCachePolicy="default" UriSource="{Binding UserImageUrl}" />
+                                                        <BitmapImage UriCachePolicy="default" UriSource="{Binding UserAvatar}" />
                                                     </Image.Source>
                                                 </Image>
 
@@ -148,7 +149,7 @@
                                                     FontSize="16"
                                                     FontWeight="Bold"
                                                     Foreground="{Binding NickNameColor}"
-                                                    Text="{Binding NewUserName}"
+                                                    Text="{Binding UserName}"
                                                     TextWrapping="Wrap" />
 
                                                 <local:CustomTextBlock
@@ -158,7 +159,7 @@
                                                     FontFamily="Segoe UI Emoji"
                                                     FontSize="16"
                                                     Foreground="LightGray"
-                                                    Text="{Binding NewUserMessage}"
+                                                    Text="{Binding UserMessage}"
                                                     TextWrapping="Wrap" />
                                             </WrapPanel>
                                         </StackPanel>
@@ -170,6 +171,412 @@
 
                 </ListBox>
 
+            </Border>
+        </Grid>
+
+        <Grid
+            x:Name="GridlistDonate"
+            Grid.Row="1"
+            Grid.Column="0"
+            Grid.ColumnSpan="2"
+            Margin="5,5,5,5"
+            Background="#212121">
+            <Border
+                x:Name="BorderListDonate"
+                Margin="5"
+                BorderBrush="LightGray"
+                BorderThickness="1"
+                CornerRadius="10">
+                <StackPanel Margin="5">
+                    <StackPanel>
+                        <ListBox
+                            x:Name="listEvents"
+                            Width="{Binding ElementName=GridlistDonate}"
+                            Height="{Binding ElementName=BorderListDonate, Path=ActualHeight}"
+                            Style="{StaticResource ListBoxChatStyle}">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel>
+                                        <Border
+                                            Width="{Binding ElementName=GridlistDonate, Path=ActualWidth}"
+                                            Margin="0"
+                                            Padding="0"
+                                            Background="#3d3d3d"
+                                            CornerRadius="10">
+                                            <Grid>
+                                                <Border
+                                                    Width="auto"
+                                                    Height="10"
+                                                    Margin="0,0,0,0"
+                                                    VerticalAlignment="Top"
+                                                    Background="DarkOrange"
+                                                    CornerRadius="5" />
+                                                <StackPanel Margin="0,10,0,0">
+                                                    <WrapPanel>
+                                                        <TextBlock
+                                                            Margin="10,1,1,1"
+                                                            HorizontalAlignment="Center"
+                                                            VerticalAlignment="Center"
+                                                            FontSize="16"
+                                                            FontWeight="Bold"
+                                                            Foreground="LightGray"
+                                                            Text="{Binding Username}"
+                                                            TextWrapping="Wrap" />
+                                                        <TextBlock
+                                                            Margin="10,1,1,1"
+                                                            HorizontalAlignment="Left"
+                                                            FontSize="16"
+                                                            Foreground="DarkGray"
+                                                            Text="отправил" />
+                                                        <TextBlock
+                                                            Margin="10,1,1,1"
+                                                            HorizontalAlignment="left"
+                                                            FontSize="16"
+                                                            FontWeight="Bold"
+                                                            Foreground="LightGray"
+                                                            Text="{Binding Amount_in_user_currency}"
+                                                            TextWrapping="Wrap" />
+                                                        <TextBlock
+                                                            Margin="10,1,1,1"
+                                                            HorizontalAlignment="Left"
+                                                            FontSize="14"
+                                                            FontWeight="Bold"
+                                                            Foreground="LightGray"
+                                                            Text="RUB" />
+                                                    </WrapPanel>
+                                                    <emoji:TextBlock
+                                                        Width="{Binding ElementName=listEvents, Path=ActualWidth, Converter={StaticResource WidthConverter}}"
+                                                        Margin="10,5,0,0"
+                                                        HorizontalAlignment="left"
+                                                        FontSize="16"
+                                                        Foreground="LightGray"
+                                                        Text="{Binding Message}"
+                                                        TextWrapping="Wrap" />
+                                                    <TextBlock
+                                                        Margin="0,0,60,0"
+                                                        HorizontalAlignment="Right"
+                                                        VerticalAlignment="Bottom"
+                                                        FontSize="10"
+                                                        Foreground="LightGray"
+                                                        Text="{Binding Created_at}"
+                                                        TextWrapping="Wrap" />
+                                                </StackPanel>
+                                            </Grid>
+                                        </Border>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <Grid
+            x:Name="grid_teammate"
+            Grid.Row="3"
+            Grid.Column="0"
+            Grid.ColumnSpan="2"
+            Margin="5,5,5,5"
+            Background="#212121">
+
+            <Border
+                x:Name="border_teamMate"
+                Margin="5"
+                BorderBrush="LightGray"
+                BorderThickness="1"
+                CornerRadius="10">
+
+                <DataGrid
+                    x:Name="lb_teamMate"
+                    Margin="5"
+                    AutoGenerateColumns="false"
+                    Background="#212121"
+                    ColumnHeaderStyle="{DynamicResource DataGridColumnHeaderStyle}"
+                    ScrollViewer.CanContentScroll="False"
+                    ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                    <DataGrid.Resources>
+                        <Style x:Key="DataGridColumnHeaderStyle" TargetType="DataGridColumnHeader">
+                            <Style.Resources>
+                                <SolidColorBrush x:Key="{x:Static SystemColors.HighlightBrushKey}" Color="Transparent" />
+                                <SolidColorBrush x:Key="{x:Static SystemColors.ControlBrushKey}" Color="Transparent" />
+                            </Style.Resources>
+                            <Style.Setters>
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="{x:Type DataGridColumnHeader}">
+                                            <TextBlock Foreground="White" Text="{TemplateBinding Content}" />
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style.Setters>
+                        </Style>
+                    </DataGrid.Resources>
+                    <DataGrid.Columns>
+                        <DataGridTemplateColumn Header="YouTube">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBlock HorizontalAlignment="Stretch" Text="{Binding UserName}" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+
+                        <DataGridTemplateColumn Header="Ник">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBlock HorizontalAlignment="Stretch" Text="{Binding UserNick}" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+
+                        <DataGridTemplateColumn Header="Статус">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBlock HorizontalAlignment="Stretch" Text="{Binding Status}" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+
+                        <DataGridTemplateColumn Header="Vip">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBlock HorizontalAlignment="Stretch" Text="{Binding UserVipStatus}" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+
+                        <DataGridTemplateColumn>
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Button
+                                            x:Name="btn_teammate_addGame"
+                                            Width="60"
+                                            Background="#FF313131"
+                                            BorderBrush="{x:Null}"
+                                            Click="btn_teammate_addGame_Click"
+                                            Foreground="{x:Null}">
+                                            <TextBlock
+                                                FontSize="12"
+                                                FontWeight="DemiBold"
+                                                Text="Add" />
+                                        </Button>
+
+                                        <Button
+                                            x:Name="btn_teammate_gameEnd"
+                                            Width="60"
+                                            Background="#FF313131"
+                                            BorderBrush="{x:Null}"
+                                            Click="btn_teammate_gameEnd_Click"
+                                            Foreground="{x:Null}">
+                                            <TextBlock
+                                                FontSize="12"
+                                                FontWeight="DemiBold"
+                                                Text="Del" />
+                                        </Button>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Border>
+        </Grid>
+
+        <Grid
+            x:Name="gridStat"
+            Grid.Row="4"
+            Grid.Column="2"
+            Width="360"
+            Height="42"
+            Margin="5,5,11,5"
+            HorizontalAlignment="Right"
+            VerticalAlignment="Center">
+            <Border Background="LightGray" CornerRadius="10">
+                <WrapPanel
+                    Width="auto"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center">
+                    <TextBlock
+                        x:Name="tb_realTime"
+                        Margin="5,5,15,5"
+                        Background="LightGray"
+                        FontSize="16"
+                        Foreground="Black"
+                        Text="00:00:00"
+                        TextWrapping="Wrap" />
+
+                    <TextBlock
+                        Margin="0,5,0,0"
+                        Background="LightGray"
+                        FontSize="16"
+                        Foreground="Black"
+                        Text="YouTube: " />
+                    <TextBlock
+                        x:Name="yotubeCount"
+                        Width="auto"
+                        Margin="0,5,10,0"
+                        Background="LightGray"
+                        FontSize="16"
+                        FontWeight="Bold"
+                        Foreground="Green"
+                        Text="" />
+                    <TextBlock
+                        Margin="0,5,0,0"
+                        Background="LightGray"
+                        FontSize="16"
+                        Foreground="Black"
+                        Text="Лайков: " />
+                    <TextBlock
+                        x:Name="yotubeLikes"
+                        Width="auto"
+                        Margin="0,5,10,0"
+                        Background="LightGray"
+                        FontSize="16"
+                        FontWeight="Bold"
+                        Foreground="Green"
+                        Text="" />
+                    <TextBlock
+                        Margin="0,5,0,0"
+                        Background="LightGray"
+                        FontSize="16"
+                        Foreground="Black"
+                        Text="Дизов: " />
+                    <TextBlock
+                        x:Name="youtubeDisLike"
+                        Width="auto"
+                        Margin="0,5,10,0"
+                        Background="LightGray"
+                        FontSize="16"
+                        FontWeight="Bold"
+                        Foreground="Red"
+                        Text="" />
+                    <TextBlock
+                        Margin="0,5,0,0"
+                        Background="LightGray"
+                        FontSize="16"
+                        Foreground="Black"
+                        Text="Trovo: " />
+                    <TextBlock
+                        x:Name="trovoCount"
+                        Width="auto"
+                        Margin="0,5,10,0"
+                        Background="LightGray"
+                        FontSize="16"
+                        FontWeight="Bold"
+                        Foreground="Green"
+                        Text="" />
+                </WrapPanel>
+            </Border>
+        </Grid>
+
+        <Grid
+            x:Name="btn"
+            Grid.Row="4"
+            Grid.Column="0"
+            Grid.ColumnSpan="2"
+            Width="auto"
+            Height="auto"
+            Margin="11,5,5,5"
+            HorizontalAlignment="Left"
+            VerticalAlignment="Center">
+            <Border
+                Padding="5"
+                Background="LightGray"
+                CornerRadius="10">
+                <WrapPanel VerticalAlignment="Center" Orientation="Horizontal">
+                    <CheckBox
+                        x:Name="CheckBox_youtubeConnect"
+                        Margin="2"
+                        Background="{x:Null}"
+                        BorderBrush="Red"
+                        Checked="CheckBox_youtubeConnect_Checked"
+                        IsThreeState="True"
+                        Unchecked="CheckBox_youtubeConnect_Unchecked">
+                        <TextBlock
+                            FontSize="16"
+                            Foreground="Black"
+                            Text="YouTube" />
+                    </CheckBox>
+
+                    <TextBlock
+                        Margin="5,0,5,0"
+                        VerticalAlignment="Center"
+                        FontSize="16"
+                        Text="|" />
+
+                    <CheckBox
+                        x:Name="CheckBox_donationAlertsConnect"
+                        Margin="2"
+                        Background="{x:Null}"
+                        BorderBrush="#FFD8B305"
+                        Checked="CheckBox_donationAlertsConnect_Checked"
+                        IsThreeState="True"
+                        Unchecked="CheckBox_donationAlertsConnect_Unchecked">
+                        <TextBlock
+                            FontSize="16"
+                            Foreground="Black"
+                            Text="DonationAlerts" />
+                    </CheckBox>
+
+                    <TextBlock
+                        Margin="5,0,5,0"
+                        VerticalAlignment="Center"
+                        FontSize="16"
+                        Text="|" />
+
+                    <CheckBox
+                        x:Name="CheckBox_TrovoConnect"
+                        Margin="2"
+                        Background="{x:Null}"
+                        BorderBrush="LightGreen"
+                        Checked="CheckBox_TrovoConnect_Checked"
+                        IsThreeState="True"
+                        Unchecked="CheckBox_TrovoConnect_Unchecked">
+
+                        <TextBlock
+                            FontSize="16"
+                            Foreground="Black"
+                            Text="Trovo" />
+                    </CheckBox>
+
+                    <TextBlock
+                        Margin="5,0,5,0"
+                        VerticalAlignment="Center"
+                        FontSize="16"
+                        Text="|" />
+
+                    <Button
+                        x:Name="btn_Setting"
+                        Width="auto"
+                        Margin="0"
+                        Background="{x:Null}"
+                        BorderBrush="{x:Null}"
+                        Click="btn_Setting_Click"
+                        Content="Настройки"
+                        FontSize="16"
+                        FontWeight="DemiBold"
+                        Foreground="Gray" />
+
+                    <TextBlock
+                        Margin="5,0,5,0"
+                        VerticalAlignment="Center"
+                        FontSize="16"
+                        Text="|" />
+
+                    <Button
+                        x:Name="btn_Exit"
+                        Width="auto"
+                        Margin="0,0,5,0"
+                        Background="{x:Null}"
+                        BorderBrush="{x:Null}"
+                        Click="btn_Exit_Click"
+                        Content="Exit"
+                        FontSize="16"
+                        FontWeight="DemiBold"
+                        Foreground="Gray" />
+
+                </WrapPanel>
             </Border>
         </Grid>
 
