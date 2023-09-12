@@ -17,33 +17,33 @@ namespace ChatBot_Sharky.Model.StreamPlatform
         private int currentViewers;
         private string platformUrl;
 
-        protected string ChannelId
+        public string ChannelId
         {
             get { return channelId; }
             set { channelId = value; }
         }
-        protected string AccessToken
+        public string AccessToken
         {
             get { return accessToken; }
             set { accessToken = value; }
         }
 
-        protected string AccessTokenSharky
+        public string AccessTokenSharky
         {
             get { return accessTokenSharky; }
             set { accessTokenSharky = value; }
         }
-        protected bool IsOnline
+        public bool IsOnline
         {
             get { return isOnline; }
             set { isOnline = value; }
         }
-        protected int CurrentViewers
+        public int CurrentViewers
         {
             get { return currentViewers; }
             set { currentViewers = value; }
         }
-        protected string PlatformUrl
+        public string PlatformUrl
         {
             get { return platformUrl; }
             set { platformUrl = value; }

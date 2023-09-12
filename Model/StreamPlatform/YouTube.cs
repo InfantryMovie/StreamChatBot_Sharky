@@ -114,7 +114,7 @@ namespace ChatBot_Sharky.Model.StreamPlatform
                                     ClientSecret = clientSecret,
                                 },
                                 new[] { "https://www.googleapis.com/auth/youtube.readonly", "https://www.googleapis.com/auth/youtube" },
-                                "user",
+                                "main",
                                 CancellationToken.None,
                                 dataStore
                             ).Result;
@@ -141,7 +141,7 @@ namespace ChatBot_Sharky.Model.StreamPlatform
                                 },
                                 DataStore = dataStore
                             }
-                        ), "user", token);
+                        ), "main", token);
                         credential.RefreshTokenAsync(CancellationToken.None).Wait();
                         _userCredential = credential;
                         _youTube.AccessToken = _userCredential.Token.AccessToken;
@@ -158,7 +158,7 @@ namespace ChatBot_Sharky.Model.StreamPlatform
                                     ClientSecret = clientSecret
                                 }
                             }),
-                            "user",
+                            "main",
                             token);
 
                         _youTube.AccessToken = _userCredential.Token.AccessToken;
@@ -209,7 +209,7 @@ namespace ChatBot_Sharky.Model.StreamPlatform
                                     ClientSecret = clientSecret,
                                 },
                                 new[] { "https://www.googleapis.com/auth/youtube.readonly", "https://www.googleapis.com/auth/youtube" },
-                                "user",
+                                "sharky",
                                 CancellationToken.None,
                                 dataStore
                             ).Result;
@@ -236,7 +236,7 @@ namespace ChatBot_Sharky.Model.StreamPlatform
                                 },
                                 DataStore = dataStore
                             }
-                        ), "user", token);
+                        ), "sharky", token);
                         credential.RefreshTokenAsync(CancellationToken.None).Wait();
                         _userCredentialSharky = credential;
                         _youTube.AccessTokenSharky = _userCredential.Token.AccessToken;
@@ -253,7 +253,7 @@ namespace ChatBot_Sharky.Model.StreamPlatform
                                     ClientSecret = clientSecret
                                 }
                             }),
-                            "user",
+                            "sharky",
                             token);
 
                         _youTube.AccessTokenSharky = _userCredential.Token.AccessToken;
@@ -265,7 +265,7 @@ namespace ChatBot_Sharky.Model.StreamPlatform
                     });
                     _youtubeServiceSharky = youtubeService;
 
-                    Service.SendMessage("Youtube: Owner успешно авторизирован");
+                    Service.SendMessage("Youtube: Sharky успешно авторизирован");
                 }
                 catch (Exception ex)
                 {
@@ -293,42 +293,42 @@ namespace ChatBot_Sharky.Model.StreamPlatform
                         return;
                     }
 
-                    foreach (var item in listRequest.Items)
+                    bool streamExist = listRequest.Items.Any(s => s.Status.LifeCycleStatus == "live" || s.Status.LifeCycleStatus == "ready");
+
+                    if (!streamExist)
                     {
-                        if (item.Status == null)
-                        {
-                            continue;
-                        }
-
-                        if (item.Status.LifeCycleStatus == "live" || item.Status.LifeCycleStatus == "ready") // если стрим уже запущен или ожидает запуска
-                        {
-                            VideoId = item.Id;
-                            LiveChatId = item.Snippet.LiveChatId;
-                            ChannelId = item.Snippet.ChannelId;
-                            IsOnline = true;
-
-                            //получаем теги стрима
-                            var videosListRequest = _youtubeService.Videos.List("snippet");
-                            videosListRequest.Id = VideoId;
-                            var videoListResponse = await videosListRequest.ExecuteAsync();
-                            var videoTags = videoListResponse.Items[0].Snippet.Tags;
-                            if (videoTags.Count > 0)
-                            {
-                                await AddStreamTag(videoTags.ToList());
-
-                                Service.SendMessage($"YouTube: Найден стрим по игре ... ");
-                            }
-
-                            //await PaidCommand.LoadPaidCommand();
-
-                            ConnectChat();
-                            break;
-                        }
-                        else
-                        {
-                            Service.SendMessage($"YouTube: Стрим не найден");
-                        }
+                        Service.SendMessage($"YouTube: Стрим не найден");
+                        return;
                     }
+
+                    var stream = listRequest.Items.FirstOrDefault(s => s.Status.LifeCycleStatus == "live" || s.Status.LifeCycleStatus == "ready");
+                    if(stream == null)
+                    {
+                        Service.SendMessage($"YouTube: Стрим не найден");
+                        return;
+                    }
+
+                    VideoId = stream.Id;
+                    LiveChatId = stream.Snippet.LiveChatId;
+                    ChannelId = stream.Snippet.ChannelId;
+                    IsOnline = true;
+
+                    //получаем теги стрима
+                    var videosListRequest = _youtubeService.Videos.List("snippet");
+                    videosListRequest.Id = VideoId;
+                    var videoListResponse = await videosListRequest.ExecuteAsync();
+                    var videoTags = videoListResponse.Items[0].Snippet.Tags;
+                    if (videoTags.Count > 0)
+                    {
+                        await AddStreamTag(videoTags.ToList());
+
+                        Service.SendMessage($"YouTube: Найден стрим по игре ... ");
+                    }
+
+                    //await PaidCommand.LoadPaidCommand();
+
+                    ConnectChat();
+
                 }
                 catch (Exception ex)
                 {

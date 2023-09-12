@@ -8,7 +8,8 @@ namespace ChatBot_Sharky.Model.User
 {
     public class VipUser : BaseUser
     {
-        private int SubLvl { get; set; }
+        private int subLvl;
+        public int SubLvl { get { return subLvl; } set { subLvl = value; } }
 
         private static List<VipUser> Users = new List<VipUser>();
         private static object BlockUser = new object();
@@ -44,9 +45,6 @@ namespace ChatBot_Sharky.Model.User
             });
 
         }
-        public async Task<int> GetUserSubLvl()
-        {
-            return await Task.FromResult(SubLvl);
-        }
+
     }
 }

@@ -12,19 +12,24 @@ namespace ChatBot_Sharky.Model.User
     {
         private static List<User> Users = new List<User>();
         private static object BlockUser = new object();
-        private string Avatar { get; set; }
 
-        private bool IsOwner { get; set; }
+        private string avatar;
+        private bool isOwner;
+        private bool isModerator;
+        private bool isVip;
+        private bool isSub;
+        private int score;
+        private int karma;
+        private bool isBan;
 
-        private bool IsModerator { get; set; }
-
-        private bool IsVip { get; set; }
-
-        private bool IsSub { get; set; }
-
-        private int Score { get; set; }
-        private int Karma { get; set; }
-        private bool IsBan { get; set; }
+        public string Avatar { get { return avatar; } set { avatar = value; } }
+        public bool IsOwner { get { return isOwner; } set { isOwner = value; } }
+        public bool IsModerator { get { return isModerator; } set { isModerator = value; } }
+        public bool IsVip { get { return isVip; } set { isVip = value; } }
+        public bool IsSub { get { return isSub; } set { isSub = value; } }
+        public int Score { get { return score; } set { score = value; } }   
+        public int Karma { get { return karma; } set { karma = value; } }
+        public bool IsBan{ get { return isBan; } set { isBan = value; } }
 
 
         public User(string name, string userId, string avatar, bool isOwner, bool isModerator, bool isVip, bool isSub, int score, int karma, bool isBan) : base() 
@@ -43,39 +48,6 @@ namespace ChatBot_Sharky.Model.User
             IsBan = isBan;
         }
 
-        public async Task<bool> GetUserIsBan()
-        {
-            return await Task.FromResult(IsBan);
-        }
-
-        public async Task<int> GetUserKarma()
-        {
-            return await Task.FromResult(Karma);
-        }
-
-        public async Task<string> GetAtavar()
-        {
-            return await Task.FromResult(Avatar);
-        }
-        public async Task<bool> GetIsVip()
-        {
-            return await Task.FromResult(IsVip);
-        }
-
-        public async Task<bool> GetIsModerator()
-        {
-            return await Task.FromResult(IsModerator);
-        }
-
-        public async Task<bool> GetIsSub()
-        {
-            return await Task.FromResult(IsSub);
-        }
-
-        public async Task<bool> GetIsOwner()
-        {
-            return await Task.FromResult(IsOwner);
-        }
 
         public async Task AddUserList(User user)
         {
@@ -89,11 +61,7 @@ namespace ChatBot_Sharky.Model.User
 
         }
 
-        public async Task<int> GetUserScoreAsync()
-        {
-            return await Task.FromResult(Score);
-        }
-
+        
         public async Task AddUserScoreAsync(int amount)
         {
             if (amount < 0)

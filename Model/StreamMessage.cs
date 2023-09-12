@@ -26,80 +26,80 @@ namespace ChatBot_Sharky.Model
         private string platformName;
 
 
-        private string Id
+        public string Id
         {
             get { return id; }
             set { id = value; }
         }
-        private string DisplayName
+        public string DisplayName
         {
             get { return displayName; }
             set { displayName = value; }
         }
 
-        private string ProfileImageUrl
+        public string ProfileImageUrl
         {
             get { return profileImageUrl; }
             set { profileImageUrl = value; }
         }
-        private string ChannelId
+        public string ChannelId
         {
             get { return channelId; }
             set { channelId = value; }
         }
-        private bool IsChatModerator
+        public bool IsChatModerator
         {
             get { return isChatModerator; }
             set { isChatModerator = value; }
         }
-        private bool IsChatOwner
+        public bool IsChatOwner
         {
             get { return isChatOwner; }
             set { isChatOwner = value; }
         }
-        private string MessageText
+        public string MessageText
         {
             get { return messageText; }
             set { messageText = value; }
         }
-        private bool ShowThisMessage
+        public bool ShowThisMessage
         {
             get { return showThisMessage; }
             set { showThisMessage = value; }
         }
-        private string PublishedAt
+        public string PublishedAt
         {
             get { return publishedAt; }
             set { publishedAt = value; }
         }
-        private bool IsVipUser
+        public bool IsVipUser
         {
             get { return isVipUser; }
             set { isVipUser = value; }
         }
-        private string ImageModerator
+        public string ImageModerator
         {
             get { return imageModerator; }
             set { imageModerator = value; }
         }
-        private string ImageVip
+        public string ImageVip
         {
             get { return imageVip; }
             set { imageVip = value; }
         }
-        private bool Dedicated
+        public bool Dedicated
         {
             get { return dedicated; }
             set { dedicated = value; }
         }
 
-        private string PlatformUrl
+        public string PlatformUrl
         {
             get { return platformUrl; }
             set { platformUrl = value; }
         }
 
-        private string PlatformName
+        public string PlatformName
         {
             get { return platformName; }
             set { platformName = value; }
@@ -131,8 +131,7 @@ namespace ChatBot_Sharky.Model
 
         }
 
-       
-
+      
         public static async Task<bool> ChekNewMessageAsync(string id)
         {
             bool result = false;
@@ -168,69 +167,6 @@ namespace ChatBot_Sharky.Model
             });
         }
 
-        public async Task<string> GetId()
-        {
-            return await Task.FromResult(id);
-        }
-
-        public async Task<string> GetDisplayName()
-        {
-            return await Task.FromResult(displayName);
-        }
-
-        public async Task<string> GetProfileImageUrl()
-        {
-            return await Task.FromResult(profileImageUrl);
-        }
-
-        public async Task<string> GetChannelId()
-        {
-            return await Task.FromResult(channelId);
-        }
-
-        public async Task<bool> GetIsChatModerator()
-        {
-            return await Task.FromResult(isChatModerator);
-        }
-
-        public async Task<bool> GetIsChatOwner()
-        {
-            return await Task.FromResult(isChatOwner);
-        }
-
-        public async Task<string> GetMessageText()
-        {
-            return await Task.FromResult(messageText);
-        }
-
-        public async Task<bool> GetShowThisMessage()
-        {
-            return await Task.FromResult(showThisMessage);
-        }
-
-        public async Task<bool> GetDedicated()
-        {
-            return await Task.FromResult(dedicated);
-        }
-       
-
-        public async Task<string> GetImageVip()
-        {
-            return await Task.FromResult(imageVip);
-        }
-        public async Task<string> GetImageModerator()
-        {
-            return await Task.FromResult(imageModerator);
-        }
-        public async Task<bool> GetIsVipUser()
-        {
-            return await Task.FromResult(isVipUser);
-        }
-
-        public async Task<string> GetPublishedAt()
-        {
-            return await Task.FromResult(publishedAt);
-        }
 
     }
 }

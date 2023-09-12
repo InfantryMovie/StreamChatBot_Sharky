@@ -8,26 +8,28 @@ namespace ChatBot_Sharky.Model.User
 {
     public abstract class BaseUser
     {
-        protected int Id { get; set; }
-
-        protected string Name { get; set; }
-
-        protected string UserId { get; set; }
-
-
-        public virtual async Task<string> GetUserName()
+        private int id;
+        private string name;
+        private string userId;
+        protected int Id
         {
-            return await Task.FromResult(Name);
+            get { return id; }
+            set { id = value; }
         }
 
-        public virtual async Task<string> GetUserId()
+        protected string Name
         {
-            return await Task.FromResult(UserId);
+            get { return name; }
+            set { name = value; }
         }
 
-        public virtual async Task<int> GetId()
+        protected string UserId
         {
-            return await Task.FromResult(Id);
+            get { return userId; }
+            set { userId = value; }
         }
+
+
+      
     }
 }
