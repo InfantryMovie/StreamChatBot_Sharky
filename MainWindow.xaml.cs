@@ -1,4 +1,4 @@
-﻿using ChatBot_Sharky.Model.StreamPlatform;
+﻿using ChatBot_Sharky.Model.StreamPlatformFolder;
 using ChatBot_Sharky.ViewModel;
 using System;
 using System.Collections.Generic;
