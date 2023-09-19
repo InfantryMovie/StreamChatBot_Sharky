@@ -11,125 +11,63 @@ namespace ChatBot_Sharky.Model
 {
     public class StreamMessage : MyStream
     {
-        private string id;
-        private string displayName;
-        private string profileImageUrl;
-        private string channelId;
-        private bool isChatModerator;
-        private bool isChatOwner;
-        private string messageText;
-        private bool showThisMessage;
-        private string publishedAt;
-        private bool isVipUser;
-        private string imageModerator;
-        private string imageVip;
-        private bool dedicated;
-        private string platformUrl;
-        private string platformName;
+
+        public string Id { get; set; }
+       
+        public string DisplayName { get; set; }
 
 
-        public string Id
-        {
-            get { return id; }
-            set { id = value; }
-        }
-        public string DisplayName
-        {
-            get { return displayName; }
-            set { displayName = value; }
-        }
+        public string ProfileImageUrl { get; set; }
 
-        public string ProfileImageUrl
-        {
-            get { return profileImageUrl; }
-            set { profileImageUrl = value; }
-        }
-        public string ChannelId
-        {
-            get { return channelId; }
-            set { channelId = value; }
-        }
-        public bool IsChatModerator
-        {
-            get { return isChatModerator; }
-            set { isChatModerator = value; }
-        }
-        public bool IsChatOwner
-        {
-            get { return isChatOwner; }
-            set { isChatOwner = value; }
-        }
-        public string MessageText
-        {
-            get { return messageText; }
-            set { messageText = value; }
-        }
-        public bool ShowThisMessage
-        {
-            get { return showThisMessage; }
-            set { showThisMessage = value; }
-        }
-        public string PublishedAt
-        {
-            get { return publishedAt; }
-            set { publishedAt = value; }
-        }
-        public bool IsVipUser
-        {
-            get { return isVipUser; }
-            set { isVipUser = value; }
-        }
-        public string ImageModerator
-        {
-            get { return imageModerator; }
-            set { imageModerator = value; }
-        }
-        public string ImageVip
-        {
-            get { return imageVip; }
-            set { imageVip = value; }
-        }
-        public bool Dedicated
-        {
-            get { return dedicated; }
-            set { dedicated = value; }
-        }
+        public string ChannelId { get; set; }
 
-        public string PlatformUrl
-        {
-            get { return platformUrl; }
-            set { platformUrl = value; }
-        }
+        public bool IsChatModerator { get; set; }
 
-        public string PlatformName
-        {
-            get { return platformName; }
-            set { platformName = value; }
-        }
+        public bool IsChatOwner { get; set; }
+
+        public string MessageText { get; set; }
+
+        public bool ShowThisMessage { get; set; }
+        public string PublishedAt { get; set; }
+
+        public bool IsVipUser { get; set; }
+    
+        public string ImageModerator { get; set; }
+ 
+        public string ImageVip { get; set; }
+ 
+        public bool Dedicated { get; set; }
+
+
+        public string PlatformUrl { get; set; }
+
+
+        public string PlatformName { get; set; }
+
 
 
         public static Dictionary<string, string> Emotes = new Dictionary<string, string>();
         private static List<StreamMessage> streamMessages = new List<StreamMessage>();
         private static SemaphoreSlim Semaphore = new SemaphoreSlim(1,1);
 
-        public StreamMessage(string id, string displayName, string profileImageUrl, string channelId, bool IsChatModerator, bool isChatOwner, string messageText,
+        public StreamMessage(string id, string displayName, string profileImageUrl, string channelId, bool isChatModerator, bool isChatOwner, string messageText,
             bool showTihsMessage, string publishedAt, bool isVipUser, string imageModerator, string imageVip, bool dedicated, string platformUrl, string platformName)
         {
-            this.id = id;
-            this.displayName = displayName;
-            this.profileImageUrl = profileImageUrl;
-            this.channelId = channelId;
-            this.IsChatModerator = isChatModerator;
-            this.isChatOwner = isChatOwner;
-            this.messageText = messageText;
-            this.showThisMessage = showTihsMessage;
-            this.publishedAt = publishedAt;
-            this.IsVipUser = isVipUser;
-            this.imageModerator = imageModerator;
-            this.imageVip = imageVip;
-            this.dedicated = dedicated;
-            this.platformUrl = platformUrl;
-            this.platformName = platformName;
+            Id = id;
+            DisplayName = displayName;
+            ProfileImageUrl = profileImageUrl;
+            ChannelId = channelId;
+            IsChatModerator = isChatModerator;
+            IsChatOwner = isChatOwner;
+            MessageText = messageText;
+            ShowThisMessage = showTihsMessage;
+            PublishedAt = publishedAt;
+            IsVipUser = isVipUser;
+            ImageModerator = imageModerator;
+            ImageVip = imageVip;
+            Dedicated = dedicated;
+            PlatformUrl = platformUrl;
+            PlatformName = platformName;
 
         }
 
@@ -140,11 +78,11 @@ namespace ChatBot_Sharky.Model
             await Semaphore.WaitAsync();
             try
             {
-                bool exist = streamMessages.Any(m => m.displayName == userName && m.MessageText == msg);
+                bool exist = streamMessages.Any(m => m.DisplayName == userName && m.MessageText == msg);
                 if (!exist)
                     return await Task.FromResult(streamMessage);
 
-                streamMessage = streamMessages.FirstOrDefault(m => m.displayName == userName && m.MessageText == msg);
+                streamMessage = streamMessages.FirstOrDefault(m => m.DisplayName == userName && m.MessageText == msg);
                 return await Task.FromResult(streamMessage);
 
             }
