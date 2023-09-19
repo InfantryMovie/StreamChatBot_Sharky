@@ -83,29 +83,45 @@ namespace ChatBot_Sharky.Model.UserFolder
 
         public async Task SubtractUserScoreAsync(int amount)
         {
-            await Task.Run(() =>
+            await Semaphore.WaitAsync();
+            try
             {
                 if (amount < 0)
                 {
-
                     return;
                 }
 
-                lock (BlockUser) { Score -= amount; }
+                Score -= amount;
+            }
+            catch (Exception ex)
+            {
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"Ошибка: {ex.Message} в методе SubtractUserScoreAsync");
 
-            });
+            }
+            finally
+            {
+
+                Semaphore.Release();
+            }
+
         }
 
         public static async Task<User> GetUser(string userId)
         {
+            await Semaphore.WaitAsync();
             var user = new User();
-            await Task.Run(() => 
+            try
             {
-                lock(BlockUser)
-                {
-                    user = Users.FirstOrDefault(u => u.UserId == userId);
-                }
-            });
+                user = Users.FirstOrDefault(u => u.UserId == userId);
+            }
+            catch (Exception ex)
+            {
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"Ошибка: {ex.Message} в методе GetUser");
+            }
+            finally { Semaphore.Release(); }
+            
 
             return await Task.FromResult(user);
         }
