@@ -1,4 +1,5 @@
-﻿using ChatBot_Sharky.Model.UserFolder;
+﻿using ChatBot_Sharky.Model.ChallengeFolder;
+using ChatBot_Sharky.Model.UserFolder;
 using Microsoft.Data.Sqlite;
 using System;
 using System.Data.Common;
@@ -509,16 +510,13 @@ namespace ChatBot_Sharky.Model
                     {
                         isEnd = false;
                     }
-                    /*lock (VipUser.BlockVipUsers)
-                    {
-                        SoloChallenge.Challenges.Add(new SoloChallenge()
-                        {
-                            IdChallenge = reader.GetInt32(0),
-                            CreaterName = reader.GetString(1),
-                            Description = reader.GetString(2),
-                            IsEnd = isEnd,
-                        });
-                    }*/
+
+                    var streamMessage = await StreamMessage.GetStreamMessage(reader.GetString(1), reader.GetString(2));
+                    if (streamMessage == null)
+                        continue;
+
+                    await SoloChallenge.AddChallenge(streamMessage);
+                    
                 }
                 await reader.CloseAsync();
                 await transaction.CommitAsync();
@@ -600,38 +598,11 @@ namespace ChatBot_Sharky.Model
                         vipStatus = "Vip";
                     }
 
+                    var user = await User.GetUser((string)reader.GetValue(3));
+                    if (user == null)
+                        return;
 
-                    /*lock (WarFaceUserTeammate.BlockTeammate)
-                    {
-                        WarFaceUserTeammate.Teammates.Add(new WarFaceUserTeammate()
-                        {
-                            UserName = (string)reader.GetValue(1),
-                            UserNick = (string)reader.GetValue(2),
-                            UserId = (string)reader.GetValue(3),
-                            Status = "ожидает",
-                            IsGame = false,
-                            UserIsVip = isVip,
-
-
-                        });
-                    }
-
-                    await System.Windows.Application.Current.Dispatcher.BeginInvoke(() =>
-                    {
-                        lock (WarFaceUserTeammateViewModel.BlockTeammate)
-                        {
-                            WarFaceUserTeammateViewModel.warFaceUserTeammates.Add(new WarFaceUserTeammateViewModel()
-                            {
-                                UserName = (string)reader.GetValue(1),
-                                UserNick = (string)reader.GetValue(2),
-                                UserId = (string)reader.GetValue(3),
-                                Status = "ожидание",
-                                UserVipStatus = vipStatus,
-                                UserIsVip = isVip
-                            });
-
-                        }
-                    });*/
+                    await WarFaceUserTeammate.AddTeammateAsync(user, (string)reader.GetValue(2));
 
                 }
                 await reader.CloseAsync();

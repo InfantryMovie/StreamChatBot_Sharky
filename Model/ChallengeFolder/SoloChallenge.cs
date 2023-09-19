@@ -73,7 +73,7 @@ namespace ChatBot_Sharky.Model.ChallengeFolder
             finally { Semaphore.Release(); }
             
         }
-        public static async void AddChallenge(StreamMessage streamMessage)
+        public static async Task AddChallenge(StreamMessage streamMessage)
         {
             await Semaphore.WaitAsync();
             try
