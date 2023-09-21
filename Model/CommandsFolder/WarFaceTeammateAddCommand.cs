@@ -37,7 +37,7 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                 if (youTube == null)
                     return;
 
-                var user = await User.GetUser(message.ChannelId);
+                var user = await User.GetUserAsync(message.ChannelId);
                 if (user == null)
                     return;
 

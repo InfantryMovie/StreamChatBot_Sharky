@@ -467,26 +467,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                             (bool)item.AuthorDetails.IsChatOwner, item.Snippet.TextMessageDetails.MessageText, false, Convert.ToString(DateTime.Parse(item.Snippet.PublishedAt.ToString()).ToString("t")),
                             vipUser, moderatorImg, vipImg, dedicated, _youTube.PlatformUrl, "youtube");
 
-                        /*
-
-                        //проверяем есть ли текущий пользователь в нашей базе, если нет - добавляем, если есть то запускаем обработку баллов за сообщение.
-                        ChekNewUser(item.Snippet.AuthorChannelId, item.Snippet.PublishedAt, item.Snippet.TextMessageDetails.MessageText, item.AuthorDetails.DisplayName, newMessage);
-
-                        //если пришло сообщение от человека который уже в базе и в списке Users но у него изменился ник, вносим изменения в текущий список и обновляем данные в базе
-                        ChekReNameUser(item.AuthorDetails.ChannelId, item.AuthorDetails.DisplayName);
-
-                        //проверяем первое ли сообщение от этого пользователя, если первое то добавляем его в спиоск зрителей этого стрима
-                        ChekUserOnStream(item.AuthorDetails.ChannelId);
-                        //далее запускаем проверку тещкущего сообщения на наличие команд
-
-                        if (item.Snippet.TextMessageDetails.MessageText != null)
-                            _ = Task.Run(() => ChatCommandCheker(item.Snippet.TextMessageDetails.MessageText,
-                                item.Snippet.PublishedAt,
-                                item.AuthorDetails.DisplayName,
-                                (bool)item.AuthorDetails.IsChatModerator,
-                                (bool)item.AuthorDetails.IsChatOwner,
-                                item.AuthorDetails.ChannelId,
-                                "youtube", newMessage)); */
+                       
                     }
 
                     ChekerNewMessageStatus = false;

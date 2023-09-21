@@ -1,8 +1,10 @@
-﻿using System;
+﻿using ChatBot_Sharky.Model.StreamPlatformFolder;
+using System;
 using System.Collections.Generic;
 using System.Collections.Specialized;
 using System.Linq;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using static System.Formats.Asn1.AsnWriter;
@@ -22,26 +24,133 @@ namespace ChatBot_Sharky.Model.UserFolder
         public int Score { get; set; }   
         public int Karma { get; set; }
         public bool IsBan{ get; set; }
+        public bool IsOnline { get; set; }
 
 
         public User() : base() 
         {
-            /*int id = Users.Count() + 1;
-            Id = id;
-            Name = name;
-            UserId = userId;
-            Avatar = avatar;
-            IsOwner = isOwner;
-            IsModerator = isModerator;
-            IsVip = isVip;
-            IsSub = isSub;
-            Score = score;
-            Karma = karma;
-            IsBan = isBan;*/
+            
         }
 
+        public async Task ChekReNameUserAync(StreamMessage message)
+        {
+            try
+            {
+                if (Name == message.DisplayName)
+                    return;
 
-        public async Task AddUserList(User user)
+                Name = message.DisplayName;
+                await DbSqlite.EditUserNameAsync(UserId, Name);
+                
+            }
+            catch (Exception ex)
+            {
+
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"Ошибка: {ex.Message}. В методе User.ChekReNameUserAync");
+            }
+        }
+
+        public static async Task ChekUserFirstMessage(StreamMessage message, User user)
+        {
+            //метод получает id пользователя с любого стрима в параметрах
+            //целью метода является проверка, текущий пользователь который написал сообщение, написал первое сообщение на стриме? или уже ранее что то писал
+            //если это первое сообщение, то добавить его в список ListUsersThisStream, если не первое - ничего не делать
+
+            try
+            {
+                if (await UserThisStream.ChekContainsUser(message.ChannelId))
+                    return;
+
+                var youtube = await YouTube.GetYouTube();
+                if (youtube == null)
+                    return;
+
+                if (user.Score < 200)
+                {
+                    await user.AddUserScoreAsync(200);
+                    await youtube.SendMessage($"@{user.Name} тебе начислено 200 баллов канала, для поддержания штанов! Список команд за баллы: !команды");
+                }
+                
+                await UserThisStream.AddUserOnlineList(message);
+
+            }
+            catch (Exception ex)
+            {
+
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"Ошибка: {ex.Message}. В методе User.ChekUserFirstMessage");
+            }
+        }
+        public static async Task ChekNewUserAsync(StreamMessage message)
+        {
+            //метод проверяет есть ли текущий пользователь в списке? если нет то добавляем и загружаем в базу
+            
+            try
+            {
+                var user = await GetUserAsync(message.ChannelId);
+                if (user != null)
+                    return;
+
+                user = new User()
+                {
+                    Id = await User.GetUserListCountAsync() + 1,
+                    Avatar = message.ProfileImageUrl,
+                    UserId = message.ChannelId,
+                    Name = message.DisplayName,
+                    IsModerator = message.IsChatModerator,
+                    IsBan = false,
+                    IsOwner = message.IsChatOwner,
+                    IsSub = message.IsVipUser,
+                    IsVip = message.IsVipUser,
+                    Karma = 0,
+                    Score = await GetScoreForMessage(message.MessageText),
+                };
+
+                await user.AddUserList(user, message.PlatformName);
+                await user.ChekReNameUserAync(message);
+                await ChekUserFirstMessage(message, user);
+            }
+            catch (Exception ex)
+            {
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"Ошибка: {ex.Message}. В методе User.ChekNewUser");
+
+            }
+            
+        }
+
+        public static async Task<int> GetScoreForMessage(string message)
+        {
+            int result = 0;
+            try
+            {
+                int length = message.Length;
+                if (message == null)
+                    return await Task.FromResult(result);
+
+                if(!Regex.IsMatch(message, @"^[a-zA-Az-яА-Я]") && length < 10)
+                    return await Task.FromResult(result);
+
+
+                if (length >= 10)
+                {
+                    result = length / 10 * 2;
+                }
+
+            }
+            catch (Exception ex)
+            {
+
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"Ошибка: {ex.Message}. В методе User.GetScoreForMessage");
+                return await Task.FromResult(result);
+            }
+
+            return await Task.FromResult(result);
+
+        }
+        public async Task AddUserList(User user, string platform)
         {
             if (user == null)
                 return;
@@ -50,6 +159,7 @@ namespace ChatBot_Sharky.Model.UserFolder
             try
             {
                 Users.Add(user);
+                await DbSqlite.AddUserAsync(user, platform);
             }
             finally
             {
@@ -108,7 +218,7 @@ namespace ChatBot_Sharky.Model.UserFolder
 
         }
 
-        public static async Task<User> GetUser(string userId)
+        public static async Task<User> GetUserAsync(string userId)
         {
             await Semaphore.WaitAsync();
             var user = new User();

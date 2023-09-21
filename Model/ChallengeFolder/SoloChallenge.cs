@@ -79,7 +79,7 @@ namespace ChatBot_Sharky.Model.ChallengeFolder
             try
             {
                 var user = new User();
-                user = await User.GetUser(streamMessage.ChannelId);
+                user = await User.GetUserAsync(streamMessage.ChannelId);
                 if (user == null)
                     return;
 

@@ -60,7 +60,7 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                         try
                         {
                             bool valid = false;
-                            var user = await User.GetUser(message.ChannelId);
+                            var user = await User.GetUserAsync(message.ChannelId);
 
                             if (user == null)
                                 return;
