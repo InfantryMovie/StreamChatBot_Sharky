@@ -1,4 +1,6 @@
-﻿using ChatBot_Sharky.Model.StreamPlatformFolder;
+﻿using ChatBot_Sharky.Model;
+using ChatBot_Sharky.Model.CommandsFolder;
+using ChatBot_Sharky.Model.StreamPlatformFolder;
 using ChatBot_Sharky.ViewModel;
 using System;
 using System.Collections.Generic;
@@ -27,9 +29,19 @@ namespace ChatBot_Sharky
         public MainWindow()
         {
             InitializeComponent();
+            Loaded += MainWindow_Loaded;
+           
 
+            
+        }
+
+        private async void MainWindow_Loaded(object sender, RoutedEventArgs e)
+        {
             listMessage.ItemsSource = StreamMessageViewModel.viewMessages;
             listChat = listMessage;
+            await DbSqlite.OpenSqlConnectionAsync();
+            await DbSqlite.LoadAllUsersAsync("Users");
+            await DbSqlite.LoadAllVipUserAsync("Vips");
         }
 
         private void btn_addVip_Click(object sender, RoutedEventArgs e)

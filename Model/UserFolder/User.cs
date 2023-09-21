@@ -12,25 +12,16 @@ namespace ChatBot_Sharky.Model.UserFolder
     public class User : BaseUser
     {
         private static List<User> Users = new List<User>();
-        private static object BlockUser = new object();
         private static SemaphoreSlim Semaphore = new SemaphoreSlim(1,1);
-        private string avatar;
-        private bool isOwner;
-        private bool isModerator;
-        private bool isVip;
-        private bool isSub;
-        private int score;
-        private int karma;
-        private bool isBan;
 
-        public string Avatar { get { return avatar; } set { avatar = value; } }
-        public bool IsOwner { get { return isOwner; } set { isOwner = value; } }
-        public bool IsModerator { get { return isModerator; } set { isModerator = value; } }
-        public bool IsVip { get { return isVip; } set { isVip = value; } }
-        public bool IsSub { get { return isSub; } set { isSub = value; } }
-        public int Score { get { return score; } set { score = value; } }   
-        public int Karma { get { return karma; } set { karma = value; } }
-        public bool IsBan{ get { return isBan; } set { isBan = value; } }
+        public string Avatar { get; set; }
+        public bool IsOwner { get; set; }
+        public bool IsModerator { get; set; }
+        public bool IsVip { get; set; }
+        public bool IsSub { get; set; }
+        public int Score { get; set; }   
+        public int Karma { get; set; }
+        public bool IsBan{ get; set; }
 
 
         public User() : base() 
@@ -70,15 +61,25 @@ namespace ChatBot_Sharky.Model.UserFolder
         
         public async Task AddUserScoreAsync(int amount)
         {
-            if (amount < 0)
+            await Semaphore.WaitAsync();
+            try
             {
-                return;
-            }
+                if (amount < 0)
+                {
+                    return;
+                }
 
-            await Task.Run(() =>
+                Score += amount;
+            }
+            catch (Exception ex)
             {
-                lock (BlockUser) { Score += amount; }
-            });
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"Ошибка: {ex.Message} в методе AddUserScoreAsync");
+
+            }
+            finally { Semaphore.Release(); }
+
+          
         }
 
         public async Task SubtractUserScoreAsync(int amount)
@@ -133,12 +134,25 @@ namespace ChatBot_Sharky.Model.UserFolder
 
         public static async Task<int> GetUserListCountAsync()
         {
+            await Semaphore.WaitAsync();
             int count = 0;
-            await Task.Run(() =>
+            try
             {
-                lock (BlockUser) { count = Users.Count(); }
-            });
-            return count;
+                 count = Users.Count();
+                return count;
+            }
+            catch (Exception ex)
+            {
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"Ошибка: {ex.Message} в методе GetUserListCountAsync");
+                return count;
+
+            }
+            finally 
+            {
+                Semaphore.Release();
+            }
+            
         }
 
 

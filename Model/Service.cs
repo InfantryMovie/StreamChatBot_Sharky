@@ -30,6 +30,7 @@ namespace ChatBot_Sharky.Model
                 {
                     writer.WriteLine(logText);
                 }
+                
             });
 
             thread.Start();

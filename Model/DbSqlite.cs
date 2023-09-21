@@ -2,11 +2,8 @@
 using ChatBot_Sharky.Model.UserFolder;
 using Microsoft.Data.Sqlite;
 using System;
-using System.Data.Common;
-using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
-using System.Transactions;
 
 namespace ChatBot_Sharky.Model
 {
@@ -18,17 +15,15 @@ namespace ChatBot_Sharky.Model
 
         public static async Task OpenSqlConnectionAsync()
         {
-            using var transaction = sqliteConnection.BeginTransaction();
             try
             {
+                SQLitePCL.Batteries.Init();
                 var connection = new SqliteConnection(DbName);
+                await connection.OpenAsync();
                 sqliteConnection = connection;
-                await sqliteConnection.OpenAsync();
-                await transaction.CommitAsync();
             }
             catch (Exception ex)
             {
-                await transaction.RollbackAsync();
                 Service.AddCrashlog(ex);
                 Service.SendMessage($"ошибка {ex.Message} в методе CreateSqlConnectionAsync");
             }
@@ -42,6 +37,7 @@ namespace ChatBot_Sharky.Model
                 SqliteCommand command = new SqliteCommand();
                 command.Connection = sqliteConnection;
                 command.CommandText = $"UPDATE Users SET UserName ='{userName}' WHERE UserId LIKE '{userId}'";
+                command.Transaction = transaction;
                 await command.ExecuteNonQueryAsync();
                 await transaction.CommitAsync();
             }
@@ -51,7 +47,6 @@ namespace ChatBot_Sharky.Model
                 Service.AddCrashlog(ex);
                 Service.SendMessage($"ошибка {ex.Message} в методе EditUserName");
             }
-
         }
 
         public static async Task EditUserScoreAndDonationCountInChatAsync(string userName, int score, int donationCount)
@@ -62,6 +57,7 @@ namespace ChatBot_Sharky.Model
                 SqliteCommand command = new SqliteCommand();
                 command.Connection = sqliteConnection;
                 command.CommandText = $"UPDATE Users SET UserScore ='{score}', UserDonationCount ='{donationCount}'  WHERE UserName LIKE '{userName}'";
+                command.Transaction = transaction;
                 await command.ExecuteNonQueryAsync();
                 await transaction.CommitAsync();
             }
@@ -71,7 +67,6 @@ namespace ChatBot_Sharky.Model
                 Service.AddCrashlog(ex);
                 Service.SendMessage($"ошибка {ex.Message} в методе EditUserScoreAndDonationCountInChatAsync");
             }
-            
         }
 
         public static async Task EditUserScoreInDonationsAsync(string userName, int score)
@@ -82,6 +77,7 @@ namespace ChatBot_Sharky.Model
                 SqliteCommand command = new SqliteCommand();
                 command.Connection = sqliteConnection;
                 command.CommandText = $"UPDATE Users SET UserScore ='{score}' WHERE UserName LIKE '{userName}'";
+                command.Transaction = transaction;
                 await command.ExecuteNonQueryAsync();
                 await transaction.CommitAsync();
             }
@@ -91,7 +87,6 @@ namespace ChatBot_Sharky.Model
                 Service.AddCrashlog(ex);
                 Service.SendMessage($"ошибка {ex.Message} в методе EditUserScoreInDonationsAsync");
             }
-            
         }
 
         public static async Task EditUserScoreAsync(string userId, int score)
@@ -102,6 +97,7 @@ namespace ChatBot_Sharky.Model
                 SqliteCommand command = new SqliteCommand();
                 command.Connection = sqliteConnection;
                 command.CommandText = $"UPDATE Users SET UserScore ='{score}' WHERE UserId LIKE '{userId}'";
+                command.Transaction = transaction;
                 await command.ExecuteNonQueryAsync();
 
                 await transaction.CommitAsync();
@@ -112,7 +108,6 @@ namespace ChatBot_Sharky.Model
                 Service.AddCrashlog(ex);
                 Service.SendMessage($"ошибка {ex.Message} в методе EditUserScoreAsync");
             }
-            
         }
 
         public static async Task EditUserDonationsCountAsync(int amount, string userName)
@@ -123,6 +118,7 @@ namespace ChatBot_Sharky.Model
                 SqliteCommand command = new SqliteCommand();
                 command.Connection = sqliteConnection;
                 command.CommandText = $"UPDATE Users SET UserDonationCount ='{amount}' WHERE UserName LIKE '{userName}'";
+                command.Transaction = transaction;
                 await command.ExecuteNonQueryAsync();
 
                 await transaction.CommitAsync();
@@ -144,6 +140,7 @@ namespace ChatBot_Sharky.Model
                 SqliteCommand command = new SqliteCommand();
                 command.Connection = sqliteConnection;
                 command.CommandText = $"UPDATE Users SET MessageCount ='{messageCount}', UserScore ='{score}' WHERE UserId LIKE '{userId}'";
+                command.Transaction = transaction;
                 await command.ExecuteNonQueryAsync();
                 await transaction.CommitAsync();
             }
@@ -167,6 +164,7 @@ namespace ChatBot_Sharky.Model
                 command.Parameters.AddWithValue("@UserName", userName);
                 command.Parameters.AddWithValue("@UserId", userId);
                 command.Parameters.AddWithValue("@UserNick", userNick);
+                command.Transaction = transaction;
                 await command.ExecuteNonQueryAsync();
                 await transaction.CommitAsync();
 
@@ -174,12 +172,10 @@ namespace ChatBot_Sharky.Model
             }
             catch (Exception ex)
             {
-
                 await transaction.RollbackAsync();
                 Service.AddCrashlog(ex);
                 Service.SendMessage($"ошибка {ex.Message} в методе SqlAddTeammateAsync");
             }
-
         }
 
         public static async Task AddChallangeAsync(int id, string message, string name)
@@ -195,18 +191,17 @@ namespace ChatBot_Sharky.Model
                 command.Parameters.AddWithValue("@CreaterName", name);
                 command.Parameters.AddWithValue("@Description", message);
                 command.Parameters.AddWithValue("@IsEnd", "false");
+                command.Transaction = transaction;
                 await command.ExecuteNonQueryAsync();
                 await transaction.CommitAsync();
                 Service.SendMessage($"Sqlite: Добавлен новый Челлендж {message}");
             }
             catch (Exception ex)
             {
-
                 await transaction.RollbackAsync();
                 Service.AddCrashlog(ex);
                 Service.SendMessage($"ошибка {ex.Message} в методе AddChallangeAsync");
             }
-
         }
 
         public static async Task SqlDeleteSoloChallengeAsync(int id)
@@ -218,9 +213,9 @@ namespace ChatBot_Sharky.Model
                 command.Connection = sqliteConnection;
                 command.CommandText = "DELETE FROM SoloChallenge WHERE IdChallenge = @IdChallenge";
                 command.Parameters.AddWithValue("@IdChallenge", id);
+                command.Transaction = transaction;
                 await command.ExecuteNonQueryAsync();
                 await transaction.CommitAsync();
-
             }
             catch (Exception ex)
             {
@@ -239,9 +234,9 @@ namespace ChatBot_Sharky.Model
                 command.Connection = sqliteConnection;
                 command.CommandText = "DELETE FROM WarFaceTeammate WHERE UserId = @UserId";
                 command.Parameters.AddWithValue("@UserId", userId);
+                command.Transaction = transaction;
                 await command.ExecuteNonQueryAsync();
                 await transaction.CommitAsync();
-                
             }
             catch (Exception ex)
             {
@@ -262,6 +257,7 @@ namespace ChatBot_Sharky.Model
                 " (@VipId, @VipName)";
                 command.Parameters.AddWithValue("@VipId", vipId);
                 command.Parameters.AddWithValue("@VipName", vipName);
+                command.Transaction = transaction;
                 await command.ExecuteNonQueryAsync();
                 await transaction.CommitAsync();
 
@@ -269,12 +265,10 @@ namespace ChatBot_Sharky.Model
             }
             catch (Exception ex)
             {
-
                 await transaction.RollbackAsync();
                 Service.AddCrashlog(ex);
                 Service.SendMessage($"ошибка {ex.Message} в методе SqlAddVipUserAsync");
             }
-
         }
 
         public static async Task<bool> SqlCheckVipUserAsync(string vipId)
@@ -287,6 +281,7 @@ namespace ChatBot_Sharky.Model
                 command.Connection = sqliteConnection;
                 command.CommandText = "SELECT COUNT(*) FROM Vips WHERE VipId = @VipId";
                 command.Parameters.AddWithValue("@VipId", vipId);
+                command.Transaction = transaction;
                 int count = Convert.ToInt32(await command.ExecuteScalarAsync());
                 await transaction.CommitAsync();
 
@@ -296,7 +291,6 @@ namespace ChatBot_Sharky.Model
                 }
 
                 return await Task.FromResult(exists);
-                
             }
             catch (Exception ex)
             {
@@ -305,8 +299,6 @@ namespace ChatBot_Sharky.Model
                 Service.SendMessage($"ошибка {ex.Message} в методе SqlCheckVipUserAsync");
                 return await Task.FromResult(exists);
             }
-
-            
         }
 
         public static async Task SqlDeleteVipUserAsync(string vipId, string vipName)
@@ -318,6 +310,7 @@ namespace ChatBot_Sharky.Model
                 command.Connection = sqliteConnection;
                 command.CommandText = "DELETE FROM Vips WHERE VipId = @VipId";
                 command.Parameters.AddWithValue("@VipId", vipId);
+                command.Transaction = transaction;
                 await command.ExecuteNonQueryAsync();
                 await transaction.CommitAsync();
                 Service.SendMessage($"Sqlite: Удален Vip {vipName}");
@@ -349,6 +342,7 @@ namespace ChatBot_Sharky.Model
                 command.Parameters.AddWithValue("@UserBoostySubLvl", userBoostySubLvl);
                 command.Parameters.AddWithValue("@UserBanStatus", userBanStatus);
                 command.Parameters.AddWithValue("@StreamPlatform", platform);
+                command.Transaction = transaction;
                 await command.ExecuteNonQueryAsync();
                 await transaction.CommitAsync();
             }
@@ -369,6 +363,7 @@ namespace ChatBot_Sharky.Model
                 SqliteCommand command = new SqliteCommand();
                 command.Connection = sqliteConnection;
                 command.CommandText = $"SELECT UserScore FROM Users WHERE UserId LIKE '{userId}'";
+                command.Transaction = transaction;
                 result = Convert.ToInt32(await command.ExecuteScalarAsync());
                 await transaction.CommitAsync();
                 return await Task.FromResult(result);
@@ -392,8 +387,9 @@ namespace ChatBot_Sharky.Model
                 SqliteCommand command = new SqliteCommand();
                 command.Connection = sqliteConnection;
                 command.CommandText = $"INSERT INTO {newTableName} (Name, Vote, UserId) VALUES ('{userName}', '{userVote}', '{userId}')";
+                command.Transaction = transaction;
                 await command.ExecuteNonQueryAsync();
-                await transaction.CommitAsync();    
+                await transaction.CommitAsync();
             }
             catch (Exception ex)
             {
@@ -415,14 +411,15 @@ namespace ChatBot_Sharky.Model
 
                 string checkTableQuery = $"SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='{newTableName}'";
                 SqliteCommand checkTableCommand = new SqliteCommand(checkTableQuery, sqliteConnection);
+                checkTableCommand.Transaction = transaction;
                 int count = Convert.ToInt32(await checkTableCommand.ExecuteScalarAsync());
-                
 
                 if (count <= 0) // если в момент загрузки приложения, в базе нет таблицы с голосами за игру с текущего дня
                 {
                     // Создание таблицы в базе данных
                     string createTableQuery = $"CREATE TABLE {newTableName} (Id INTEGER PRIMARY KEY AUTOINCREMENT, Name TEXT, Vote TEXT, UserId TEXT)";
                     SqliteCommand createTableCommand = new SqliteCommand(createTableQuery, sqliteConnection);
+                    createTableCommand.Transaction = transaction;
                     await createTableCommand.ExecuteNonQueryAsync();
                 }
                 else
@@ -432,6 +429,7 @@ namespace ChatBot_Sharky.Model
                     SqliteCommand loadCommand = new SqliteCommand();
                     loadCommand.Connection = sqliteConnection;
                     loadCommand.CommandText = $"SELECT * FROM {newTableName}";
+                    loadCommand.Transaction = transaction;
                     SqliteDataReader reader = await loadCommand.ExecuteReaderAsync();
                     if (reader.HasRows)
                     {
@@ -450,6 +448,7 @@ namespace ChatBot_Sharky.Model
                 // Поиск и удаление похожих таблиц
                 string searchQuery = $"SELECT name FROM sqlite_master WHERE type = 'table' AND name LIKE 'PollThisDay%' AND name != '{newTableName}'";
                 SqliteCommand searchCommand = new SqliteCommand(searchQuery, sqliteConnection);
+                searchCommand.Transaction = transaction;
                 SqliteDataReader readerDelete = await searchCommand.ExecuteReaderAsync();
                 if (readerDelete.HasRows)
                 {
@@ -458,11 +457,8 @@ namespace ChatBot_Sharky.Model
                         string tableName = readerDelete.GetString(0);
                         string deleteQuery = $"DROP TABLE IF EXISTS {tableName}";
                         SqliteCommand deleteCommand = new SqliteCommand(deleteQuery, sqliteConnection);
-                        _ = Task.Run(async () => {
-                            await deleteCommand.ExecuteNonQueryAsync();
-
-                        });
-
+                        deleteCommand.Transaction = transaction;
+                        await deleteCommand.ExecuteNonQueryAsync();
                     }
                 }
                 await readerDelete.CloseAsync();
@@ -474,10 +470,7 @@ namespace ChatBot_Sharky.Model
                 Service.AddCrashlog(ex);
                 Service.SendMessage($"ошибка {ex.Message} в методе ChekPollThisDayTableAsync");
             }
-
-           
         }
-
 
         public static async Task LoadAllSoloChallengeAsync(string tableName)
         {
@@ -487,6 +480,7 @@ namespace ChatBot_Sharky.Model
                 SqliteCommand commandCount = new SqliteCommand();
                 commandCount.Connection = sqliteConnection;
                 commandCount.CommandText = $"SELECT count(*) FROM {tableName}";
+                commandCount.Transaction = transaction;
                 int count = Convert.ToInt32(await commandCount.ExecuteScalarAsync());
 
                 if (count == 0)
@@ -497,6 +491,7 @@ namespace ChatBot_Sharky.Model
                 SqliteCommand command = new SqliteCommand();
                 command.Connection = sqliteConnection;
                 command.CommandText = $"SELECT * FROM {tableName}";
+                command.Transaction = transaction;
                 SqliteDataReader reader = await command.ExecuteReaderAsync();
                 while (await reader.ReadAsync())
                 {
@@ -516,11 +511,9 @@ namespace ChatBot_Sharky.Model
                         continue;
 
                     await SoloChallenge.AddChallenge(streamMessage);
-                    
                 }
                 await reader.CloseAsync();
                 await transaction.CommitAsync();
-
             }
             catch (Exception ex)
             {
@@ -538,6 +531,7 @@ namespace ChatBot_Sharky.Model
                 SqliteCommand commandCount = new SqliteCommand();
                 commandCount.Connection = sqliteConnection;
                 commandCount.CommandText = $"SELECT count(*) FROM {tableName}";
+                commandCount.Transaction = transaction;
                 int count = Convert.ToInt32(await commandCount.ExecuteScalarAsync());
 
                 if (count == 0)
@@ -548,6 +542,7 @@ namespace ChatBot_Sharky.Model
                 SqliteCommand command = new SqliteCommand();
                 command.Connection = sqliteConnection;
                 command.CommandText = $"SELECT * FROM {tableName}";
+                command.Transaction = transaction;
                 SqliteDataReader reader = await command.ExecuteReaderAsync();
                 while (await reader.ReadAsync())
                 {
@@ -555,7 +550,6 @@ namespace ChatBot_Sharky.Model
                     if (user != null)
                     {
                         await VipUser.AddUserList(user);
-
                     }
                 }
                 await reader.CloseAsync();
@@ -563,7 +557,6 @@ namespace ChatBot_Sharky.Model
             }
             catch (Exception ex)
             {
-
                 await transaction.RollbackAsync();
                 Service.AddCrashlog(ex);
                 Service.SendMessage($"ошибка {ex.Message} в методе Sql.LoadAllVipuserAsync");
@@ -578,6 +571,7 @@ namespace ChatBot_Sharky.Model
                 SqliteCommand commandCount = new SqliteCommand();
                 commandCount.Connection = sqliteConnection;
                 commandCount.CommandText = $"SELECT count(*) FROM {tableName}";
+                commandCount.Transaction = transaction;
                 int count = Convert.ToInt32(await commandCount.ExecuteScalarAsync());
 
                 if (count == 0)
@@ -588,6 +582,7 @@ namespace ChatBot_Sharky.Model
                 SqliteCommand command = new SqliteCommand();
                 command.Connection = sqliteConnection;
                 command.CommandText = $"SELECT * FROM {tableName}";
+                command.Transaction = transaction;
                 SqliteDataReader reader = await command.ExecuteReaderAsync();
                 while (await reader.ReadAsync())
                 {
@@ -603,7 +598,6 @@ namespace ChatBot_Sharky.Model
                         return;
 
                     await WarFaceUserTeammate.AddTeammateAsync(user, (string)reader.GetValue(2));
-
                 }
                 await reader.CloseAsync();
                 await transaction.CommitAsync();
@@ -624,6 +618,7 @@ namespace ChatBot_Sharky.Model
                 SqliteCommand commandCount = new SqliteCommand();
                 commandCount.Connection = sqliteConnection;
                 commandCount.CommandText = $"SELECT count(*) FROM {tableName}";
+                commandCount.Transaction = transaction;
                 int count = Convert.ToInt32(await commandCount.ExecuteScalarAsync());
 
                 if (count > 0)
@@ -631,6 +626,7 @@ namespace ChatBot_Sharky.Model
                     SqliteCommand command = new SqliteCommand();
                     command.Connection = sqliteConnection;
                     command.CommandText = $"SELECT * FROM {tableName}";
+                    command.Transaction = transaction;
                     SqliteDataReader reader = await command.ExecuteReaderAsync();
                     while (await reader.ReadAsync())
                     {
@@ -643,35 +639,28 @@ namespace ChatBot_Sharky.Model
                             Karma = (int)(long)reader.GetValue(5),
                         };
                         await user.AddUserList(user);
-
-
                     }
                     await reader.CloseAsync();
-                    await transaction.CommitAsync();
                 }
-            }
-            catch (Exception ex)
-            {
 
-                await transaction.RollbackAsync();
-                Service.AddCrashlog(ex);
-                Service.SendMessage($"ошибка {ex.Message} в методе Sql.LoadAllUsersAsync");
-            }
-            
-            
-        }
-
-        public static async Task CloseSqlConnectionAsync()
-        {
-            using var transaction = sqliteConnection.BeginTransaction();
-            try
-            {
-                await sqliteConnection.CloseAsync();
                 await transaction.CommitAsync();
             }
             catch (Exception ex)
             {
                 await transaction.RollbackAsync();
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"ошибка {ex.Message} в методе Sql.LoadAllUsersAsync");
+            }
+        }
+
+        public static async Task CloseSqlConnectionAsync()
+        {
+            try
+            {
+                await sqliteConnection.CloseAsync();
+            }
+            catch (Exception ex)
+            {
                 Service.AddCrashlog(ex);
                 Service.SendMessage($"ошибка {ex.Message} в методе CreateSqlConnectionAsync");
             }

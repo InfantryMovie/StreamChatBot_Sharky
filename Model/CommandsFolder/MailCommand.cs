@@ -18,6 +18,7 @@ namespace ChatBot_Sharky.Model.CommandsFolder
             Name = new string[] { "!почта", "#почта", "!голос", "#голос" };
             Delay = 30;
             IsRun = false;
+            Amount = 150;
         }
         public override async Task Execute(StreamMessage message)
         {
@@ -118,7 +119,7 @@ namespace ChatBot_Sharky.Model.CommandsFolder
             {
                 foreach (var item in Name)
                 {
-                    Commands.Add(item, new HelpCommand());
+                    Commands.Add(item, new MailCommand());
                 }
             });
         }

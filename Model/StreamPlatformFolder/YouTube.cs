@@ -30,6 +30,7 @@ using ChatBot_Sharky.Model.UserFolder;
 using Google.Apis.Auth.OAuth2.Flows;
 using Google.Apis.Auth.OAuth2.Responses;
 using Google.Apis.Util.Store;
+using ChatBot_Sharky.Model.CommandsFolder;
 
 namespace ChatBot_Sharky.Model.StreamPlatformFolder
 {
@@ -89,6 +90,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                 await _youTube.MainAuth();
                 await _youTube.SharkyAuth();
                 await _youTube.ConnectStream();
+                await BaseCommand.LoadAllCommands();
             });
         }
         async Task MainAuth()
@@ -329,7 +331,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                         Service.SendMessage($"YouTube: Найден стрим по игре ... ");
                     }
 
-                    //await PaidCommand.LoadPaidCommand();
+                   
 
                     ConnectChat();
 

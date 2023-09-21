@@ -12,19 +12,13 @@ namespace ChatBot_Sharky.Model
     public abstract class MyStream
     {
         //теги стрима, например #warface #tarkov и т д
-        private List<string> streamTags;
-        private DateTime startedTime;
-        public DateTime StartedTime
-        {
-            get { return startedTime; }
-            set { startedTime = value; }
-        }
-        public List<string> StreamTags
-        {
-            get { return streamTags; }
-            set { streamTags = value; }
-        }
+        protected static List<string> StreamTags = new List<string>();
+        public static DateTime StartedTime { get; set; } = DateTime.Now;
 
+        public static async Task<List<string>> GetStreamTags()
+        {
+            return await Task.FromResult(StreamTags);
+        }
         public virtual async Task AddStreamTag(List<string> tag)
         {
             /* данный метод должен быть вызван в процессе авторизации стрима на ютуб или другой площадке

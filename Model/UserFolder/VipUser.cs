@@ -1,7 +1,5 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Linq;
-using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -9,12 +7,11 @@ namespace ChatBot_Sharky.Model.UserFolder
 {
     public class VipUser : BaseUser
     {
-        private int subLvl;
-        public int SubLvl { get { return subLvl; } set { subLvl = value; } }
-
         private static List<VipUser> Users = new List<VipUser>();
-        private static object BlockUser = new object();
-        public static SemaphoreSlim Semaphore = new SemaphoreSlim(1,1);
+        public static SemaphoreSlim Semaphore = new SemaphoreSlim(1, 1);
+
+        public int SubLvl { get; set; }
+
         public VipUser(string name, string userId) : base()
         {
             int id = Users.Count() + 1;
@@ -29,16 +26,16 @@ namespace ChatBot_Sharky.Model.UserFolder
             bool exist = false;
             try
             {
-               exist = Users.Any(u => u.UserId == userId);
+                exist = Users.Any(u => u.UserId == userId);
             }
-            finally 
+            finally
             {
                 Semaphore.Release();
             }
 
             return await Task.FromResult(exist);
-
         }
+
         public static async Task AddUserList(VipUser user)
         {
             await Semaphore.WaitAsync();
@@ -46,16 +43,10 @@ namespace ChatBot_Sharky.Model.UserFolder
             {
                 Users.Add(user);
             }
-            finally 
+            finally
             {
                 Semaphore.Release();
-
-
             }
-
-            
-
         }
-
     }
 }

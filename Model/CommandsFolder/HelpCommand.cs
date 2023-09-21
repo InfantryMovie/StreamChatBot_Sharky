@@ -14,6 +14,7 @@ namespace ChatBot_Sharky.Model.CommandsFolder
             Name = new string[] {"!help", "#help", "!помощь", "#помощь" }; 
             Delay = 60;
             IsRun = false;
+            Amount = 0;
         }
         public override async Task Execute(StreamMessage message)
         {

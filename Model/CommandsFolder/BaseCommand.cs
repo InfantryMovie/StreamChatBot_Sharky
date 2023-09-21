@@ -14,35 +14,71 @@ namespace ChatBot_Sharky.Model.CommandsFolder
     {
         protected static Dictionary<string, BaseCommand> Commands = new Dictionary<string, BaseCommand>();
         static SemaphoreSlim Semaphore = new SemaphoreSlim(1, 1);
+        static SemaphoreSlim SemaphoreAmountCommand = new SemaphoreSlim(1, 1);
 
         private int delay;
         private bool isRun;
 
         protected string[] Name { get; set; }
+        protected int Amount { get; set; }
         protected int Delay { get { return delay; } set { delay = value; } }
         protected bool IsRun { get { return isRun; } set { isRun = value; } }
 
         public abstract Task Execute(StreamMessage message);
-        public abstract Task AddCommand();
+        public virtual async Task AddCommand()
+        {
+            await Task.Run(() =>
+            {
+                foreach (var item in Name)
+                {
+                    Commands.Add(item, new HelpCommand());
+                }
+            });
+        }
 
+        public static async Task<int> GetAmountCommand(string key)
+        {
+            await SemaphoreAmountCommand.WaitAsync();
+            int result = 0;
+            try
+            {
+                if(Commands.ContainsKey(key))
+                {
+                    BaseCommand command = Commands[key];
+                    result = command.Amount;
+                }
+                return await Task.FromResult(result);
+            }
+            catch (Exception ex)
+            {
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"Ошибка: {ex.Message}. В методе GetAmountCommand");
+                return await Task.FromResult(result);
+                
+            }
+            finally { SemaphoreAmountCommand.Release(); }
+        }
         public static async Task HandleMEssage(StreamMessage message)
         {
             await Semaphore.WaitAsync();
             try
             {
-                await Task.Run(async () =>
+                string[] messages = message.MessageText.ToLower().Split(' ');
+                string key = messages[0];
+                if (Commands.ContainsKey(key))
                 {
-                    string[] firstWord = message.MessageText.ToLower().Split(' ');
-                    if (Commands.ContainsKey(firstWord[0]))
-                    {
-                        var command = Commands[firstWord[0]];
-                        await command.Execute(message);
-                    }
-                    else
-                    {
-                        // Обработка обычного текстового сообщения
-                    }
-                });
+                    BaseCommand command = Commands[key];
+                    await command.Execute(message);
+                }
+                else
+                {
+                    // Обработка обычного текстового сообщения
+                }
+            }
+            catch (Exception ex)
+            {
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"Ошибка: {ex.Message}. В методе HandleMEssage");
             }
             finally
             {
@@ -51,13 +87,35 @@ namespace ChatBot_Sharky.Model.CommandsFolder
            
         }
 
-        protected static async Task LoadAllCommands()
+        public static async Task LoadAllCommands()
         {
             await Task.Run(async () => 
             {
-                HelpCommand helpCommand = new HelpCommand();
-                await helpCommand.AddCommand();
-                //остальные команды
+                var tegs = await MyStream.GetStreamTags();
+                if(tegs.Count < 0)
+                {
+                    Service.SendMessage($"Не удалось найти теги стрима. tegs.Count == 0");
+                    return;
+                }   
+
+                if(!tegs.Contains("minecraft"))
+                {
+                    //если стрим не по майнкрафту
+                    WarFaceTeammateAddCommand warFaceTeammateAddCommand = new WarFaceTeammateAddCommand();
+                    await warFaceTeammateAddCommand.AddCommand();
+
+                    HelpCommand helpCommand = new HelpCommand();
+                    await helpCommand.AddCommand();
+
+                    MailCommand mailCommand = new MailCommand();
+                    await mailCommand.AddCommand();
+                }
+                else
+                {
+                    //если стрим по майнкрафту
+
+
+                }
             });
         }
     }

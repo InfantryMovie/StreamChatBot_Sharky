@@ -61,6 +61,14 @@
               "target": "Package",
               "version": "[7.0.11, )"
             },
+            "SQLitePCLRaw.bundle_e_sqlite3": {
+              "target": "Package",
+              "version": "[2.1.6, )"
+            },
+            "SQLitePCLRaw.provider.sqlite3": {
+              "target": "Package",
+              "version": "[2.1.6, )"
+            },
             "System.Speech": {
               "target": "Package",
               "version": "[7.0.0, )"

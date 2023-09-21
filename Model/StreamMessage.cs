@@ -1,4 +1,5 @@
-﻿using ChatBot_Sharky.ViewModel;
+﻿using ChatBot_Sharky.Model.CommandsFolder;
+using ChatBot_Sharky.ViewModel;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -120,8 +121,10 @@ namespace ChatBot_Sharky.Model
             await Semaphore.WaitAsync();
             try
             {
-                streamMessages.Add(new StreamMessage(id, displayName, profileImageUrl, channelId, IsChatModerator, isChatOwner, messageText, showTihsMessage, publishedAt,
-                        isVipUser, imageModerator, imageVip, dedicated, platformUrl, platformName));
+                var streamMessage = new StreamMessage(id, displayName, profileImageUrl, channelId, IsChatModerator, isChatOwner, messageText, showTihsMessage, publishedAt,
+                        isVipUser, imageModerator, imageVip, dedicated, platformUrl, platformName);
+                
+                streamMessages.Add(streamMessage);
 
                 string nickColor = "#ffffff";
                 string msgColor = "#ffffff";
@@ -131,6 +134,11 @@ namespace ChatBot_Sharky.Model
                 }
                 await StreamMessageViewModel.AddStreamMessageViewModelAsync(id, messageText, displayName, publishedAt, profileImageUrl, platformUrl, platformName, msgColor, nickColor, IsChatModerator, isChatOwner,
                     isVipUser, publishedAt, dedicated, imageModerator, imageVip);
+
+                if(MyStream.StartedTime < DateTime.Parse(publishedAt))
+                {
+                    await BaseCommand.HandleMEssage(streamMessage);
+                }
             }
             catch (Exception ex)
             {
