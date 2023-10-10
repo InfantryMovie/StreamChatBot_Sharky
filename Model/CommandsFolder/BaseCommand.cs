@@ -109,6 +109,25 @@ namespace ChatBot_Sharky.Model.CommandsFolder
 
                     MailCommand mailCommand = new MailCommand();
                     await mailCommand.AddCommand();
+
+                    MyScoreCommand scoreCommand = new MyScoreCommand();
+                    await scoreCommand.AddCommand();
+
+                    SoloChallengeCommand soloChallenge = new SoloChallengeCommand();
+                    await soloChallenge.AddCommand();
+
+                    DonateCommand donateCommand = new DonateCommand();
+                    await donateCommand.AddCommand();
+
+                    TelegramCommand telegramCommand = new TelegramCommand();
+                    await telegramCommand.AddCommand();
+
+                    VkCommand vkCommand = new VkCommand();  
+                    await vkCommand.AddCommand();
+
+                    BoostyCommand boostyCommand = new BoostyCommand();
+                    await boostyCommand.AddCommand();
+
                 }
                 else
                 {

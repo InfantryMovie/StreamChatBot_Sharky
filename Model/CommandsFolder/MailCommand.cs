@@ -24,41 +24,39 @@ namespace ChatBot_Sharky.Model.CommandsFolder
         {
             await Task.Run(async () =>
             {
-                string _msg = message.MessageText.Trim();
-
-                if (message.PlatformName == "youtube")
+                try
                 {
+                    string _msg = message.MessageText.Trim();
 
-                    bool isFree = false;
-                    if(message.IsVipUser || message.IsChatOwner || message.IsChatModerator)
-                        isFree = true;
-
-                    if (isFree)
+                    if (message.PlatformName == "youtube")
                     {
-                       
 
-                        if (_msg.StartsWith('#'))
+                        bool isFree = false;
+                        if (message.IsVipUser || message.IsChatOwner || message.IsChatModerator)
+                            isFree = true;
+
+                        if (isFree)
                         {
-                            _msg = _msg.Substring(_msg.IndexOf('#') + 6);
+
+
+                            if (_msg.StartsWith('#'))
+                            {
+                                _msg = _msg.Substring(_msg.IndexOf('#') + 6);
+                            }
+                            if (_msg.StartsWith('!'))
+                            {
+                                _msg = _msg.Substring(_msg.IndexOf('!') + 6);
+                            }
+
+                            string _userName = message.DisplayName.ToLower().Replace('ё', 'е').Trim();
+                            string name = await Voice.RemoveSpecialCharacters(_userName);
+                            _msg = $"{name} говорит " + _msg;
+                            await Voice.VoiceRunAsync(_msg);
+                            await Server.SendMessage(message, "pochta");
                         }
-                        if (_msg.StartsWith('!'))
+                        else
                         {
-                            _msg = _msg.Substring(_msg.IndexOf('!') + 6);
-                        }
-                        
-                        string _userName = message.DisplayName.ToLower().Replace('ё', 'е').Trim();
-                        string name = await Voice.RemoveSpecialCharacters(_userName);
-                        _msg = $"{name} говорит " + _msg;
 
-                        //WebSocketServerStreamChat.SendMessage(message, "pochta");
-
-
-                        await Voice.VoiceRunAsync(_msg); 
-                    }
-                    else
-                    {
-                        try
-                        {
                             bool valid = false;
                             var user = await User.GetUserAsync(message.ChannelId);
 
@@ -97,19 +95,22 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                             {
                                 //WebSocketServerStreamChat.SendMessage(message, "pochta");
                             }
+
                         }
-                        catch (Exception ex)
-                        {
-                            Service.AddCrashlog(ex);
-                            Service.SendMessage($"ошибка {ex.Message} в методе ChekScoreForVoice");
-                        }
+
                     }
-                    
+                    if (message.PlatformName == "trovo")
+                    {
+
+                    }
                 }
-                if (message.PlatformName == "trovo")
+                catch (Exception ex)
                 {
 
+                    Service.AddCrashlog(ex);
+                    Service.SendMessage($"ошибка {ex.Message} в методе MailCommand.Execute");
                 }
+                
             });
         }
 
