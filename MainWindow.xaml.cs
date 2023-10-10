@@ -1,12 +1,14 @@
 ﻿using ChatBot_Sharky.Model;
 using ChatBot_Sharky.Model.CommandsFolder;
 using ChatBot_Sharky.Model.StreamPlatformFolder;
+using ChatBot_Sharky.Model.UserFolder;
 using ChatBot_Sharky.ViewModel;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
@@ -26,6 +28,8 @@ namespace ChatBot_Sharky
     public partial class MainWindow : Window
     {
         public static ListBox listChat = new ListBox();
+        public static TimeViewModel _Time = new TimeViewModel();
+        public static YouTubeStatViewModel YouTubeStat = new YouTubeStatViewModel();
         public MainWindow()
         {
             InitializeComponent();
@@ -39,11 +43,30 @@ namespace ChatBot_Sharky
         {
             listMessage.ItemsSource = StreamMessageViewModel.viewMessages;
             listChat = listMessage;
+            tb_realTime.DataContext = _Time;
+            tb_yotubeCount.DataContext = YouTubeStat;
+            tb_yotubeLikes.DataContext = YouTubeStat;
+            tb_youtubeDisLike.DataContext = YouTubeStat;
+            
+
+            GetRealTime();
             await DbSqlite.OpenSqlConnectionAsync();
             await DbSqlite.LoadAllUsersAsync("Users");
             await DbSqlite.LoadAllVipUserAsync("Vips");
         }
 
+        static void GetRealTime()
+        {
+            Thread thread = new Thread(async () => 
+            {
+                while(true)
+                {
+                    _Time.Time = DateTime.Now.ToString("t");
+                    await Task.Delay(1000);
+                }
+            });
+            thread.Start();
+        }
         private void btn_addVip_Click(object sender, RoutedEventArgs e)
         {
 
@@ -104,7 +127,7 @@ namespace ChatBot_Sharky
 
         }
 
-        private void btn_Exit_Click(object sender, RoutedEventArgs e)
+        private async void btn_Exit_Click(object sender, RoutedEventArgs e)
         {
             Environment.Exit(0);
         }

@@ -44,32 +44,11 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
         private static UserCredential _userCredential;
         private static UserCredential _userCredentialSharky;
 
-        private int dislikeCount;
-        private string _videoId;
-        private string _liveChatId;
+        protected bool ChekerNewMessageStatus { get; set; }
+        protected string LiveChatId { get; set; }
+        protected string VideoId { get; set; }
+        protected int DislikeCount { get; set; }
 
-        private bool chekerNewMessageStatus;
-
-        public bool ChekerNewMessageStatus
-        {
-            get { return chekerNewMessageStatus; }
-            set { chekerNewMessageStatus = value; }
-        }
-        public string LiveChatId
-        {
-            get { return _liveChatId; }
-            set { _liveChatId = value; }
-        }
-        public string VideoId
-        {
-            get { return _videoId; }
-            set { _videoId = value; }
-        }
-        public int DislikeCount
-        {
-            get { return dislikeCount; }
-            set { dislikeCount = value; }
-        }
 
         public YouTube() : base()
         {
@@ -187,7 +166,6 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                 
             });
         }
-
         async Task SharkyAuth()
         {
             await Task.Run(async () =>
@@ -282,8 +260,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                 
             });
         }
-
-        public override async Task ConnectStream()
+        protected override async Task ConnectStream()
         {
             await Task.Run(async () =>
             {
@@ -331,8 +308,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                         Service.SendMessage($"YouTube: Найден стрим по игре ... ");
                     }
 
-                   
-
+                    GetStreamStat();
                     ConnectChat();
 
                 }
@@ -345,13 +321,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                 
             });
         }
-
-        public override Task ReConnectStream()
-        {
-            throw new NotImplementedException();
-        }
-
-        public override void ConnectChat()
+        protected override void ConnectChat()
         {
             /*
             * текущий метод раз в 5 секунд отправляет запрос ютубу, и получает весь чат со стрима.
@@ -412,8 +382,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
             thread.Start();
 
         }
-
-        public void ChekNewMessage(IList<LiveChatMessage> messages)
+        void ChekNewMessage(IList<LiveChatMessage> messages)
         {
             if (messages == null)
                 return;
@@ -481,17 +450,86 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
             });
             thread.Start();
         }
-
-        public override void ReConnectChat()
+        protected override void GetStreamStat()
         {
-            throw new NotImplementedException();
+            GetYouTubeLikeCount();
+            GetYouTubeViewersCount();
         }
-
-        public override Task GetStreamStat()
+        void GetYouTubeViewersCount()
         {
-            throw new NotImplementedException();
-        }
+            //получаем данные по кол-во зрителей
+            //раз в минуту отправляем запрос и обновляем счетчик зрителей
+            Thread thread = new Thread(async () =>
+            {
+                try
+                {
+                    while (true)
+                    {
+                        var request = _youtubeService.LiveBroadcasts.List("statistics");
+                        request.Mine = true;
+                        var listRequest = await request.ExecuteAsync();
 
+                        if (listRequest == null)
+                            return;
+
+                        foreach (var item in listRequest.Items)
+                        {
+                            if (item.Id == VideoId)
+                            {
+                                MainWindow.YouTubeStat.Viewers = item.Statistics.ConcurrentViewers.ToString();
+                                await Server.SendMessage(item.Statistics.ConcurrentViewers.ToString(), "youtube_viewers");
+                            }
+                        }
+
+                        await Task.Delay(60000);
+                    }
+                }
+                catch (Exception ex)
+                {
+
+                    Service.AddCrashlog(ex);
+                    Service.SendMessage($"Ошибка: {ex.Message}. В методе GetYouTubeLikeCount");
+                }
+
+            });
+
+            thread.Start();
+
+        }
+        void GetYouTubeLikeCount()
+        {
+            //получаем данные по кол-во лайков/дизлайков
+            //раз в минуту отправляем запрос и обновляем счетчик зрителей
+            Thread thread = new Thread(async () => 
+            {
+                while (true)
+                {
+                    var request = _youtubeService.Videos.List("statistics");
+                    request.Id = VideoId;
+                    VideoListResponse videoListResponse;
+                    try
+                    {
+                        videoListResponse = await request.ExecuteAsync();
+                        foreach (var item in videoListResponse.Items)
+                        {
+                            if (item.Id == VideoId)
+                            {
+                                MainWindow.YouTubeStat.Like = item.Statistics.LikeCount.ToString();
+                                MainWindow.YouTubeStat.Dislike = item.Statistics.DislikeCount.ToString();
+                            }
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        Service.AddCrashlog(ex);
+                        Service.SendMessage($"Ошибка: {ex.Message}. В методе GetYouTubeLikeCount");
+                    }
+                    await Task.Delay(60000);
+                }
+
+            });
+            thread.Start();
+        }
         public override async Task SendMessage(string sendMsg)
         {
             await Task.Run(async () => 

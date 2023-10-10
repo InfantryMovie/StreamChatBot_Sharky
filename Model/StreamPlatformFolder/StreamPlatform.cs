@@ -51,19 +51,14 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
 
 
         //подключаемся к стриму
-        public abstract Task ConnectStream();
-
-        //переподключаемся к стриму
-        public abstract Task ReConnectStream();
+        protected abstract Task ConnectStream();
 
         //подключаемся к чату
-        public abstract void ConnectChat();
+        protected abstract void ConnectChat();
 
-        //переподключаемся к чату
-        public abstract void ReConnectChat();
 
         //получаем статистику стрима
-        public abstract Task GetStreamStat();
+        protected abstract void GetStreamStat();
 
         //отправляем сообщение на стрим
         public abstract Task SendMessage(string sendMessage);

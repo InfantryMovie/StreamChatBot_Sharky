@@ -150,6 +150,22 @@ namespace ChatBot_Sharky.Model.UserFolder
             return await Task.FromResult(result);
 
         }
+
+        public async Task AddUserListInDb(User user, string platform)
+        {
+            if (user == null)
+                return;
+
+            await Semaphore.WaitAsync();
+            try
+            {
+                Users.Add(user);
+            }
+            finally
+            {
+                Semaphore.Release();
+            }
+        }
         public async Task AddUserList(User user, string platform)
         {
             if (user == null)

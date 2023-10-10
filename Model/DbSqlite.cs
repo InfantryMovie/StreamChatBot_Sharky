@@ -637,9 +637,9 @@ namespace ChatBot_Sharky.Model
                             Karma = (int)(long)reader.GetValue(5),
                             IsOnline = false,
                         };
-                        await user.AddUserList(user, (string)reader.GetValue(10));
+                        await user.AddUserListInDb(user, (string)reader.GetValue(10));
                     }
-                    await reader.CloseAsync();
+                    //await reader.CloseAsync();
                 }
 
                 await transaction.CommitAsync();
