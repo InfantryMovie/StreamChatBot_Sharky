@@ -1,4 +1,5 @@
-﻿using System;
+﻿using ChatBot_Sharky.Model.SoundFolder;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -16,24 +17,21 @@ namespace ChatBot_Sharky.Model.CommandsFolder
         static SemaphoreSlim Semaphore = new SemaphoreSlim(1, 1);
         static SemaphoreSlim SemaphoreAmountCommand = new SemaphoreSlim(1, 1);
 
-        private int delay;
-        private bool isRun;
-
         protected string[] Name { get; set; }
         protected int Amount { get; set; }
-        protected int Delay { get { return delay; } set { delay = value; } }
-        protected bool IsRun { get { return isRun; } set { isRun = value; } }
+        protected int Delay { get ;  set ; }
+        protected bool IsRun { get; set ; }
 
         public abstract Task Execute(StreamMessage message);
         public virtual async Task AddCommand()
         {
-            await Task.Run(() =>
+           /* await Task.Run(() =>
             {
                 foreach (var item in Name)
                 {
                     Commands.Add(item, new HelpCommand());
                 }
-            });
+            });*/
         }
 
         public static async Task<int> GetAmountCommand(string key)
@@ -65,14 +63,15 @@ namespace ChatBot_Sharky.Model.CommandsFolder
             {
                 string[] messages = message.MessageText.ToLower().Split(' ');
                 string key = messages[0];
-                if (Commands.ContainsKey(key))
+                if (Commands.ContainsKey(key)) // проверка команд
                 {
                     BaseCommand command = Commands[key];
                     await command.Execute(message);
                 }
-                else
+                if(BaseSound.Commands.ContainsKey(key)) // проверка команд на звуки
                 {
-                    // Обработка обычного текстового сообщения
+                    BaseSound command = BaseSound.Commands[key];
+                    command.Execute(message);
                 }
             }
             catch (Exception ex)
@@ -127,6 +126,8 @@ namespace ChatBot_Sharky.Model.CommandsFolder
 
                     BoostyCommand boostyCommand = new BoostyCommand();
                     await boostyCommand.AddCommand();
+
+                    Service.SendMessage("команды загружены");
 
                 }
                 else

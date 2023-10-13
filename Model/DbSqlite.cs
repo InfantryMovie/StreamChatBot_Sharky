@@ -508,7 +508,8 @@ namespace ChatBot_Sharky.Model
                     if (streamMessage == null)
                         continue;
 
-                    await SoloChallenge.AddChallenge(streamMessage);
+                    int id = await SoloChallenge.GetChallengeCount() + 1;
+                    await SoloChallenge.Add(id, streamMessage.DisplayName, streamMessage.MessageText);
                 }
                 await reader.CloseAsync();
                 await transaction.CommitAsync();

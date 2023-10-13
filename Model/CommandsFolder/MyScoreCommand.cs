@@ -47,7 +47,7 @@ namespace ChatBot_Sharky.Model.CommandsFolder
             {
                 foreach (var item in Name)
                 {
-                    Commands.Add(item, new MailCommand());
+                    Commands.Add(item, new MyScoreCommand());
                 }
             });
         }

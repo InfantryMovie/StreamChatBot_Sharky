@@ -1,5 +1,6 @@
 ﻿using ChatBot_Sharky.Model;
 using ChatBot_Sharky.Model.CommandsFolder;
+using ChatBot_Sharky.Model.SoundFolder;
 using ChatBot_Sharky.Model.StreamPlatformFolder;
 using ChatBot_Sharky.Model.UserFolder;
 using ChatBot_Sharky.ViewModel;
@@ -53,6 +54,8 @@ namespace ChatBot_Sharky
             await DbSqlite.OpenSqlConnectionAsync();
             await DbSqlite.LoadAllUsersAsync("Users");
             await DbSqlite.LoadAllVipUserAsync("Vips");
+            await BaseCommand.LoadAllCommands();
+            await BaseSound.LoadAllCommands();
         }
 
         static void GetRealTime()

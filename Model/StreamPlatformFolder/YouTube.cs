@@ -69,7 +69,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                 await _youTube.MainAuth();
                 await _youTube.SharkyAuth();
                 await _youTube.ConnectStream();
-                await BaseCommand.LoadAllCommands();
+                
             });
         }
         async Task MainAuth()

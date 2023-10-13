@@ -38,24 +38,8 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                 }
 
                 int id = await SoloChallenge.GetChallengeCount() + 1;
-
-                await Semaphore.WaitAsync();
-                try
-                {
-                    SoloChallenge.Challenges.Add(new SoloChallenge()
-                    {
-                        IdChallenge = id,
-                        CreaterName = _user.Name,
-                        Description = message.MessageText,
-                        IsEnd = false
-                    });
-                }
-                finally
-                {
-                    Semaphore.Release();
-                }
-
-
+                await SoloChallenge.Add(id, _user.Name, message.MessageText);
+ 
                 await _user.SubtractUserScoreAsync(1000);
 
                 await DbSqlite.AddChallangeAsync(id, message.MessageText, _user.Name);

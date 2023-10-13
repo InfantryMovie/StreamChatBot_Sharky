@@ -25,7 +25,28 @@ namespace ChatBot_Sharky.Model
         public string Description { get; set; }
         public bool IsEnd { get; set; }
 
+        public static async Task Add(int id, string name, string msg)
+        {
+            await Semaphore.WaitAsync();
+            try
+            {
+                Challenges.Add(new SoloChallenge()
+                {
+                    IdChallenge = id,
+                    CreaterName = name,
+                    Description = msg,
+                    IsEnd = false
+                });
 
+            }
+            catch (Exception ex)
+            {
+
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"Ошибка: {ex.Message}. В методе SoloChallenge.Add");
+            }
+            finally { Semaphore.Release(); }
+        }
         public static async Task<int> GetChallengeCount()
         {
             await Semaphore.WaitAsync();
