@@ -1,4 +1,5 @@
 ﻿using ChatBot_Sharky.Model.CommandsFolder;
+using ChatBot_Sharky.Model.UserFolder;
 using ChatBot_Sharky.ViewModel;
 using System;
 using System.Collections.Generic;
@@ -132,6 +133,9 @@ namespace ChatBot_Sharky.Model
                 {
                     nickColor = "#ffc300";
                 }
+
+                await User.ChekNewUserAsync(streamMessage);
+
                 await StreamMessageViewModel.AddStreamMessageViewModelAsync(id, messageText, displayName, publishedAt, profileImageUrl, platformUrl, platformName, msgColor, nickColor, IsChatModerator, isChatOwner,
                     isVipUser, publishedAt, dedicated, imageModerator, imageVip);
 

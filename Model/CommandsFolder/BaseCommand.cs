@@ -127,6 +127,12 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                     BoostyCommand boostyCommand = new BoostyCommand();
                     await boostyCommand.AddCommand();
 
+                    AddScoreCommand addScoreCommand = new AddScoreCommand();
+                    await addScoreCommand.AddCommand();
+
+                    RandomScreamerCommand randomScreamerCommand = new RandomScreamerCommand();
+                    await randomScreamerCommand.AddCommand();
+
                     Service.SendMessage("команды загружены");
 
                 }

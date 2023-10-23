@@ -29,7 +29,14 @@ namespace ChatBot_Sharky.Model.SoundFolder
                 CheerSound cheerSound = new CheerSound();
                 await cheerSound.AddSound();
 
+                FatalitySound fatality = new FatalitySound();
+                await fatality.AddSound();
 
+                HeadShotSound headShotSound = new HeadShotSound();
+                await headShotSound.AddSound();
+
+                LoLSound loLSound = new LoLSound();
+                await loLSound.AddSound();
             });
         }
     }

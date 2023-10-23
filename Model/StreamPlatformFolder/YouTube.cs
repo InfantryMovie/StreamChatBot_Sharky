@@ -260,7 +260,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                 
             });
         }
-        protected override async Task ConnectStream()
+        protected  async Task ConnectStream()
         {
             await Task.Run(async () =>
             {
@@ -280,6 +280,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
 
                     if (!streamExist)
                     {
+                        _youTube.IsOnline = false;
                         Service.SendMessage($"YouTube: Стрим не найден");
                         return;
                     }
@@ -287,10 +288,12 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                     var stream = listRequest.Items.FirstOrDefault(s => s.Status.LifeCycleStatus == "live" || s.Status.LifeCycleStatus == "ready");
                     if(stream == null)
                     {
+                        _youTube.IsOnline = false;
                         Service.SendMessage($"YouTube: Стрим не найден");
                         return;
                     }
 
+                    _youTube.IsOnline = true;
                     VideoId = stream.Id;
                     LiveChatId = stream.Snippet.LiveChatId;
                     ChannelId = stream.Snippet.ChannelId;
@@ -321,7 +324,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                 
             });
         }
-        protected override void ConnectChat()
+        protected  void ConnectChat()
         {
             /*
             * текущий метод раз в 5 секунд отправляет запрос ютубу, и получает весь чат со стрима.
@@ -450,7 +453,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
             });
             thread.Start();
         }
-        protected override void GetStreamStat()
+        protected  void GetStreamStat()
         {
             GetYouTubeLikeCount();
             GetYouTubeViewersCount();
@@ -530,7 +533,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
             });
             thread.Start();
         }
-        public override async Task SendMessage(string sendMsg)
+        public  async Task SendMessage(string sendMsg)
         {
             await Task.Run(async () => 
             {

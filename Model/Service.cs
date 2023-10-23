@@ -1,8 +1,10 @@
 ﻿using ChatBot_Sharky.ViewModel;
+using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Net.Http;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -12,6 +14,78 @@ namespace ChatBot_Sharky.Model
     public static class Service
     {
         public static string BotAvatar { get; set; } = @"https://i.ibb.co/Ybb2htf/botIcon.png";
+        public static double CurseDollarToRuble { get; set; }
+
+        public static void AddJsonLog(JToken chat)
+        {
+            try
+            {
+                Thread thread = new Thread(() =>
+                {
+                    string logText = chat.ToString();
+                    string basePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "JsonLog");
+                    string date = DateTime.Now.ToString("dd-MM-yyyy_HH-mm-ss");
+                    string validDate = string.Concat(date.Select(c => Path.GetInvalidFileNameChars().Contains(c) ? '_' : c));
+                    string filePath = Path.Combine(basePath, validDate + ".txt");
+                    Directory.CreateDirectory(basePath);
+
+                    // Запись лога в файл
+                    using (StreamWriter writer = new StreamWriter(filePath, true))
+                    {
+                        writer.WriteLine(logText);
+                    }
+                });
+
+                thread.Start();
+            }
+            catch (Exception ex)
+            {
+                SendMessage($"ошибка {ex.Message} в методе AddJsonLog");
+                AddCrashlog(ex);
+
+            }
+
+        }
+        public static async Task ChekCourseRubleToDollar()
+        {
+            await Task.Run(async () =>
+            {
+                try
+                {
+                    using (var httpClient = new HttpClient())
+                    {
+                        try
+                        {
+                            string apiKey = "d6f399e5f1a150012e69c937";
+                            string url = $"https://v6.exchangerate-api.com/v6/{apiKey}/latest/USD";
+                            HttpResponseMessage response = await httpClient.GetAsync(url);
+                            if (response.IsSuccessStatusCode)
+                            {
+                                var jsonContent = await response.Content.ReadAsStringAsync();
+                                JObject obj = JObject.Parse(jsonContent);
+                                if (obj != null)
+                                {
+                                    CurseDollarToRuble = Math.Round((double)obj["conversion_rates"]["RUB"]);
+                                    SendMessage($"курс USD/RUB {CurseDollarToRuble}");
+                                }
+                            }
+                        }
+                        catch (HttpRequestException ex)
+                        {
+                            SendMessage($"Error while retrieving exchange rate: {ex.Message}");
+                            AddCrashlog(ex);
+                        }
+                    }
+
+                }
+                catch (Exception ex)
+                {
+
+                    SendMessage($"ошибка {ex.Message} в методе ChekCourseRubleToDollar");
+                    AddCrashlog(ex);
+                }
+            });
+        }
         public static void AddCrashlog(Exception ex)
         {
             // данный метод должен записывать краш логи в txt файл

@@ -10,6 +10,8 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
 {
     public abstract class StreamPlatform : MyStream
     {
+        public static DateTime StreamUpTime;
+
         private string channelId;
         private string accessToken;
         private string accessTokenSharky;
@@ -48,21 +50,6 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
             get { return platformUrl; }
             set { platformUrl = value; }
         }
-
-
-        //подключаемся к стриму
-        protected abstract Task ConnectStream();
-
-        //подключаемся к чату
-        protected abstract void ConnectChat();
-
-
-        //получаем статистику стрима
-        protected abstract void GetStreamStat();
-
-        //отправляем сообщение на стрим
-        public abstract Task SendMessage(string sendMessage);
-
 
     }
 }

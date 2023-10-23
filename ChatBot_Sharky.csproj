@@ -15,9 +15,11 @@
     <PackageReference Include="SQLitePCLRaw.bundle_e_sqlite3" Version="2.1.6" />
     <PackageReference Include="SQLitePCLRaw.provider.sqlite3" Version="2.1.6" />
     <PackageReference Include="System.Speech" Version="7.0.0" />
+    <PackageReference Include="WebSocketSharp-netstandard" Version="1.0.1" />
   </ItemGroup>
 
   <ItemGroup>
+    <Folder Include="Model\SoundFolder\SoundFile\" />
     <Folder Include="View\" />
   </ItemGroup>
 

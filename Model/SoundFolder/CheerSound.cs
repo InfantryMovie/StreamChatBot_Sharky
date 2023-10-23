@@ -16,8 +16,8 @@ namespace ChatBot_Sharky.Model.SoundFolder
         {
             CommandName = new[] { "!cheer", "#cheer", "!applause", "#applause", "!handclap", "#handclap", "!аплодисменты", "#аплодисменты", "!браво", "#браво", "!bravo", "#bravo", "!wow", "#wow", "!воу", "#воу" };
             FullName = "Aplodismenti.mp3";
-            FullPath = @"C:\Users\Дамир\Documents\Project\в разработке\ChatBotEditVersion\StreamSound\OtherSound\Aplodismenti.mp3";
-            Cost = 50;
+            FullPath = @"C:\Users\Дамир\Documents\Project\в разработке\ChatBot_Sharky\Model\SoundFolder\SoundFile\Aplodismenti.mp3";
+            Cost = 20;
             Type = "emotion";
          
         }

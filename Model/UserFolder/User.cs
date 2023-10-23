@@ -89,7 +89,7 @@ namespace ChatBot_Sharky.Model.UserFolder
             try
             {
                 var user = await GetUserAsync(message.ChannelId);
-                if (user != null)
+                if (user.UserId != null)
                     return;
 
                 user = new User()

@@ -56,6 +56,9 @@ namespace ChatBot_Sharky
             await DbSqlite.LoadAllVipUserAsync("Vips");
             await BaseCommand.LoadAllCommands();
             await BaseSound.LoadAllCommands();
+            await Service.ChekCourseRubleToDollar();
+            DateTime now = DateTime.Now;
+            StreamPlatform.StreamUpTime = now;
         }
 
         static void GetRealTime()
@@ -130,9 +133,18 @@ namespace ChatBot_Sharky
 
         }
 
-        private async void btn_Exit_Click(object sender, RoutedEventArgs e)
+        private  void btn_Exit_Click(object sender, RoutedEventArgs e)
         {
-            Environment.Exit(0);
+            try
+            {
+                // Ваш код
+
+                Environment.Exit(0);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Произошла ошибка: {ex.Message}\nСтек вызовов: {ex.StackTrace}");
+            }
         }
     }
 
