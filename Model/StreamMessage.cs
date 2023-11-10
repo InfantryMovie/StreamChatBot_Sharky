@@ -52,6 +52,10 @@ namespace ChatBot_Sharky.Model
         private static List<StreamMessage> streamMessages = new List<StreamMessage>();
         private static SemaphoreSlim Semaphore = new SemaphoreSlim(1,1);
 
+        public StreamMessage()
+        {
+
+        }
         public StreamMessage(string id, string displayName, string profileImageUrl, string channelId, bool isChatModerator, bool isChatOwner, string messageText,
             bool showTihsMessage, string publishedAt, bool isVipUser, string imageModerator, string imageVip, bool dedicated, string platformUrl, string platformName)
         {
@@ -136,8 +140,7 @@ namespace ChatBot_Sharky.Model
 
                 await User.ChekNewUserAsync(streamMessage);
 
-                await MainContextViewModel.AddStreamMessageViewModelAsync(id, messageText, displayName, publishedAt, profileImageUrl, platformUrl, platformName, msgColor, nickColor, IsChatModerator, isChatOwner,
-                    isVipUser, publishedAt, dedicated, imageModerator, imageVip);
+                await MainContextViewModel.AddStreamMessageViewModelAsync(streamMessage,  nickColor,  msgColor, dedicated);
 
                 if(MyStream.StartedTime < DateTime.Parse(publishedAt))
                 {

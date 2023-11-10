@@ -115,10 +115,19 @@ namespace ChatBot_Sharky.Model
         {
             Thread thread = new Thread(async () =>
             {
+                var messages = new StreamMessage();
+                messages.Id = "bot_id";
+                messages.MessageText = msg;
+                messages.DisplayName = "Bot Sharky";
+                messages.PublishedAt = DateTime.Now.ToString("t");
+                messages.ProfileImageUrl = BotAvatar;
+                messages.IsChatModerator = false;
+                messages.IsVipUser = false;
+                messages.IsChatOwner = false;
+
                 await System.Windows.Application.Current.Dispatcher.BeginInvoke(async () => 
                 {
-                    await MainContextViewModel.AddStreamMessageViewModelAsync("bot_id", msg, "Bot Sharky", DateTime.Now.ToString("t"), BotAvatar, "", "", "#ffffff", "#ffffff",
-                        false, false, false, DateTime.Now.ToString("t"), false, "", "");
+                    await MainContextViewModel.AddStreamMessageViewModelAsync(messages, "#ffffff", "#ffffff", false);
                     
                 });
             });

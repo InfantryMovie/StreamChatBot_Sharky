@@ -1,4 +1,5 @@
 ﻿using ChatBot_Sharky.Model;
+using ChatBot_Sharky.Model.DonationPlatformFolder;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -15,6 +16,7 @@ namespace ChatBot_Sharky.ViewModel
     public  class MainContextViewModel
     {
         public static ObservableCollection<StreamMessageViewModel> Messages = new ObservableCollection<StreamMessageViewModel>();
+        public static ObservableCollection<StreamSupportViewModel> StreamSupports = new ObservableCollection<StreamSupportViewModel>();
 
         public static YouTubeStatViewModel YoutubeStat { get; set; } = new YouTubeStatViewModel();
 
@@ -32,34 +34,55 @@ namespace ChatBot_Sharky.ViewModel
             });
             thread.Start();
         }
-        public  static async Task AddStreamMessageViewModelAsync(string id, string userMessage, string userName, string createdAt, string userAvatar, string platformAvatar, string platformName,
-           string messageColor, string nickNameColor, bool isModerator, bool isAdmin, bool isVipUser, string messageDate, bool messageDedicated,
-           string moderatorAvatar, string vipAvatar)
+        public  static async Task AddStreamMessageViewModelAsync(StreamMessage message, string nickColor, string msgColor, bool dedicated)
         {
-            await Task.Run(async () =>
+            await System.Windows.Application.Current.Dispatcher.BeginInvoke(() =>
             {
-                await System.Windows.Application.Current.Dispatcher.BeginInvoke(() =>
+                try
                 {
-                    try
-                    {
-                        Messages.Add(new StreamMessageViewModel(id, userMessage, userName, createdAt, userAvatar, platformAvatar, platformName, messageColor, nickNameColor, isModerator,
-                        isAdmin, isVipUser, messageDate, messageDedicated, moderatorAvatar, vipAvatar));
+                    Messages.Add(new StreamMessageViewModel(message.Id, message.MessageText, message.DisplayName, message.PublishedAt, message.ProfileImageUrl, message.PlatformUrl, message.PlatformName, msgColor, nickColor, message.IsChatModerator,
+                    message.IsChatOwner, message.IsVipUser, message.PublishedAt, dedicated, message.ImageModerator, message.ImageVip));
 
-                    }
-                    catch (Exception ex)
-                    {
-                        Service.SendMessage($"ошибка: {ex.Message}. В методе AddStreamMessageViewModel");
-                        Service.AddCrashlog(ex);
-                    }
+                }
+                catch (Exception ex)
+                {
+                    Service.SendMessage($"ошибка: {ex.Message}. В методе MainContextViewModel.AddStreamMessageViewModel");
+                    Service.AddCrashlog(ex);
+                }
 
-                    if (VisualTreeHelper.GetChildrenCount(MainWindow.listChat) > 0)
-                    {
-                        Decorator border = VisualTreeHelper.GetChild(MainWindow.listChat, 0) as Decorator;
-                        ScrollViewer scrollViewer = border.Child as ScrollViewer;
-                        scrollViewer.ScrollToEnd();
-                    }
-                });
+                if (VisualTreeHelper.GetChildrenCount(MainWindow.listChat) > 0)
+                {
+                    Decorator border = VisualTreeHelper.GetChild(MainWindow.listChat, 0) as Decorator;
+                    ScrollViewer scrollViewer = border.Child as ScrollViewer;
+                    scrollViewer.ScrollToEnd();
+                }
+            });
+        }
 
+
+        public static async Task AddStreamSupportViewModel(StreamSupport support)
+        {
+            await System.Windows.Application.Current.Dispatcher.BeginInvoke(() =>
+            {
+                try
+                {
+                    var view = new StreamSupportViewModel() {
+                        Type = support.Type,
+                        Message = support.Message,
+                        Amount = support.Amount,
+                        Created_at = support.Create_At.ToString("t"),
+                        Currency = support.Currency,
+                        Id = support.Id,
+                    };
+
+                    StreamSupports.Insert(0,view);
+                }
+                catch (Exception ex)
+                {
+
+                    Service.SendMessage($"ошибка: {ex.Message}. В методе MainContextViewModel.AddStreamSupportViewModel");
+                    Service.AddCrashlog(ex);
+                }
             });
         }
     }
