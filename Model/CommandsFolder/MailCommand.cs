@@ -22,23 +22,47 @@ namespace ChatBot_Sharky.Model.CommandsFolder
         }
         public override async Task Execute(StreamMessage message)
         {
-            await Task.Run(async () =>
+            try
             {
-                try
-                {
-                    string _msg = message.MessageText.Trim();
+                string _msg = message.MessageText.Trim();
 
-                    if (message.PlatformName == "youtube")
+                if (message.PlatformName == "youtube")
+                {
+
+                    bool isFree = false;
+                    if (message.IsVipUser || message.IsChatOwner || message.IsChatModerator)
+                        isFree = true;
+
+                    if (isFree)
                     {
 
-                        bool isFree = false;
-                        if (message.IsVipUser || message.IsChatOwner || message.IsChatModerator)
-                            isFree = true;
 
-                        if (isFree)
+                        if (_msg.StartsWith('#'))
                         {
+                            _msg = _msg.Substring(_msg.IndexOf('#') + 6);
+                        }
+                        if (_msg.StartsWith('!'))
+                        {
+                            _msg = _msg.Substring(_msg.IndexOf('!') + 6);
+                        }
 
+                        string _userName = message.DisplayName.ToLower().Replace('ё', 'е').Trim();
+                        string name = await Voice.RemoveSpecialCharacters(_userName);
+                        _msg = $"{name} говорит " + _msg;
+                        await Voice.VoiceRunAsync(_msg);
+                        await Server.SendMessage(message, "pochta");
+                    }
+                    else
+                    {
 
+                        bool valid = false;
+                        var user = await User.GetUserAsync(message.ChannelId);
+
+                        if (user == null)
+                            return;
+
+                        if (user.Score >= 150)
+                        {
                             if (_msg.StartsWith('#'))
                             {
                                 _msg = _msg.Substring(_msg.IndexOf('#') + 6);
@@ -48,81 +72,50 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                                 _msg = _msg.Substring(_msg.IndexOf('!') + 6);
                             }
 
-                            string _userName = message.DisplayName.ToLower().Replace('ё', 'е').Trim();
-                            string name = await Voice.RemoveSpecialCharacters(_userName);
-                            _msg = $"{name} говорит " + _msg;
-                            await Voice.VoiceRunAsync(_msg);
-                            await Server.SendMessage(message, "pochta");
+                            await Voice.VoiceRunAsync(new string($"{user.Name} говорит " + _msg));
+                            await user.SubtractUserScoreAsync(150);
+
+                            valid = true;
+                            await DbSqlite.EditUserScoreAsync(user.UserId, user.Score);
                         }
                         else
                         {
-
-                            bool valid = false;
-                            var user = await User.GetUserAsync(message.ChannelId);
-
-                            if (user == null)
+                            valid = false;
+                            var youtube = YouTube.GetYouTube();
+                            if (youtube == null)
                                 return;
 
-                            if (user.Score >= 150)
-                            {
-                                if (_msg.StartsWith('#'))
-                                {
-                                    _msg = _msg.Substring(_msg.IndexOf('#') + 6);
-                                }
-                                if (_msg.StartsWith('!'))
-                                {
-                                    _msg = _msg.Substring(_msg.IndexOf('!') + 6);
-                                }
-
-                                await Voice.VoiceRunAsync(new string($"{user.Name} говорит " + _msg));
-                                await user.SubtractUserScoreAsync(150);
-
-                                valid = true;
-                                await DbSqlite.EditUserScoreAsync(user.UserId, user.Score);
-                            }
-                            else
-                            {
-                                valid = false;
-                                var youtube = await YouTube.GetYouTube();
-                                if (youtube == null)
-                                    return;
-
-                                await youtube.SendMessage($"{user.Name} у тебя не достаточно баллов, твой баланс {user.Score}");
-
-                            }
-
-                            if (valid)
-                            {
-                                //WebSocketServerStreamChat.SendMessage(message, "pochta");
-                            }
+                            await youtube.SendMessage($"{user.Name} у тебя не достаточно баллов, твой баланс {user.Score}");
 
                         }
 
-                    }
-                    if (message.PlatformName == "trovo")
-                    {
+                        if (valid)
+                        {
+                            //WebSocketServerStreamChat.SendMessage(message, "pochta");
+                        }
 
                     }
+
                 }
-                catch (Exception ex)
+                if (message.PlatformName == "trovo")
                 {
 
-                    Service.AddCrashlog(ex);
-                    Service.SendMessage($"ошибка {ex.Message} в методе MailCommand.Execute");
                 }
-                
-            });
+            }
+            catch (Exception ex)
+            {
+
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"ошибка {ex.Message} в методе MailCommand.Execute");
+            }
         }
 
-        public override async Task AddCommand()
+        public override void AddCommand()
         {
-            await Task.Run(() =>
+            foreach (var item in Name)
             {
-                foreach (var item in Name)
-                {
-                    Commands.Add(item, new MailCommand());
-                }
-            });
+                Commands.Add(item, new MailCommand());
+            }
         }
     }
 }

@@ -33,7 +33,7 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                     nick = nick.Substring(nick.IndexOf('!') + 7);
                 }
 
-                var youTube = await YouTube.GetYouTube();
+                var youTube = YouTube.GetYouTube();
                 if (youTube == null)
                     return;
 
@@ -72,15 +72,12 @@ namespace ChatBot_Sharky.Model.CommandsFolder
             }
         }
 
-        public override async Task AddCommand()
+        public override void AddCommand()
         {
-            await Task.Run(() =>
+            foreach (var item in Name)
             {
-                foreach (var item in Name)
-                {
-                    Commands.Add(item, new WarFaceTeammateAddCommand());
-                }
-            });
+                Commands.Add(item, new WarFaceTeammateAddCommand());
+            }
         }
     }
 }

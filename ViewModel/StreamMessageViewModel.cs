@@ -13,9 +13,7 @@ namespace ChatBot_Sharky.ViewModel
 {
     public class StreamMessageViewModel : INotifyPropertyChanged, IEquatable<StreamMessageViewModel>
     {
-        public event PropertyChangedEventHandler PropertyChanged;
-
-        public static ObservableCollection<StreamMessageViewModel> viewMessages = new ObservableCollection<StreamMessageViewModel>();
+        public event PropertyChangedEventHandler? PropertyChanged;
         private static object BlockStreamMessage = new object();
 
         private string userMessage;
@@ -211,6 +209,10 @@ namespace ChatBot_Sharky.ViewModel
             }
         }
 
+        public StreamMessageViewModel()
+        {
+
+        }
 
         public StreamMessageViewModel(string id, string userMessage, string userName, string createdAt, string userAvatar, string platformAvatar,string platformName, string messageColor,
             string nickNameColor, bool isModerator, bool isAdmin, bool isVipUser, string messageDate, bool messageDedicated, string moderatorAvatar, string vipAvatar)
@@ -234,7 +236,7 @@ namespace ChatBot_Sharky.ViewModel
 
         }
 
-        public static async Task<bool> ChekNewMessageAsync(string id)
+        /*public static async Task<bool> ChekNewMessageAsync(string id)
         {
             bool result = false;
             await Task.Run(() =>
@@ -245,8 +247,9 @@ namespace ChatBot_Sharky.ViewModel
                 }
             });
             return await Task.FromResult(result);
-        }
-        public static async Task AddStreamMessageViewModelAsync(string id, string userMessage, string userName, string createdAt, string userAvatar, string platformAvatar, string platformName,
+        }*/
+
+        /*public static async Task AddStreamMessageViewModelAsync(string id, string userMessage, string userName, string createdAt, string userAvatar, string platformAvatar, string platformName,
             string messageColor, string nickNameColor, bool isModerator, bool isAdmin, bool isVipUser, string messageDate, bool messageDedicated,
             string moderatorAvatar, string vipAvatar)
         {
@@ -278,7 +281,7 @@ namespace ChatBot_Sharky.ViewModel
                 });
                 
             });
-        }
+        }*/
         public bool Equals(StreamMessageViewModel other) => other.Id == this.id;
     }
 }

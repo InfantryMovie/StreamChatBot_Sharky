@@ -38,7 +38,7 @@ namespace ChatBot_Sharky.Model.SoundFolder
 
             if (streamMessage.PlatformName == "youtube")
             {
-                var youtube = await YouTube.GetYouTube();
+                var youtube = YouTube.GetYouTube();
                 if (youtube == null) return;
 
                 if (user.Score >= Cost)

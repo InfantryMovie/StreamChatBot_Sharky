@@ -136,7 +136,7 @@ namespace ChatBot_Sharky.Model
 
                 await User.ChekNewUserAsync(streamMessage);
 
-                await StreamMessageViewModel.AddStreamMessageViewModelAsync(id, messageText, displayName, publishedAt, profileImageUrl, platformUrl, platformName, msgColor, nickColor, IsChatModerator, isChatOwner,
+                await MainContextViewModel.AddStreamMessageViewModelAsync(id, messageText, displayName, publishedAt, profileImageUrl, platformUrl, platformName, msgColor, nickColor, IsChatModerator, isChatOwner,
                     isVipUser, publishedAt, dedicated, imageModerator, imageVip);
 
                 if(MyStream.StartedTime < DateTime.Parse(publishedAt))

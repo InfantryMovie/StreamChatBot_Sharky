@@ -22,7 +22,7 @@ namespace ChatBot_Sharky.Model.CommandsFolder
         {
             try
             {
-                var youtube = await YouTube.GetYouTube();
+                var youtube = YouTube.GetYouTube();
                 if(youtube == null)
                     return;
 
@@ -41,15 +41,12 @@ namespace ChatBot_Sharky.Model.CommandsFolder
             }
         }
 
-        public override async Task AddCommand()
+        public override void AddCommand()
         {
-            await Task.Run(() =>
+            foreach (var item in Name)
             {
-                foreach (var item in Name)
-                {
-                    Commands.Add(item, new MyScoreCommand());
-                }
-            });
+                Commands.Add(item, new MyScoreCommand());
+            }
         }
     }
 }

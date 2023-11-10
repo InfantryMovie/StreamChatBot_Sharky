@@ -46,7 +46,7 @@ namespace ChatBot_Sharky.Model.UserFolder
 
                 await DbSqlite.SqlAddTeammateAsync(user.UserId, user.Name, nick);
                 await Voice.VoiceRunAsync($"{user.Name} добавлен в очередь на игру");
-                var youtube = await YouTube.GetYouTube();
+                var youtube = YouTube.GetYouTube();
                 if(youtube == null)
                     return;
 

@@ -23,7 +23,7 @@ namespace ChatBot_Sharky.Model.CommandsFolder
         protected bool IsRun { get; set ; }
 
         public abstract Task Execute(StreamMessage message);
-        public virtual async Task AddCommand()
+        public virtual void AddCommand()
         {
            /* await Task.Run(() =>
             {
@@ -88,50 +88,65 @@ namespace ChatBot_Sharky.Model.CommandsFolder
 
         public static async Task LoadAllCommands()
         {
-            await Task.Run(async () => 
+            await Task.Run(async () =>
             {
-                var tegs = await MyStream.GetStreamTags();
-                if(tegs.Count < 0)
-                {
-                    Service.SendMessage($"Не удалось найти теги стрима. tegs.Count == 0");
-                    return;
-                }   
+            var tegs = await MyStream.GetStreamTags();
+            if (tegs.Count < 0)
+            {
+                Service.SendMessage($"Не удалось найти теги стрима. tegs.Count == 0");
+                return;
+            }
 
-                if(!tegs.Contains("minecraft"))
-                {
+            if (!tegs.Contains("minecraft"))
+            {
                     //если стрим не по майнкрафту
-                    WarFaceTeammateAddCommand warFaceTeammateAddCommand = new WarFaceTeammateAddCommand();
-                    await warFaceTeammateAddCommand.AddCommand();
+                    await Task.Run(() => {
+                        WarFaceTeammateAddCommand warFaceTeammateAddCommand = new WarFaceTeammateAddCommand();
+                        warFaceTeammateAddCommand.AddCommand();
+                    });
+                    await Task.Run(() => {
+                        HelpCommand helpCommand = new HelpCommand();
+                        helpCommand.AddCommand();
+                    });
+                    await Task.Run(() => {
+                        MailCommand mailCommand = new MailCommand();
+                        mailCommand.AddCommand();
+                    });
+                    await Task.Run(() => {
+                        MyScoreCommand scoreCommand = new MyScoreCommand();
+                        scoreCommand.AddCommand();
+                    });
+                    await Task.Run(() => {
+                        SoloChallengeCommand soloChallenge = new SoloChallengeCommand();
+                        soloChallenge.AddCommand();
+                    });
+                    await Task.Run(() => {
+                        DonateCommand donateCommand = new DonateCommand();
+                        donateCommand.AddCommand();
+                    });
+                    await Task.Run(() => {
+                        TelegramCommand telegramCommand = new TelegramCommand();
+                        telegramCommand.AddCommand();
+                    });
+                    await Task.Run(() => {
+                        VkCommand vkCommand = new VkCommand();
+                        vkCommand.AddCommand();
+                    });
+                    await Task.Run(() => {
+                        BoostyCommand boostyCommand = new BoostyCommand();
+                        boostyCommand.AddCommand();
+                    });
+                    await Task.Run(() => {
+                        AddScoreCommand addScoreCommand = new AddScoreCommand();
+                        addScoreCommand.AddCommand();
+                    });
+                    await Task.Run(() => {
+                        RandomScreamerCommand randomScreamerCommand = new RandomScreamerCommand();
+                        randomScreamerCommand.AddCommand();
+                    });
+                    
 
-                    HelpCommand helpCommand = new HelpCommand();
-                    await helpCommand.AddCommand();
 
-                    MailCommand mailCommand = new MailCommand();
-                    await mailCommand.AddCommand();
-
-                    MyScoreCommand scoreCommand = new MyScoreCommand();
-                    await scoreCommand.AddCommand();
-
-                    SoloChallengeCommand soloChallenge = new SoloChallengeCommand();
-                    await soloChallenge.AddCommand();
-
-                    DonateCommand donateCommand = new DonateCommand();
-                    await donateCommand.AddCommand();
-
-                    TelegramCommand telegramCommand = new TelegramCommand();
-                    await telegramCommand.AddCommand();
-
-                    VkCommand vkCommand = new VkCommand();  
-                    await vkCommand.AddCommand();
-
-                    BoostyCommand boostyCommand = new BoostyCommand();
-                    await boostyCommand.AddCommand();
-
-                    AddScoreCommand addScoreCommand = new AddScoreCommand();
-                    await addScoreCommand.AddCommand();
-
-                    RandomScreamerCommand randomScreamerCommand = new RandomScreamerCommand();
-                    await randomScreamerCommand.AddCommand();
 
                     Service.SendMessage("команды загружены");
 

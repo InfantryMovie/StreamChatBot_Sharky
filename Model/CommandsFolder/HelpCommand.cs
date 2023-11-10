@@ -18,33 +18,27 @@ namespace ChatBot_Sharky.Model.CommandsFolder
         }
         public override async Task Execute(StreamMessage message)
         {
-            await Task.Run(async () => 
+            if (message.PlatformName == "youtube")
             {
-                if(message.PlatformName == "youtube")
-                {
-                    var youtube = await YouTube.GetYouTube();
-                    if (youtube == null)
-                        return;
+                var youtube = YouTube.GetYouTube();
+                if (youtube == null)
+                    return;
 
-                    await youtube.SendMessage($"Баллы копятся когда пишите сообщения от 10 символов + 100% от доната переходят в баллы если ник в донате указан в точности как на ютубе. Список команд: !команды");
-                    
-                }
-                if (message.PlatformName == "trovo")
-                {
+                await youtube.SendMessage($"Баллы копятся когда пишите сообщения от 10 символов + 100% от доната переходят в баллы если ник в донате указан в точности как на ютубе. Список команд: !команды");
 
-                }
-            });
+            }
+            if (message.PlatformName == "trovo")
+            {
+
+            }
         }
 
-        public override async Task AddCommand()
+        public override void AddCommand()
         {
-            await Task.Run(() =>
+            foreach (var item in Name)
             {
-                foreach (var item in Name)
-                {
-                    Commands.Add(item, new HelpCommand());
-                }
-            });
+                Commands.Add(item, new HelpCommand());
+            }
         }
     }
 }

@@ -117,7 +117,7 @@ namespace ChatBot_Sharky.Model
             {
                 await System.Windows.Application.Current.Dispatcher.BeginInvoke(async () => 
                 {
-                    await StreamMessageViewModel.AddStreamMessageViewModelAsync("bot_id", msg, "Bot Sharky", DateTime.Now.ToString("t"), BotAvatar, "", "", "#ffffff", "#ffffff",
+                    await MainContextViewModel.AddStreamMessageViewModelAsync("bot_id", msg, "Bot Sharky", DateTime.Now.ToString("t"), BotAvatar, "", "", "#ffffff", "#ffffff",
                         false, false, false, DateTime.Now.ToString("t"), false, "", "");
                     
                 });

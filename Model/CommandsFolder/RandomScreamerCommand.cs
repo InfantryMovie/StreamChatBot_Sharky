@@ -21,64 +21,57 @@ namespace ChatBot_Sharky.Model.CommandsFolder
         }
         public override async Task Execute(StreamMessage message)
         {
-            await Task.Run(async () =>
+            try
             {
-                try
+
+                var user = await User.GetUserAsync(message.DisplayName);
+
+                if (message.PlatformName == "youtube")
                 {
-                    
-                    var user = await User.GetUserAsync(message.DisplayName);
-
-                    if (message.PlatformName == "youtube")
+                    var youtube = YouTube.GetYouTube();
+                    if (user == null)
                     {
-                        var youtube = await YouTube.GetYouTube();
-                        if (user == null)
-                        {
-                            Service.SendMessage($"пользователь с ником \"{message.DisplayName}\" не найден.");
-                            return;
-                        }
-
-
-                        //в переменную mp3Files записываем список всех скримеров в папке screamers, выбираем рандомный файл из списк
-                        //получаем полное название и путь, отправляем на озвучку, отнимаем стоимость команды у пользователя.
-
-                        string folderPath = @"C:\Users\Дамир\Documents\Project\в разработке\ChatBot_Sharky\Model\SoundFolder\SoundFile\screamers";
-                        var mp3Files = Directory.GetFiles(folderPath, "*.mp3");
-                        var randomIndex = Random.Shared.Next(mp3Files.Length);
-                        var randomFilePath = mp3Files[randomIndex];
-                        var fullPath = Path.GetFullPath(randomFilePath);
-                        var name = Path.GetFileName(randomFilePath);
-
-                        await SoundQueue.AddScreamerQueue(name,fullPath);
-
-                        await user.SubtractUserScoreAsync(Amount);
+                        Service.SendMessage($"пользователь с ником \"{message.DisplayName}\" не найден.");
+                        return;
                     }
-                    if (message.PlatformName == "trovo")
-                    {
-                        if (user == null)
-                        {
 
-                        }
+
+                    //в переменную mp3Files записываем список всех скримеров в папке screamers, выбираем рандомный файл из списк
+                    //получаем полное название и путь, отправляем на озвучку, отнимаем стоимость команды у пользователя.
+
+                    string folderPath = @"C:\Users\Дамир\Documents\Project\в разработке\ChatBot_Sharky\Model\SoundFolder\SoundFile\screamers";
+                    var mp3Files = Directory.GetFiles(folderPath, "*.mp3");
+                    var randomIndex = Random.Shared.Next(mp3Files.Length);
+                    var randomFilePath = mp3Files[randomIndex];
+                    var fullPath = Path.GetFullPath(randomFilePath);
+                    var name = Path.GetFileName(randomFilePath);
+
+                    await SoundQueue.AddScreamerQueue(name, fullPath);
+
+                    await user.SubtractUserScoreAsync(Amount);
+                }
+                if (message.PlatformName == "trovo")
+                {
+                    if (user == null)
+                    {
+
                     }
                 }
-                catch (Exception ex)
-                {
+            }
+            catch (Exception ex)
+            {
 
-                    Service.AddCrashlog(ex);
-                    Service.SendMessage($"ошибка {ex.Message} в методе AddScoreCommand.Execute");
-                }
-
-            });
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"ошибка {ex.Message} в методе AddScoreCommand.Execute");
+            }
         }
 
-        public override async Task AddCommand()
+        public override void AddCommand()
         {
-            await Task.Run(() =>
+            foreach (var item in Name)
             {
-                foreach (var item in Name)
-                {
-                    Commands.Add(item, new RandomScreamerCommand());
-                }
-            });
+                Commands.Add(item, new RandomScreamerCommand());
+            }
         }
     }
 }

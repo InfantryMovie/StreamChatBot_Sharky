@@ -21,68 +21,61 @@ namespace ChatBot_Sharky.Model.CommandsFolder
         }
         public override async Task Execute(StreamMessage message)
         {
-            await Task.Run(async () =>
+            try
             {
-                try
+                if (!message.IsChatOwner || !message.IsChatModerator)
+                    return;
+
+                string[] messages = message.MessageText.Split(' ');
+                string name = messages[1];
+                string scoreUpCount = messages[2];
+                var user = await User.GetUserAsync(name);
+                int scoreUp = 0;
+                if (message.PlatformName == "youtube")
                 {
-                    if (!message.IsChatOwner || !message.IsChatModerator)
+                    var youtube = YouTube.GetYouTube();
+                    if (user == null)
+                    {
+                        await youtube.SendMessage($"@{message.DisplayName} пользователь с ником \"{name}\" не найден.");
                         return;
-
-                    string[] messages = message.MessageText.Split(' ');
-                    string name = messages[1];
-                    string scoreUpCount = messages[2];
-                    var user = await User.GetUserAsync(name);
-                    int scoreUp = 0;
-                    if (message.PlatformName == "youtube")
-                    {
-                        var youtube = await YouTube.GetYouTube();
-                        if(user == null)
-                        {
-                            await youtube.SendMessage($"@{message.DisplayName} пользователь с ником \"{name}\" не найден.");
-                            return;
-                        }
-                        if(!Int32.TryParse(scoreUpCount, out scoreUp))
-                        {
-                            await youtube.SendMessage($"@{message.DisplayName} число введено некорретно, пример ввода \"!addscore InfantryMovie 500\"");
-                            return;
-                        }
-                        else
-                        {
-                            scoreUp = Int32.Parse(scoreUpCount);
-                            await user.AddUserScoreAsync(scoreUp);
-                            await youtube.SendMessage($"@{name} добрый человек {message.DisplayName} подкинул тебе {scoreUp} баллов, теперь у тебя целых {user.Score} баллов!");
-                            return;
-                        }
-
-
                     }
-                    if (message.PlatformName == "trovo")
+                    if (!Int32.TryParse(scoreUpCount, out scoreUp))
                     {
-                        if (user == null)
-                        {
-
-                        }
+                        await youtube.SendMessage($"@{message.DisplayName} число введено некорретно, пример ввода \"!addscore InfantryMovie 500\"");
+                        return;
                     }
+                    else
+                    {
+                        scoreUp = Int32.Parse(scoreUpCount);
+                        await user.AddUserScoreAsync(scoreUp);
+                        await youtube.SendMessage($"@{name} добрый человек {message.DisplayName} подкинул тебе {scoreUp} баллов, теперь у тебя целых {user.Score} баллов!");
+                        return;
+                    }
+
+
                 }
-                catch (Exception ex)
+                if (message.PlatformName == "trovo")
                 {
+                    if (user == null)
+                    {
 
-                    Service.AddCrashlog(ex);
-                    Service.SendMessage($"ошибка {ex.Message} в методе AddScoreCommand.Execute");
+                    }
                 }
+            }
+            catch (Exception ex)
+            {
 
-            });
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"ошибка {ex.Message} в методе AddScoreCommand.Execute");
+            }
         }
 
-        public override async Task AddCommand()
+        public override void AddCommand()
         {
-            await Task.Run(() =>
+            foreach (var item in Name)
             {
-                foreach (var item in Name)
-                {
-                    Commands.Add(item, new AddScoreCommand());
-                }
-            });
+                Commands.Add(item, new AddScoreCommand());
+            }
         }
     }
 }

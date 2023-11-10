@@ -62,7 +62,7 @@ namespace ChatBot_Sharky.Model.UserFolder
                 if (await UserThisStream.ChekContainsUser(message.ChannelId))
                     return;
 
-                var youtube = await YouTube.GetYouTube();
+                var youtube = YouTube.GetYouTube();
                 if (youtube == null)
                     return;
 

@@ -83,7 +83,7 @@ namespace ChatBot_Sharky.Model.ChallengeFolder
                 if (user == null)
                     return;
 
-                var youtube = await YouTube.GetYouTube();
+                var youtube = YouTube.GetYouTube();
                 if (youtube == null)
                     return;
 

@@ -7,12 +7,16 @@
     xmlns:emoji="clr-namespace:Emoji.Wpf;assembly=Emoji.Wpf"
     xmlns:i="http://schemas.microsoft.com/expression/2010/interactivity"
     xmlns:local="clr-namespace:ChatBot_Sharky"
+    xmlns:viewModels="clr-namespace:ChatBot_Sharky.ViewModel"
     Title="ChatBot Sharky"
     Width="1920"
     Height="1080"
     Background="#212121"
     WindowStartupLocation="CenterOwner"
     WindowStyle="ToolWindow">
+    <Window.DataContext>
+        <viewModels:MainContextViewModel />
+    </Window.DataContext>
     <Window.Resources>
         <local:WidthConverter x:Key="WidthConverter" />
         <local:WidthSubtractorConverter x:Key="WidthSubtractor" />
@@ -287,8 +291,11 @@
                 BorderThickness="1"
                 CornerRadius="10">
 
-                <TabControl Foreground="#FF404040" >
-                    <TabItem Header="WF Teammate" Width="150" Style="{StaticResource MaterialDesignNavigationRailTabItem}">
+                <TabControl Foreground="#FF404040">
+                    <TabItem
+                        Width="150"
+                        Header="WF Teammate"
+                        Style="{StaticResource MaterialDesignNavigationRailTabItem}">
                         <DataGrid
                             x:Name="lb_teamMate"
                             Margin="5"
@@ -384,7 +391,10 @@
                         </DataGrid>
                     </TabItem>
 
-                    <TabItem Header="Соло Челленджи" Width="150" Style="{StaticResource MaterialDesignNavigationRailTabItem}"/>
+                    <TabItem
+                        Width="150"
+                        Header="Соло Челленджи"
+                        Style="{StaticResource MaterialDesignNavigationRailTabItem}" />
                 </TabControl>
 
 
@@ -405,17 +415,13 @@
                     Width="auto"
                     HorizontalAlignment="Center"
                     VerticalAlignment="Center">
-                    <StackPanel x:Name="sp_time">
-                        <TextBlock
-                            x:Name="tb_realTime"
-                            Margin="5,5,15,5"
-                            Background="LightGray"
-                            DataContext="{Binding ElementName=sp_time}"
-                            FontSize="16"
-                            Foreground="Black"
-                            Text="{Binding Time}"
-                            TextWrapping="Wrap" />
-                    </StackPanel>
+                    <TextBlock
+                        Margin="5,5,15,5"
+                        Background="LightGray"
+                        FontSize="16"
+                        Foreground="Black"
+                        Text="{Binding Info.Time}"
+                        TextWrapping="Wrap" />
 
                     <TextBlock
                         Margin="0,5,0,0"

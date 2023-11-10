@@ -28,29 +28,21 @@ namespace ChatBot_Sharky
     /// </summary>
     public partial class MainWindow : Window
     {
+        MainContextViewModel? mainContext;
         public static ListBox listChat = new ListBox();
-        public static TimeViewModel _Time = new TimeViewModel();
-        public static YouTubeStatViewModel YouTubeStat = new YouTubeStatViewModel();
         public MainWindow()
         {
             InitializeComponent();
             Loaded += MainWindow_Loaded;
-           
-
-            
+          
         }
 
         private async void MainWindow_Loaded(object sender, RoutedEventArgs e)
         {
-            listMessage.ItemsSource = StreamMessageViewModel.viewMessages;
-            listChat = listMessage;
-            tb_realTime.DataContext = _Time;
-            tb_yotubeCount.DataContext = YouTubeStat;
-            tb_yotubeLikes.DataContext = YouTubeStat;
-            tb_youtubeDisLike.DataContext = YouTubeStat;
-            
+            mainContext = new MainContextViewModel();
+            listChat = listMessage; //получаем лист бокс с сообщениями в переменную, чтобы далее можно было скролить список.
 
-            GetRealTime();
+            MainContextViewModel.GetRealTimeToView();
             await DbSqlite.OpenSqlConnectionAsync();
             await DbSqlite.LoadAllUsersAsync("Users");
             await DbSqlite.LoadAllVipUserAsync("Vips");
@@ -61,18 +53,7 @@ namespace ChatBot_Sharky
             StreamPlatform.StreamUpTime = now;
         }
 
-        static void GetRealTime()
-        {
-            Thread thread = new Thread(async () => 
-            {
-                while(true)
-                {
-                    _Time.Time = DateTime.Now.ToString("t");
-                    await Task.Delay(1000);
-                }
-            });
-            thread.Start();
-        }
+        
         private void btn_addVip_Click(object sender, RoutedEventArgs e)
         {
 
@@ -98,9 +79,9 @@ namespace ChatBot_Sharky
 
         }
 
-        private async void CheckBox_youtubeConnect_Checked(object sender, RoutedEventArgs e)
+        private  void CheckBox_youtubeConnect_Checked(object sender, RoutedEventArgs e)
         {
-            await YouTube.StartYouTube();
+            YouTube.StartYouTube();
         }
 
         private void CheckBox_youtubeConnect_Unchecked(object sender, RoutedEventArgs e)
