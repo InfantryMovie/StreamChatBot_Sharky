@@ -19,6 +19,7 @@ namespace ChatBot_Sharky.ViewModel
         public static ObservableCollection<StreamSupportViewModel> StreamSupports { get; set; } = new ObservableCollection<StreamSupportViewModel>();
 
         public static YouTubeStatViewModel YoutubeStat { get; set; } = new YouTubeStatViewModel();
+        public static TrovoStatViewModel TrovoStat { get; set; } = new TrovoStatViewModel();
 
         public static StreamChatInfo Info { get; set; } = new StreamChatInfo();
 

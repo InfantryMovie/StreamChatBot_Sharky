@@ -477,7 +477,7 @@
                         FontSize="16"
                         FontWeight="Bold"
                         Foreground="Green"
-                        Text="" />
+                        Text="{Binding TrovoStat.Viewers}" />
                 </WrapPanel>
             </Border>
         </Grid>

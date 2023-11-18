@@ -2,6 +2,7 @@
 using ChatBot_Sharky.Model.SoundFolder;
 using ChatBot_Sharky.Model.UserFolder;
 using ChatBot_Sharky.Model.VoiceFolder;
+using ChatBot_Sharky.ViewModel;
 using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Generic;
@@ -1296,6 +1297,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                                 int viewers = (int)obj["current_viewers"];
                                 bool isLive = (bool)obj["is_live"];
 
+                                MainContextViewModel.TrovoStat.Viewers = viewers.ToString();
                                 /*await System.Windows.Application.Current.Dispatcher.BeginInvoke(() =>
                                 {
                                     MainWindow.textBlockTrovoViewersCount.Text = viewers.ToString();
@@ -1305,7 +1307,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
 
                             }
                         }
-                        await Task.Delay(5000);
+                        await Task.Delay(60000);
                     }
 
 
