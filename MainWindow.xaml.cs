@@ -1,5 +1,6 @@
 ﻿using ChatBot_Sharky.Model;
 using ChatBot_Sharky.Model.CommandsFolder;
+using ChatBot_Sharky.Model.DonationPlatformFolder;
 using ChatBot_Sharky.Model.SoundFolder;
 using ChatBot_Sharky.Model.StreamPlatformFolder;
 using ChatBot_Sharky.Model.UserFolder;
@@ -28,10 +29,15 @@ namespace ChatBot_Sharky
     /// </summary>
     public partial class MainWindow : Window
     {
-        MainContextViewModel? mainContext;
+        public static CancellationTokenSource CancellationTokenSource = new CancellationTokenSource();
+
+        public static DateTime StreamUpTime = DateTime.Now;
+        MainContextViewModel mainContext;
         public static ListBox listChat = new ListBox();
+        public static List<Thread> Threads = new List<Thread>();
         public MainWindow()
         {
+            
             InitializeComponent();
             Loaded += MainWindow_Loaded;
           
@@ -40,8 +46,8 @@ namespace ChatBot_Sharky
         private async void MainWindow_Loaded(object sender, RoutedEventArgs e)
         {
             mainContext = new MainContextViewModel();
-            listChat = listMessage; //получаем лист бокс с сообщениями в переменную, чтобы далее можно было скролить список.
-
+            listChat = listMessage;
+            listChat.ItemsSource = MainContextViewModel.Messages;
             MainContextViewModel.GetRealTimeToView();
             await DbSqlite.OpenSqlConnectionAsync();
             await DbSqlite.LoadAllUsersAsync("Users");
@@ -51,6 +57,10 @@ namespace ChatBot_Sharky
             await Service.ChekCourseRubleToDollar();
             DateTime now = DateTime.Now;
             StreamPlatform.StreamUpTime = now;
+
+
+            Service.SendMessage($"Готов к работе!");
+            
         }
 
         
@@ -91,7 +101,7 @@ namespace ChatBot_Sharky
 
         private void CheckBox_donationAlertsConnect_Checked(object sender, RoutedEventArgs e)
         {
-
+            DonationAlerts.Connect();
         }
 
         private void CheckBox_donationAlertsConnect_Unchecked(object sender, RoutedEventArgs e)
@@ -114,12 +124,16 @@ namespace ChatBot_Sharky
 
         }
 
-        private  void btn_Exit_Click(object sender, RoutedEventArgs e)
+        private void btn_Exit_Click(object sender, RoutedEventArgs e)
         {
             try
             {
-                // Ваш код
+                CancellationTokenSource.Cancel();
 
+                foreach (var item in Threads)
+                {
+                    item.Join();
+                }
                 Environment.Exit(0);
             }
             catch (Exception ex)

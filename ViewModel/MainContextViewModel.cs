@@ -13,10 +13,10 @@ using System.Windows.Media;
 
 namespace ChatBot_Sharky.ViewModel
 {
-    public  class MainContextViewModel
+    public  class MainContextViewModel 
     {
-        public static ObservableCollection<StreamMessageViewModel> Messages = new ObservableCollection<StreamMessageViewModel>();
-        public static ObservableCollection<StreamSupportViewModel> StreamSupports = new ObservableCollection<StreamSupportViewModel>();
+        public static ObservableCollection<StreamMessageViewModel> Messages { get; set; } = new ObservableCollection<StreamMessageViewModel>();
+        public static ObservableCollection<StreamSupportViewModel> StreamSupports { get; set; } = new ObservableCollection<StreamSupportViewModel>();
 
         public static YouTubeStatViewModel YoutubeStat { get; set; } = new YouTubeStatViewModel();
 
@@ -26,13 +26,14 @@ namespace ChatBot_Sharky.ViewModel
         {
             Thread thread = new Thread(async () =>
             {
-                while (true)
+                while (!MainWindow.CancellationTokenSource.Token.IsCancellationRequested)
                 {
                     Info.Time = DateTime.Now.ToString("t");
                     await Task.Delay(1000);
                 }
             });
             thread.Start();
+            MainWindow.Threads.Add(thread);
         }
         public  static async Task AddStreamMessageViewModelAsync(StreamMessage message, string nickColor, string msgColor, bool dedicated)
         {
@@ -70,9 +71,10 @@ namespace ChatBot_Sharky.ViewModel
                         Type = support.Type,
                         Message = support.Message,
                         Amount = support.Amount,
-                        Created_at = support.Create_At.ToString("t"),
+                        Created_at = support.Create_At.ToString("dd.MM HH:mm"),
                         Currency = support.Currency,
                         Id = support.Id,
+                        Name = support.Name,
                     };
 
                     StreamSupports.Insert(0,view);

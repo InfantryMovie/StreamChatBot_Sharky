@@ -52,6 +52,7 @@
                     x:Name="listMessage"
                     Width="{Binding ActualWidth, ElementName=borderListChat, Converter={StaticResource WidthSubtractor}, ConverterParameter=20}"
                     Margin="5"
+                    ItemsSource="{Binding Messages}"
                     Style="{StaticResource ListBoxChatStyle}">
 
                     <ListBox.ItemTemplate>
@@ -133,17 +134,8 @@
                                                     x:Name="imageAvatar"
                                                     Width="auto"
                                                     MaxWidth="42"
-                                                    VerticalAlignment="Center">
-                                                    <Image.Clip>
-                                                        <RectangleGeometry
-                                                            RadiusX="42"
-                                                            RadiusY="42"
-                                                            Rect="0,0,42,42" />
-                                                    </Image.Clip>
-                                                    <Image.Source>
-                                                        <BitmapImage UriCachePolicy="default" UriSource="{Binding UserAvatar}" />
-                                                    </Image.Source>
-                                                </Image>
+                                                    VerticalAlignment="Center"
+                                                    Source="{Binding UserAvatar}" />
 
                                                 <TextBlock
                                                     Width="auto"
@@ -194,9 +186,9 @@
                 <StackPanel Margin="5">
                     <StackPanel>
                         <ListBox
-                            x:Name="listEvents"
                             Width="{Binding ElementName=GridlistDonate}"
                             Height="{Binding ElementName=BorderListDonate, Path=ActualHeight}"
+                            ItemsSource="{Binding StreamSupports}"
                             Style="{StaticResource ListBoxChatStyle}">
                             <ListBox.ItemTemplate>
                                 <DataTemplate>
@@ -224,7 +216,7 @@
                                                             FontSize="16"
                                                             FontWeight="Bold"
                                                             Foreground="LightGray"
-                                                            Text="{Binding Username}"
+                                                            Text="{Binding Name}"
                                                             TextWrapping="Wrap" />
                                                         <TextBlock
                                                             Margin="10,1,1,1"
@@ -238,7 +230,7 @@
                                                             FontSize="16"
                                                             FontWeight="Bold"
                                                             Foreground="LightGray"
-                                                            Text="{Binding Amount_in_user_currency}"
+                                                            Text="{Binding Amount}"
                                                             TextWrapping="Wrap" />
                                                         <TextBlock
                                                             Margin="10,1,1,1"
@@ -246,7 +238,7 @@
                                                             FontSize="14"
                                                             FontWeight="Bold"
                                                             Foreground="LightGray"
-                                                            Text="RUB" />
+                                                            Text="{Binding Currency}" />
                                                     </WrapPanel>
                                                     <emoji:TextBlock
                                                         Width="{Binding ElementName=listEvents, Path=ActualWidth, Converter={StaticResource WidthConverter}}"

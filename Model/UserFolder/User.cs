@@ -205,7 +205,7 @@ namespace ChatBot_Sharky.Model.UserFolder
             }
             finally { Semaphore.Release(); }
 
-          
+            await DbSqlite.EditUserScoreInDonationsAsync(Name, Score);
         }
 
         public async Task SubtractUserScoreAsync(int amount)
@@ -231,6 +231,8 @@ namespace ChatBot_Sharky.Model.UserFolder
 
                 Semaphore.Release();
             }
+
+            await DbSqlite.EditUserScoreInDonationsAsync(Name, Score);
 
         }
 

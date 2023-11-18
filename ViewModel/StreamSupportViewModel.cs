@@ -7,17 +7,18 @@ using System.Threading.Tasks;
 
 namespace ChatBot_Sharky.ViewModel
 {
-    public class StreamSupportViewModel : INotifyPropertyChanged, IEquatable<StreamMessageViewModel>
+    public class StreamSupportViewModel : INotifyPropertyChanged, IEquatable<StreamSupportViewModel>
     {
         public event PropertyChangedEventHandler? PropertyChanged;
 
-        string id;
-        string type;
-        string message;
-        string created_at;
-        double amount;
-        string currency;
-
+        private string id;
+        private string type;
+        private string message;
+        private string created_at;
+        private double amount;
+        private string currency;
+        private string name;
+        private double amount_in_user_currency;
         public string Id
         {
             get { return id; }
@@ -25,6 +26,16 @@ namespace ChatBot_Sharky.ViewModel
             {
                 id = value;
                 PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(this.Id)));
+            }
+        }
+
+        public string Name
+        {
+            get { return name; }
+            set
+            {
+                name = value;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(this.Name)));
             }
         }
         public string Type
@@ -57,6 +68,16 @@ namespace ChatBot_Sharky.ViewModel
             }
         }
 
+        public double Amount_in_user_currency
+        {
+            get { return amount_in_user_currency; }
+            set
+            {
+                amount_in_user_currency = value;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(this.Amount_in_user_currency)));
+            }
+        }
+
         public double Amount
         {
             get { return amount; }
@@ -78,6 +99,6 @@ namespace ChatBot_Sharky.ViewModel
         }
 
 
-        public bool Equals(StreamMessageViewModel other) => other.Id == this.id;
+        public bool Equals(StreamSupportViewModel other) => other.Id == this.id;
     }
 }

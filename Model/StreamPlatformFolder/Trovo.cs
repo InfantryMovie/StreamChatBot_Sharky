@@ -1,4 +1,5 @@
-﻿using ChatBot_Sharky.Model.SoundFolder;
+﻿using ChatBot_Sharky.Model.DonationPlatformFolder;
+using ChatBot_Sharky.Model.SoundFolder;
 using ChatBot_Sharky.Model.UserFolder;
 using ChatBot_Sharky.Model.VoiceFolder;
 using Newtonsoft.Json.Linq;
@@ -435,6 +436,16 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                     string userId = (string)chat["sender_id"].ToString();
                     string[] contents = content.Split(',');
                     string giftForName = contents[1];
+                    double amount = 0;
+                    if (subTier == "1")
+                        amount = Tier1;
+
+                    if (subTier == "2")
+                        amount = Tier2;
+
+                    if (subTier == "3")
+                        amount = Tier3;
+
 
                     if (Convert.ToInt32(subTier) == 0)
                         return;
@@ -442,6 +453,9 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                     Service.SendMessage($"{gifterName} подарил сабку {subTier} уровня {giftForName}у");
                     await Voice.VoiceRunAsync($"{gifterName} подарил сабку {subTier} уровня {giftForName}у");
                     await GetScoreForSub(userId, subTier);
+
+
+                    await StreamSupport.AddSupport(messageId, gifterName, "TrovoGirfSub", $"{gifterName} подарил сабку {giftForName}-у {subTier}уровня", amount, amount, "USD", DateTime.Now);
 
                 }
             }
@@ -555,10 +569,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                     await Voice.VoiceRunAsync($"{name} приводит {viewersCount} рейдеров!");
                     GetScoreForRaid(userId, viewersCount);
 
-
-                    Random random = new Random();
-                    int randomNumber = random.Next(1000000, 9999999);
-
+                    await StreamSupport.AddSupport(messageId, name, "TrovoRaid", $"{name} приводит {viewersCount} рейдеров", viewersCount, viewersCount, "Рейдеры", DateTime.Now);
                     /*var newDonation = new StreamDonations()
                     {
                         Id = randomNumber,
@@ -571,7 +582,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                         BorderColor = "#80ff5d"
                     };
 
-                    myStream.PrintNewDonationAsync(newDonation);*/
+                    */
                 }
             }
             catch (Exception ex)
@@ -629,8 +640,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
 
 
                     long createdTime = Convert.ToInt64((string)chat["send_time"]);
-                    Random random = new Random();
-                    int randomNumber = random.Next(1000000, 9999999);
+                    await StreamSupport.AddSupport(messageId, nickName, "TrovoSub", $"{nickName} оформил сабку {subTier} уровня за {amount} руб", amount, amount, "RUB", DateTime.Now);
 
                     /*var newDonation = new StreamDonations()
                     {
@@ -695,6 +705,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                         if (valueType.ToLower() == "elixir")
                             borderColor = "#fb61cb";
 
+                        await StreamSupport.AddSupport(messageId, nickName, "TrovoSpell", $"{nickName} отправил ${giftValue} {giftValue * giftCount}", giftValue * giftCount, giftValue * giftCount, giftValue.ToString(), DateTime.Now);
 
                         //myStream.PrintSystemMessage($"{nickName} отрпавил {giftName} за {giftValue} {valueType}");
                         /*var newDonation = new StreamDonations()
@@ -722,6 +733,8 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
 
                         if (valueType.ToLower() == "elixir")
                             borderColor = "#fb61cb";
+
+                        await StreamSupport.AddSupport(messageId, nickName, "TrovoSpell", $"{nickName} отправил ${giftValue} {giftValue * giftCount}", giftValue * giftCount, giftValue * giftCount, giftValue.ToString(), DateTime.Now);
 
                         //myStream.PrintSystemMessage($"{nickName} отрпавил {giftCount} {giftName} за {giftValue * giftCount} {valueType}");
                         /*var newDonation = new StreamDonations()

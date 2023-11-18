@@ -1,12 +1,7 @@
 ﻿using ChatBot_Sharky.Model.StreamPlatformFolder;
 using ChatBot_Sharky.Model.UserFolder;
-using ChatBot_Sharky.Model.VoiceFolder;
 using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
-using System.Windows.Controls;
 
 namespace ChatBot_Sharky.Model.CommandsFolder
 {
@@ -19,6 +14,7 @@ namespace ChatBot_Sharky.Model.CommandsFolder
             IsRun = false;
             Amount = 0;
         }
+
         public override async Task Execute(StreamMessage message)
         {
             try
@@ -51,20 +47,16 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                         await youtube.SendMessage($"@{name} добрый человек {message.DisplayName} подкинул тебе {scoreUp} баллов, теперь у тебя целых {user.Score} баллов!");
                         return;
                     }
-
-
                 }
                 if (message.PlatformName == "trovo")
                 {
                     if (user == null)
                     {
-
                     }
                 }
             }
             catch (Exception ex)
             {
-
                 Service.AddCrashlog(ex);
                 Service.SendMessage($"ошибка {ex.Message} в методе AddScoreCommand.Execute");
             }

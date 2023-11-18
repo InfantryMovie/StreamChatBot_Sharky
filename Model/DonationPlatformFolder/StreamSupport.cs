@@ -1,6 +1,9 @@
-﻿using ChatBot_Sharky.ViewModel;
+﻿using ChatBot_Sharky.Model.UserFolder;
+using ChatBot_Sharky.ViewModel;
+using SQLitePCL;
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading;
@@ -16,14 +19,16 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
         static SemaphoreSlim Semaphore = new SemaphoreSlim(1,1);
 
         public string Id { get; set; }
+        public string Name { get; set; }    
         public string Type { get; set; }
         public string Message { get; set; }
         public double Amount { get; set; }
         public string Currency { get; set; }
         public DateTime Create_At { get; set; }
+        public double Amount_in_user_currency { get; set; }
 
-       
-        public static async Task AddSupport(string id, string type, string message, double amount, string currency, DateTime create_At)
+
+        public static async Task AddSupport(string id, string name, string type, string message, double amount, double amount_in_user_currency, string currency, DateTime create_At)
         {
             var support = new StreamSupport();
             await Semaphore.WaitAsync();
@@ -35,8 +40,10 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                 support.Amount = amount;
                 support.Currency = currency;
                 support.Create_At = create_At;
+                support.Name = name;
+                support.Amount_in_user_currency = amount_in_user_currency;
 
-                Supports.Add(support);
+                Supports.Insert(0,support);
                 
             }
             catch (Exception ex)
@@ -69,6 +76,25 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
             return exist;
         }
 
+        public static async Task HandlerUserDonationStatAsync (string userName, int amount)
+        {
+            try
+            {
+                var user = await User.GetUserAsync(userName);
+                if (user == null)
+                    return;
+
+                await user.AddUserScoreAsync(amount);
+                
+                
+
+            }
+            catch (Exception ex)
+            {
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"ошибка {ex.Message} в методе HandlerUserDonationStat");
+            }
+        }
 
     }
 }

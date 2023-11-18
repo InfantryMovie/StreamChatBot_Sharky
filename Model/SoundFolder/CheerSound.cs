@@ -1,12 +1,6 @@
-﻿using ChatBot_Sharky.Model.CommandsFolder;
-using ChatBot_Sharky.Model.StreamPlatformFolder;
+﻿using ChatBot_Sharky.Model.StreamPlatformFolder;
 using ChatBot_Sharky.Model.UserFolder;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
-using System.Xml.Linq;
 
 namespace ChatBot_Sharky.Model.SoundFolder
 {
@@ -19,7 +13,6 @@ namespace ChatBot_Sharky.Model.SoundFolder
             FullPath = @"C:\Users\Дамир\Documents\Project\в разработке\ChatBot_Sharky\Model\SoundFolder\SoundFile\Aplodismenti.mp3";
             Cost = 20;
             Type = "emotion";
-         
         }
 
         public override async Task AddSound()
@@ -36,14 +29,14 @@ namespace ChatBot_Sharky.Model.SoundFolder
         public override async void Execute(StreamMessage streamMessage)
         {
             var user = await User.GetUserAsync(streamMessage.ChannelId);
-            if(user == null) return;
+            if (user == null) return;
 
-            if(streamMessage.PlatformName == "youtube")
+            if (streamMessage.PlatformName == "youtube")
             {
                 var youtube = YouTube.GetYouTube();
                 if (youtube == null) return;
 
-                if(user.Score >= Cost)
+                if (user.Score >= Cost)
                 {
                     await user.SubtractUserScoreAsync(Cost);
                     await SoundQueue.Add(new CheerSound());
@@ -55,10 +48,7 @@ namespace ChatBot_Sharky.Model.SoundFolder
             }
             if (streamMessage.PlatformName == "trovo")
             {
-
             }
         }
-
-        
     }
 }

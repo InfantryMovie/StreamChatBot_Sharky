@@ -14,7 +14,6 @@ namespace ChatBot_Sharky.ViewModel
     public class StreamMessageViewModel : INotifyPropertyChanged, IEquatable<StreamMessageViewModel>
     {
         public event PropertyChangedEventHandler? PropertyChanged;
-        private static object BlockStreamMessage = new object();
 
         private string userMessage;
         private string userName;

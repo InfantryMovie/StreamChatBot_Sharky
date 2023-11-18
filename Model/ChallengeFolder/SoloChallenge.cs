@@ -2,11 +2,9 @@
 using ChatBot_Sharky.Model.UserFolder;
 using ChatBot_Sharky.Model.VoiceFolder;
 using ChatBot_Sharky.ViewModel;
-using SQLitePCL;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -15,14 +13,13 @@ namespace ChatBot_Sharky.Model.ChallengeFolder
     public class SoloChallenge
     {
         public static List<SoloChallenge> Challenges = new List<SoloChallenge>();
-        private static SemaphoreSlim Semaphore = new SemaphoreSlim(1,1);
-        static Object BlockChallenge = new Object();
+        private static SemaphoreSlim Semaphore = new SemaphoreSlim(1, 1);
+        private static Object BlockChallenge = new Object();
 
         public int IdChallenge { get; set; }
         public string CreaterName { get; set; }
         public string Description { get; set; }
         public bool IsEnd { get; set; }
-
 
         public static async Task<int> GetChallengeCount()
         {
@@ -42,7 +39,6 @@ namespace ChatBot_Sharky.Model.ChallengeFolder
                 Semaphore.Release();
             }
             return await Task.FromResult(result);
-
         }
 
         public static async Task DeleteChallenge(int id)
@@ -71,8 +67,8 @@ namespace ChatBot_Sharky.Model.ChallengeFolder
                 Service.SendMessage($"Ошибка: {ex.Message}. В методе DeleteChallenge");
             }
             finally { Semaphore.Release(); }
-            
         }
+
         public static async Task AddChallenge(StreamMessage streamMessage)
         {
             await Semaphore.WaitAsync();
@@ -111,11 +107,9 @@ namespace ChatBot_Sharky.Model.ChallengeFolder
                     await Voice.VoiceRunAsync($"{user.Name} заказал соло челлендж: {msg}");
                     Service.SendMessage($"{user.Name} заказал соло челлендж: {msg}");
                 }
-
             }
             catch (Exception ex)
             {
-
                 Service.AddCrashlog(ex);
                 Service.SendMessage($"Ошибка: {ex.Message}. В методе AddChallenge");
             }

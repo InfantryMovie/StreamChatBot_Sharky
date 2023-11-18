@@ -119,6 +119,7 @@ namespace ChatBot_Sharky.Model
                 messages.Id = "bot_id";
                 messages.MessageText = msg;
                 messages.DisplayName = "Bot Sharky";
+                messages.PlatformUrl = "";
                 messages.PublishedAt = DateTime.Now.ToString("t");
                 messages.ProfileImageUrl = BotAvatar;
                 messages.IsChatModerator = false;
