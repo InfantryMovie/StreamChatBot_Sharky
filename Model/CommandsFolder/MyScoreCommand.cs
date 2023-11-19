@@ -22,16 +22,17 @@ namespace ChatBot_Sharky.Model.CommandsFolder
         {
             try
             {
-                var youtube = YouTube.GetYouTube();
-                if(youtube == null)
-                    return;
-
                 var user = await User.GetUserAsync(message.ChannelId);
                 if (user == null)
                     return;
 
-                await youtube.SendMessage($"@{user.Name} ваш баланс: {user.Score}");
+                foreach (var item in StreamPlatform.StreamPlatforms)
+                {
+                    if (!item.IsOnline && item.PlatformName != message.PlatformName)
+                        continue;
 
+                    await item.SendMessage($"@{user.Name} ваш баланс: {user.Score}");
+                }
             }
             catch (Exception ex)
             {

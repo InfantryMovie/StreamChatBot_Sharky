@@ -30,6 +30,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
         public static string PublicKeyd { get; set; }
         public static string OauthUrl { get; set; }
         public static DateTime timeStartSocket { get; set; }
+        static Trovo _trovo = new Trovo();
 
         //живет 10 дней
         public static string Access_token { get; set; }
@@ -44,6 +45,13 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
         private const double Tier1 = 1.99;
         private const double Tier2 = 4.99;
         private const double Tier3 = 8.99;
+
+        public Trovo()
+        {
+            StreamTags = new List<string>();
+            StreamPlatforms.Add(_trovo);
+            PlatformName = "trovo";
+        }
 
         public static async Task LoadTrovoKey()
         {
@@ -223,36 +231,33 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
             });
         }
 
-        public static async Task SendMessage(string sendMessage)
+        public override async Task SendMessage(string sendMessage)
         {
-            await Task.Run(async () =>
+            try
             {
-                try
+                string baseAddress = @"https://open-api.trovo.live/openplatform/chat/send";
+                var httpClient = new HttpClient();
+
+                httpClient.DefaultRequestHeaders.TryAddWithoutValidation("Accept", "application/json");
+                httpClient.DefaultRequestHeaders.TryAddWithoutValidation("Client-ID", ClientId);
+                httpClient.DefaultRequestHeaders.TryAddWithoutValidation("Authorization", $"OAuth {Access_token_Sharky}");
+                string chatContent = $"{{\"content\": \"{sendMessage}\", \"channel_id\": \"108135578\"}}";
+                HttpContent httpContent = new StringContent(chatContent, Encoding.UTF8, "application/json");
+
+                HttpResponseMessage tokenResponse = await httpClient.PostAsync(baseAddress, httpContent);
+                if (tokenResponse.IsSuccessStatusCode)
                 {
-                    string baseAddress = @"https://open-api.trovo.live/openplatform/chat/send";
-                    var httpClient = new HttpClient();
-
-                    httpClient.DefaultRequestHeaders.TryAddWithoutValidation("Accept", "application/json");
-                    httpClient.DefaultRequestHeaders.TryAddWithoutValidation("Client-ID", ClientId);
-                    httpClient.DefaultRequestHeaders.TryAddWithoutValidation("Authorization", $"OAuth {Access_token_Sharky}");
-                    string chatContent = $"{{\"content\": \"{sendMessage}\", \"channel_id\": \"108135578\"}}";
-                    HttpContent httpContent = new StringContent(chatContent, Encoding.UTF8, "application/json");
-
-                    HttpResponseMessage tokenResponse = await httpClient.PostAsync(baseAddress, httpContent);
-                    if (tokenResponse.IsSuccessStatusCode)
-                    {
-                        var jsonContent = await tokenResponse.Content.ReadAsStringAsync();
-                        // обработка успешного ответа сервера
-                    }
-
+                    var jsonContent = await tokenResponse.Content.ReadAsStringAsync();
+                    // обработка успешного ответа сервера
                 }
-                catch (Exception ex)
-                {
 
-                    Service.SendMessage($"ошибка {ex.Message} в методе SendMessageToStream");
-                    Service.AddCrashlog(ex);
-                }
-            });
+            }
+            catch (Exception ex)
+            {
+
+                Service.SendMessage($"ошибка {ex.Message} в методе SendMessageToStream");
+                Service.AddCrashlog(ex);
+            }
         }
 
         public static async void CloseSocket()
@@ -1044,12 +1049,12 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                 var user = await User.GetUserAsync(userId);
                 if(user == null)
                 {
-                    await SendMessage($"При попытке добавить баллов за рейд, не получилось найти пользователя");
+                    await _trovo.SendMessage($"При попытке добавить баллов за рейд, не получилось найти пользователя");
                     return;
                 }
 
                 await user.AddUserScoreAsync(scoreUp);
-                await SendMessage($"@{user.Name} получает {scoreUp} баллов за {viewersCount} рейдеров!");
+                await _trovo.SendMessage($"@{user.Name} получает {scoreUp} баллов за {viewersCount} рейдеров!");
             }
             catch (Exception ex)
             {
@@ -1071,7 +1076,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                 }
 
                 await user.AddUserScoreAsync(300);
-                await SendMessage($"@{user.Name} получает 300 приветственных баллов!");
+                await _trovo.SendMessage($"@{user.Name} получает 300 приветственных баллов!");
             }
             catch (Exception ex)
             {
@@ -1177,12 +1182,14 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                             // Проверяем тип сообщения
                             JObject jsonObject = JObject.Parse(e.Data);
                             string messageType = (string)jsonObject["type"];
+                            _trovo.IsOnline = true;
 
                             if (messageType == "RESPONSE")
                             {
                                 //Обработка успешного Auth запроса
                                 Service.SendMessage("Trovo: Auth запрос был успешен.");
                                 RunPingPongMessage(ws, gap);
+                                
                             }
                             else if (messageType == "PONG")
                             {
@@ -1248,12 +1255,14 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                     ws.OnClose += (sender, e) =>
                     {
                         // myStream.PrintSystemMessage("Trovo: wss соединение закрыто с кодом: " + e.Code);
+                        _trovo.IsOnline = false;
                         GetChatToken();
 
                     };
 
                     ws.OnError += (sender, e) =>
                     {
+                        _trovo.IsOnline = false;
                         Service.SendMessage($"Trovo: ошибка {e.Message}");
                     };
 
@@ -1268,6 +1277,11 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                    
                 }
             });
+        }
+
+        public static Trovo GetTrovo()
+        {
+            return _trovo;
         }
         public static async void GetCurrentViewers()
         {
@@ -1296,6 +1310,11 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                             {
                                 int viewers = (int)obj["current_viewers"];
                                 bool isLive = (bool)obj["is_live"];
+                                string category = (string)obj["category_name"];
+                                _trovo.IsOnline = true;
+
+                                if(!StreamTags.Contains(category))
+                                    StreamTags.Add(category);
 
                                 MainContextViewModel.TrovoStat.Viewers = viewers.ToString();
                                 /*await System.Windows.Application.Current.Dispatcher.BeginInvoke(() =>

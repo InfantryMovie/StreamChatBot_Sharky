@@ -21,11 +21,12 @@ namespace ChatBot_Sharky.Model.CommandsFolder
 
         public override async Task Execute(StreamMessage message)
         {
-            var youtube = YouTube.GetYouTube();
-            if (youtube == null)
-                return;
-
-            await youtube.SendMessage(@"Поддержать стримера можно донатом, перейдя по ссылке: https://www.donationalerts.com/r/infantrymovie");
+            foreach (var item in StreamPlatform.StreamPlatforms)
+            {
+                if (!item.IsOnline && item.PlatformName != message.PlatformName)
+                    continue;
+                await item.SendMessage(@"Поддержать стримера можно донатом, перейдя по ссылке: https://www.donationalerts.com/r/infantrymovie");
+            }
         }
 
         public override void AddCommand()

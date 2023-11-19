@@ -1,4 +1,5 @@
 ﻿using ChatBot_Sharky.Model.StreamPlatformFolder;
+using ChatBot_Sharky.Model.UserFolder;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -18,11 +19,15 @@ namespace ChatBot_Sharky.Model.CommandsFolder
         }
         public override async Task Execute(StreamMessage message)
         {
-            var youtube = YouTube.GetYouTube();
-            if (youtube == null)
-                return;
+            foreach (var item in StreamPlatform.StreamPlatforms)
+            {
+                if (!item.IsOnline && item.PlatformName != message.PlatformName)
+                    continue;
 
-            await youtube.SendMessage(@"Наш телеграм бункер: https://t.me/InfantryMovieBunker");
+                await item.SendMessage(@"Наш телеграм бункер: https://t.me/InfantryMovieBunker");
+            }
+
+           
         }
 
         public override void AddCommand()

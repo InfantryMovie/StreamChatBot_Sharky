@@ -236,6 +236,25 @@ namespace ChatBot_Sharky.Model.UserFolder
 
         }
 
+        public static async Task<User> GetUserInNameAsync(string name)
+        {
+            await Semaphore.WaitAsync();
+            var user = new User();
+            try
+            {
+                user = Users.FirstOrDefault(u => u.Name == name);
+            }
+            catch (Exception ex)
+            {
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"Ошибка: {ex.Message} в методе GetUser");
+            }
+            finally { Semaphore.Release(); }
+
+
+            return await Task.FromResult(user);
+        }
+
         public static async Task<User> GetUserAsync(string userId)
         {
             await Semaphore.WaitAsync();

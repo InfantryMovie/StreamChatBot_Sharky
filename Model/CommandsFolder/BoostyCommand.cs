@@ -1,9 +1,11 @@
 ﻿using ChatBot_Sharky.Model.StreamPlatformFolder;
+using ChatBot_Sharky.Model.UserFolder;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Xml.Linq;
 
 namespace ChatBot_Sharky.Model.CommandsFolder
 {
@@ -18,11 +20,13 @@ namespace ChatBot_Sharky.Model.CommandsFolder
         }
         public override async Task Execute(StreamMessage message)
         {
-            var youtube = YouTube.GetYouTube();
-            if (youtube == null)
-                return;
+            foreach (var item in StreamPlatform.StreamPlatforms)
+            {
+                if (!item.IsOnline && item.PlatformName != message.PlatformName)
+                    continue;
+                await item.SendMessage(@"На бусти уже больше 300 роликов из закадрии, присоединяйся к банде: https://boosty.to/infantrymovie");
+            }
 
-            await youtube.SendMessage(@"На бусти уже больше 300 роликов из закадрии, присоединяйся к банде: https://boosty.to/infantrymovie");
         }
 
 

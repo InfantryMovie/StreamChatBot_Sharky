@@ -35,6 +35,8 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
         public YouTube() : base()
         {
             StreamTags = new List<string>();
+            StreamPlatforms.Add(_youTube);
+            PlatformName = "youtube";
         }
 
         public static YouTube GetYouTube()
@@ -469,7 +471,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
             thread.Start();
         }
         
-        public  async Task SendMessage(string sendMsg)
+        public override async Task SendMessage(string sendMsg)
         {
             try
             {

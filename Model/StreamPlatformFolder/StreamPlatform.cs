@@ -10,6 +10,9 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
 {
     public abstract class StreamPlatform : MyStream
     {
+        public static List<StreamPlatform> StreamPlatforms = new List<StreamPlatform>();
+
+        public  string PlatformName { get; set; }
         public static DateTime StreamUpTime { get; set; }
 
         public string ChannelId { get; set; }
@@ -24,6 +27,9 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
         public int CurrentViewers { get; set; }
         
         public string PlatformUrl { get; set; }
+
+
+        public abstract Task SendMessage(string msg);
         
 
     }

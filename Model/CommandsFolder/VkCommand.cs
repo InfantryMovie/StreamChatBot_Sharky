@@ -19,11 +19,15 @@ namespace ChatBot_Sharky.Model.CommandsFolder
 
         public override async Task Execute(StreamMessage message)
         {
-            var youtube = YouTube.GetYouTube();
-            if (youtube == null)
-                return;
+            foreach (var item in StreamPlatform.StreamPlatforms)
+            {
+                if (!item.IsOnline && item.PlatformName != message.PlatformName)
+                    continue;
 
-            await youtube.SendMessage(@"Наша группа вк: https://vk.com/infantryman");
+                await item.SendMessage(@"Наша группа вк: https://vk.com/infantryman");
+            }
+
+            
         }
 
         public override void AddCommand()

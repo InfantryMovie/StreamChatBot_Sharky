@@ -30,9 +30,6 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                     nick = nick.Substring(nick.IndexOf('!') + 7);
                 }
 
-                var youTube = YouTube.GetYouTube();
-                if (youTube == null)
-                    return;
 
                 var user = await User.GetUserAsync(message.ChannelId);
                 if (user == null)
@@ -40,7 +37,14 @@ namespace ChatBot_Sharky.Model.CommandsFolder
 
                 if (nick == "" || nick == null)
                 {
-                    await youTube.SendMessage($"@{message.DisplayName} ты не правильно написал команду, вот пример: !играть ИнфантриМен__");
+                   
+                    foreach (var item in StreamPlatform.StreamPlatforms)
+                    {
+                        if (!item.IsOnline && item.PlatformName != message.PlatformName)
+                            continue;
+
+                        await item.SendMessage($"@{message.DisplayName} ты не правильно написал команду, вот пример: !играть ИнфантриМен__");
+                    }
                     return;
                 }
 
@@ -50,7 +54,13 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                     int amountCommand = await GetAmountCommand("!играть");
                     if (user.Score < amountCommand)
                     {
-                        await youTube.SendMessage($"@{user.Name} у тебя не хватает баллов! Стоимость данной команды 200 баллов, у тебя же {user.Score}, подробней про баллы в !help");
+                        foreach (var item in StreamPlatform.StreamPlatforms)
+                        {
+                            if (!item.IsOnline && item.PlatformName != message.PlatformName)
+                                continue;
+
+                            await item.SendMessage($"@{user.Name} у тебя не хватает баллов! Стоимость данной команды 200 баллов, у тебя же {user.Score}, подробней про баллы в !help");
+                        }
                         return;
                     }
 

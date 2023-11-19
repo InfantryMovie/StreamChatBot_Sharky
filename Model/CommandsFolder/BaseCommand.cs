@@ -144,7 +144,15 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                         RandomScreamerCommand randomScreamerCommand = new RandomScreamerCommand();
                         randomScreamerCommand.AddCommand();
                     });
-                    
+                    await Task.Run(() => {
+                        MusicCommand musicCommand = new MusicCommand();
+                        musicCommand.AddCommand();
+                    });
+                    await Task.Run(() => {
+                        WhatIsPlayCommand whatIsPlayCommand = new WhatIsPlayCommand();
+                        whatIsPlayCommand.AddCommand();
+                    });
+
 
 
 

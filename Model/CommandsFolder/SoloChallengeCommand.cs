@@ -27,14 +27,21 @@ namespace ChatBot_Sharky.Model.CommandsFolder
         {
             try
             {
-                var youtube = YouTube.GetYouTube();
+              
                 var _user = await User.GetUserAsync(message.ChannelId);
                 if (_user == null)
                     return;
 
                 if(_user.Score < Amount)
                 {
-                    await youtube.SendMessage($"@{_user.Name} комманда !солочеллендж стоит {Amount} баллов, у вас же {_user.Score}, чтобы узнать как получить баллы напишите !help");
+                    
+                    foreach (var item in StreamPlatform.StreamPlatforms)
+                    {
+                        if (!item.IsOnline && item.PlatformName != message.PlatformName)
+                            continue;
+
+                        await item.SendMessage($"@{_user.Name} комманда !солочеллендж стоит {Amount} баллов, у вас же {_user.Score}, чтобы узнать как получить баллы напишите !help");
+                    }
                 }
 
                 int id = await SoloChallenge.GetChallengeCount() + 1;
@@ -45,7 +52,14 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                 await DbSqlite.AddChallangeAsync(id, message.MessageText, _user.Name);
                 await SoloChallengeViewModel.AddChallenge(id, _user.Name, message.MessageText);
 
-                await youtube.SendMessage($"@{_user.Name} твой челлендж добавлен в очередь.");
+            
+                foreach (var item in StreamPlatform.StreamPlatforms)
+                {
+                    if (!item.IsOnline && item.PlatformName != message.PlatformName)
+                        continue;
+
+                    await item.SendMessage($"@{_user.Name} твой челлендж добавлен в очередь.");
+                }
 
                 string[] commandName = message.MessageText.Split(' ');
                 string msg = message.MessageText.Substring(message.MessageText.IndexOf(commandName[0]), +1); // убираем начало строки, чтоб не было видно команды !солочеллендж
