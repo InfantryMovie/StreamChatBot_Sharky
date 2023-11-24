@@ -463,6 +463,7 @@
                         FontWeight="Bold"
                         Foreground="Red"
                         Text="" />
+
                     <TextBlock
                         Margin="0,5,0,0"
                         Background="LightGray"
@@ -478,6 +479,20 @@
                         FontWeight="Bold"
                         Foreground="Green"
                         Text="{Binding TrovoStat.Viewers}" />
+                    <TextBlock
+                        Margin="0,5,0,0"
+                        Background="LightGray"
+                        FontSize="16"
+                        Foreground="Black"
+                        Text="VkPlay: " />
+                    <TextBlock
+                        Width="auto"
+                        Margin="0,5,10,0"
+                        Background="LightGray"
+                        FontSize="16"
+                        FontWeight="Bold"
+                        Foreground="Green"
+                        Text="{Binding VkPlayLiveStat.Viewers}" />
                 </WrapPanel>
             </Border>
         </Grid>
@@ -558,6 +573,26 @@
                         FontSize="16"
                         Text="|" />
 
+                    <CheckBox
+                        x:Name="CheckBox_VkPlayConnect"
+                        Margin="2"
+                        Background="{x:Null}"
+                        BorderBrush="#4fa1fb"
+                        Checked="CheckBox_VkPlayConnect_Checked"
+                        IsThreeState="True"
+                        Unchecked="CheckBox_VkPlayConnect_Unchecked">
+
+                        <TextBlock
+                            FontSize="16"
+                            Foreground="Black"
+                            Text="VkPlay" />
+                    </CheckBox>
+
+                    <TextBlock
+                        Margin="5,0,5,0"
+                        VerticalAlignment="Center"
+                        FontSize="16"
+                        Text="|" />
                     <Button
                         x:Name="btn_Setting"
                         Width="auto"

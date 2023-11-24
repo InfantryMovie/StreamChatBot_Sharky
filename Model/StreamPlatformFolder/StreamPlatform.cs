@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 
 namespace ChatBot_Sharky.Model.StreamPlatformFolder
@@ -30,7 +31,15 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
 
 
         public abstract Task SendMessage(string msg);
-        
+
+        public static bool HasLink(string input)
+        {
+            string pattern = @"(https?://[^\s]+)";
+            Regex regex = new Regex(pattern);
+            Match match = regex.Match(input);
+
+            return match.Success;
+        }
 
     }
 }

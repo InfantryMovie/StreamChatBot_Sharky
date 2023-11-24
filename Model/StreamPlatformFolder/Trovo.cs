@@ -30,7 +30,8 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
         public static string PublicKeyd { get; set; }
         public static string OauthUrl { get; set; }
         public static DateTime timeStartSocket { get; set; }
-        static Trovo _trovo = new Trovo();
+
+        static Trovo _trovo { get; set; }
 
         //живет 10 дней
         public static string Access_token { get; set; }
@@ -42,17 +43,26 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
         // в Expires_in хранится информация о том сколько живет Access_token
         public static int Expires_in { get; set; }
 
-        private const double Tier1 = 1.99;
-        private const double Tier2 = 4.99;
-        private const double Tier3 = 8.99;
+        const double Tier1 = 1.99;
+        const double Tier2 = 4.99;
+        const double Tier3 = 8.99;
 
         public Trovo()
         {
             StreamTags = new List<string>();
-            StreamPlatforms.Add(_trovo);
             PlatformName = "trovo";
         }
 
+        public static void Start()
+        {
+            Thread thread = new Thread(() => {
+                Trovo trovo = new Trovo();
+                _trovo = trovo;
+                StreamPlatform.StreamPlatforms.Add(_trovo);
+                GetChatToken(); 
+            });
+            thread.Start();
+        }
         public static async Task LoadTrovoKey()
         {
             await Task.Run(async () =>
@@ -189,46 +199,44 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
 
         public static async void GetChatToken()
         {
-            await Task.Run(async () =>
+            try
             {
-                try
+                if (ClientId == null || Access_token == null)
                 {
-                    if (ClientId == null || Access_token == null)
+                    Service.SendMessage($"Попытка получения ChatToken для Trovo, ClientId или Access_token == null");
+                    return;
+                }
+
+                string baseAddress = "https://open-api.trovo.live/openplatform/chat/token";
+                var httpClient = new HttpClient();
+
+                httpClient.DefaultRequestHeaders.TryAddWithoutValidation("Accept", "application/json");
+                httpClient.DefaultRequestHeaders.TryAddWithoutValidation("Client-ID", ClientId);
+                httpClient.DefaultRequestHeaders.TryAddWithoutValidation("Authorization", $"OAuth {Access_token}");
+
+                HttpResponseMessage tokenResponse = await httpClient.GetAsync(baseAddress);
+                if (tokenResponse.IsSuccessStatusCode)
+                {
+                    var jsonContent = await tokenResponse.Content.ReadAsStringAsync();
+                    JObject obj = JObject.Parse(jsonContent);
+
+                    if (obj != null && obj["token"] != null)
                     {
-                        Service.SendMessage($"Попытка получения ChatToken для Trovo, ClientId или Access_token == null");
-                        return;
-                    }
-
-                    string baseAddress = "https://open-api.trovo.live/openplatform/chat/token";
-                    var httpClient = new HttpClient();
-
-                    httpClient.DefaultRequestHeaders.TryAddWithoutValidation("Accept", "application/json");
-                    httpClient.DefaultRequestHeaders.TryAddWithoutValidation("Client-ID", ClientId);
-                    httpClient.DefaultRequestHeaders.TryAddWithoutValidation("Authorization", $"OAuth {Access_token}");
-
-                    HttpResponseMessage tokenResponse = await httpClient.GetAsync(baseAddress);
-                    if (tokenResponse.IsSuccessStatusCode)
-                    {
-                        var jsonContent = await tokenResponse.Content.ReadAsStringAsync();
-                        JObject obj = JObject.Parse(jsonContent);
-
-                        if (obj != null && obj["token"] != null)
-                        {
-                            Chat_token = (string)obj["token"];;
-                            ConnectTrovoChat(Chat_token);
-                        }
-                    }
-                    else
-                    {
-                        Service.SendMessage($"Trovo: при попытке получить ChatToken, в ответ получена ошибка:\n{await tokenResponse.Content.ReadAsStringAsync()}");
+                        Chat_token = (string)obj["token"];
+                        
+                        ConnectTrovoChat(Chat_token);
                     }
                 }
-                catch (Exception ex)
+                else
                 {
-                    Service.SendMessage($"ошибка {ex.Message} в методе GetChatToken");
-                    Service.AddCrashlog(ex);
+                    Service.SendMessage($"Trovo: при попытке получить ChatToken, в ответ получена ошибка:\n{await tokenResponse.Content.ReadAsStringAsync()}");
                 }
-            });
+            }
+            catch (Exception ex)
+            {
+                Service.SendMessage($"ошибка {ex.Message} в методе GetChatToken");
+                Service.AddCrashlog(ex);
+            }
         }
 
         public override async Task SendMessage(string sendMessage)
@@ -824,162 +832,177 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
 
         public static async void TrovoNewMessageHandler(JToken chat)
         {
-            await Task.Run(async () =>
+            try
             {
-                try
+                long send_time = Convert.ToInt64((string)chat["send_time"]);
+                DateTimeOffset dateTimeOffset = DateTimeOffset.FromUnixTimeSeconds(send_time);
+
+                // Получить информацию о часовом поясе Москвы
+                TimeZoneInfo moscowTimeZone = TimeZoneInfo.FindSystemTimeZoneById("Europe/Moscow");
+
+                // Конвертировать в московское время
+                DateTimeOffset moscowTime = TimeZoneInfo.ConvertTime(dateTimeOffset, moscowTimeZone);
+
+                DateTime dateTime = moscowTime.DateTime;
+
+                string sendTime = dateTimeOffset.TimeOfDay.ToString(@"hh\:mm");
+                if (dateTime > StreamUpTime)
                 {
-                    long send_time = Convert.ToInt64((string)chat["send_time"]);
-                    DateTimeOffset dateTimeOffset = DateTimeOffset.FromUnixTimeSeconds(send_time);
+                    string content = (string)chat["content"];
+                    string nickName = (string)chat["nick_name"];
+                    string messageId = (string)chat["message_id"];
+                    string avatar = (string)chat["avatar"];
+                    string userId = (string)chat["sender_id"].ToString();
+                    int subTier = Convert.ToInt32((string)chat["sub_tier"]);
+                    string[] role = chat["roles"].ToObject<string[]>();
 
-                    // Получить информацию о часовом поясе Москвы
-                    TimeZoneInfo moscowTimeZone = TimeZoneInfo.FindSystemTimeZoneById("Europe/Moscow");
 
-                    // Конвертировать в московское время
-                    DateTimeOffset moscowTime = TimeZoneInfo.ConvertTime(dateTimeOffset, moscowTimeZone);
 
-                    DateTime dateTime = moscowTime.DateTime;
+                    bool moder = false;
+                    bool owner = false;
+                    bool vipUser = false;
+                    string vipImg = "";
+                    bool exist;
 
-                    string sendTime = dateTimeOffset.TimeOfDay.ToString(@"hh\:mm");
-                    if (dateTime > StreamUpTime)
+
+                    //проверка новое ли это сообщение
+                    if (await StreamMessage.ChekNewMessageAsync(messageId.ToString()))
+                        return;
+
+
+
+
+                    if (role.Contains("mod") || role.Contains("editor") || role.Contains("supermod") || role.Contains("subscriber"))
+                        moder = true;
+
+                    if (role.Contains("streamer"))
+                        owner = true;
+
+                    vipUser = await VipUser.ChekContainsUser(userId);
+
+
+                    if (vipUser || subTier > 0)
                     {
-                        string content = (string)chat["content"];
-                        string nickName = (string)chat["nick_name"];
-                        string messageId = (string)chat["message_id"];
-                        string avatar = (string)chat["avatar"];
-                        string userId = (string)chat["sender_id"].ToString();
-                        int subTier = Convert.ToInt32((string)chat["sub_tier"]);
-                        string[] role = chat["roles"].ToObject<string[]>();
+                        vipUser = true;
+                        vipImg = $"https://i.ibb.co/j6PTDq4/premium.png";
+                    }
+
+                    bool dedicated = false;
+                    if (content.ToLower().Contains($"дамир") || (content.ToLower().Contains($"борода")))
+                        dedicated = true;
+
+                    string moderatorImg = "";
+
+                    if (moder == true)
+                        moderatorImg = "Images/moderator.png";
 
 
 
-                        bool moder = false;
-                        bool owner = false;
-                        bool vipUser = false;
-                        string vipImg = "";
-                        bool exist;
+                    //проверка на смайлики, + сборка ссылки на смайлы
+                    if ((JObject)chat["content_data"] != null)
+                    {
+                        JObject contentDataObject = (JObject)chat["content_data"];
+                        var normalEmoteEnabled = contentDataObject["normal_emote_enabled"];
+                        var emojiRegex = new Regex("(?<=:)(\\w+)");
+                        var matches = emojiRegex.Matches(content);
 
+                        if (matches.Count <= 0)
+                        {
+                            await StreamMessage.AddStreamMessageAsync(messageId, nickName, avatar, userId, moder, owner, content,
+                                false, sendTime, vipUser, moderatorImg, vipImg, dedicated, @"https://i.ibb.co/QHhcPm2/trovologo.png", "trovo");
 
-                        //проверка новое ли это сообщение
-                        if (await StreamMessage.ChekNewMessageAsync(messageId.ToString()))
                             return;
-
-
-                       
-
-                        if (role.Contains("mod") || role.Contains("editor") || role.Contains("supermod") || role.Contains("subscriber"))
-                            moder = true;
-
-                        if (role.Contains("streamer"))
-                            owner = true;
-
-                        vipUser = await VipUser.ChekContainsUser(userId);
-
-
-                        if (vipUser || subTier > 0)
-                        {
-                            vipUser = true;
-                            vipImg = $"https://i.ibb.co/j6PTDq4/premium.png";
                         }
-
-                        bool dedicated = false;
-                        if (content.ToLower().Contains($"дамир") || (content.ToLower().Contains($"борода")))
-                            dedicated = true;
-
-                        string moderatorImg = "";
-
-                        if (moder == true)
-                            moderatorImg = "Images/moderator.png";
-
-                        await StreamMessage.AddStreamMessageAsync(messageId, nickName, avatar, userId, moder, owner, content,
-                            false, sendTime, vipUser, moderatorImg, vipImg, dedicated, @"https://i.ibb.co/QHhcPm2/trovologo.png", "trovo");
-
-                        //проверка на смайлики, + сборка ссылки на смайлы
-                        if ((JObject)chat["content_data"] != null)
+                        else
                         {
-                            JObject contentDataObject = (JObject)chat["content_data"];
-                            var normalEmoteEnabled = contentDataObject["normal_emote_enabled"];
-                            var emojiRegex = new Regex("(?<=:)(\\w+)");
-                            var matches = emojiRegex.Matches(content);
-
-                            if (matches.Count <= 0)
-                            {
-                                return;
-                            }
-
                             content = content.Replace(":", " :");
                             var parts = content.Split();
+                            await Task.Run(() => { AddSmileInMessage(parts, normalEmoteEnabled); });
+                            await StreamMessage.AddStreamMessageAsync(messageId, nickName, avatar, userId, moder, owner, content,
+                                false, sendTime, vipUser, moderatorImg, vipImg, dedicated, @"https://i.ibb.co/QHhcPm2/trovologo.png", "trovo");
 
-                            foreach (var item in parts)
+                        }
+
+                        
+
+                        
+                    }
+
+                    
+                }
+            }
+            catch (Exception ex)
+            {
+
+                Service.SendMessage($"ошибка {ex.Message} в методе TrovoNewMessageHanlder");
+                Service.AddCrashlog(ex);
+                Service.AddJsonLog(chat);
+            }
+        }
+
+        private static void AddSmileInMessage(string[] parts, JToken? normalEmoteEnabled)
+        {
+            foreach (var item in parts)
+            {
+                string format = ".png";
+                if (item.StartsWith(":"))
+                {
+                    string emojiId = item.Substring(1).ToString();
+                    if (emojiId.StartsWith("sub"))
+                    {
+                        if (!StreamMessage.Emotes.ContainsKey(emojiId))
+                        {
+                            int uid = 0;
+                            foreach (var emote in normalEmoteEnabled)
                             {
-                                string format = ".png";
-                                if (item.StartsWith(":"))
+
+                                if ((string)emote["id"] == emojiId)
                                 {
-                                    string emojiId = item.Substring(1).ToString();
-                                    if (emojiId.StartsWith("sub"))
-                                    {
-                                        if (!StreamMessage.Emotes.ContainsKey(emojiId))
-                                        {
-                                            int uid = 0;
-                                            foreach (var emote in normalEmoteEnabled)
-                                            {
+                                    if (emote["format"] != null)
+                                        format = ".gif";
 
-                                                if ((string)emote["id"] == emojiId)
-                                                {
-                                                    if (emote["format"] != null)
-                                                        format = ".gif";
+                                    if (emote["uid"] != null)
+                                        uid = (int)emote["uid"];
 
-                                                    if (emote["uid"] != null)
-                                                        uid = (int)emote["uid"];
-
-                                                    break;
-                                                }
-                                            }
-
-                                            if (uid == 0)
-                                            {
-
-                                            }
-                                            else
-                                            {
-                                                var emojiPath = $"https://custom-file.trovo.live/file/custom_emote/{uid}/{emojiId}{format}";
-                                                StreamMessage.Emotes.Add(emojiId, emojiPath);
-                                            }
-
-
-                                        }
-
-                                    }
-                                    else
-                                    {
-                                        if (!StreamMessage.Emotes.ContainsKey(emojiId))
-                                        {
-                                            foreach (var emote in normalEmoteEnabled)
-                                            {
-                                                if ((string)emote["id"] == emojiId)
-                                                {
-                                                    if (emote["format"] != null)
-                                                        format = ".gif";
-                                                    break;
-                                                }
-                                            }
-
-                                            var emojiPath = $"https://img.trovo.live/emotes/{emojiId}{format}";
-                                            StreamMessage.Emotes.Add(emojiId, emojiPath);
-                                        }
-                                    }
+                                    break;
                                 }
                             }
+
+                            if (uid == 0)
+                            {
+
+                            }
+                            else
+                            {
+                                var emojiPath = $"https://custom-file.trovo.live/file/custom_emote/{uid}/{emojiId}{format}";
+                                StreamMessage.Emotes.Add(emojiId, emojiPath);
+                            }
+
+
+                        }
+
+                    }
+                    else
+                    {
+                        if (!StreamMessage.Emotes.ContainsKey(emojiId))
+                        {
+                            foreach (var emote in normalEmoteEnabled)
+                            {
+                                if ((string)emote["id"] == emojiId)
+                                {
+                                    if (emote["format"] != null)
+                                        format = ".gif";
+                                    break;
+                                }
+                            }
+
+                            var emojiPath = $"https://img.trovo.live/emotes/{emojiId}{format}";
+                            StreamMessage.Emotes.Add(emojiId, emojiPath);
                         }
                     }
                 }
-                catch (Exception ex)
-                {
 
-                    Service.SendMessage($"ошибка {ex.Message} в методе TrovoNewMessageHanlder");
-                    Service.AddCrashlog(ex);
-                    Service.AddJsonLog(chat);
-                }
-            });
+            }
         }
 
         public static async void RunPingPongMessage(WebSocket socket, int gap)
@@ -1138,24 +1161,19 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                 Service.AddCrashlog(ex);
             }
         }
-        public static async void ConnectTrovoChat(string chatToken)
+        public static  void ConnectTrovoChat(string chatToken)
         {
-            await Task.Run(() =>
+            try
             {
-                try
+                WebSocket ws = new WebSocket("wss://open-chat.trovo.live/chat");
+
+                ws.OnOpen += (sender, e) =>
                 {
-                    WebSocket ws = new WebSocket("wss://open-chat.trovo.live/chat");
 
-                    ws.OnOpen += async (sender, e) =>
-                    {
-                        /*while (!ws.IsAlive)
-                            await Task.Delay(100);*/
 
-                        // myStream.PrintSystemMessage($"Trovo: wss подключение установлено");
+                    string nonce = Guid.NewGuid().ToString(); // Создание случайного значения nonce
 
-                        string nonce = Guid.NewGuid().ToString(); // Создание случайного значения nonce
-
-                        string authRequest = @"
+                    string authRequest = @"
                         {
                             ""type"": ""AUTH"",
                             ""nonce"": """ + nonce + @""",
@@ -1164,119 +1182,119 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                             }
                         }";
 
-                        ws.Send(authRequest);
-                        //myStream.PrintSystemMessage($"Trovo: Auth запрос отправлен");
+                    ws.Send(authRequest);
+                    
 
-                        timeStartSocket = DateTime.Now;
-                    };
+                    timeStartSocket = DateTime.Now;
+                };
 
-                    var pingTimeout = new Stopwatch();
-                    pingTimeout.Start();
+                var pingTimeout = new Stopwatch();
+                pingTimeout.Start();
 
-                    int gap = 30;
+                int gap = 30;
 
-                    ws.OnMessage += (sender, e) =>
+                ws.OnMessage += (sender, e) =>
+                {
+                    if (e.Data != null)
                     {
-                        if (e.Data != null)
+                        
+                        // Проверяем тип сообщения
+                        JObject jsonObject = JObject.Parse(e.Data);
+                        string messageType = (string)jsonObject["type"];
+                        _trovo.IsOnline = true;
+
+                        if (messageType == "RESPONSE")
                         {
-                            // Проверяем тип сообщения
-                            JObject jsonObject = JObject.Parse(e.Data);
-                            string messageType = (string)jsonObject["type"];
-                            _trovo.IsOnline = true;
+                            //Обработка успешного Auth запроса
+                            Service.SendMessage("Trovo: Auth запрос был успешен.");
+                            RunPingPongMessage(ws, gap);
 
-                            if (messageType == "RESPONSE")
+                        }
+                        else if (messageType == "PONG")
+                        {
+                            // Обработка ответа на PONG запрос
+                            int serverGap = (int)jsonObject["data"]["gap"];
+                            gap = serverGap;
+                            RunPingPongMessage(ws, gap);
+                        }
+                        else if (messageType == "CHAT")
+                        {
+                            // Обработка сообщений из чата
+                            JArray chatsArray = (JArray)jsonObject["data"]["chats"];
+                            foreach (JToken chat in chatsArray)
                             {
-                                //Обработка успешного Auth запроса
-                                Service.SendMessage("Trovo: Auth запрос был успешен.");
-                                RunPingPongMessage(ws, gap);
-                                
-                            }
-                            else if (messageType == "PONG")
-                            {
-                                // Обработка ответа на PONG запрос
-                                int serverGap = (int)jsonObject["data"]["gap"];
-                                gap = serverGap;
-                                RunPingPongMessage(ws, gap);
-                            }
-                            else if (messageType == "CHAT")
-                            {
-                                // Обработка сообщений из чата
-                                JArray chatsArray = (JArray)jsonObject["data"]["chats"];
-                                foreach (JToken chat in chatsArray)
+                                //myStream.PrintSystemMessage(chat.ToString());
+                                string _messageType = (string)chat["type"];
+                                if (_messageType == "0")
                                 {
-                                    //myStream.PrintSystemMessage(chat.ToString());
-                                    string _messageType = (string)chat["type"];
-                                    if (_messageType == "0")
-                                    {
-                                        TrovoNewMessageHandler(chat);
-                                    }
+                                    TrovoNewMessageHandler(chat);
+                                }
 
-                                    if (_messageType == "5" || _messageType == "5009")
-                                    {
-                                        TorovoNewSpellHandler(chat);
-                                    }
+                                if (_messageType == "5" || _messageType == "5009")
+                                {
+                                    TorovoNewSpellHandler(chat);
+                                }
 
-                                    if (_messageType == "5001")
-                                    {
-                                        TrovoSubscribeHandler(chat);
-                                    }
+                                if (_messageType == "5001")
+                                {
+                                    TrovoSubscribeHandler(chat);
+                                }
 
-                                    if (_messageType == "5005")
-                                    {
-                                        //randomGiftSub
-                                        //TrovoRandomGiftSubHandler(chat);
-                                    }
+                                if (_messageType == "5005")
+                                {
+                                    //randomGiftSub
+                                    //TrovoRandomGiftSubHandler(chat);
+                                }
 
-                                    if (_messageType == "5006")
-                                    {
-                                        //giftSub
-                                        TrovoGiftSubHandler(chat);
-                                    }
+                                if (_messageType == "5006")
+                                {
+                                    //giftSub
+                                    TrovoGiftSubHandler(chat);
+                                }
 
-                                    if (_messageType == "5008")
-                                    {
-                                        TrovoRaidHandler(chat);
-                                    }
+                                if (_messageType == "5008")
+                                {
+                                    TrovoRaidHandler(chat);
+                                }
 
-                                    if (_messageType == "5013")
-                                    {
-                                        TrovoUnfollowHandler(chat);
-                                    }
+                                if (_messageType == "5013")
+                                {
+                                    TrovoUnfollowHandler(chat);
+                                }
 
-                                    if (_messageType == "5004")
-                                    {
-                                        TrovoFollowHandler(chat);
-                                    }
+                                if (_messageType == "5004")
+                                {
+                                    TrovoFollowHandler(chat);
                                 }
                             }
                         }
-                    };
+                    }
+                };
 
-                    ws.OnClose += (sender, e) =>
-                    {
-                        // myStream.PrintSystemMessage("Trovo: wss соединение закрыто с кодом: " + e.Code);
-                        _trovo.IsOnline = false;
-                        GetChatToken();
-
-                    };
-
-                    ws.OnError += (sender, e) =>
-                    {
-                        _trovo.IsOnline = false;
-                        Service.SendMessage($"Trovo: ошибка {e.Message}");
-                    };
-
-                    ws.Connect();
-                    _socket = ws;
-                    GetCurrentViewers();
-                }
-                catch (Exception ex)
+                ws.OnClose += (sender, e) =>
                 {
-                    Service.SendMessage($"ошибка {ex.Message} в методе ConnectTrovoChat");
-                    Service.AddCrashlog(ex);
-                   
-                }
-            });
+                    // myStream.PrintSystemMessage("Trovo: wss соединение закрыто с кодом: " + e.Code);
+                    _trovo.IsOnline = false;
+                    GetChatToken();
+
+                };
+
+                ws.OnError += (sender, e) =>
+                {
+                    _trovo.IsOnline = false;
+                    Service.SendMessage($"Trovo: ошибка {e.Message}");
+                };
+
+                ws.Connect();
+                _socket = ws;
+                GetCurrentViewers();
+            }
+            catch (Exception ex)
+            {
+                Service.SendMessage($"ошибка {ex.Message} в методе ConnectTrovoChat");
+                Service.AddCrashlog(ex);
+
+            }
         }
 
         public static Trovo GetTrovo()
@@ -1285,59 +1303,51 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
         }
         public static async void GetCurrentViewers()
         {
-            await Task.Run(async () =>
+            try
             {
-                try
+                while (true)
                 {
-                    while (true)
+                    string baseAddress = @"https://open-api.trovo.live/openplatform/channels/id";
+                    var httpClient = new HttpClient();
+
+                    httpClient.DefaultRequestHeaders.TryAddWithoutValidation("Accept", "application/json");
+                    httpClient.DefaultRequestHeaders.TryAddWithoutValidation("Client-ID", ClientId);
+                    httpClient.DefaultRequestHeaders.TryAddWithoutValidation("Authorization", $"OAuth {Access_token_Sharky}");
+                    string content = $"{{\"username\": \"InfantryMovie\"}}";
+                    HttpContent httpContent = new StringContent(content, Encoding.UTF8, "application/json");
+
+                    HttpResponseMessage tokenResponse = await httpClient.PostAsync(baseAddress, httpContent);
+                    if (tokenResponse.IsSuccessStatusCode)
                     {
-                        string baseAddress = @"https://open-api.trovo.live/openplatform/channels/id";
-                        var httpClient = new HttpClient();
+                        var jsonContent = await tokenResponse.Content.ReadAsStringAsync();
+                        JObject obj = JObject.Parse(jsonContent);
 
-                        httpClient.DefaultRequestHeaders.TryAddWithoutValidation("Accept", "application/json");
-                        httpClient.DefaultRequestHeaders.TryAddWithoutValidation("Client-ID", ClientId);
-                        httpClient.DefaultRequestHeaders.TryAddWithoutValidation("Authorization", $"OAuth {Access_token_Sharky}");
-                        string content = $"{{\"username\": \"InfantryMovie\"}}";
-                        HttpContent httpContent = new StringContent(content, Encoding.UTF8, "application/json");
-
-                        HttpResponseMessage tokenResponse = await httpClient.PostAsync(baseAddress, httpContent);
-                        if (tokenResponse.IsSuccessStatusCode)
+                        if (obj != null && obj["current_viewers"] != null)
                         {
-                            var jsonContent = await tokenResponse.Content.ReadAsStringAsync();
-                            JObject obj = JObject.Parse(jsonContent);
+                            int viewers = (int)obj["current_viewers"];
+                            bool isLive = (bool)obj["is_live"];
+                            string category = (string)obj["category_name"];
+                            _trovo.IsOnline = true;
 
-                            if (obj != null && obj["current_viewers"] != null)
-                            {
-                                int viewers = (int)obj["current_viewers"];
-                                bool isLive = (bool)obj["is_live"];
-                                string category = (string)obj["category_name"];
-                                _trovo.IsOnline = true;
+                            if (!StreamTags.Contains(category))
+                                StreamTags.Add(category);
 
-                                if(!StreamTags.Contains(category))
-                                    StreamTags.Add(category);
+                            MainContextViewModel.TrovoStat.Viewers = viewers.ToString();
+                            await Server.SendMessage(viewers.ToString(), "trovo_viewers");
 
-                                MainContextViewModel.TrovoStat.Viewers = viewers.ToString();
-                                /*await System.Windows.Application.Current.Dispatcher.BeginInvoke(() =>
-                                {
-                                    MainWindow.textBlockTrovoViewersCount.Text = viewers.ToString();
-                                });*/
-
-                                await Server.SendMessage(viewers.ToString(), "trovo_viewers");
-
-                            }
                         }
-                        await Task.Delay(60000);
                     }
-
-
+                    await Task.Delay(60000);
                 }
-                catch (Exception ex)
-                {
 
-                    Service.SendMessage($"ошибка {ex.Message} в методе SendMessageToStream");
-                    Service.AddCrashlog(ex);
-                }
-            });
+
+            }
+            catch (Exception ex)
+            {
+
+                Service.SendMessage($"ошибка {ex.Message} в методе SendMessageToStream");
+                Service.AddCrashlog(ex);
+            }
         }
 
     }

@@ -1,5 +1,6 @@
 ﻿using ChatBot_Sharky.Model;
 using ChatBot_Sharky.Model.DonationPlatformFolder;
+using ChatBot_Sharky.Model.StreamPlatformFolder;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -20,6 +21,7 @@ namespace ChatBot_Sharky.ViewModel
 
         public static YouTubeStatViewModel YoutubeStat { get; set; } = new YouTubeStatViewModel();
         public static TrovoStatViewModel TrovoStat { get; set; } = new TrovoStatViewModel();
+        public static VkPlayLiveViewModel VkPlayLiveStat { get; set; } = new VkPlayLiveViewModel();
 
         public static StreamChatInfo Info { get; set; } = new StreamChatInfo();
 

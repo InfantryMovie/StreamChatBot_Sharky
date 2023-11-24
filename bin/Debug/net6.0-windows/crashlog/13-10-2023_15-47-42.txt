@@ -1,5 +1,0 @@
-System.InvalidOperationException: Вызывающий поток не может получить доступ к данному объекту, так как владельцем этого объекта является другой поток.
-   at System.Windows.Threading.Dispatcher.VerifyAccess()
-   at System.Windows.Freezable.WritePreamble()
-   at System.Windows.Media.MediaPlayer.Pause()
-   at ChatBot_Sharky.Model.SoundFolder.SoundQueue.<>c__DisplayClass28_0.<<Run>b__0>d.MoveNext() in C:\Users\Дамир\Documents\Project\в разработке\ChatBot_Sharky\Model\SoundFolder\SoundQueue.cs:line 90

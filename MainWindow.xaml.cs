@@ -55,6 +55,8 @@ namespace ChatBot_Sharky
             await BaseCommand.LoadAllCommands();
             await BaseSound.LoadAllCommands();
             await Service.ChekCourseRubleToDollar();
+            await VkPlayLive.LoadKey();
+            await Trovo.LoadTrovoKey();
             DateTime now = DateTime.Now;
             StreamPlatform.StreamUpTime = now;
 
@@ -111,7 +113,7 @@ namespace ChatBot_Sharky
 
         private void CheckBox_TrovoConnect_Checked(object sender, RoutedEventArgs e)
         {
-
+            Trovo.Start();
         }
 
         private void CheckBox_TrovoConnect_Unchecked(object sender, RoutedEventArgs e)
@@ -140,6 +142,17 @@ namespace ChatBot_Sharky
             {
                 MessageBox.Show($"Произошла ошибка: {ex.Message}\nСтек вызовов: {ex.StackTrace}");
             }
+        }
+
+        private void CheckBox_VkPlayConnect_Checked(object sender, RoutedEventArgs e)
+        {
+            VkPlayLive.VkPlayLiveStart();
+        }
+
+        private async void CheckBox_VkPlayConnect_Unchecked(object sender, RoutedEventArgs e)
+        {
+            
+            
         }
     }
 

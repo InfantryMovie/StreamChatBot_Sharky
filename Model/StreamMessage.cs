@@ -46,6 +46,8 @@ namespace ChatBot_Sharky.Model
 
         public string PlatformName { get; set; }
 
+        public string VkPlaySubAvatar { get; set; }
+        public bool IsVkPlaySUb { get; set; }
 
 
         public static Dictionary<string, string> Emotes = new Dictionary<string, string>();
