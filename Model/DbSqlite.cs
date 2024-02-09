@@ -1,4 +1,5 @@
 ﻿using ChatBot_Sharky.Model.ChallengeFolder;
+using ChatBot_Sharky.Model.FundRaisingFolder;
 using ChatBot_Sharky.Model.UserFolder;
 using Microsoft.Data.Sqlite;
 using System;
@@ -68,6 +69,8 @@ namespace ChatBot_Sharky.Model
                 Service.SendMessage($"ошибка {ex.Message} в методе EditUserScoreAndDonationCountInChatAsync");
             }
         }
+
+        
 
         public static async Task EditUserScoreInDonationsAsync(string userName, int score)
         {
@@ -149,6 +152,84 @@ namespace ChatBot_Sharky.Model
                 await transaction.RollbackAsync();
                 Service.AddCrashlog(ex);
                 Service.SendMessage($"ошибка {ex.Message} в методе EditUserStatMessageCountAndScoreAsync");
+            }
+        }
+
+        public static async Task MainFundRaisingAddAsync(MainFundRaising fundRaising)
+        {
+            using var transaction = sqliteConnection.BeginTransaction();
+            try
+            {
+                SqliteCommand command = new SqliteCommand();
+                command.Connection = sqliteConnection;
+                command.CommandText = "INSERT INTO MainFundRaising (Id, Name, TargetAmount, CurrentAmount, IsClosed, Type, IsDonationEnabled) VALUES" +
+                " (@Id, @Name, @TargetAmount, @CurrentAmount, @IsClosed, @Type, @IsDonationEnabled)";
+                command.Parameters.AddWithValue("@id", fundRaising.Id);
+                if (fundRaising.Name == null)
+                {
+                    command.Parameters.AddWithValue("@Name", DBNull.Value);
+                }
+                else
+                {
+                    command.Parameters.AddWithValue("@Name", fundRaising.Name);
+                }
+                command.Parameters.AddWithValue("@TargetAmount", fundRaising.TargetAmount);
+                command.Parameters.AddWithValue("@CurrentAmount", fundRaising.CurrentAmount);
+                command.Parameters.AddWithValue("@IsClosed", fundRaising.IsClosed.ToString());
+                command.Parameters.AddWithValue("@Type", fundRaising.Type);
+                command.Parameters.AddWithValue("@IsDonationEnabled", fundRaising.IsDonationEnabled.ToString());
+                command.Transaction = transaction;
+                await command.ExecuteNonQueryAsync();
+                await transaction.CommitAsync();
+
+                string name = fundRaising.Name == null ? "Сбор без названия" : fundRaising.Name;
+                Service.SendMessage($"Sqlite: Сбор {name} добавлен");
+            }
+            catch (Exception ex)
+            {
+
+                await transaction.RollbackAsync();
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"ошибка {ex.Message} в методе MainFundRaisingAdd");
+            }
+        }
+
+        public static async Task FundRaisingToRandomChallengeAddAsync(MainFundRaising fundRaising)
+        {
+            using var transaction = sqliteConnection.BeginTransaction();
+            try
+            {
+                SqliteCommand command = new SqliteCommand();
+                command.Connection = sqliteConnection;
+                command.CommandText = "INSERT INTO MainFundRaising (Id, Name, TargetAmount, CurrentAmount, IsClosed, Type, IsDonationEnabled) VALUES" +
+                " (@Id, @Name, @TargetAmount, @CurrentAmount, @IsClosed, @Type, @IsDonationEnabled)";
+                command.Parameters.AddWithValue("@id", fundRaising.Id);
+                if (fundRaising.Name == null)
+                {
+                    command.Parameters.AddWithValue("@Name", DBNull.Value);
+                }
+                else
+                {
+                    command.Parameters.AddWithValue("@Name", fundRaising.Name);
+                }
+                command.Parameters.AddWithValue("@TargetAmount", fundRaising.TargetAmount);
+                command.Parameters.AddWithValue("@CurrentAmount", fundRaising.CurrentAmount);
+                command.Parameters.AddWithValue("@IsClosed", fundRaising.IsClosed.ToString());
+                command.Parameters.AddWithValue("@Type", fundRaising.Type);
+                command.Parameters.AddWithValue("@IsDonationEnabled", fundRaising.IsDonationEnabled.ToString());
+                command.Transaction = transaction;
+                await command.ExecuteNonQueryAsync();
+                await transaction.CommitAsync();
+
+                string name = fundRaising.Name == null ? "Сбор без названия" : fundRaising.Name;
+                Service.SendMessage($"Sqlite: Сбор {name} добавлен");
+            }
+            catch (Exception ex)
+            {
+
+                await transaction.RollbackAsync();
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"ошибка {ex.Message} в методе MainFundRaisingAdd");
             }
         }
 

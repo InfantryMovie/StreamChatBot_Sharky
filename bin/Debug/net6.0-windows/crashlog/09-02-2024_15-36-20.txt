@@ -1,0 +1,13 @@
+The service youtube has thrown an exception.
+HttpStatusCode is BadRequest.
+Google.Apis.Requests.RequestError
+Request contains an invalid argument. [400]
+Errors [
+	Message[] Location[ - ] Reason[MISSING_REQUIRED_FIELD] Domain[youtube.api.v3.LiveChatMessageInsertResponse.Error]
+]
+
+Google.GoogleApiException: The service youtube has thrown an exception. HttpStatusCode is BadRequest. Request contains an invalid argument.
+   at Google.Apis.Requests.ClientServiceRequest`1.ParseResponse(HttpResponseMessage response)
+   at Google.Apis.Requests.ClientServiceRequest`1.ExecuteAsync(CancellationToken cancellationToken)
+   at Google.Apis.Requests.ClientServiceRequest`1.ExecuteAsync()
+   at ChatBot_Sharky.Model.StreamPlatformFolder.YouTube.SendMessage(String sendMsg) in C:\Users\Дамир\Documents\Project\в разработке\ChatBot_Sharky\Model\StreamPlatformFolder\YouTube.cs:line 492
