@@ -1,4 +1,5 @@
-﻿using System;
+﻿using ChatBot_Sharky.ViewModel;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -19,16 +20,48 @@ namespace ChatBot_Sharky.Model.FundRaisingFolder
             Type = "FundRaisingToRandomChallenge";
             IsDonationEnabled = true;
         }
+
+        public FundRaisingToRandomChallenge()
+        {
+
+        }
+
+        public static async Task<FundRaisingToRandomChallenge> GetFundRaising(int id)
+        {
+            FundRaisingToRandomChallenge fundRaising = null;
+            await Semaphore.WaitAsync();
+            try
+            {
+                bool exist = FundRaisings.Any(x => x.Id == id);
+                if (!exist)
+                    return fundRaising;
+
+                var fundR = FundRaisings.FirstOrDefault(x => x.Id == id);
+                if (fundR != null && fundR is FundRaisingToRandomChallenge)
+                {
+                    fundRaising = (FundRaisingToRandomChallenge)fundR;
+                }
+
+            }
+            catch (Exception ex)
+            {
+                Service.SendMessage($"Ошибка: {ex.Message}. В методе FundRaisingToRandomChallenge.GetFundRaising");
+                Service.AddCrashlog(ex);
+                return fundRaising;
+            }
+            finally { Semaphore.Release(); }
+
+            return fundRaising;
+        }
         public override async Task AddFundRaising(string name, int targetAmount, int currentAmount)
         {
             await Semaphore.WaitAsync();
             try
             {
-                MainFundRaising fundRaising = new MainFundRaising(name, targetAmount, currentAmount);
+                FundRaisingToRandomChallenge fundRaising = new FundRaisingToRandomChallenge(name, targetAmount, currentAmount);
                 FundRaisings.Add(fundRaising);
-
-                //добавить сбор в базу данных
-
+                await SettingMainContext.AddFundRaisingViewModelAsync(fundRaising);
+                await DbSqlite.FundRaisingToRandomChallengeAddAsync(fundRaising);
 
                 Service.SendMessage($"Создан сбор \"{name}\" на сумму {targetAmount}руб");
 
@@ -43,14 +76,34 @@ namespace ChatBot_Sharky.Model.FundRaisingFolder
             finally { Semaphore.Release(); }
         }
 
-        public void EnableDonation()
+        public  async Task AddFundRaising(FundRaisingToRandomChallenge fundRaising)
         {
-            IsDonationEnabled = true;
+            await Semaphore.WaitAsync();
+            try
+            {
+                FundRaisings.Add(fundRaising);
+                await SettingMainContext.AddFundRaisingViewModelAsync(fundRaising);
+                await Server.SendMessage(fundRaising, "FundRaising");
+            }
+            catch (Exception ex)
+            {
+                Service.SendMessage($"Ошибка: {ex.Message}. В методе MainFundRaising.AddFundRaising");
+                Service.AddCrashlog(ex);
+
+            }
+            finally { Semaphore.Release(); }
         }
 
-        public void DisableDonation()
+        public async void EnableDonation()
+        {
+            IsDonationEnabled = true;
+            await DbSqlite.FundRaisingToRandomChallengeUpdateAsync(this);
+        }
+
+        public async void DisableDonation()
         {
             IsDonationEnabled = false;
+            await DbSqlite.FundRaisingToRandomChallengeUpdateAsync(this);
         }
         public override async Task DeleteFundRaising(int id)
         {
@@ -68,8 +121,7 @@ namespace ChatBot_Sharky.Model.FundRaisingFolder
                 if (fundRaising != null)
                 {
                     fundRaising.IsClosed = true;
-
-                    //добавить изменения в базу данных
+                    await DbSqlite.FundRaisingToRandomChallengeUpdateAsync(this);
                 }
             }
             catch (Exception ex)
@@ -94,12 +146,12 @@ namespace ChatBot_Sharky.Model.FundRaisingFolder
 
                 foreach (var fundRaising in FundRaisings)
                 {
-                    if (!fundRaising.IsClosed && fundRaising is MainFundRaising)
+                    if (fundRaising is FundRaisingToRandomChallenge && !fundRaising.IsClosed && fundRaising.IsDonationEnabled)
                     {
                         fundRaising.CurrentAmount += amount;
                         await Server.SendMessage(fundRaising, "FundRaising");
-
-                        //Добавить изменения в бд
+                        await DbSqlite.FundRaisingToRandomChallengeUpdateAsync(this);
+                        
                     }
                 }
 

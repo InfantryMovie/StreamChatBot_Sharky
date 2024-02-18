@@ -18,16 +18,15 @@ namespace ChatBot_Sharky.ViewModel
     {
         public static ObservableCollection<StreamMessageViewModel> Messages { get; set; } = new ObservableCollection<StreamMessageViewModel>();
         public static ObservableCollection<StreamSupportViewModel> StreamSupports { get; set; } = new ObservableCollection<StreamSupportViewModel>();
-
         public static YouTubeStatViewModel YoutubeStat { get; set; } = new YouTubeStatViewModel();
         public static TrovoStatViewModel TrovoStat { get; set; } = new TrovoStatViewModel();
         public static VkPlayLiveViewModel VkPlayLiveStat { get; set; } = new VkPlayLiveViewModel();
 
         public static StreamChatInfo Info { get; set; } = new StreamChatInfo();
 
-        public static void GetRealTimeToView()
+        public static async void GetRealTimeToView()
         {
-            Thread thread = new Thread(async () =>
+            await Task.Run(async () =>
             {
                 while (!MainWindow.CancellationTokenSource.Token.IsCancellationRequested)
                 {
@@ -35,8 +34,7 @@ namespace ChatBot_Sharky.ViewModel
                     await Task.Delay(1000);
                 }
             });
-            thread.Start();
-            MainWindow.Threads.Add(thread);
+            //MainWindow.Threads.Add(thread);
         }
         public  static async Task AddStreamMessageViewModelAsync(StreamMessage message, string nickColor, string msgColor, bool dedicated)
         {

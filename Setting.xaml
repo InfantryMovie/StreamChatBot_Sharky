@@ -1,0 +1,272 @@
+﻿<Window
+    x:Class="ChatBot_Sharky.Setting"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:local="clr-namespace:ChatBot_Sharky.ViewModel"
+    xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:viewModels="clr-namespace:ChatBot_Sharky.ViewModel"
+    Title="Настройки"
+    Width="900"
+    Height="900"
+    Background="#1c1c1c"
+    WindowStartupLocation="CenterOwner"
+    WindowStyle="ToolWindow"
+    mc:Ignorable="d">
+    <Window.DataContext>
+        <viewModels:SettingMainContext />
+    </Window.DataContext>
+    <Window.Resources>
+        <local:ProgressBarValueConverter x:Key="ProgressBarValueConverter" />
+        <Style x:Key="TabItemStyle" TargetType="TabItem">
+            <Setter Property="Foreground" Value="LightGray" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TabItem">
+                        <Grid>
+                            <Border
+                                Name="Border"
+                                Margin="-1"
+                                Background="#333333"
+                                BorderBrush="#FF212121"
+                                BorderThickness="0.1">
+                                <ContentPresenter
+                                    x:Name="ContentSite"
+                                    Margin="0,6,0,6"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    ContentSource="Header"
+                                    RecognizesAccessKey="True" />
+                            </Border>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Border" Property="Background" Value="#212121" />
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="False">
+                                <Setter TargetName="Border" Property="Background" Value="#FF464646" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Foreground" Value="#40000000" />
+                                <Setter TargetName="Border" Property="Background" Value="{DynamicResource {x:Static SystemColors.ControlBrushKey}}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="ProgressBarStyle" TargetType="{x:Type ProgressBar}">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type ProgressBar}">
+                        <Grid>
+                            <Rectangle
+                                x:Name="PART_Track"
+                                Height="10"
+                                Margin="1"
+                                Fill="Gray"
+                                RadiusX="10"
+                                RadiusY="10" />
+                            <Rectangle
+                                x:Name="PART_Indicator"
+                                Height="10"
+                                Margin="1"
+                                Fill="Blue"
+                                RadiusX="10"
+                                RadiusY="10">
+                                <Rectangle.Width>
+                                    <MultiBinding Converter="{StaticResource ProgressBarValueConverter}">
+                                        <Binding Path="Value" RelativeSource="{RelativeSource TemplatedParent}" />
+                                        <Binding Path="Maximum" RelativeSource="{RelativeSource TemplatedParent}" />
+                                        <Binding Path="Minimum" RelativeSource="{RelativeSource TemplatedParent}" />
+                                    </MultiBinding>
+                                </Rectangle.Width>
+                            </Rectangle>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition />
+            <ColumnDefinition />
+            <ColumnDefinition />
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="533*" />
+            <RowDefinition Height="51*" />
+        </Grid.RowDefinitions>
+
+        <TabControl
+            Grid.Row="0"
+            Grid.Column="0"
+            Grid.ColumnSpan="3"
+            Margin="0"
+            Background="#212121"
+            BorderBrush="#FF212121">
+            <TabItem Header="Сборы" Style="{StaticResource TabItemStyle}">
+                <Border
+                    Width="auto"
+                    Height="auto"
+                    Margin="0"
+                    Background="#212121"
+                    BorderBrush="LightGray"
+                    BorderThickness="0">
+                    <Grid>
+                        <StackPanel Margin="15">
+                            <Border
+                                Margin="0,10,0,0"
+                                Background="#282828"
+                                BorderBrush="LightGray"
+                                BorderThickness="0"
+                                CornerRadius="15">
+
+                                <Grid Margin="5">
+                                    <StackPanel
+                                        Margin="50,0,0,0"
+                                        HorizontalAlignment="Left"
+                                        VerticalAlignment="Center">
+                                        <TextBox
+                                            x:Name="textBox_nameRindRaising"
+                                            Width="280"
+                                            Margin="5"
+                                            Padding="5"
+                                            materialDesign:HintAssist.Hint="Название Сбора"
+                                            FontSize="16"
+                                            Foreground="White" />
+                                        <TextBox
+                                            x:Name="textBox_targetAmountRindRaising"
+                                            Width="280"
+                                            Margin="5"
+                                            Padding="5"
+                                            materialDesign:HintAssist.Hint="Сколько собираем?"
+                                            FontSize="16"
+                                            Foreground="White" />
+                                    </StackPanel>
+
+                                    <StackPanel
+                                        Margin="50,0,0,0"
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Center">
+                                        <CheckBox
+                                            x:Name="Cb_basic"
+                                            Margin="5"
+                                            Content="Обычный" />
+                                        <CheckBox
+                                            x:Name="Cb_roulette"
+                                            Margin="5"
+                                            Content="Рулетка" />
+                                    </StackPanel>
+
+                                    <StackPanel
+                                        Margin="0,0,50,0"
+                                        HorizontalAlignment="Right"
+                                        VerticalAlignment="Center">
+                                        <Border
+                                            Width="180"
+                                            Margin="5"
+                                            Padding="5"
+                                            HorizontalAlignment="Center"
+                                            Background="#FF313131"
+                                            CornerRadius="10">
+                                            <Button
+                                                x:Name="btn_addFundRaising"
+                                                Background="{x:Null}"
+                                                BorderBrush="{x:Null}"
+                                                Click="btn_addFundRaising_Click"
+                                                Foreground="White">
+                                                <TextBlock Text="Создать Сбор" />
+                                            </Button>
+                                        </Border>
+
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+
+                            <Border
+                                Margin="0,15,0,0"
+                                Background="#282828"
+                                BorderBrush="LightGray"
+                                BorderThickness="0"
+                                CornerRadius="15">
+                                <ListBox
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    ItemsSource="{Binding FundRaisings}"
+                                    ScrollViewer.CanContentScroll="False"
+                                    ScrollViewer.HorizontalScrollBarVisibility="Hidden"
+                                    ScrollViewer.VerticalScrollBarVisibility="Auto">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <WrapPanel>
+                                                <Grid>
+                                                    <ProgressBar
+                                                        Width="auto"
+                                                        Height="30"
+                                                        MinWidth="500"
+                                                        Margin="5"
+                                                        HorizontalAlignment="Center"
+                                                        VerticalAlignment="Center"
+                                                        Foreground="#FFFF9800"
+                                                        Maximum="{Binding TargetAmount}"
+                                                        Minimum="0"
+                                                        Value="{Binding CurrentAmount}" />
+
+                                                    <TextBlock
+                                                        Margin="5"
+                                                        HorizontalAlignment="Center"
+                                                        VerticalAlignment="Center"
+                                                        FontSize="16"
+                                                        FontWeight="Bold"
+                                                        Foreground="White"
+                                                        Text="{Binding Name}"
+                                                        TextWrapping="Wrap" />
+                                                </Grid>
+
+                                                <CheckBox
+                                                    x:Name="cb_DonationEnable"
+                                                    Margin="10"
+                                                    Checked="Cb_DonationEnable_Checked"
+                                                    Content="{Binding DonationEnabled}"
+                                                    Foreground="White"
+                                                    IsChecked="{Binding IsDonationEnabled}"
+                                                    Unchecked="Cb_DonationEnable_Unchecked"
+                                                    HorizontalAlignment="Left"
+                                                    VerticalAlignment="Center"/>
+
+                                                <Button x:Name="btn_OpenWindow" Content="W" Width="auto" Height="auto" Margin="5" HorizontalAlignment="Center" VerticalAlignment="Center" Click="btn_OpenWindow_Click" />
+
+                                                <Button
+                                                    x:Name="btn_deleteFundRaising"
+                                                    Width="90"
+                                                    Height="auto"
+                                                    Margin="5 5 5 5"
+                                                    HorizontalAlignment="Right"
+                                                    VerticalAlignment="Center"
+                                                    Click="btn_deleteFundRaising_Click"
+                                                    Content="Удалить" />
+                                            </WrapPanel>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                            </Border>
+
+                        </StackPanel>
+                        <Button
+                            x:Name="btn_settingExit"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Bottom"
+                            Click="btn_settingExit_Click"
+                            Content="Выход" />
+                    </Grid>
+
+
+                </Border>
+            </TabItem>
+        </TabControl>
+    </Grid>
+</Window>

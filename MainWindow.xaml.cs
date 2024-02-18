@@ -34,7 +34,7 @@ namespace ChatBot_Sharky
         public static DateTime StreamUpTime = DateTime.Now;
         MainContextViewModel mainContext;
         public static ListBox listChat = new ListBox();
-        public static List<Thread> Threads = new List<Thread>();
+        //public static List<Thread> Threads = new List<Thread>();
         public MainWindow()
         {
             
@@ -52,6 +52,8 @@ namespace ChatBot_Sharky
             await DbSqlite.OpenSqlConnectionAsync();
             await DbSqlite.LoadAllUsersAsync("Users");
             await DbSqlite.LoadAllVipUserAsync("Vips");
+            await DbSqlite.LoadMainFundRaisingAsync();
+            await DbSqlite.LoadFundRaisingToRandomChallengeAsync();
             await BaseCommand.LoadAllCommands();
             await BaseSound.LoadAllCommands();
             await Service.ChekCourseRubleToDollar();
@@ -123,6 +125,9 @@ namespace ChatBot_Sharky
 
         private void btn_Setting_Click(object sender, RoutedEventArgs e)
         {
+            Setting setting = new Setting();
+            setting.Owner = this;
+            setting.Show();
 
         }
 
@@ -130,12 +135,12 @@ namespace ChatBot_Sharky
         {
             try
             {
-                CancellationTokenSource.Cancel();
+                /*CancellationTokenSource.Cancel();
 
                 foreach (var item in Threads)
                 {
                     item.Join();
-                }
+                }*/
                 Environment.Exit(0);
             }
             catch (Exception ex)

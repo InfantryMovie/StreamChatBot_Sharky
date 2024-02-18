@@ -32,7 +32,6 @@ namespace ChatBot_Sharky.Model.FundRaisingFolder
         public abstract Task DeleteFundRaising(int id);
 
         public abstract Task AddAmount(int amount);
-
         public virtual int GenerateId()
         {
             int uniqueId;

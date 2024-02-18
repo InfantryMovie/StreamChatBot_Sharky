@@ -3,6 +3,7 @@ using ChatBot_Sharky.Model.FundRaisingFolder;
 using ChatBot_Sharky.Model.UserFolder;
 using Microsoft.Data.Sqlite;
 using System;
+using System.Data;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -155,6 +156,204 @@ namespace ChatBot_Sharky.Model
             }
         }
 
+        public static async Task MainFundRaisingUpdateAsync(MainFundRaising fundRaising)
+        {
+            using var transaction = sqliteConnection.BeginTransaction();
+            try
+            {
+                SqliteCommand command = new SqliteCommand();
+                command.Connection = sqliteConnection;
+                command.CommandText = $"UPDATE MainFundRaising SET  Name = @Name, TargetAmount = @TargetAmount, CurrentAmount = @CurrentAmount, IsClosed" +
+                    $" = @IsClosed, Type = @Type, IsDonationEnabled = @IsDonationEnabled WHERE Id = @Id";
+                command.Parameters.AddWithValue("@Id", fundRaising.Id);
+                if (fundRaising.Name == null)
+                {
+                    command.Parameters.AddWithValue("@Name", DBNull.Value);
+                }
+                else
+                {
+                    command.Parameters.AddWithValue("@Name", fundRaising.Name);
+                }
+                command.Parameters.AddWithValue("@TargetAmount", fundRaising.TargetAmount);
+                command.Parameters.AddWithValue("@CurrentAmount", fundRaising.CurrentAmount);
+                command.Parameters.AddWithValue("@IsClosed", fundRaising.IsClosed.ToString());
+                command.Parameters.AddWithValue("@Type", fundRaising.Type);
+                command.Parameters.AddWithValue("@IsDonationEnabled", fundRaising.IsDonationEnabled.ToString());
+                command.Transaction = transaction;
+                await command.ExecuteNonQueryAsync();
+                await transaction.CommitAsync();
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync();
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"ошибка {ex.Message} в методе MainFundRaisingUpdateAsync");
+            }
+        }
+
+        public static async Task FundRaisingToRandomChallengeUpdateAsync(FundRaisingToRandomChallenge fundRaising)
+        {
+            using var transaction = sqliteConnection.BeginTransaction();
+            try
+            {
+                SqliteCommand command = new SqliteCommand();
+                command.Connection = sqliteConnection;
+                command.CommandText = "UPDATE FundRaisingToRandomCHallenge SET Name = @Name, TargetAmount = @TargetAmount, CurrentAmount = @CurrentAmount, IsClosed" +
+                    " = @IsClosed, Type = @Type, IsDonationEnabled = @IsDonationEnabled WHERE Id = @Id";
+                command.Parameters.AddWithValue("@Id", fundRaising.Id);
+                if (fundRaising.Name == null)
+                {
+                    command.Parameters.AddWithValue("@Name", DBNull.Value);
+                }
+                else
+                {
+                    command.Parameters.AddWithValue("@Name", fundRaising.Name);
+                }
+                command.Parameters.AddWithValue("@TargetAmount", fundRaising.TargetAmount);
+                command.Parameters.AddWithValue("@CurrentAmount", fundRaising.CurrentAmount);
+                command.Parameters.AddWithValue("@IsClosed", fundRaising.IsClosed.ToString());
+                command.Parameters.AddWithValue("@Type", fundRaising.Type);
+                command.Parameters.AddWithValue("@IsDonationEnabled", fundRaising.IsDonationEnabled.ToString());
+                command.Transaction = transaction;
+                await command.ExecuteNonQueryAsync();
+                await transaction.CommitAsync();
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync();
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"ошибка {ex.Message} в методе MainFundRaisingUpdateAsync");
+            }
+        }
+
+        public static async Task LoadMainFundRaisingAsync()
+        {
+            using var transaction = sqliteConnection.BeginTransaction();
+            try
+            {
+                SqliteCommand commandCount = new SqliteCommand();
+                commandCount.Connection = sqliteConnection;
+                commandCount.CommandText = $"SELECT count(*) FROM MainFundRaising";
+                commandCount.Transaction = transaction;
+                int count = Convert.ToInt32(await commandCount.ExecuteScalarAsync());
+
+                if (count == 0)
+                {
+                    return;
+                }
+
+                SqliteCommand command = new SqliteCommand();
+                command.Connection = sqliteConnection;
+                command.CommandText = $"SELECT * FROM MainFundRaising";
+                command.Transaction = transaction;
+                SqliteDataReader reader = await command.ExecuteReaderAsync();
+                while (await reader.ReadAsync())
+                {
+                    MainFundRaising fundRaising = new MainFundRaising();
+                    fundRaising.Id = reader.GetInt32(0);
+                    if (!reader.IsDBNull(1))
+                    {
+                        fundRaising.Name = reader.GetString(1);
+                    }
+
+                    fundRaising.TargetAmount = reader.GetInt32(2);
+                    fundRaising.CurrentAmount = reader.GetInt32(3);
+                    if(reader.GetString(4) == "False")
+                    {
+                        fundRaising.IsClosed = false;
+                    }
+                    else
+                    {
+                        fundRaising.IsClosed = true;
+                    }
+                    fundRaising.Type = reader.GetString(5);
+
+                    if(reader.GetString(6) == "False")
+                    {
+                        fundRaising.IsDonationEnabled = false;
+                    }
+                    else
+                    {
+                        fundRaising.IsDonationEnabled = true;
+                    }
+
+                    await fundRaising.AddFundRaising(fundRaising);
+                }
+                await reader.CloseAsync();
+                await transaction.CommitAsync();
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync();
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"ошибка {ex.Message} в методе Sql.LoadMainFundRaisingAsync");
+            }
+        }
+
+        public static async Task LoadFundRaisingToRandomChallengeAsync()
+        {
+            using var transaction = sqliteConnection.BeginTransaction();
+            try
+            {
+                SqliteCommand commandCount = new SqliteCommand();
+                commandCount.Connection = sqliteConnection;
+                commandCount.CommandText = $"SELECT count(*) FROM FundRaisingToRandomCHallenge";
+                commandCount.Transaction = transaction;
+                int count = Convert.ToInt32(await commandCount.ExecuteScalarAsync());
+
+                if (count == 0)
+                {
+                    return;
+                }
+
+                SqliteCommand command = new SqliteCommand();
+                command.Connection = sqliteConnection;
+                command.CommandText = $"SELECT * FROM FundRaisingToRandomCHallenge";
+                command.Transaction = transaction;
+                SqliteDataReader reader = await command.ExecuteReaderAsync();
+                while (await reader.ReadAsync())
+                {
+                    FundRaisingToRandomChallenge fundRaising = new FundRaisingToRandomChallenge();
+                    fundRaising.Id = reader.GetInt32(0);
+                    if (!reader.IsDBNull(1))
+                    {
+                        fundRaising.Name = reader.GetString(1);
+                    }
+
+                    fundRaising.TargetAmount = reader.GetInt32(2);
+                    fundRaising.CurrentAmount = reader.GetInt32(3);
+                    if (reader.GetString(4) == "False")
+                    {
+                        fundRaising.IsClosed = false;
+                    }
+                    else
+                    {
+                        fundRaising.IsClosed = true;
+                    }
+                    fundRaising.Type = reader.GetString(5);
+
+                    if (reader.GetString(6) == "False")
+                    {
+                        fundRaising.IsDonationEnabled = false;
+                    }
+                    else
+                    {
+                        fundRaising.IsDonationEnabled = true;
+                    }
+
+                    await fundRaising.AddFundRaising(fundRaising);
+                }
+                await reader.CloseAsync();
+                await transaction.CommitAsync();
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync();
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"ошибка {ex.Message} в методе Sql.LoadFundRaisingToRandomChallengeAsync");
+            }
+        }
+
         public static async Task MainFundRaisingAddAsync(MainFundRaising fundRaising)
         {
             using var transaction = sqliteConnection.BeginTransaction();
@@ -164,7 +363,7 @@ namespace ChatBot_Sharky.Model
                 command.Connection = sqliteConnection;
                 command.CommandText = "INSERT INTO MainFundRaising (Id, Name, TargetAmount, CurrentAmount, IsClosed, Type, IsDonationEnabled) VALUES" +
                 " (@Id, @Name, @TargetAmount, @CurrentAmount, @IsClosed, @Type, @IsDonationEnabled)";
-                command.Parameters.AddWithValue("@id", fundRaising.Id);
+                command.Parameters.AddWithValue("@Id", fundRaising.Id);
                 if (fundRaising.Name == null)
                 {
                     command.Parameters.AddWithValue("@Name", DBNull.Value);
@@ -194,16 +393,16 @@ namespace ChatBot_Sharky.Model
             }
         }
 
-        public static async Task FundRaisingToRandomChallengeAddAsync(MainFundRaising fundRaising)
+        public static async Task FundRaisingToRandomChallengeAddAsync(FundRaisingToRandomChallenge fundRaising)
         {
             using var transaction = sqliteConnection.BeginTransaction();
             try
             {
                 SqliteCommand command = new SqliteCommand();
                 command.Connection = sqliteConnection;
-                command.CommandText = "INSERT INTO MainFundRaising (Id, Name, TargetAmount, CurrentAmount, IsClosed, Type, IsDonationEnabled) VALUES" +
+                command.CommandText = "INSERT INTO FundRaisingToRandomCHallenge (Id, Name, TargetAmount, CurrentAmount, IsClosed, Type, IsDonationEnabled) VALUES" +
                 " (@Id, @Name, @TargetAmount, @CurrentAmount, @IsClosed, @Type, @IsDonationEnabled)";
-                command.Parameters.AddWithValue("@id", fundRaising.Id);
+                command.Parameters.AddWithValue("@Id", fundRaising.Id);
                 if (fundRaising.Name == null)
                 {
                     command.Parameters.AddWithValue("@Name", DBNull.Value);
@@ -229,7 +428,7 @@ namespace ChatBot_Sharky.Model
 
                 await transaction.RollbackAsync();
                 Service.AddCrashlog(ex);
-                Service.SendMessage($"ошибка {ex.Message} в методе MainFundRaisingAdd");
+                Service.SendMessage($"ошибка {ex.Message} в методе FundRaisingToRandomChallengeAddAsync");
             }
         }
 
