@@ -194,20 +194,6 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                                         await StreamSupport.AddSupport(randomNumber.ToString(), firstSong.author, "DonateAllOnline",
                                             $"заказал песню {firstSong.songName}, в очереди {songs.Count} песен.", Convert.ToDouble(firstSong.ammountPayed), Convert.ToDouble(firstSong.ammountPayed), "RUB", DateTime.Now);
 
-                                        /*var newDonation = new StreamDonations()
-                                        {
-                                            Id = randomNumber,
-                                            Username = firstSong.author,
-                                            Amount = Convert.ToDouble(firstSong.ammountPayed),
-                                            Created_at = DateTime.Now,
-                                            Currency = "PROMO",
-                                            Message = $"заказал песню {firstSong.songName}, в очереди {songs.Count} песен.",
-                                            Amount_in_user_currency = Convert.ToDouble(0),
-                                            BorderColor = "#0090e6"
-                                        };*/
-
-  
-
                                         nowPlaying = firstSong;
                                     }
                                     else
@@ -322,8 +308,6 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                         Service.AddCrashlog(ex);
                     }
 
-
-                    
                 }
                
             });

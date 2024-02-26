@@ -7,7 +7,7 @@
     xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:viewModels="clr-namespace:ChatBot_Sharky.ViewModel"
-    Title="Настройки"
+    Title="Sharky: Настройки"
     Width="900"
     Height="900"
     Background="#1c1c1c"
@@ -52,6 +52,42 @@
                                 <Setter TargetName="Border" Property="Background" Value="{DynamicResource {x:Static SystemColors.ControlBrushKey}}" />
                             </Trigger>
                         </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="RoundedProgressBar" TargetType="ProgressBar">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ProgressBar">
+                        <Grid x:Name="TemplateRoot" SnapsToDevicePixels="true">
+                            <Rectangle
+                                x:Name="PART_Track"
+                                RadiusX="8"
+                                RadiusY="8"
+                                Stroke="#B2FFFFFF" />
+                            <Rectangle
+                                x:Name="PART_Indicator"
+                                HorizontalAlignment="Left"
+                                Fill="#FF00CCFF"
+                                RadiusX="8"
+                                RadiusY="8">
+                                <Rectangle.Triggers>
+                                    <EventTrigger RoutedEvent="ProgressBar.ValueChanged">
+                                        <BeginStoryboard>
+                                            <Storyboard>
+                                                <!--  Анимация изменения Width в зависимости от значения Value  -->
+                                                <DoubleAnimation
+                                                    Storyboard.TargetProperty="Width"
+                                                    To="{Binding Value, RelativeSource={RelativeSource AncestorType=ProgressBar}}"
+                                                    Duration="0:0:2" />
+                                            </Storyboard>
+                                        </BeginStoryboard>
+                                    </EventTrigger>
+                                </Rectangle.Triggers>
+                            </Rectangle>
+                        </Grid>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
@@ -108,6 +144,360 @@
             Margin="0"
             Background="#212121"
             BorderBrush="#FF212121">
+
+            <TabItem Header="YouTube" Style="{StaticResource TabItemStyle}">
+                <Border
+                    Grid.Row="0"
+                    Grid.Column="0"
+                    Margin="5"
+                    Background="#212121"
+                    BorderBrush="LightGray"
+                    BorderThickness="0">
+                    <StackPanel Margin="15" HorizontalAlignment="Center">
+                        <Border
+                            Width="180"
+                            Margin="5"
+                            Padding="5"
+                            HorizontalAlignment="Center"
+                            Background="#FF313131"
+                            CornerRadius="10">
+                            <Button
+                                x:Name="btn_MainYouTubeAuth"
+                                Background="{x:Null}"
+                                BorderBrush="{x:Null}"
+                                Click="btn_MainYouTubeAuth_Click"
+                                Foreground="White">
+                                <TextBlock Text="Авторизация Канала" />
+                            </Button>
+                        </Border>
+
+                        <Border
+                            Width="180"
+                            Margin="5"
+                            Padding="5"
+                            HorizontalAlignment="Center"
+                            Background="#FF313131"
+                            CornerRadius="10">
+                            <Button
+                                x:Name="btn_BotYouTubeAuth"
+                                Background="{x:Null}"
+                                BorderBrush="{x:Null}"
+                                Click="btn_BotYouTubeAuth_Click"
+                                Foreground="White">
+                                <TextBlock Text="Авторизация Бота" />
+                            </Button>
+                        </Border>
+
+                    </StackPanel>
+                </Border>
+            </TabItem>
+
+            <TabItem Header="Trovo" Style="{StaticResource TabItemStyle}">
+                <Border
+                    Grid.Row="0"
+                    Grid.Column="0"
+                    Margin="5"
+                    Background="#212121"
+                    BorderBrush="LightGray"
+                    BorderThickness="0">
+                    <StackPanel Margin="15" HorizontalAlignment="Center">
+                        <Border
+                            Width="180"
+                            Margin="5"
+                            Padding="5"
+                            HorizontalAlignment="Center"
+                            Background="#FF313131"
+                            CornerRadius="10">
+                            <Button
+                                x:Name="btn_updateTrovoToken"
+                                Background="{x:Null}"
+                                BorderBrush="{x:Null}"
+                                Click="btn_updateTrovoToken_Click"
+                                Foreground="White">
+                                <TextBlock Text="Основная Авторизация" />
+                            </Button>
+                        </Border>
+
+                        <Border
+                            Width="180"
+                            Margin="5"
+                            Padding="5"
+                            HorizontalAlignment="Center"
+                            Background="#FF313131"
+                            CornerRadius="10">
+                            <Button
+                                x:Name="btn_updateTrovoToken_Sharky"
+                                Background="{x:Null}"
+                                BorderBrush="{x:Null}"
+                                Click="btn_updateTrovoToken_Sharky_Click"
+                                Foreground="White">
+                                <TextBlock Text="Sharky Авторизация" />
+                            </Button>
+                        </Border>
+                    </StackPanel>
+                </Border>
+            </TabItem>
+
+            <TabItem Header="VkPlay" Style="{StaticResource TabItemStyle}">
+                <Border
+                    Grid.Row="0"
+                    Grid.Column="0"
+                    Margin="5"
+                    Background="#212121"
+                    BorderBrush="LightGray"
+                    BorderThickness="0">
+                    <StackPanel Margin="15" HorizontalAlignment="Center">
+                        <Border
+                            Width="250"
+                            Margin="5"
+                            Padding="5"
+                            HorizontalAlignment="Center"
+                            Background="#FF313131"
+                            CornerRadius="10">
+                            <Button
+                                x:Name="btn_VkPlayAuth"
+                                Background="{x:Null}"
+                                BorderBrush="{x:Null}"
+                                Click="btn_VkPlayAuth_Click"
+                                Foreground="White">
+                                <TextBlock Text="Get Main AccessToken" />
+                            </Button>
+                        </Border>
+
+                        <Border
+                            Width="250"
+                            Margin="5"
+                            Padding="5"
+                            HorizontalAlignment="Center"
+                            Background="#FF313131"
+                            CornerRadius="10">
+                            <Button
+                                x:Name="btn_VkPlayRefreshToken"
+                                Background="{x:Null}"
+                                BorderBrush="{x:Null}"
+                                Click="btn_VkPlayRefreshToken_Click"
+                                Foreground="White">
+                                <TextBlock Text="Update Main AccessToken" />
+                            </Button>
+                        </Border>
+
+                        <Border
+                            Width="250"
+                            Margin="5"
+                            Padding="5"
+                            HorizontalAlignment="Center"
+                            Background="#FF313131"
+                            CornerRadius="10">
+                            <Button
+                                x:Name="btn_VkPlayAuthSharky"
+                                Background="{x:Null}"
+                                BorderBrush="{x:Null}"
+                                Click="btn_VkPlayAuthSharky_Click"
+                                Foreground="White">
+                                <TextBlock Text="Get Sharky AccessToken" />
+                            </Button>
+                        </Border>
+
+                        <Border
+                            Width="250"
+                            Margin="5"
+                            Padding="5"
+                            HorizontalAlignment="Center"
+                            Background="#FF313131"
+                            CornerRadius="10">
+                            <Button
+                                x:Name="btn_VkPlayRefreshTokenSharky"
+                                Background="{x:Null}"
+                                BorderBrush="{x:Null}"
+                                Click="btn_VkPlayRefreshTokenSharky_Click"
+                                Foreground="White">
+                                <TextBlock Text="Update Sharky AccessToken" />
+                            </Button>
+                        </Border>
+
+
+
+                    </StackPanel>
+                </Border>
+            </TabItem>
+
+            <TabItem Header="Музыка" Style="{StaticResource TabItemStyle}">
+                <Border
+                    Grid.Row="0"
+                    Grid.Column="0"
+                    Margin="5"
+                    Background="#212121"
+                    BorderBrush="LightGray"
+                    BorderThickness="0">
+                    <StackPanel Margin="15" HorizontalAlignment="Center">
+
+                        <Border
+                            Width="180"
+                            Margin="5"
+                            Padding="5"
+                            HorizontalAlignment="Center"
+                            Background="#FF313131"
+                            CornerRadius="10">
+                            <Button
+                                x:Name="btn_connectDonateAllOnline"
+                                Background="{x:Null}"
+                                BorderBrush="{x:Null}"
+                                Click="btn_connectDonateAllOnline_Click"
+                                Foreground="White">
+                                <TextBlock Text="Connect" />
+                            </Button>
+                        </Border>
+
+                        <Border
+                            Width="180"
+                            Margin="5"
+                            Padding="5"
+                            HorizontalAlignment="Center"
+                            Background="#FF313131"
+                            CornerRadius="10">
+                            <Button
+                                x:Name="btn_updateDonateAllOnlineToken"
+                                Background="{x:Null}"
+                                BorderBrush="{x:Null}"
+                                Click="btn_updateDonateAllOnlineToken_Click"
+                                Foreground="White">
+                                <TextBlock Text="Auth" />
+                            </Button>
+                        </Border>
+
+                        <Border
+                            Width="180"
+                            Margin="5"
+                            Padding="5"
+                            HorizontalAlignment="Center"
+                            Background="#FF313131"
+                            CornerRadius="10">
+                            <Button
+                                x:Name="btn_updateAccessToken"
+                                Background="{x:Null}"
+                                BorderBrush="{x:Null}"
+                                Click="btn_updateAccessToken_Click"
+                                Foreground="White">
+                                <TextBlock Text="Refresh AccessToken" />
+                            </Button>
+                        </Border>
+
+                    </StackPanel>
+                </Border>
+            </TabItem>
+
+            <TabItem Header="Сообщения" Style="{StaticResource TabItemStyle}">
+                <Border
+                    x:Name="borderMsg"
+                    Margin="-10,0,-10,3"
+                    Background="#212121"
+                    BorderBrush="LightGray"
+                    BorderThickness="0">
+                    <StackPanel Margin="15">
+                        <Border
+                            Margin="5"
+                            Background="#282828"
+                            CornerRadius="15">
+                            <WrapPanel Margin="0,10,0,10" HorizontalAlignment="Center">
+                                <TextBox
+                                    x:Name="tb_add_message"
+                                    Width="350"
+                                    Height="auto"
+                                    Margin="5"
+                                    Padding="5"
+                                    materialDesign:HintAssist.Hint="message"
+                                    TextWrapping="Wrap" />
+                                <TextBox
+                                    x:Name="tb_add_delay"
+                                    Width="50"
+                                    Margin="5"
+                                    materialDesign:HintAssist.Hint="delay" />
+                                <Border
+                                    Width="auto"
+                                    Margin="5"
+                                    Padding="5"
+                                    Background="#FF313131"
+                                    CornerRadius="10">
+                                    <Button
+                                        x:Name="btn_Add_repeatMessage"
+                                        Background="{x:Null}"
+                                        BorderBrush="{x:Null}"
+                                        Click="btn_Add_repeatMessage_Click"
+                                        Foreground="White">
+                                        <TextBlock Text="Add" />
+                                    </Button>
+                                </Border>
+
+                            </WrapPanel>
+                        </Border>
+
+                        <ListBox
+                            Width="auto"
+                            Height="650"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            ItemsSource="{Binding RepeatMessages}"
+                            ScrollViewer.CanContentScroll="False"
+                            ScrollViewer.HorizontalScrollBarVisibility="Hidden"
+                            ScrollViewer.VerticalScrollBarVisibility="Auto">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <Border
+                                        Margin="0"
+                                        Padding="5"
+                                        Background="#282828"
+                                        CornerRadius="15">
+                                        <WrapPanel Margin="2">
+                                            <TextBox
+                                                x:Name="tb_edit_message"
+                                                Width="650"
+                                                Height="auto"
+                                                Margin="5"
+                                                Padding="5"
+                                                VerticalAlignment="Bottom"
+                                                Foreground="White"
+                                                Text="{Binding Message}"
+                                                TextWrapping="Wrap" />
+                                            <TextBox
+                                                x:Name="tb_edit_delay"
+                                                Width="50"
+                                                Height="25"
+                                                Margin="5"
+                                                Padding="5"
+                                                VerticalAlignment="Bottom"
+                                                Foreground="White"
+                                                Text="{Binding Delay}" />
+                                            <CheckBox
+                                                x:Name="cb_edit_isRun"
+                                                Margin="5"
+                                                Padding="5"
+                                                VerticalAlignment="Center"
+                                                Checked="cb_edit_isRun_Checked"
+                                                Content="IsRun"
+                                                Foreground="White"
+                                                IsChecked="{Binding IsRun}"
+                                                Unchecked="cb_edit_isRun_Unchecked" />
+                                            <Button
+                                                x:Name="btn_edit_repeatMessage"
+                                                Width="auto"
+                                                Height="auto"
+                                                Margin="5"
+                                                VerticalAlignment="Center"
+                                                Background="#FF212121"
+                                                BorderBrush="{x:Null}"
+                                                Click="btn_edit_repeatMessage_Click"
+                                                Foreground="White">
+                                                <TextBlock Text="Edit" />
+                                            </Button>
+                                        </WrapPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </StackPanel>
+                </Border>
+            </TabItem>
+
             <TabItem Header="Сборы" Style="{StaticResource TabItemStyle}">
                 <Border
                     Width="auto"
@@ -206,7 +596,7 @@
                                                 <Grid>
                                                     <ProgressBar
                                                         Width="auto"
-                                                        Height="30"
+                                                        Height="50"
                                                         MinWidth="500"
                                                         Margin="5"
                                                         HorizontalAlignment="Center"
@@ -214,6 +604,7 @@
                                                         Foreground="#FFFF9800"
                                                         Maximum="{Binding TargetAmount}"
                                                         Minimum="0"
+                                                        Style="{StaticResource RoundedProgressBar}"
                                                         Value="{Binding CurrentAmount}" />
 
                                                     <TextBlock
@@ -225,26 +616,64 @@
                                                         Foreground="White"
                                                         Text="{Binding Name}"
                                                         TextWrapping="Wrap" />
+
+                                                    <TextBlock
+                                                        Margin="15,5,5,5"
+                                                        HorizontalAlignment="Left"
+                                                        VerticalAlignment="Center"
+                                                        FontSize="16"
+                                                        FontWeight="Bold"
+                                                        Foreground="White"
+                                                        Text="{Binding CurrentAmount}"
+                                                        TextWrapping="Wrap" />
+
+                                                    <TextBlock
+                                                        Margin="5,5,15,5"
+                                                        HorizontalAlignment="Right"
+                                                        VerticalAlignment="Center"
+                                                        FontSize="16"
+                                                        FontWeight="Bold"
+                                                        Foreground="White"
+                                                        Text="{Binding TargetAmount}"
+                                                        TextWrapping="Wrap" />
                                                 </Grid>
 
-                                                <CheckBox
-                                                    x:Name="cb_DonationEnable"
-                                                    Margin="10"
-                                                    Checked="Cb_DonationEnable_Checked"
-                                                    Content="{Binding DonationEnabled}"
-                                                    Foreground="White"
-                                                    IsChecked="{Binding IsDonationEnabled}"
-                                                    Unchecked="Cb_DonationEnable_Unchecked"
-                                                    HorizontalAlignment="Left"
-                                                    VerticalAlignment="Center"/>
+                                                <StackPanel>
+                                                    <CheckBox
+                                                        x:Name="cb_DonationEnable"
+                                                        Margin="10"
+                                                        HorizontalAlignment="Left"
+                                                        VerticalAlignment="Center"
+                                                        Checked="Cb_DonationEnable_Checked"
+                                                        Content="{Binding DonationEnabled}"
+                                                        Foreground="White"
+                                                        IsChecked="{Binding IsDonationEnabled}"
+                                                        Unchecked="Cb_DonationEnable_Unchecked" />
 
-                                                <Button x:Name="btn_OpenWindow" Content="W" Width="auto" Height="auto" Margin="5" HorizontalAlignment="Center" VerticalAlignment="Center" Click="btn_OpenWindow_Click" />
+                                                    <TextBlock
+                                                        Margin="13,-5,0,0"
+                                                        HorizontalAlignment="Left"
+                                                        VerticalAlignment="Center"
+                                                        Foreground="White"
+                                                        Text="{Binding TypeView}" />
+                                                </StackPanel>
+
+
+                                                <Button
+                                                    x:Name="btn_OpenWindow"
+                                                    Width="auto"
+                                                    Height="auto"
+                                                    Margin="10"
+                                                    HorizontalAlignment="Right"
+                                                    VerticalAlignment="Center"
+                                                    Click="btn_OpenWindow_Click"
+                                                    Content="W" />
 
                                                 <Button
                                                     x:Name="btn_deleteFundRaising"
                                                     Width="90"
                                                     Height="auto"
-                                                    Margin="5 5 5 5"
+                                                    Margin="5"
                                                     HorizontalAlignment="Right"
                                                     VerticalAlignment="Center"
                                                     Click="btn_deleteFundRaising_Click"
@@ -256,17 +685,139 @@
                             </Border>
 
                         </StackPanel>
-                        <Button
-                            x:Name="btn_settingExit"
-                            HorizontalAlignment="Center"
-                            VerticalAlignment="Bottom"
-                            Click="btn_settingExit_Click"
-                            Content="Выход" />
+
                     </Grid>
-
-
                 </Border>
             </TabItem>
+
+            <TabItem Header="WF Profile" Style="{StaticResource TabItemStyle}">
+                <Border
+                    Grid.Row="0"
+                    Grid.Column="0"
+                    Margin="5"
+                    Background="#212121"
+                    BorderBrush="LightGray"
+                    BorderThickness="0">
+                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Top">
+                        <Border
+                            Width="180"
+                            Margin="5"
+                            Padding="5"
+                            HorizontalAlignment="Center"
+                            Background="#FF313131"
+                            CornerRadius="10">
+                            <Button
+                                x:Name="btn_wfMainClass"
+                                Background="{x:Null}"
+                                BorderBrush="{x:Null}"
+                                Click="btn_wfMainClass_Click"
+                                Foreground="White">
+                                <TextBlock Text="Основа" />
+                            </Button>
+                        </Border>
+
+
+                        <Border
+                            Width="180"
+                            Margin="5"
+                            Padding="5"
+                            HorizontalAlignment="Center"
+                            Background="#FF313131"
+                            CornerRadius="10">
+                            <Button
+                                x:Name="btn_wfFishClass"
+                                Background="{x:Null}"
+                                BorderBrush="{x:Null}"
+                                Click="btn_wfFishClass_Click"
+                                Foreground="White">
+                                <TextBlock Text="Рыба" />
+                            </Button>
+                        </Border>
+
+
+                    </StackPanel>
+                </Border>
+            </TabItem>
+
+            <TabItem Header="Рандом Челлендж" Style="{StaticResource TabItemStyle}">
+                <Grid>
+                    <Border
+                        Width="800"
+                        Height="200"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        Background="#FF313131"
+                        ClipToBounds="True"
+                        CornerRadius="10">
+
+                        <Grid Width="800" Height="200">
+                            <Grid>
+
+
+                                <Border
+                                    Width="800"
+                                    Height="2"
+                                    Margin="0,32,0,0"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Top"
+                                    Background="Orange" />
+                                <Border
+                                    Width="800"
+                                    Height="2"
+                                    Margin="0,0,0,32"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Bottom"
+                                    Background="Orange" />
+
+
+
+                            </Grid>
+
+                            <Grid x:Name="grid_canvas_roulette">
+
+                                <Canvas
+                                    x:Name="rouletteCanvas"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center" />
+                            </Grid>
+
+                        </Grid>
+
+                    </Border>
+                    <Button
+                        x:Name="testRoulette"
+                        Width="100"
+                        Margin="15,500,15,15"
+                        VerticalAlignment="Bottom"
+                        Click="testRoulette_Click"
+                        Content="test" />
+
+                    <Path
+                        Name="arrow"
+                        Width="20"
+                        Height="20"
+                        Margin="0,-180,0,0"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        Data="M 0,0 L 10,20 L 20,0 Z"
+                        Fill="Orange"
+                        RenderTransformOrigin="0.5,0.5"
+                        Stretch="Fill">
+                        <Path.RenderTransform>
+                            <RotateTransform Angle="0" />
+                        </Path.RenderTransform>
+                    </Path>
+                </Grid>
+            </TabItem>
         </TabControl>
+
+        <Grid Grid.Row="1" Grid.Column="1">
+            <Button
+                x:Name="btn_settingExit"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                Click="btn_settingExit_Click"
+                Content="Выход" />
+        </Grid>
     </Grid>
 </Window>

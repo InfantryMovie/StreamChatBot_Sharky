@@ -25,12 +25,12 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
         static YouTube _youTube = new YouTube();
         static YouTubeService? _youtubeService;
         static YouTubeService? _youtubeServiceSharky;
-        static UserCredential? _userCredential;
-        static UserCredential? _userCredentialSharky;
+        public static UserCredential? _userCredential;
+        public static UserCredential? _userCredentialSharky;
         protected string LiveChatId { get; set; }
         protected string VideoId { get; set; }
         protected int DislikeCount { get; set; }
-
+        public int MessageToRepeatCount { get; set; }
 
         public YouTube() : base()
         {
@@ -185,7 +185,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                     // Получаем и сохраняем новый токен
                     token = credential.Token;
                     _userCredentialSharky = credential;
-                    _youTube.AccessTokenSharky = _userCredential.Token.AccessToken;
+                    _youTube.AccessTokenSharky = _userCredentialSharky.Token.AccessToken;
                     await dataStore.StoreAsync("sharkyToken", token);
                 }
 
@@ -340,6 +340,15 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                         await ChekNewMessageAsync(listRequest.Items);
 
                     }
+                    catch (Google.GoogleApiException ex) when (ex.HttpStatusCode == System.Net.HttpStatusCode.Unauthorized)
+                    {
+                        // Обработка ошибки аутентификации или проблемы с токеном
+
+                        Service.SendMessage($"YouTube: действия текущего токена закончилось.");
+                        Service.AddCrashlog(ex);
+                        await RefreshMainAuthAndTokenAsync();
+                        await RefreshBotAuthAndTokenAsync();
+                    }
                     catch (Exception ex)
                     {
                         Service.AddCrashlog(ex);
@@ -402,6 +411,9 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                     await StreamMessage.AddStreamMessageAsync(item.Id, item.AuthorDetails.DisplayName, avatar, item.AuthorDetails.ChannelId, (bool)item.AuthorDetails.IsChatModerator,
                         (bool)item.AuthorDetails.IsChatOwner, item.Snippet.TextMessageDetails.MessageText, false, Convert.ToString(DateTime.Parse(item.Snippet.PublishedAt.ToString()).ToString("t")),
                         vipUser, moderatorImg, vipImg, dedicated, _youTube.PlatformUrl, "youtube");
+
+                    MessageCountToRepeat++;
+                    _youTube.MessageToRepeatCount++;
                 }
 
             }
@@ -412,6 +424,20 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
             }
         }
         
+        public static async Task RefreshMainAuthAndTokenAsync()
+        {
+            await GoogleWebAuthorizationBroker.ReauthorizeAsync(YouTube._userCredential, CancellationToken.None);
+            _youTube.AccessToken = _userCredential.Token.AccessToken;
+            Service.SendMessage($"YouTube: Авторизация канала обновлена.");
+        }
+
+        public static async Task RefreshBotAuthAndTokenAsync()
+        {
+            await GoogleWebAuthorizationBroker.ReauthorizeAsync(YouTube._userCredentialSharky, CancellationToken.None);
+            _youTube.AccessTokenSharky = _userCredentialSharky.Token.AccessToken;
+            Service.SendMessage($"YouTube: Авторизация бота обновлена.");
+        }
+
         void StartUpdateYouTubeStat()
         {
             Thread thread = new Thread(async() => 
@@ -470,11 +496,53 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
             });
             thread.Start();
         }
-        
+        public override async Task SendMessageToReapetMessage(string sendMsg)
+        {
+            try
+            {
+                if (!IsOnline) return;
+                if (MessageToRepeatCount < 10) return;
+
+                if (_youtubeServiceSharky != null)
+                {
+
+                    LiveChatMessage liveChatMessage = new LiveChatMessage();
+                    LiveChatMessageSnippet snippet = new LiveChatMessageSnippet();
+                    snippet.LiveChatId = LiveChatId;
+                    snippet.PublishedAt = DateTime.Now;
+                    LiveChatTextMessageDetails textMessageDetails = new LiveChatTextMessageDetails();
+                    textMessageDetails.MessageText = $"{sendMsg}";
+                    snippet.TextMessageDetails = textMessageDetails;
+                    snippet.Type = "textMessageEvent";
+                    liveChatMessage.Snippet = snippet;
+
+                    var request = _youtubeServiceSharky.LiveChatMessages.Insert(liveChatMessage, "snippet");
+                    var response = await request.ExecuteAsync();
+                    MessageToRepeatCount = 0;
+                }
+                else
+                {
+                    Service.SendMessage("YouTube: Попытка использовать метод YouTube.SendMessage, без авторизации бота, ожидаю авторизации...");
+                }
+
+            }
+            catch (GoogleApiException ex)
+            {
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"YouTube API ошибка: {ex.Message}");
+            }
+            catch (Exception ex)
+            {
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"ошибка: {ex.Message} в методе YouTube.SendMessage");
+            }
+        }
         public override async Task SendMessage(string sendMsg)
         {
             try
             {
+                if (!IsOnline) return;
+
                 if (_youtubeServiceSharky != null)
                 {
 

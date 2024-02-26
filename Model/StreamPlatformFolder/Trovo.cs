@@ -30,6 +30,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
         public static string PublicKeyd { get; set; }
         public static string OauthUrl { get; set; }
         public static DateTime timeStartSocket { get; set; }
+        public int MessageToRepeatCount { get; set; }
 
         static Trovo _trovo { get; set; }
 
@@ -243,6 +244,8 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
         {
             try
             {
+                if (!IsOnline) return;
+
                 string baseAddress = @"https://open-api.trovo.live/openplatform/chat/send";
                 var httpClient = new HttpClient();
 
@@ -258,6 +261,39 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                     var jsonContent = await tokenResponse.Content.ReadAsStringAsync();
                     // обработка успешного ответа сервера
                 }
+
+            }
+            catch (Exception ex)
+            {
+
+                Service.SendMessage($"ошибка {ex.Message} в методе SendMessageToStream");
+                Service.AddCrashlog(ex);
+            }
+        }
+
+        public override async Task SendMessageToReapetMessage(string sendMessage)
+        {
+            try
+            {
+                if (!IsOnline) return;
+                if (MessageToRepeatCount < 10) return;
+
+                string baseAddress = @"https://open-api.trovo.live/openplatform/chat/send";
+                var httpClient = new HttpClient();
+
+                httpClient.DefaultRequestHeaders.TryAddWithoutValidation("Accept", "application/json");
+                httpClient.DefaultRequestHeaders.TryAddWithoutValidation("Client-ID", ClientId);
+                httpClient.DefaultRequestHeaders.TryAddWithoutValidation("Authorization", $"OAuth {Access_token_Sharky}");
+                string chatContent = $"{{\"content\": \"{sendMessage}\", \"channel_id\": \"108135578\"}}";
+                HttpContent httpContent = new StringContent(chatContent, Encoding.UTF8, "application/json");
+
+                HttpResponseMessage tokenResponse = await httpClient.PostAsync(baseAddress, httpContent);
+                if (tokenResponse.IsSuccessStatusCode)
+                {
+                    var jsonContent = await tokenResponse.Content.ReadAsStringAsync();
+                    // обработка успешного ответа сервера
+                }
+                MessageToRepeatCount = 0;
 
             }
             catch (Exception ex)
@@ -928,7 +964,8 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                         
                     }
 
-                    
+                    MessageCountToRepeat++;
+                    _trovo.MessageToRepeatCount++;
                 }
             }
             catch (Exception ex)

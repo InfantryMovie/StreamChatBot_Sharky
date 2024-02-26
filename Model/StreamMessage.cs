@@ -143,10 +143,10 @@ namespace ChatBot_Sharky.Model
                 await User.ChekNewUserAsync(streamMessage);
 
                 await MainContextViewModel.AddStreamMessageViewModelAsync(streamMessage,  nickColor,  msgColor, dedicated);
-
-                if(MyStream.StartedTime < DateTime.Parse(publishedAt))
+                var msgTime = DateTime.Parse(publishedAt);
+                await BaseCommand.HandleMEssage(streamMessage);
+                if(MyStream.StartedTime < msgTime)
                 {
-                    await BaseCommand.HandleMEssage(streamMessage);
                 }
             }
             catch (Exception ex)

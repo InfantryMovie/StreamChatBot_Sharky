@@ -10,7 +10,6 @@ namespace ChatBot_Sharky.Model.FundRaisingFolder
 {
     public class FundRaisingToRandomChallenge : BaseFundRaising
     {
-        static SemaphoreSlim Semaphore = new SemaphoreSlim(1, 1);
         public FundRaisingToRandomChallenge(string name, int targetAmount, int currentAmount)
         {
             Name = name;
@@ -135,7 +134,7 @@ namespace ChatBot_Sharky.Model.FundRaisingFolder
 
         public override async Task AddAmount(int amount)
         {
-            await Semaphore.WaitAsync();
+           
             try
             {
                 if (amount <= 0)
@@ -144,21 +143,51 @@ namespace ChatBot_Sharky.Model.FundRaisingFolder
                     return;
                 }
 
-                foreach (var fundRaising in FundRaisings)
+                CurrentAmount += amount;
+                SettingMainContext.AddAmountFundRaising(Id, amount);
+
+                if (CurrentAmount >= TargetAmount && !RandomChallenge.IsGet)
                 {
-                    if (fundRaising is FundRaisingToRandomChallenge && !fundRaising.IsClosed && fundRaising.IsDonationEnabled)
+                    RandomChallenge.IsGet = true;
+                    //собрали сумму
+                    string challenge = RandomChallenge.GetRandomChallange();
+                    var Object = new
                     {
-                        fundRaising.CurrentAmount += amount;
-                        await Server.SendMessage(fundRaising, "FundRaising");
-                        await DbSqlite.FundRaisingToRandomChallengeUpdateAsync(this);
-                        
-                    }
+                        Challenges = RandomChallenge.RandomChallenges,
+                        SelectChallenges = challenge
+                    };
+
+                    SettingMainContext.FundRaisingViewModel.SelectedChallenge = challenge;
+
+                    await Server.SendMessage(Object, "roulette");
                 }
+                    
+                await Server.SendMessage(this, "FundRaising");
+                await DbSqlite.FundRaisingToRandomChallengeUpdateAsync(this);
 
             }
             catch (Exception ex)
             {
                 Service.SendMessage($"Ошибка: {ex.Message}. В методе MainFundRaising.AddAmount");
+                Service.AddCrashlog(ex);
+
+            }
+           
+        }
+
+        public async Task Delete()
+        {
+            await Semaphore.WaitAsync();
+            try
+            {
+                FundRaisings.Remove(this);
+                IsClosed = true;
+                await DbSqlite.DeleteFundRaisingToRandomChallengeAsync(this);
+
+            }
+            catch (Exception ex)
+            {
+                Service.SendMessage($"Ошибка: {ex.Message}. В методе MainFundRaising.Delete");
                 Service.AddCrashlog(ex);
 
             }

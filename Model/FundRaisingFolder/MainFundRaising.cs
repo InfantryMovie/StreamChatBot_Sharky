@@ -11,7 +11,6 @@ namespace ChatBot_Sharky.Model.FundRaisingFolder
 {
     public class MainFundRaising : BaseFundRaising
     {
-        static SemaphoreSlim Semaphore = new SemaphoreSlim(1,1);
         public MainFundRaising(string name, int targetAmount, int currentAmount)
         {
             Name = name;
@@ -133,7 +132,7 @@ namespace ChatBot_Sharky.Model.FundRaisingFolder
 
         public override async Task AddAmount(int amount)
         {
-            await Semaphore.WaitAsync();
+          
             try
             {
                 if(amount <= 0)
@@ -142,21 +141,34 @@ namespace ChatBot_Sharky.Model.FundRaisingFolder
                     return;
                 }
 
-                foreach (var fundRaising in FundRaisings)
-                {
-                    if(fundRaising is MainFundRaising && !fundRaising.IsClosed && fundRaising.IsDonationEnabled)
-                    {
-                        fundRaising.CurrentAmount += amount;
-                        await Server.SendMessage(fundRaising, "FundRaising");
-                        await DbSqlite.MainFundRaisingUpdateAsync((MainFundRaising)fundRaising);
-                        
-                    }
-                }
+                CurrentAmount += amount;
+                SettingMainContext.AddAmountFundRaising(Id, amount);
+                await Server.SendMessage(this, "MainFundRaising");
+                await DbSqlite.MainFundRaisingUpdateAsync(this);
 
             }
             catch (Exception ex)
             {
                 Service.SendMessage($"Ошибка: {ex.Message}. В методе MainFundRaising.AddAmount");
+                Service.AddCrashlog(ex);
+
+            }
+            
+        }
+
+        public async Task Delete()
+        {
+            await Semaphore.WaitAsync();
+            try
+            {
+                FundRaisings.Remove(this);
+                IsClosed = true;
+                await DbSqlite.DeleteMainFundRaisingAsync(this);
+
+            }
+            catch (Exception ex)
+            {
+                Service.SendMessage($"Ошибка: {ex.Message}. В методе MainFundRaising.Delete");
                 Service.AddCrashlog(ex);
 
             }

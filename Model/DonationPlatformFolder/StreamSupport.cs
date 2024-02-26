@@ -1,4 +1,5 @@
-﻿using ChatBot_Sharky.Model.UserFolder;
+﻿using ChatBot_Sharky.Model.FundRaisingFolder;
+using ChatBot_Sharky.Model.UserFolder;
 using ChatBot_Sharky.ViewModel;
 using SQLitePCL;
 using System;
@@ -44,6 +45,11 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                 support.Amount_in_user_currency = amount_in_user_currency;
 
                 Supports.Insert(0,support);
+
+                if(create_At > MainWindow.StreamUpTime)
+                {
+                    await BaseFundRaising.GetDonation(Convert.ToInt32(support.Amount_in_user_currency));
+                }
                 
             }
             catch (Exception ex)

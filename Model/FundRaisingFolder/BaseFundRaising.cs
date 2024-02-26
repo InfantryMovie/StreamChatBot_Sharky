@@ -1,9 +1,12 @@
-﻿using System;
+﻿using ChatBot_Sharky.ViewModel;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Controls.Primitives;
+using System.Xml.Linq;
 
 namespace ChatBot_Sharky.Model.FundRaisingFolder
 {
@@ -14,6 +17,8 @@ namespace ChatBot_Sharky.Model.FundRaisingFolder
             ибо сумма сбора будет не большой, таким образом за 1 стрим у нас может быть много открытых и закрытых сборов на челленджи, но как правило будет 1 общий сбор,
             в котором будет сумма собранная минимум за 1 стрим 
         */
+
+        public static SemaphoreSlim Semaphore = new SemaphoreSlim(1, 1);
         public string? Name { get; set; }
         public int TargetAmount { get; set; }
         public int CurrentAmount { get; set; }
@@ -44,6 +49,26 @@ namespace ChatBot_Sharky.Model.FundRaisingFolder
             return uniqueId;
         }
 
+        public static async Task GetDonation(int amount)
+        {
+            await Semaphore.WaitAsync();
+            try
+            {
+                foreach (var item in FundRaisings)
+                {
+                    if(item.IsClosed || !item.IsDonationEnabled) continue;
+
+                    await item.AddAmount(amount);
+                }
+            }
+            catch (Exception ex)
+            {
+                Service.SendMessage($"Ошибка: {ex.Message}. В методе BaseFundRaising.GetDonation");
+                Service.AddCrashlog(ex);
+
+            }
+            finally { Semaphore.Release(); }
+        }
         
 
     }

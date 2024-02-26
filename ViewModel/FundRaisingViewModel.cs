@@ -21,7 +21,18 @@ namespace ChatBot_Sharky.ViewModel
         string type;
         bool isDonationEnabled;
         string donationEnabled;
+        string typeView;
+        string selectedChallenge;
 
+        public string SelectedChallenge
+        {
+            get { return selectedChallenge; }
+            set
+            {
+                selectedChallenge = value;
+                OnPropertyChanged(nameof(selectedChallenge));
+            }
+        }
         public string? Name
         {
             get { return name; } 
@@ -80,7 +91,25 @@ namespace ChatBot_Sharky.ViewModel
             set
             {
                 type = value;
+                if (Type == "MainFundRaising")
+                {
+                    TypeView = "Обычный";
+                }
+                else
+                {
+                    TypeView = "Рулетка";
+                }
                 OnPropertyChanged(nameof(type));
+            }
+        }
+
+        public string TypeView
+        {
+            get { return typeView; }
+            set
+            {
+                typeView = value;
+                OnPropertyChanged(nameof(typeView));
             }
         }
 
@@ -92,7 +121,7 @@ namespace ChatBot_Sharky.ViewModel
                 isDonationEnabled = value;
                 if (isDonationEnabled)
                 {
-                    DonationEnabled = "    Активный";
+                    DonationEnabled = "Активный";
                 }
                 else
                 {
@@ -139,6 +168,8 @@ namespace ChatBot_Sharky.ViewModel
            
         }
 
+        
+
         public async void EnableDonation()
         {
             IsDonationEnabled = true;
@@ -153,6 +184,24 @@ namespace ChatBot_Sharky.ViewModel
                 var fundRaising = await FundRaisingToRandomChallenge.GetFundRaising(Id);
                 fundRaising.EnableDonation();
             }
+        }
+
+        public async void Delete()
+        {
+            await Task.Run(() => { DisableDonation(); });
+            IsClosed = true;
+            if (Type == "MainFundRaising")
+            {
+                var fundRaising = await MainFundRaising.GetFundRaising(Id);
+                await fundRaising.Delete();
+            }
+            if (Type == "FundRaisingToRandomChallenge")
+            {
+                var fundRaising = await FundRaisingToRandomChallenge.GetFundRaising(Id);
+                await fundRaising.Delete();
+            }
+            SettingMainContext.FundRaisings.Remove(this);
+
         }
     }
 }

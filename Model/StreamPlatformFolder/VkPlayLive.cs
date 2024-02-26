@@ -23,6 +23,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
          static string Access_Token { get; set; }
          static string Refresh_Token { get; set; }
          static long Expires_in { get; set; }
+
          static string Code { get; set; }
          static string Access_TokenSharky { get; set; }
          static string Refresh_TokenSharky { get; set; }
@@ -31,6 +32,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
          static string Client_Id { get; set; } = "je279xrropqhfgxw";
          static string Secret { get; set; } = "nqWcSzxPToDDg5yulDLW4defawQog9JWo8v3aGDvx9Hn8wKQQ2DGzyNcgAUpOJT5";
          static string Redirect_Uri { get; set; } = @"http://127.0.0.1:8095/login";
+        public int MessageToRepeatCount { get; set; }
         public static string _vkPlayLiveIcon { get; set; } = @"https://i.ibb.co/tYRGr8j/vklogo.png";
         private static HttpListener listener;
         public static Dictionary<string, string> Emotes = new Dictionary<string, string>();
@@ -289,6 +291,9 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
 
 
                                 }
+
+                                MessageCountToRepeat++;
+                                _vkPlayLive.MessageToRepeatCount++;
                             }
                             catch (Exception ex)
                             {
@@ -394,10 +399,96 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
             return result;
         }
 
+        public override async Task SendMessageToReapetMessage(string message)
+        {
+            try
+            {
+                if (!IsOnline) return;
+                if (MessageToRepeatCount < 10) return;
+
+                string[] messages = message.Split(' ');
+                VkPlayLiveMessage msgText = new VkPlayLiveMessage();
+                VkPlayLiveMessage msgLink = new VkPlayLiveMessage();
+                foreach (var item in messages)
+                {
+                    if (StreamPlatform.HasLink(item))
+                    {
+                        msgLink.Type = "link";
+                        msgLink.Url += item + " ";
+                    }
+                    else
+                    {
+                        msgText.Type = "text";
+                        msgText.Content += item + " ";
+                    }
+                }
+                var url = "https://apidev.vkplay.live/v1/chat/message/send?channel_url=infantrymovie";
+
+                var parts = new List<object>();
+
+                if (msgText.Type != null)
+                {
+                    var textObject = new
+                    {
+                        text = new
+                        {
+                            content = msgText.Content
+                        }
+                    };
+
+                    parts.Add(textObject);
+                }
+
+                if (msgLink.Type != null)
+                {
+                    var linkObject = new
+                    {
+                        link = new
+                        {
+                            url = msgLink.Url,
+                            content = msgLink.Url,
+                        }
+                    };
+                    parts.Add(linkObject);
+                }
+
+
+                var requestData = new
+                {
+                    parts = parts
+                };
+
+                var json = JsonConvert.SerializeObject(requestData);
+                var content = new StringContent(json, Encoding.UTF8, "application/json");
+
+                using (var client = new HttpClient())
+                {
+                    client.DefaultRequestHeaders.Add("Authorization", $"Bearer {Access_TokenSharky}");
+
+                    var response = await client.PostAsync(url, content);
+
+                    if (!response.IsSuccessStatusCode)
+                    {
+                        Service.SendMessage("Произошла ошибка при отправке запроса.");
+                    }
+
+                }
+
+                MessageToRepeatCount = 0;
+            }
+            catch (Exception ex)
+            {
+
+                Service.SendMessage($"Ошибка: {ex.Message} в методе vkplay.SendMessage");
+                Service.AddCrashlog(ex);
+            }
+        }
         public override async Task SendMessage(string message)
         {
             try
             {
+                if (!IsOnline) return;
+
                 string[] messages = message.Split(' ');
                 VkPlayLiveMessage msgText = new VkPlayLiveMessage();
                 VkPlayLiveMessage msgLink = new VkPlayLiveMessage();

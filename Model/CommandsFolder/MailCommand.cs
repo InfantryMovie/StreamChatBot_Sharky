@@ -82,6 +82,7 @@ namespace ChatBot_Sharky.Model.CommandsFolder
 
                         foreach (var item in StreamPlatform.StreamPlatforms)
                         {
+                            if (item == null) continue;
                             if (!item.IsOnline && item.PlatformName != message.PlatformName)
                                 continue;
                             await item.SendMessage($"{user.Name} у тебя не достаточно баллов, твой баланс {user.Score}");

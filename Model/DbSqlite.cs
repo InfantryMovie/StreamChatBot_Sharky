@@ -4,6 +4,7 @@ using ChatBot_Sharky.Model.UserFolder;
 using Microsoft.Data.Sqlite;
 using System;
 using System.Data;
+using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -191,6 +192,91 @@ namespace ChatBot_Sharky.Model
             }
         }
 
+        public static async Task LoadRepeatMessages()
+        {
+            SqliteCommand commandCount = new SqliteCommand();
+            commandCount.Connection = sqliteConnection;
+            commandCount.CommandText = $"SELECT count(*) FROM RepeatMessages";
+            int count = Convert.ToInt32(await commandCount.ExecuteScalarAsync());
+
+            if (count == 0)
+            {
+                return;
+            }
+
+            SqliteCommand command = new SqliteCommand();
+            command.Connection = sqliteConnection;
+            command.CommandText = $"SELECT * FROM RepeatMessages";
+            SqliteDataReader reader = await command.ExecuteReaderAsync();
+            while (reader.Read())
+            {
+                try
+                {
+                    RepeatMessage repeatMessage = new RepeatMessage();
+                    repeatMessage.Id = reader.GetInt32(0);
+                    repeatMessage.Message = reader.GetString(1);
+                    repeatMessage.Delay = reader.GetInt32(2);
+                    repeatMessage.MessageCount = 0;
+                    bool isRun = false;
+                    if (reader.GetString(3) == "False") { isRun = false; }
+                    else isRun = true;
+
+                    RepeatMessage.AddToRepeatMessagesInDb(repeatMessage);
+
+                }
+                catch (Exception ex)
+                {
+                    Service.SendMessage($"ошибка {ex.Message} в методе Sqlite.LoadRepeatMessages");
+                    Service.AddCrashlog(ex);
+                }
+            }
+        }
+        public static async Task EditRepeatMessage(int id, string message, int delay, bool isRun, int messageCount)
+        {
+            using var transaction = sqliteConnection.BeginTransaction();
+            try
+            {
+                SqliteCommand command = new SqliteCommand();
+                command.Connection = sqliteConnection;
+                command.CommandText = $"UPDATE RepeatMessages SET Message ='{message}', Delay ='{delay}', IsRun ='{isRun.ToString()}', MessageCount ='{messageCount}' WHERE Id LIKE '{id}'";
+                command.Transaction = transaction;
+                command.ExecuteNonQuery();
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync();
+                Service.SendMessage($"ошибка {ex.Message} в методе EditRepeatMessage");
+                Service.AddCrashlog(ex);
+            }
+        }
+        public static async Task AddRepeatMessage(int id, string message, int delay, bool isRun, int messageCount)
+        {
+            using var transaction = sqliteConnection.BeginTransaction();
+            try
+            {
+                SqliteCommand command = new SqliteCommand();
+                command.Connection = sqliteConnection;
+                command.CommandText = "INSERT INTO RepeatMessages (Id, Message, Delay, IsRun, MessageCount) VALUES" +
+                " (@Id, @Message, @Delay, @IsRun, @MessageCount)";
+                command.Parameters.AddWithValue("@Id", id);
+                command.Parameters.AddWithValue("@Message", message);
+                command.Parameters.AddWithValue("@Delay", delay);
+                command.Parameters.AddWithValue("@IsRun", isRun.ToString());
+                command.Parameters.AddWithValue("@MessageCount", messageCount);
+                command.Transaction = transaction;
+                command.ExecuteNonQuery();
+
+                Service.SendMessage($"Sqlite: добавлено новое повторяющиеся сообщение \"{message}\"");
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync();
+                Service.SendMessage($"ошибка {ex.Message} в методе AddRepeatMessage");
+                Service.AddCrashlog(ex);
+            }
+
+        }
+
         public static async Task FundRaisingToRandomChallengeUpdateAsync(FundRaisingToRandomChallenge fundRaising)
         {
             using var transaction = sqliteConnection.BeginTransaction();
@@ -244,7 +330,7 @@ namespace ChatBot_Sharky.Model
 
                 SqliteCommand command = new SqliteCommand();
                 command.Connection = sqliteConnection;
-                command.CommandText = $"SELECT * FROM MainFundRaising";
+                command.CommandText = $"SELECT * FROM MainFundRaising WHERE IsClosed = 'False'";
                 command.Transaction = transaction;
                 SqliteDataReader reader = await command.ExecuteReaderAsync();
                 while (await reader.ReadAsync())
@@ -308,7 +394,7 @@ namespace ChatBot_Sharky.Model
 
                 SqliteCommand command = new SqliteCommand();
                 command.Connection = sqliteConnection;
-                command.CommandText = $"SELECT * FROM FundRaisingToRandomCHallenge";
+                command.CommandText = $"SELECT * FROM FundRaisingToRandomCHallenge WHERE IsClosed = 'False'";
                 command.Transaction = transaction;
                 SqliteDataReader reader = await command.ExecuteReaderAsync();
                 while (await reader.ReadAsync())
@@ -353,7 +439,51 @@ namespace ChatBot_Sharky.Model
                 Service.SendMessage($"ошибка {ex.Message} в методе Sql.LoadFundRaisingToRandomChallengeAsync");
             }
         }
+        public static async Task DeleteMainFundRaisingAsync(MainFundRaising mainFundRaising)
+        {
+            using var transaction = sqliteConnection.BeginTransaction();
+            try
+            {
+                SqliteCommand command = new SqliteCommand();
+                command.Connection = sqliteConnection;
+                command.CommandText = "UPDATE MainFundRaising SET IsClosed = @IsClosed WHERE Id = @Id";
+                command.Parameters.AddWithValue("@Id", mainFundRaising.Id);
+                command.Parameters.AddWithValue("@IsClosed", mainFundRaising.IsClosed.ToString());
+                command.Transaction = transaction;
+                await command.ExecuteNonQueryAsync();
+                await transaction.CommitAsync();
+            }
+            catch (Exception ex)
+            {
 
+                await transaction.RollbackAsync();
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"ошибка {ex.Message} в методе DeleteMainFundRaisingAsync");
+            }
+        }
+
+        public static async Task DeleteFundRaisingToRandomChallengeAsync(FundRaisingToRandomChallenge fundRaising)
+        {
+            using var transaction = sqliteConnection.BeginTransaction();
+            try
+            {
+                SqliteCommand command = new SqliteCommand();
+                command.Connection = sqliteConnection;
+                command.CommandText = "UPDATE FundRaisingToRandomCHallenge SET IsClosed = @IsClosed WHERE Id = @Id";
+                command.Parameters.AddWithValue("@Id", fundRaising.Id);
+                command.Parameters.AddWithValue("@IsClosed", fundRaising.IsClosed.ToString());
+                command.Transaction = transaction;
+                await command.ExecuteNonQueryAsync();
+                await transaction.CommitAsync();
+            }
+            catch (Exception ex)
+            {
+
+                await transaction.RollbackAsync();
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"ошибка {ex.Message} в методе DeleteMainFundRaisingAsync");
+            }
+        }
         public static async Task MainFundRaisingAddAsync(MainFundRaising fundRaising)
         {
             using var transaction = sqliteConnection.BeginTransaction();
@@ -945,5 +1075,7 @@ namespace ChatBot_Sharky.Model
                 Service.SendMessage($"ошибка {ex.Message} в методе CreateSqlConnectionAsync");
             }
         }
+
+        
     }
 }

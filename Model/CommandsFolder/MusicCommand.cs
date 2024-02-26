@@ -22,9 +22,10 @@ namespace ChatBot_Sharky.Model.CommandsFolder
 
             foreach (var item in StreamPlatform.StreamPlatforms)
             {
+                if (item == null) continue;
                 if (!item.IsOnline && item.PlatformName != message.PlatformName)
                     continue;
-                await item.SendMessage(@"Наш телеграм бункер: https://t.me/InfantryMovieBunker");
+                await item.SendMessage(@"Наш телеграм бункер: https://donateall.online/s/infantrymovie");
             }
         }
 

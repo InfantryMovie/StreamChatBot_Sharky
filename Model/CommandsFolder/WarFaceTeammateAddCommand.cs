@@ -40,6 +40,7 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                    
                     foreach (var item in StreamPlatform.StreamPlatforms)
                     {
+                        if (item == null) continue;
                         if (!item.IsOnline && item.PlatformName != message.PlatformName)
                             continue;
 
@@ -56,6 +57,7 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                     {
                         foreach (var item in StreamPlatform.StreamPlatforms)
                         {
+                            if (item == null) continue;
                             if (!item.IsOnline && item.PlatformName != message.PlatformName)
                                 continue;
 

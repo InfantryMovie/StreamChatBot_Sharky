@@ -59,6 +59,7 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                     //await youtube.SendMessage($"@{name} добрый человек {message.DisplayName} подкинул тебе {scoreUp} баллов, теперь у тебя целых {user.Score} баллов!");
                     foreach (var item in StreamPlatform.StreamPlatforms)
                     {
+                        if (item == null) continue;
                         if (!item.IsOnline && item.PlatformName != message.PlatformName)
                             continue;
 

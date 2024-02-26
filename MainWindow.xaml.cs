@@ -54,6 +54,8 @@ namespace ChatBot_Sharky
             await DbSqlite.LoadAllVipUserAsync("Vips");
             await DbSqlite.LoadMainFundRaisingAsync();
             await DbSqlite.LoadFundRaisingToRandomChallengeAsync();
+            await DbSqlite.LoadRepeatMessages();
+            await RandomChallenge.LoadChallange();
             await BaseCommand.LoadAllCommands();
             await BaseSound.LoadAllCommands();
             await Service.ChekCourseRubleToDollar();

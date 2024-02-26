@@ -6,6 +6,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
+using System.Windows.Media.Animation;
 
 namespace ChatBot_Sharky.Model.StreamPlatformFolder
 {
@@ -13,14 +14,13 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
     {
         public static List<StreamPlatform> StreamPlatforms = new List<StreamPlatform>();
 
-        public  string PlatformName { get; set; }
+        public string PlatformName { get; set; }
         public static DateTime StreamUpTime { get; set; }
 
         public string ChannelId { get; set; }
         
         public string AccessToken { get; set; }
       
-
         public string AccessTokenSharky { get; set; }
         
         public bool IsOnline { get; set; }
@@ -29,9 +29,10 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
         
         public string PlatformUrl { get; set; }
 
+        public static int MessageCountToRepeat { get; set; }
 
         public abstract Task SendMessage(string msg);
-
+        public abstract Task SendMessageToReapetMessage(string sendMessage);
         public static bool HasLink(string input)
         {
             string pattern = @"(https?://[^\s]+)";
@@ -41,5 +42,39 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
             return match.Success;
         }
 
+        public static async Task SendMessageToAllPlatforms(string msg, string platformName)
+        {
+            try
+            {
+                if(platformName != "all") // сообщение уходит в ту платформу с которой пришел запрос
+                {
+                    foreach (var item in StreamPlatforms)
+                    {
+                        if (!item.IsOnline && item.PlatformName != platformName)
+                            continue;
+
+                        await item.SendMessage(msg);
+                    }
+                }
+                else // сообщение уходит на все платформы, это повторяемые сообщения
+                {
+                    foreach (var item in StreamPlatforms)
+                    {
+                        if (!item.IsOnline)
+                            continue;
+
+                        await item.SendMessageToReapetMessage(msg);
+
+                    }
+                }
+
+            }
+            catch (Exception ex)
+            {
+
+                Service.SendMessage("Ошибка: " + ex.Message + " в методе StreamPlatform.SendMessageToAllPlatforms");
+                Service.AddCrashlog(ex);
+            }
     }
+}
 }

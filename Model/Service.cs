@@ -8,6 +8,8 @@ using System.Net.Http;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using System.Windows.Media;
+using Typography.OpenFont;
 
 namespace ChatBot_Sharky.Model
 {
@@ -16,6 +18,27 @@ namespace ChatBot_Sharky.Model
         public static string BotAvatar { get; set; } = @"https://i.ibb.co/Ybb2htf/botIcon.png";
         public static double CurseDollarToRuble { get; set; }
 
+        public static void RunSound(string path)
+        {
+            try
+            {
+                MediaPlayer mediaPlayer = new MediaPlayer();
+                mediaPlayer.MediaFailed += Player_MediaFailed;
+                mediaPlayer.Open(new Uri(path, UriKind.RelativeOrAbsolute));
+                mediaPlayer.Volume = 0.5;
+                mediaPlayer.Play();
+
+            }
+            catch (Exception ex)
+            {
+                SendMessage($"ошибка {ex.Message} в методе RunSound");
+                AddCrashlog(ex);
+            }
+        }
+        private static void Player_MediaFailed(object? sender, ExceptionEventArgs e)
+        {
+            SendMessage($"ошибка {e.ErrorException.Message} вызвана методом Player_MediaFailed");
+        }
         public static void AddJsonLog(JToken chat)
         {
             try

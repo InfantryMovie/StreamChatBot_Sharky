@@ -20,6 +20,7 @@ namespace ChatBot_Sharky.Model.CommandsFolder
         {
             foreach (var item in StreamPlatform.StreamPlatforms)
             {
+                if (item == null) continue;
                 if (!item.IsOnline && item.PlatformName != message.PlatformName)
                     continue;
                 await item.SendMessage($"Баллы копятся когда пишите сообщения от 10 символов + 100% от доната переходят в баллы если ник в донате указан в точности как на ютубе. Список команд: !команды");
