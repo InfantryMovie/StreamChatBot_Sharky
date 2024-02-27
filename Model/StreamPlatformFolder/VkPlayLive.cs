@@ -36,7 +36,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
         public static string _vkPlayLiveIcon { get; set; } = @"https://i.ibb.co/tYRGr8j/vklogo.png";
         private static HttpListener listener;
         public static Dictionary<string, string> Emotes = new Dictionary<string, string>();
-        public VkPlayLive()
+        public VkPlayLive() : base()
         {
             StreamTags = new List<string>();
             PlatformName = "VkPlayLive";
@@ -165,6 +165,8 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                         }
 
                         IsLive = true;
+                        _vkPlayLive.IsOnline = true;
+                        
                         string responseContent = await response.Content.ReadAsStringAsync();
                         JObject jsonObject = JObject.Parse(responseContent);
                         foreach (var item in jsonObject["data"]["chat_messages"])
@@ -193,6 +195,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                                 string ownerUrl = "";
                                 string vipImg = "";
                                 bool vipUser = false;
+                                var avatar_url = item["author"]["avatar_url"];
                                 try
                                 {
                                     var badges = item["author"]["badges"];
@@ -255,12 +258,18 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                                 newMessage.PlatformName = "VkPlayLive";
                                 newMessage.VkPlaySubAvatar = vkplaySubAvatar;
                                 newMessage.IsVkPlaySUb = isVkPlaySub;
+                                if (avatar_url != null)
+                                {
+                                    newMessage.ProfileImageUrl = avatar_url.ToString();
+                                    newMessage.ProfileImageUrl += "&croped=1&mh=800&mw=800";
+
+                                }
 
                                 if (dateTimeMoscow < StreamPlatform.StreamUpTime) { continue; }
 
                                 if (newMessage != null && nick != "")
                                 {
-                                    await StreamMessage.AddStreamMessageAsync(messageId.ToString(), nick, "", userId, isModer, isOwner, message,
+                                    await StreamMessage.AddStreamMessageAsync(messageId.ToString(), nick, newMessage.ProfileImageUrl, userId, isModer, isOwner, message,
                                         false, dateTimeMoscow.ToString("t"), vipUser, moderatorImg, vipImg, dedicated, _vkPlayLiveIcon, "VkPlayLive");
 
                                 }
@@ -292,6 +301,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
 
                                 }
 
+                               
                                 MessageCountToRepeat++;
                                 _vkPlayLive.MessageToRepeatCount++;
                             }

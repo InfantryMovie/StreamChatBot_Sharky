@@ -20,14 +20,7 @@ namespace ChatBot_Sharky.Model.CommandsFolder
         }
         public override async Task Execute(StreamMessage message)
         {
-            foreach (var item in StreamPlatform.StreamPlatforms)
-            {
-                if (item == null) continue;
-                if (!item.IsOnline && item.PlatformName != message.PlatformName)
-                    continue;
-                await item.SendMessage(@"На бусти уже больше 300 роликов из закадрии, присоединяйся к банде: https://boosty.to/infantrymovie");
-            }
-
+            await StreamPlatform.SendMessageHandler(@"На бусти уже больше 300 роликов из закадрии, присоединяйся к банде: https://boosty.to/infantrymovie", message.PlatformName);
         }
 
 

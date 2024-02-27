@@ -5,6 +5,7 @@ using ChatBot_Sharky.Model.SoundFolder;
 using ChatBot_Sharky.Model.StreamPlatformFolder;
 using ChatBot_Sharky.Model.UserFolder;
 using ChatBot_Sharky.ViewModel;
+using SQLitePCL;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -61,6 +62,9 @@ namespace ChatBot_Sharky
             await Service.ChekCourseRubleToDollar();
             await VkPlayLive.LoadKey();
             await Trovo.LoadTrovoKey();
+            await DbSqlite.LoadAllTeammatesAsync();
+            Server server = new Server();
+            server.Start();
             DateTime now = DateTime.Now;
             StreamPlatform.StreamUpTime = now;
 
@@ -85,14 +89,32 @@ namespace ChatBot_Sharky
 
         }
 
-        private void btn_teammate_addGame_Click(object sender, RoutedEventArgs e)
+
+
+        private async void btn_teammate_gameEnd_Click(object sender, RoutedEventArgs e)
         {
+            try
+            {
+                Button button = (Button)sender;
+                await System.Windows.Application.Current.Dispatcher.BeginInvoke(() =>
+                {
 
-        }
+                    WarFaceUserTeammateViewModel user = (WarFaceUserTeammateViewModel)button.DataContext;
+                    if (user == null)
+                    {
+                        return;
+                    }
 
-        private void btn_teammate_gameEnd_Click(object sender, RoutedEventArgs e)
-        {
+                    user.Delete();
+                });
 
+            }
+            catch (Exception ex)
+            {
+
+                Service.SendMessage($"ошибка {ex.Message} в методе btn_gameEnd_Click");
+                Service.AddCrashlog(ex);
+            }
         }
 
         private  void CheckBox_youtubeConnect_Checked(object sender, RoutedEventArgs e)
@@ -143,6 +165,7 @@ namespace ChatBot_Sharky
                 {
                     item.Join();
                 }*/
+
                 Environment.Exit(0);
             }
             catch (Exception ex)
@@ -161,6 +184,8 @@ namespace ChatBot_Sharky
             
             
         }
+
+
     }
 
     public class WidthSubtractorConverter : IValueConverter

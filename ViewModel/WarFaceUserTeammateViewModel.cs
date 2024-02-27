@@ -1,4 +1,5 @@
 ﻿using ChatBot_Sharky.Model;
+using ChatBot_Sharky.Model.UserFolder;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -13,7 +14,6 @@ namespace ChatBot_Sharky.ViewModel
     public class WarFaceUserTeammateViewModel : INotifyPropertyChanged, IEquatable<WarFaceUserTeammateViewModel>
     {
         public event PropertyChangedEventHandler PropertyChanged;
-        public static ObservableCollection<WarFaceUserTeammateViewModel> warFaceUserTeammates = new ObservableCollection<WarFaceUserTeammateViewModel>();
         static SemaphoreSlim Semaphore = new SemaphoreSlim(1,1);
         private string userName;
         private string userId;
@@ -86,7 +86,7 @@ namespace ChatBot_Sharky.ViewModel
             {
                 await System.Windows.Application.Current.Dispatcher.BeginInvoke(() =>
                 {
-                    warFaceUserTeammates.Add(new WarFaceUserTeammateViewModel() 
+                    MainContextViewModel.warFaceUserTeammates.Add(new WarFaceUserTeammateViewModel() 
                     {
                         UserId = userId,
                         UserName = userName,
@@ -110,5 +110,11 @@ namespace ChatBot_Sharky.ViewModel
         }
 
         public bool Equals(WarFaceUserTeammateViewModel other) => other.UserId == this.userId;
+
+        internal async void Delete()
+        {
+            await Task.Run(() => { WarFaceUserTeammate.Delete(this); });
+            MainContextViewModel.warFaceUserTeammates.Remove(this);
+        }
     }
 }

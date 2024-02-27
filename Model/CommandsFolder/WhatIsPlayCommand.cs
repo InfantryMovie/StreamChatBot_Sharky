@@ -24,13 +24,8 @@ namespace ChatBot_Sharky.Model.CommandsFolder
             if (result == "ошибка")
                 return;
 
-            foreach (var item in StreamPlatform.StreamPlatforms)
-            {
-                if (item == null) continue;
-                if (!item.IsOnline && item.PlatformName != message.PlatformName)
-                    continue;
-                await item.SendMessage($"@{message.DisplayName}, {result}");
-            }
+            await StreamPlatform.SendMessageHandler($"@{message.DisplayName}, {result}", message.PlatformName);
+               
         }
 
         public override void AddCommand()

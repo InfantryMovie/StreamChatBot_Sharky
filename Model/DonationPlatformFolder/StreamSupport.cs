@@ -49,6 +49,24 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                 if(create_At > MainWindow.StreamUpTime)
                 {
                     await BaseFundRaising.GetDonation(Convert.ToInt32(support.Amount_in_user_currency));
+
+                    if(amount_in_user_currency == 333)
+                    {
+                        RandomChallenge.IsGet = true;
+                        //собрали сумму
+                        string challenge = RandomChallenge.GetRandomChallange();
+
+                        var Object = new
+                        {
+                            Challenges = RandomChallenge.RandomChallenges,
+                            SelectChallenges = challenge
+                        };
+
+
+                        SettingMainContext.FundRaisingViewModel.SelectedChallenge = challenge;
+
+                        await Server.SendMessage(Object, "roulette");
+                    }
                 }
                 
             }

@@ -1,4 +1,5 @@
 ﻿using ChatBot_Sharky.Model.SoundFolder;
+using ChatBot_Sharky.Model.StreamPlatformFolder;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -34,6 +35,7 @@ namespace ChatBot_Sharky.Model.CommandsFolder
             });*/
         }
 
+        
         public static async Task<int> GetAmountCommand(string key)
         {
             await SemaphoreAmountCommand.WaitAsync();
@@ -61,7 +63,7 @@ namespace ChatBot_Sharky.Model.CommandsFolder
             await Semaphore.WaitAsync();
             try
             {
-                string[] messages = message.MessageText.ToLower().Split(' ');
+                string[] messages = message.MessageText.ToLower().Split(" ");
                 string key = messages[0];
                 if (Commands.ContainsKey(key)) // проверка команд
                 {

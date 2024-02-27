@@ -25,20 +25,14 @@ namespace ChatBot_Sharky.Model.VoiceFolder
         protected static bool WorkStatus { get; set; }
         protected static List<VoiceHelper> VoiceQueue = new List<VoiceHelper>();
 
-        public static async Task<string> RemoveSpecialCharacters(string input)
+       
+
+        static string ReplaceNonAlphanumeric(string input)
         {
-            string result = "";
-            await Task.Run(() =>
-            {
-                string pattern = "[^a-zA-Zа-яА-Я0-9]";
-                string replacement = " ";
-                Regex regex = new Regex(pattern);
-                input = input.ToLower().Replace('ё', 'е');
-                result = regex.Replace(input, replacement).Replace(" ", "");
+            string pattern = "[^a-zA-Zа-яА-ЯёЁ0-9\\s]";
+            string replacement = "";
+            return Regex.Replace(input, pattern, replacement);
 
-            });
-
-            return await Task.FromResult(result);
         }
 
         public async static Task<bool> ChekVoiceNeded()
@@ -90,6 +84,7 @@ namespace ChatBot_Sharky.Model.VoiceFolder
         {
             try
             {
+                msg = ReplaceNonAlphanumeric(msg);
                 await Task.Run(async () =>
                 {
                     lock (Block)

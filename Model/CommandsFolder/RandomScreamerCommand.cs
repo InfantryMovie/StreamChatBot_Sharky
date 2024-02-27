@@ -14,7 +14,7 @@ namespace ChatBot_Sharky.Model.CommandsFolder
     {
         public RandomScreamerCommand()
         {
-            Name = new string[] { "!screamer", "#screamer", "!скример", "#скример" };
+            Name = new string[] { "!screamer", "#screamer", "!скример", "#скример", "!скриммер", "#скриммер" };
             Delay = 0;
             IsRun = false;
             Amount = 500;
@@ -33,7 +33,11 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                     return;
                 }
 
-
+                if(user.Score < Amount)
+                {
+                    await StreamPlatform.SendMessageHandler($"@{user.Name} ваш баланс: {user.Score}, стоимость рандомного скримера: {Amount}", message.PlatformName);
+                    return;
+                }
                 //в переменную mp3Files записываем список всех скримеров в папке screamers, выбираем рандомный файл из списк
                 //получаем полное название и путь, отправляем на озвучку, отнимаем стоимость команды у пользователя.
 

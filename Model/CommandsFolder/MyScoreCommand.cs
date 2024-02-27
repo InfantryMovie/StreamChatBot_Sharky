@@ -26,15 +26,7 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                 if (user == null)
                     return;
 
-                foreach (var item in StreamPlatform.StreamPlatforms)
-                {
-                    if(item == null) continue;
-
-                    if (!item.IsOnline && item.PlatformName != message.PlatformName)
-                        continue;
-
-                    await item.SendMessage($"@{user.Name} ваш баланс: {user.Score}");
-                }
+                await StreamPlatform.SendMessageHandler($"@{user.Name} ваш баланс: {user.Score}, баллы начисляются за отправленные вами сообщения и поддержку.", message.PlatformName);
             }
             catch (Exception ex)
             {

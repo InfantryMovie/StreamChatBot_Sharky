@@ -1,6 +1,7 @@
 ﻿using ChatBot_Sharky.Model.ChallengeFolder;
 using ChatBot_Sharky.Model.FundRaisingFolder;
 using ChatBot_Sharky.Model.UserFolder;
+using ChatBot_Sharky.ViewModel;
 using Microsoft.Data.Sqlite;
 using System;
 using System.Data;
@@ -29,6 +30,74 @@ namespace ChatBot_Sharky.Model
             {
                 Service.AddCrashlog(ex);
                 Service.SendMessage($"ошибка {ex.Message} в методе CreateSqlConnectionAsync");
+            }
+        }
+
+        public static async Task LoadAllTeammatesAsync()
+        {
+            using var transaction = sqliteConnection.BeginTransaction();
+            int count = 0;
+            try
+            {
+                SqliteCommand commandCount = new SqliteCommand();
+                commandCount.Connection = sqliteConnection;
+                commandCount.CommandText = $"SELECT count(*) FROM WarFaceTeammate";
+                commandCount.Transaction = transaction;
+                count = Convert.ToInt32(await commandCount.ExecuteScalarAsync());
+
+                if (count == 0)
+                {
+                    return;
+                }
+
+                
+            }
+            catch (Exception)
+            {
+                await transaction.RollbackAsync();
+            }
+            transaction.Commit();
+
+            using var transaction2 = sqliteConnection.BeginTransaction();
+            try
+            {
+                SqliteCommand command = new SqliteCommand();
+                command.Connection = sqliteConnection;
+                command.CommandText = $"SELECT * FROM WarFaceTeammate";
+                command.Transaction = transaction2;
+                SqliteDataReader reader = await command.ExecuteReaderAsync();
+                while (reader.Read())
+                {
+                    try
+                    {
+                        var isVip = await VipUser.ChekContainsUser((string)reader.GetValue(3));
+                        var user = await User.GetUserAsync((string)reader.GetValue(3));
+
+                        if (user == null)
+                            return;
+
+                        string vipStatus = "Basic";
+                        if (isVip)
+                        {
+                            vipStatus = "Vip";
+                        }
+
+                        await WarFaceUserTeammate.AddTeammateInDbAsync(user, (string)reader.GetValue(2));
+
+
+
+                    }
+                    catch (Exception ex)
+                    {
+                        Service.SendMessage($"ошибка {ex.Message} в методе LoadAllUsers при попытке добавить пользователя из базы данных в список Users");
+                        Service.AddCrashlog(ex);
+                    }
+                }
+            }
+            catch (Exception)
+            {
+                await transaction2.RollbackAsync();
+
             }
         }
 
@@ -1076,6 +1145,25 @@ namespace ChatBot_Sharky.Model
             }
         }
 
-        
+        internal async static void DeleteTeammate(WarFaceUserTeammate teammate)
+        {
+            using var transaction = sqliteConnection.BeginTransaction();
+            try
+            {
+                SqliteCommand command = new SqliteCommand();
+                command.Connection = sqliteConnection;
+                command.CommandText = "DELETE FROM WarFaceTeammate WHERE UserId = @UserId";
+                command.Parameters.AddWithValue("@UserId", teammate.UserId);
+                command.Transaction = transaction;
+                await command.ExecuteNonQueryAsync();
+                await transaction.CommitAsync();
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync();
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"ошибка {ex.Message} в методе DeleteTeammate");
+            }
+        }
     }
 }

@@ -80,7 +80,7 @@ namespace ChatBot_Sharky.Model
                         // Определение типа сообщения и выполнение соответствующего действия
                         if (request == "chat_connect")
                         {
-                            Service.SendMessage($"Server chat: получено сообщение от клиента: {request}");
+                          //Service.SendMessage($"Server chat: получено сообщение от клиента: {request}");
                             string[] response = { "connection successful" };
                             string jsonResponse = JsonConvert.SerializeObject(response);
                             var responseBytes = Encoding.UTF8.GetBytes(jsonResponse);
@@ -90,7 +90,7 @@ namespace ChatBot_Sharky.Model
                         }
                         if (request == "chin_chin")
                         {
-                            Service.SendMessage($"Server chat: получено сообщение от клиента: {request}");
+                         // Service.SendMessage($"Server chat: получено сообщение от клиента: {request}");
                             string[] response = { "connection successful" };
                             string jsonResponse = JsonConvert.SerializeObject(response);
                             var responseBytes = Encoding.UTF8.GetBytes(jsonResponse);
@@ -98,7 +98,7 @@ namespace ChatBot_Sharky.Model
                         }
                         if (request == "minecraft_command")
                         {
-                            Service.SendMessage($"Server chat: получено сообщение от клиента: {request}");
+                         // Service.SendMessage($"Server chat: получено сообщение от клиента: {request}");
                             string[] response = { "connection successful" };
                             string jsonResponse = JsonConvert.SerializeObject(response);
                             var responseBytes = Encoding.UTF8.GetBytes(jsonResponse);
@@ -107,7 +107,7 @@ namespace ChatBot_Sharky.Model
                         }
                         if (request == "stream_viewers")
                         {
-                            Service.SendMessage($"Server chat: получено сообщение от клиента: {request}");
+                          //Service.SendMessage($"Server chat: получено сообщение от клиента: {request}");
                             string[] response = { "connection successful" };
                             string jsonResponse = JsonConvert.SerializeObject(response);
                             var responseBytes = Encoding.UTF8.GetBytes(jsonResponse);
@@ -116,7 +116,7 @@ namespace ChatBot_Sharky.Model
                         }
                         if (request == "pochta")
                         {
-                            Service.SendMessage($"Server chat: получено сообщение от клиента: {request}");
+                         // Service.SendMessage($"Server chat: получено сообщение от клиента: {request}");
                             string[] response = { "connection successful" };
                             string jsonResponse = JsonConvert.SerializeObject(response);
                             var responseBytes = Encoding.UTF8.GetBytes(jsonResponse);
@@ -125,7 +125,7 @@ namespace ChatBot_Sharky.Model
                         }
                         if (request != "stream_viewers" && request != "minecraft_command" && request != "chin_chin" && request != "chat_connect" && request != "pochta")
                         {
-                            Service.SendMessage($"Server chat: получено сообщение от клиента: {request}");
+                         // Service.SendMessage($"Server chat: получено сообщение от клиента: {request}");
                         }
 
                         Array.Clear(buffer, 0, buffer.Length);

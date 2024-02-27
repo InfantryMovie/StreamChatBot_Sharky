@@ -1,4 +1,5 @@
 ﻿using ChatBot_Sharky.Model.CommandsFolder;
+using ChatBot_Sharky.Model.StreamPlatformFolder;
 using ChatBot_Sharky.Model.UserFolder;
 using ChatBot_Sharky.ViewModel;
 using System;
@@ -145,7 +146,29 @@ namespace ChatBot_Sharky.Model
                 await MainContextViewModel.AddStreamMessageViewModelAsync(streamMessage,  nickColor,  msgColor, dedicated);
                 var msgTime = DateTime.Parse(publishedAt);
                 await BaseCommand.HandleMEssage(streamMessage);
-                if(MyStream.StartedTime < msgTime)
+
+
+                HtmlStreamMessage htmlNewMsg = new HtmlStreamMessage
+                {
+                    Id = streamMessage.Id,
+                    StreamPlatformAvatar = platformName,
+                    ModeratorAvatar = imageModerator,
+                    VipAvatar = imageVip,
+                    UserAvatar = profileImageUrl,
+                    UserName = displayName.Trim(),
+                    UserMessage = messageText.Trim(),
+                    StreamPlatform = platformUrl,
+                    Emotes = StreamMessage.Emotes,
+                    VkEmotes = VkPlayLive.Emotes,
+                    IsModerator = IsChatModerator,
+                    IsOwner = isChatOwner,
+                    IsVip = isVipUser,
+                    PlatformName = platformName,
+                };
+
+                await Server.SendMessage(htmlNewMsg, "new_message");
+
+                if (MyStream.StartedTime < msgTime)
                 {
                 }
             }

@@ -34,15 +34,8 @@ namespace ChatBot_Sharky.Model.CommandsFolder
 
                 if(_user.Score < Amount)
                 {
-                    
-                    foreach (var item in StreamPlatform.StreamPlatforms)
-                    {
-                        if (item == null) continue;
-                        if (!item.IsOnline && item.PlatformName != message.PlatformName)
-                            continue;
-
-                        await item.SendMessage($"@{_user.Name} комманда !солочеллендж стоит {Amount} баллов, у вас же {_user.Score}, чтобы узнать как получить баллы напишите !help");
-                    }
+                    await StreamPlatform.SendMessageHandler($"@{_user.Name} комманда !солочеллендж стоит {Amount} баллов, у вас же {_user.Score}, баллы начисляются за отрпавленные вами сообщения и поддержку.", message.PlatformName);
+                    return;
                 }
 
                 int id = await SoloChallenge.GetChallengeCount() + 1;
@@ -53,14 +46,9 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                 await DbSqlite.AddChallangeAsync(id, message.MessageText, _user.Name);
                 await SoloChallengeViewModel.AddChallenge(id, _user.Name, message.MessageText);
 
-            
-                foreach (var item in StreamPlatform.StreamPlatforms)
-                {
-                    if (!item.IsOnline && item.PlatformName != message.PlatformName)
-                        continue;
 
-                    await item.SendMessage($"@{_user.Name} твой челлендж добавлен в очередь.");
-                }
+                await StreamPlatform.SendMessageHandler($"@{_user.Name} твой челлендж добавлен в очередь.", message.PlatformName);
+                    
 
                 string[] commandName = message.MessageText.Split(' ');
                 string msg = message.MessageText.Substring(message.MessageText.IndexOf(commandName[0]), +1); // убираем начало строки, чтоб не было видно команды !солочеллендж

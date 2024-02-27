@@ -77,7 +77,6 @@
                                     <EventTrigger RoutedEvent="ProgressBar.ValueChanged">
                                         <BeginStoryboard>
                                             <Storyboard>
-                                                <!--  Анимация изменения Width в зависимости от значения Value  -->
                                                 <DoubleAnimation
                                                     Storyboard.TargetProperty="Width"
                                                     To="{Binding Value, RelativeSource={RelativeSource AncestorType=ProgressBar}}"

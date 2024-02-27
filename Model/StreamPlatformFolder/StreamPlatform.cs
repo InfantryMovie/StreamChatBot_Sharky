@@ -33,6 +33,28 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
 
         public abstract Task SendMessage(string msg);
         public abstract Task SendMessageToReapetMessage(string sendMessage);
+
+        public static async Task SendMessageHandler(string message, string platformName)
+        {
+            
+            try
+            {
+                foreach (var item in StreamPlatforms)
+                {
+                    if (item == null) continue;
+                    if (!item.IsOnline && item.PlatformName != platformName)
+                        continue;
+                    await item.SendMessage(message);
+                }
+
+            }
+            catch (Exception ex)
+            {
+
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"Ошибка: {ex.Message} в методе StreamPlatform.SendMessageHandler");
+            }
+        }
         public static bool HasLink(string input)
         {
             string pattern = @"(https?://[^\s]+)";

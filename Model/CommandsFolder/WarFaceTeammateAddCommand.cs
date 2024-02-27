@@ -37,36 +37,21 @@ namespace ChatBot_Sharky.Model.CommandsFolder
 
                 if (nick == "" || nick == null)
                 {
-                   
-                    foreach (var item in StreamPlatform.StreamPlatforms)
-                    {
-                        if (item == null) continue;
-                        if (!item.IsOnline && item.PlatformName != message.PlatformName)
-                            continue;
 
-                        await item.SendMessage($"@{message.DisplayName} ты не правильно написал команду, вот пример: !играть ИнфантриМен__");
-                    }
+                    await StreamPlatform.SendMessageHandler($"@{message.DisplayName} ты не правильно написал команду, вот пример: \"#играть ИнфантриМен__\" только вместо моего ника напиши свой", message.PlatformName);
                     return;
                 }
 
                 bool isVip = await VipUser.ChekContainsUser(user.UserId);
                 if (!isVip)
                 {
-                    int amountCommand = await GetAmountCommand("!играть");
-                    if (user.Score < amountCommand)
+                    if (user.Score < Amount)
                     {
-                        foreach (var item in StreamPlatform.StreamPlatforms)
-                        {
-                            if (item == null) continue;
-                            if (!item.IsOnline && item.PlatformName != message.PlatformName)
-                                continue;
-
-                            await item.SendMessage($"@{user.Name} у тебя не хватает баллов! Стоимость данной команды 200 баллов, у тебя же {user.Score}, подробней про баллы в !help");
-                        }
+                        await StreamPlatform.SendMessageHandler($"@{user.Name} у тебя не хватает баллов! Стоимость данной команды 200 баллов, у тебя же {user.Score}, баллы начисляются за отправленные тобой сообщения и поддержку.", message.PlatformName);
                         return;
                     }
 
-                    await user.SubtractUserScoreAsync(amountCommand);
+                    await user.SubtractUserScoreAsync(Amount);
                     await WarFaceUserTeammate.AddTeammateAsync(user, nick);
                 }
                 else

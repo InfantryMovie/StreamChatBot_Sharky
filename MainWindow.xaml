@@ -286,101 +286,69 @@
                 <TabControl Foreground="#FF404040">
                     <TabItem
                         Width="150"
-                        Header="WF Teammate"
+                        Header="WarFace Тиммейты"
                         Style="{StaticResource MaterialDesignNavigationRailTabItem}">
-                        <DataGrid
-                            x:Name="lb_teamMate"
-                            Margin="5"
-                            AutoGenerateColumns="false"
-                            Background="#212121"
-                            ColumnHeaderStyle="{DynamicResource DataGridColumnHeaderStyle}"
+                        <ListBox
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Top"
+                            ItemsSource="{Binding warFaceUserTeammates}"
                             ScrollViewer.CanContentScroll="False"
-                            ScrollViewer.HorizontalScrollBarVisibility="Disabled">
-                            <DataGrid.Resources>
-                                <Style x:Key="DataGridColumnHeaderStyle" TargetType="DataGridColumnHeader">
-                                    <Style.Resources>
-                                        <SolidColorBrush x:Key="{x:Static SystemColors.HighlightBrushKey}" Color="Transparent" />
-                                        <SolidColorBrush x:Key="{x:Static SystemColors.ControlBrushKey}" Color="Transparent" />
-                                    </Style.Resources>
-                                    <Style.Setters>
-                                        <Setter Property="Template">
-                                            <Setter.Value>
-                                                <ControlTemplate TargetType="{x:Type DataGridColumnHeader}">
-                                                    <TextBlock Foreground="White" Text="{TemplateBinding Content}" />
-                                                </ControlTemplate>
-                                            </Setter.Value>
-                                        </Setter>
-                                    </Style.Setters>
-                                </Style>
-                            </DataGrid.Resources>
-                            <DataGrid.Columns>
-                                <DataGridTemplateColumn Header="YouTube">
-                                    <DataGridTemplateColumn.CellTemplate>
-                                        <DataTemplate>
-                                            <TextBlock HorizontalAlignment="Stretch" Text="{Binding UserName}" />
-                                        </DataTemplate>
-                                    </DataGridTemplateColumn.CellTemplate>
-                                </DataGridTemplateColumn>
+                            ScrollViewer.HorizontalScrollBarVisibility="Hidden"
+                            ScrollViewer.VerticalScrollBarVisibility="Auto">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal" >
+                                        <TextBlock
+                                            Margin="15"
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Center"
+                                            FontSize="16"
+                                            FontWeight="Bold"
+                                            Foreground="White"
+                                            Text="{Binding UserName}"
+                                            TextWrapping="Wrap" />
 
-                                <DataGridTemplateColumn Header="Ник">
-                                    <DataGridTemplateColumn.CellTemplate>
-                                        <DataTemplate>
-                                            <TextBlock HorizontalAlignment="Stretch" Text="{Binding UserNick}" />
-                                        </DataTemplate>
-                                    </DataGridTemplateColumn.CellTemplate>
-                                </DataGridTemplateColumn>
+                                        <TextBlock
+                                            Margin="15"
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Center"
+                                            FontSize="16"
+                                            FontWeight="Bold"
+                                            Foreground="White"
+                                            Text="{Binding UserNick}"
+                                            TextWrapping="Wrap" />
 
-                                <DataGridTemplateColumn Header="Статус">
-                                    <DataGridTemplateColumn.CellTemplate>
-                                        <DataTemplate>
-                                            <TextBlock HorizontalAlignment="Stretch" Text="{Binding Status}" />
-                                        </DataTemplate>
-                                    </DataGridTemplateColumn.CellTemplate>
-                                </DataGridTemplateColumn>
+                                        <TextBlock
+                                            Margin="15"
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Center"
+                                            FontSize="16"
+                                            FontWeight="Bold"
+                                            Foreground="White"
+                                            Text="{Binding UserVipStatus}"
+                                            TextWrapping="Wrap" />
 
-                                <DataGridTemplateColumn Header="Vip">
-                                    <DataGridTemplateColumn.CellTemplate>
-                                        <DataTemplate>
-                                            <TextBlock HorizontalAlignment="Stretch" Text="{Binding UserVipStatus}" />
-                                        </DataTemplate>
-                                    </DataGridTemplateColumn.CellTemplate>
-                                </DataGridTemplateColumn>
+                                        <Border
+                                            Width="100"
+                                            Margin="15"
+                                            Padding="5"
+                                            HorizontalAlignment="Center"
+                                            Background="#FF313131"
+                                            CornerRadius="10">
+                                            <Button
+                                                x:Name="btn_teammate_gameEnd"
+                                                Background="{x:Null}"
+                                                BorderBrush="{x:Null}"
+                                                Click="btn_teammate_gameEnd_Click"
+                                                Foreground="White">
+                                                <TextBlock Text="Удалить" />
+                                            </Button>
+                                        </Border>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
 
-                                <DataGridTemplateColumn>
-                                    <DataGridTemplateColumn.CellTemplate>
-                                        <DataTemplate>
-                                            <StackPanel Orientation="Horizontal">
-                                                <Button
-                                                    x:Name="btn_teammate_addGame"
-                                                    Width="60"
-                                                    Background="#FF313131"
-                                                    BorderBrush="{x:Null}"
-                                                    Click="btn_teammate_addGame_Click"
-                                                    Foreground="{x:Null}">
-                                                    <TextBlock
-                                                        FontSize="12"
-                                                        FontWeight="DemiBold"
-                                                        Text="Add" />
-                                                </Button>
-
-                                                <Button
-                                                    x:Name="btn_teammate_gameEnd"
-                                                    Width="60"
-                                                    Background="#FF313131"
-                                                    BorderBrush="{x:Null}"
-                                                    Click="btn_teammate_gameEnd_Click"
-                                                    Foreground="{x:Null}">
-                                                    <TextBlock
-                                                        FontSize="12"
-                                                        FontWeight="DemiBold"
-                                                        Text="Del" />
-                                                </Button>
-                                            </StackPanel>
-                                        </DataTemplate>
-                                    </DataGridTemplateColumn.CellTemplate>
-                                </DataGridTemplateColumn>
-                            </DataGrid.Columns>
-                        </DataGrid>
                     </TabItem>
 
                     <TabItem

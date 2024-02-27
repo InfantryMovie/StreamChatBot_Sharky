@@ -26,7 +26,8 @@ namespace ChatBot_Sharky.Model.CommandsFolder
             {
                 string _msg = message.MessageText.Trim();
 
-                bool isFree = false;
+                bool isFree = false; //команда бесплатна для вип юзеров, автора канала, модераторов
+
                 if (message.IsVipUser || message.IsChatOwner || message.IsChatModerator)
                     isFree = true;
 
@@ -43,57 +44,40 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                         _msg = _msg.Substring(_msg.IndexOf('!') + 6);
                     }
 
-                    string _userName = message.DisplayName.ToLower().Replace('ё', 'е').Trim();
-                    string name = await Voice.RemoveSpecialCharacters(_userName);
-                    _msg = $"{name} говорит " + _msg;
-                    await Voice.VoiceRunAsync(_msg);
+                    _msg = $"{message.DisplayName} говорит " + _msg;
                     await Server.SendMessage(message, "pochta");
+                    await Voice.VoiceRunAsync(_msg);
                 }
                 else
                 {
 
-                    bool valid = false;
+
                     var user = await User.GetUserAsync(message.ChannelId);
 
                     if (user == null)
                         return;
 
-                    if (user.Score >= 150)
+                    if (user.Score < Amount)
                     {
-                        if (_msg.StartsWith('#'))
-                        {
-                            _msg = _msg.Substring(_msg.IndexOf('#') + 6);
-                        }
-                        if (_msg.StartsWith('!'))
-                        {
-                            _msg = _msg.Substring(_msg.IndexOf('!') + 6);
-                        }
-
-                        await Voice.VoiceRunAsync(new string($"{user.Name} говорит " + _msg));
-                        await user.SubtractUserScoreAsync(150);
-
-                        valid = true;
-                        await DbSqlite.EditUserScoreAsync(user.UserId, user.Score);
-                    }
-                    else
-                    {
-                        valid = false;
-
-
-                        foreach (var item in StreamPlatform.StreamPlatforms)
-                        {
-                            if (item == null) continue;
-                            if (!item.IsOnline && item.PlatformName != message.PlatformName)
-                                continue;
-                            await item.SendMessage($"{user.Name} у тебя не достаточно баллов, твой баланс {user.Score}");
-                        }
-
+                        await StreamPlatform.SendMessageHandler($"{user.Name} у тебя не достаточно баллов, твой баланс {user.Score}", message.PlatformName);
+                        return;
+                        
                     }
 
-                    if (valid)
+                    if (_msg.StartsWith('#'))
                     {
-                        //WebSocketServerStreamChat.SendMessage(message, "pochta");
+                        _msg = _msg.Substring(_msg.IndexOf('#') + 6);
                     }
+                    if (_msg.StartsWith('!'))
+                    {
+                        _msg = _msg.Substring(_msg.IndexOf('!') + 6);
+                    }
+
+                    await user.SubtractUserScoreAsync(150);
+                    await DbSqlite.EditUserScoreAsync(user.UserId, user.Score);
+
+                    await Server.SendMessage(message, "pochta");
+                    await Voice.VoiceRunAsync(new string($"{user.Name} говорит " + _msg));
 
                 }
             }

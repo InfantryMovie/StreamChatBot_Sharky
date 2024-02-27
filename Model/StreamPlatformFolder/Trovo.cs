@@ -48,7 +48,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
         const double Tier2 = 4.99;
         const double Tier3 = 8.99;
 
-        public Trovo()
+        public Trovo() : base()
         {
             StreamTags = new List<string>();
             PlatformName = "trovo";

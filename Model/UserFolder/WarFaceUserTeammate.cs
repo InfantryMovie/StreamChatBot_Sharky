@@ -14,7 +14,7 @@ namespace ChatBot_Sharky.Model.UserFolder
     public class WarFaceUserTeammate
     {
         static SemaphoreSlim Semaphore = new SemaphoreSlim(1,1);
-        static List<WarFaceUserTeammate> Teammates = new List<WarFaceUserTeammate>();
+        public static List<WarFaceUserTeammate> Teammates = new List<WarFaceUserTeammate>();
         public string UserName { get; set; }
         public bool UserIsVip { get; set; }
         public string UserNick { get; set; }
@@ -58,6 +58,66 @@ namespace ChatBot_Sharky.Model.UserFolder
             {
                 Service.AddCrashlog(ex);
                 Service.SendMessage($"Ошибка {ex.Message} в методе AddTeammate");
+            }
+            finally { Semaphore.Release(); }
+        }
+
+        public static async Task AddTeammateInDbAsync(User user, string nick)
+        {
+
+            try
+            {
+                bool vip = await VipUser.ChekContainsUser(user.UserId);
+                string _userVipStatus = "";
+                if (vip)
+                    _userVipStatus = "Vip";
+                else
+                    _userVipStatus = "Basic";
+                await Semaphore.WaitAsync();
+                Teammates.Add(new WarFaceUserTeammate()
+                {
+                    UserName = user.Name,
+                    UserId = user.UserId,
+                    Status = "ожидает",
+                    IsGame = false,
+                    UserNick = nick,
+                    UserIsVip = vip
+                });
+
+
+                Service.SendMessage($"{user.Name} добавлен в очередь на игру");
+                await WarFaceUserTeammateViewModel.AddTeammate(user.UserId, user.Name, nick, vip, _userVipStatus, "ожидает");
+
+            }
+            catch (Exception ex)
+            {
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"Ошибка {ex.Message} в методе AddTeammateInDbAsync");
+            }
+            finally { Semaphore.Release(); }
+        }
+
+        internal async static void Delete(WarFaceUserTeammateViewModel user)
+        {
+            await Semaphore.WaitAsync();
+            try
+            {
+                bool exist = Teammates.Any(u => u.UserId == user.UserId);
+                if (!exist) return;
+
+                var teammate = Teammates.FirstOrDefault(u => u.UserId == user.UserId);
+                if (teammate != null)
+                {
+                    Teammates.Remove(teammate);
+                    DbSqlite.DeleteTeammate(teammate);
+                }
+            }
+            catch (Exception ex)
+            {
+
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"Ошибка {ex.Message} в методе Delete");
+
             }
             finally { Semaphore.Release(); }
         }

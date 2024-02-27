@@ -19,14 +19,7 @@ namespace ChatBot_Sharky.Model.CommandsFolder
         }
         public override async Task Execute(StreamMessage message)
         {
-
-            foreach (var item in StreamPlatform.StreamPlatforms)
-            {
-                if (item == null) continue;
-                if (!item.IsOnline && item.PlatformName != message.PlatformName)
-                    continue;
-                await item.SendMessage(@"Наш телеграм бункер: https://donateall.online/s/infantrymovie");
-            }
+            await StreamPlatform.SendMessageHandler("Заказать музыку можно по ссылке: https://donateall.online/s/infantrymovie | Узнать какая песня сейчас играет можно с командой !чтоиграет", message.PlatformName);
         }
 
         public override void AddCommand()

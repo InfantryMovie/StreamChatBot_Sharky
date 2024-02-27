@@ -346,6 +346,11 @@ namespace ChatBot_Sharky
                 "Daewoo K1", "AK-9", "ПП-2000", "Twenty-Seven", "G28", "Двл"
             };
 
+            foreach (var item in weaponName)
+            {
+                RandomChallenge.RandomChallenges.Add(item);
+            }
+
             Service.SendMessage($"Список оружия для рулетки с аккаунта Рыба загружен");
         }
 
