@@ -28,12 +28,16 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                
         }
 
-        public override void AddCommand()
+        public async override Task AddCommandAsync()
         {
+            await SemaphoreBaseCommand.WaitAsync();
+
             foreach (var item in Name)
             {
                 Commands.Add(item, new WhatIsPlayCommand());
             }
+
+            SemaphoreBaseCommand.Release();
         }
     }
 }

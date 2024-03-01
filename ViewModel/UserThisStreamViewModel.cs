@@ -15,16 +15,67 @@ namespace ChatBot_Sharky.ViewModel
     public class UserThisStreamViewModel : BaseUser, INotifyPropertyChanged, IComparable<UserThisStreamViewModel>
     {
         public event PropertyChangedEventHandler PropertyChanged;
-        public static ObservableCollection<UserThisStreamViewModel> ListUsersThisStream = new ObservableCollection<UserThisStreamViewModel>();
         static SemaphoreSlim Semaphore = new SemaphoreSlim(1, 1);
-        public string UserAvatar { get; set; }
-        public bool IsVip { get; set; }
-        public string PlatformName { get; set; }
-        public int Id { get; set; }
+
+        string userAvatar;
+        bool isVip;
+        string platformName;
+        int id;
+        string name;
+        public string UserAvatar
+        {
+            get { return userAvatar; }
+            set
+            {
+                userAvatar = value;
+                OnPropertyChanged(nameof(userAvatar));
+            }
+        }
+
+        public string Name
+        {
+            get { return name; }
+            set
+            {
+                name = value;
+                OnPropertyChanged(nameof(name));
+            }
+        }
+
+        public bool IsVip
+        {
+            get { return isVip; }
+            set
+            {
+                isVip = value;
+                OnPropertyChanged(nameof(isVip));
+            }
+        }
+
+        public string PlatformName
+        {
+            get { return platformName; }
+            set
+            {
+                platformName = value;
+                OnPropertyChanged(nameof(platformName));
+            }
+        }
+
+        public int Id
+        {
+            get { return id; }
+            set
+            {
+                id = value;
+                OnPropertyChanged(nameof(id));
+            }
+        }
+
 
         public UserThisStreamViewModel() : base()
         {
-
+            
         }
 
         public static async Task AddUserOnlineViewList(UserThisStream user)
@@ -32,7 +83,7 @@ namespace ChatBot_Sharky.ViewModel
             await Semaphore.WaitAsync();
             try
             {
-                int id = ListUsersThisStream.Count() + 1;
+                int id = MainContextViewModel.ListUsersThisStream.Count() + 1;
                 var _user = new UserThisStreamViewModel()
                 {
                     UserId = user.UserId,
@@ -43,7 +94,7 @@ namespace ChatBot_Sharky.ViewModel
                     Id = id
                 };
 
-                await Application.Current.Dispatcher.BeginInvoke(() => { ListUsersThisStream.Add(_user); });
+                await Application.Current.Dispatcher.BeginInvoke(() => { MainContextViewModel.ListUsersThisStream.Add(_user); });
                 
             }
             catch (Exception ex)
@@ -53,6 +104,12 @@ namespace ChatBot_Sharky.ViewModel
 
             }
             finally { Semaphore.Release(); }
+
+        }
+
+        private void OnPropertyChanged(string propertyName)
+        {
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
 
         }
 

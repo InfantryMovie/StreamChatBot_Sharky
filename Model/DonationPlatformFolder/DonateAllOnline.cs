@@ -159,8 +159,19 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                             {
                                 //нет очереди
                             }
-                            if (!response.IsSuccessStatusCode)
+                            else if(response.StatusCode == HttpStatusCode.Unauthorized)
                             {
+                                Service.SendMessage($"DonateAllOnline: AccessToken закончился");
+                                Service.SendMessage($"DonateAllOnline: Обновляю AccessToken");
+                                DonateAllOnline dO = new DonateAllOnline();
+                                await Task.Run(async () => { await dO.RefreshAccessToken(); });
+                                continue;
+                            }
+
+                            if (!response.IsSuccessStatusCode && response.StatusCode != HttpStatusCode.Unauthorized)
+                            {
+                                
+                                Service.SendMessage($"DonateAllOnline: {response.StatusCode}, модуль музыки выключен");
                                 return;
                             }
 
@@ -215,20 +226,6 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                                         await StreamSupport.AddSupport(randomNumber.ToString(), firstSong.author, "DonateAllOnline",
                                             $"заказал песню {firstSong.songName}, в очереди {songs.Count} песен.", Convert.ToDouble(firstSong.ammountPayed), Convert.ToDouble(firstSong.ammountPayed), "RUB", DateTime.Now);
 
-                                        /*var newDonation = new StreamDonations()
-                                        {
-                                            Id = randomNumber,
-                                            Username = firstSong.author,
-                                            Amount = Convert.ToDouble(firstSong.ammountPayed),
-                                            Created_at = DateTime.Now,
-                                            Currency = "RUB",
-                                            Message = $"заказал песню {firstSong.songName}, в очереди {songs.Count} песен.",
-                                            Amount_in_user_currency = Convert.ToDouble(firstSong.ammountPayed),
-                                            BorderColor = "#0090e6"
-                                        };*/
-
-                                        //await FundRaising.AddAmount(Convert.ToInt32(firstSong.ammountPayed));
-
                                         nowPlaying = firstSong;
                                     }
 
@@ -245,7 +242,7 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                                     {
                                         var user = await User.GetUserInNameAsync(firstSong.author);
                                         if (user == null)
-                                            return;
+                                            continue;
 
                                         await user.AddUserScoreAsync(Convert.ToInt32(firstSong.ammountPayed));
                                         
@@ -255,7 +252,7 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
 
                             }
 
-                            if (songs.Count == 0)
+                            if (songs == null)
                             {
                                 continue;
                             }
@@ -284,13 +281,11 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                                 if (!exist)
                                     continue;
 
-
-
                                 if (LocalTime > MainWindow.StreamUpTime)
                                 {
                                     var user = await User.GetUserInNameAsync(firstSong.author);
                                     if (user == null)
-                                        return;
+                                        continue;
 
                                     await user.AddUserScoreAsync(Convert.ToInt32(song.ammountPayed));
 
@@ -432,7 +427,6 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                     }
                     else
                     {
-                        Service.SendMessage("Request failed with status code: " + response.StatusCode);
                         return await Task.FromResult(@"сейчас не играет музыка с сервиса https://donateall.online/s/infantrymovie");
                     }
                 }

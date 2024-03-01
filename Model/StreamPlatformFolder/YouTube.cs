@@ -22,7 +22,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
     {
         Dictionary<string, string> youtubeEmojis = new Dictionary<string, string>();
 
-        static YouTube _youTube = new YouTube();
+        static YouTube _youTube {get; set; }
         static YouTubeService? _youtubeService;
         static YouTubeService? _youtubeServiceSharky;
         public static UserCredential? _userCredential;
@@ -35,8 +35,8 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
         public YouTube() : base()
         {
             StreamTags = new List<string>();
-            StreamPlatforms.Add(_youTube);
             PlatformName = "youtube";
+            PlatformUrl = "https://i.ibb.co/mXmDXQN/youtube.png";
         }
 
         public static YouTube GetYouTube()
@@ -48,8 +48,8 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
             Thread thread = new Thread(async () => 
             {
                 YouTube youTube = new YouTube();
-                youTube.PlatformUrl = "https://i.ibb.co/mXmDXQN/youtube.png";
                 _youTube = youTube;
+                StreamPlatforms.Add(_youTube);
                 await _youTube.MainAuth();
                 await _youTube.SharkyAuth();
                 await _youTube.ConnectStream();
@@ -207,12 +207,12 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                     ), "sharky", token);
                     credential.RefreshTokenAsync(CancellationToken.None).Wait();
                     _userCredentialSharky = credential;
-                    _youTube.AccessTokenSharky = _userCredential.Token.AccessToken;
+                    _youTube.AccessTokenSharky = _userCredentialSharky.Token.AccessToken;
                     await dataStore.StoreAsync("sharkyToken", token);
                 }
                 else
                 {
-                    _userCredential = new UserCredential(new GoogleAuthorizationCodeFlow(
+                    _userCredentialSharky = new UserCredential(new GoogleAuthorizationCodeFlow(
                         new GoogleAuthorizationCodeFlow.Initializer
                         {
                             ClientSecrets = new ClientSecrets
@@ -224,12 +224,12 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                         "sharky",
                         token);
 
-                    _youTube.AccessTokenSharky = _userCredential.Token.AccessToken;
+                    _youTube.AccessTokenSharky = _userCredentialSharky.Token.AccessToken;
                 }
 
                 var youtubeService = new YouTubeService(new BaseClientService.Initializer()
                 {
-                    HttpClientInitializer = _userCredential
+                    HttpClientInitializer = _userCredentialSharky
                 });
                 _youtubeServiceSharky = youtubeService;
 
@@ -409,7 +409,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                     string avatar = item.AuthorDetails.ProfileImageUrl.Replace("yt3", "yt4");
 
                     await StreamMessage.AddStreamMessageAsync(item.Id, item.AuthorDetails.DisplayName, avatar, item.AuthorDetails.ChannelId, (bool)item.AuthorDetails.IsChatModerator,
-                        (bool)item.AuthorDetails.IsChatOwner, item.Snippet.TextMessageDetails.MessageText, false, Convert.ToString(DateTime.Parse(item.Snippet.PublishedAt.ToString()).ToString("t")),
+                        (bool)item.AuthorDetails.IsChatOwner, item.Snippet.TextMessageDetails.MessageText, false, item.Snippet.PublishedAt,
                         vipUser, moderatorImg, vipImg, dedicated, _youTube.PlatformUrl, "youtube");
 
                     MessageCountToRepeat++;
@@ -438,63 +438,59 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
             Service.SendMessage($"YouTube: Авторизация бота обновлена.");
         }
 
-        void StartUpdateYouTubeStat()
+        async void StartUpdateYouTubeStat()
         {
-            Thread thread = new Thread(async() => 
+            while (true)
             {
-                while (true)
+                try
                 {
-                    try
+                    //отслеживаем лайки
+                    var requestLike = _youtubeService.Videos.List("statistics");
+                    requestLike.Id = VideoId;
+                    VideoListResponse videoListResponse;
+                    videoListResponse = await requestLike.ExecuteAsync();
+                    foreach (var item in videoListResponse.Items)
                     {
-                        //отслеживаем лайки
-                        var requestLike = _youtubeService.Videos.List("statistics");
-                        requestLike.Id = VideoId;
-                        VideoListResponse videoListResponse;
-                        videoListResponse = await requestLike.ExecuteAsync();
-                        foreach (var item in videoListResponse.Items)
+                        if (item.Id == VideoId)
                         {
-                            if (item.Id == VideoId)
-                            {
-                                MainContextViewModel.YoutubeStat.Like = item.Statistics.LikeCount.ToString();
-                                MainContextViewModel.YoutubeStat.Dislike = item.Statistics.DislikeCount.ToString();
-                                break;
-                            }
-                        }
 
-                        //отслеживаем кол-во зрителей
-                        var requestViewers = _youtubeService.LiveBroadcasts.List("statistics");
-                        requestViewers.Mine = true;
-                        var listRequest = await requestViewers.ExecuteAsync();
-
-                        if (listRequest == null)
-                            return;
-
-                        foreach (var item in listRequest.Items)
-                        {
-                            if (item.Id == VideoId)
-                            {
-                                MainContextViewModel.YoutubeStat.Viewers = item.Statistics.ConcurrentViewers.ToString();
-                                await Server.SendMessage(item.Statistics.ConcurrentViewers.ToString(), "youtube_viewers");
-                                break;
-                            }
+                            MainContextViewModel.YoutubeStat.Like = item.Statistics.LikeCount.ToString();
+                            MainContextViewModel.YoutubeStat.Dislike = item.Statistics.DislikeCount.ToString();
+                            break;
                         }
                     }
-                    catch(GoogleApiException ex)
-                    {
-                        Service.AddCrashlog(ex);
-                        Service.SendMessage($"YouTube API ошибка: {ex.Message}");
-                    }
-                    catch (Exception ex)
-                    {
 
-                        Service.AddCrashlog(ex);
-                        Service.SendMessage($"Ошибка: {ex.Message}. В методе GetYouTubeStat");
+                    //отслеживаем кол-во зрителей
+                    var requestViewers = _youtubeService.LiveBroadcasts.List("statistics");
+                    requestViewers.Mine = true;
+                    var listRequest = await requestViewers.ExecuteAsync();
+
+                    if (listRequest == null)
+                        return;
+
+                    foreach (var item in listRequest.Items)
+                    {
+                        if (item.Id == VideoId)
+                        {
+                            MainContextViewModel.YoutubeStat.Viewers = item.Statistics.ConcurrentViewers.ToString();
+                            await Server.SendMessage(item.Statistics.ConcurrentViewers.ToString(), "youtube_viewers");
+                            break;
+                        }
                     }
-                    finally { await Task.Delay(60000); }  
                 }
+                catch (GoogleApiException ex)
+                {
+                    Service.AddCrashlog(ex);
+                    Service.SendMessage($"YouTube API ошибка: {ex.Message}");
+                }
+                catch (Exception ex)
+                {
 
-            });
-            thread.Start();
+                    Service.AddCrashlog(ex);
+                    Service.SendMessage($"Ошибка: {ex.Message}. В методе GetYouTubeStat");
+                }
+                finally { await Task.Delay(60000); }
+            }
         }
         public override async Task SendMessageToReapetMessage(string sendMsg)
         {

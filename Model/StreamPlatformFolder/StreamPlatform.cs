@@ -36,14 +36,15 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
 
         public static async Task SendMessageHandler(string message, string platformName)
         {
-            
+            //данный метод принимает сообщение которое нужно отправить и название платформы на которую нужно отправить сообщение
             try
             {
                 foreach (var item in StreamPlatforms)
                 {
                     if (item == null) continue;
-                    if (!item.IsOnline && item.PlatformName != platformName)
+                    if (!item.IsOnline || item.PlatformName != platformName)
                         continue;
+
                     await item.SendMessage(message);
                 }
 

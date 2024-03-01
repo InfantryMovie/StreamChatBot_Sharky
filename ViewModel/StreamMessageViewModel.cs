@@ -89,7 +89,14 @@ namespace ChatBot_Sharky.ViewModel
             set
             {
                 messageDedicated = value;
-                if (MessageDedicated == true) MessageColor = "#3d3d3d";
+                if (MessageDedicated == true)
+                {
+                    MessageColor = "#474747";
+                }    
+                else
+                {
+                    MessageColor = "#212121";
+                }
                 PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(this.MessageDedicated)));
             }
         }
@@ -124,13 +131,13 @@ namespace ChatBot_Sharky.ViewModel
             }
         }
 
-        public string _CreatedAt
+        public string CreatedAt
         {
             get { return this.createdAt; }
             set
             {
                 createdAt = value;
-                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(this._CreatedAt)));
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(this.CreatedAt)));
             }
         }
 
@@ -216,22 +223,22 @@ namespace ChatBot_Sharky.ViewModel
         public StreamMessageViewModel(string id, string userMessage, string userName, string createdAt, string userAvatar, string platformAvatar,string platformName, string messageColor,
             string nickNameColor, bool isModerator, bool isAdmin, bool isVipUser, string messageDate, bool messageDedicated, string moderatorAvatar, string vipAvatar)
         {
-            this.id = id;
-            this.userMessage = userMessage;
-            this.userName = userName;
-            this.createdAt = createdAt;
-            this.userAvatar = userAvatar;
-            this.platformAvatar = platformAvatar;
-            this.platformName = platformName;
-            this.messageColor = messageColor;
-            this.nickNameColor = nickNameColor;
-            this.isModerator = isModerator;
-            this.isAdmin = isAdmin;
-            this.isVipUser = isVipUser;
-            this.messageDate = messageDate;
-            this.messageDedicated = messageDedicated;
-            this.moderatorAvatar = moderatorAvatar;
-            this.vipAvatar = vipAvatar;
+            this.Id = id;
+            this.UserMessage = userMessage;
+            this.UserName = userName;
+            this.CreatedAt = createdAt;
+            this.UserAvatar = userAvatar;
+            this.PlatformAvatar = platformAvatar;
+            this.PlatformName = platformName;
+            this.MessageColor = messageColor;
+            this.NickNameColor = nickNameColor;
+            this.UserIsModerator = isModerator;
+            this.UserIsAdmin = isAdmin;
+            this.IsVipUser = isVipUser;
+            this.MessageDate = messageDate;
+            this.MessageDedicated = messageDedicated;
+            this.ModeratorAvatar = moderatorAvatar;
+            this.VipAvatar = vipAvatar;
 
         }
 

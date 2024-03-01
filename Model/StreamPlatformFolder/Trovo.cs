@@ -225,7 +225,10 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                     {
                         Chat_token = (string)obj["token"];
                         
-                        ConnectTrovoChat(Chat_token);
+                        if(_trovo != null)
+                        {
+                            ConnectTrovoChat(Chat_token);
+                        }
                     }
                 }
                 else
@@ -255,12 +258,18 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                 string chatContent = $"{{\"content\": \"{sendMessage}\", \"channel_id\": \"108135578\"}}";
                 HttpContent httpContent = new StringContent(chatContent, Encoding.UTF8, "application/json");
 
-                HttpResponseMessage tokenResponse = await httpClient.PostAsync(baseAddress, httpContent);
-                if (tokenResponse.IsSuccessStatusCode)
+                HttpResponseMessage response = await httpClient.PostAsync(baseAddress, httpContent);
+                if (response.IsSuccessStatusCode)
                 {
-                    var jsonContent = await tokenResponse.Content.ReadAsStringAsync();
+                    var jsonContent = await response.Content.ReadAsStringAsync();
                     // обработка успешного ответа сервера
                 }
+                if(response.StatusCode == HttpStatusCode.Unauthorized)
+                {
+                    Service.SendMessage($"Trovo: Access Token закончился");
+                }
+
+                Service.SendMessage($"Trovo: StatusCode == {response.StatusCode}");
 
             }
             catch (Exception ex)
@@ -945,7 +954,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                         if (matches.Count <= 0)
                         {
                             await StreamMessage.AddStreamMessageAsync(messageId, nickName, avatar, userId, moder, owner, content,
-                                false, sendTime, vipUser, moderatorImg, vipImg, dedicated, @"https://i.ibb.co/QHhcPm2/trovologo.png", "trovo");
+                                false, dateTime, vipUser, moderatorImg, vipImg, dedicated, @"https://i.ibb.co/QHhcPm2/trovologo.png", "trovo");
 
                             return;
                         }
@@ -955,7 +964,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                             var parts = content.Split();
                             await Task.Run(() => { AddSmileInMessage(parts, normalEmoteEnabled); });
                             await StreamMessage.AddStreamMessageAsync(messageId, nickName, avatar, userId, moder, owner, content,
-                                false, sendTime, vipUser, moderatorImg, vipImg, dedicated, @"https://i.ibb.co/QHhcPm2/trovologo.png", "trovo");
+                                false, dateTime, vipUser, moderatorImg, vipImg, dedicated, @"https://i.ibb.co/QHhcPm2/trovologo.png", "trovo");
 
                         }
 

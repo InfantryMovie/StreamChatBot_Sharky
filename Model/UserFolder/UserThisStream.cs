@@ -18,7 +18,7 @@ namespace ChatBot_Sharky.Model.UserFolder
 
         public UserThisStream() : base()
         {
-
+            
         }
 
         public static async Task<bool> ChekContainsUser(string userId)

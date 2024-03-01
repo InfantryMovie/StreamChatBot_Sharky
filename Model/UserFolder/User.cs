@@ -54,25 +54,21 @@ namespace ChatBot_Sharky.Model.UserFolder
         public static async Task ChekUserFirstMessage(StreamMessage message, User user)
         {
             //метод получает id пользователя с любого стрима в параметрах
-            //целью метода является проверка, текущий пользователь который написал сообщение, написал первое сообщение на стриме? или уже ранее что то писал
+            //целью метода является проверка, текущий пользователь написал первое сообщение на стриме? или уже ранее что то писал
             //если это первое сообщение, то добавить его в список ListUsersThisStream, если не первое - ничего не делать
 
             try
             {
                 if (await UserThisStream.ChekContainsUser(message.ChannelId))
                     return;
-
-                var youtube = YouTube.GetYouTube();
-                if (youtube == null)
-                    return;
-
-                if (user.Score < 200)
-                {
-                    await user.AddUserScoreAsync(200);
-                    await youtube.SendMessage($"@{user.Name} тебе начислено 200 баллов канала, для поддержания штанов! Список команд за баллы: !команды");
-                }
                 
                 await UserThisStream.AddUserOnlineList(message);
+
+                if(user.IsVip)
+                {
+                    // юзер из списка вип, первый раз написал сообщение на стриме, добавляем приветствие 
+                    await StreamPlatform.SendMessageHandler($"@{user.Name}, добро пожаловать дорогой! усаживайся поудобнее, бери вкусняшки и приятного просмотра, тебе тут рады :)", message.PlatformName);
+                }
 
             }
             catch (Exception ex)
@@ -89,27 +85,36 @@ namespace ChatBot_Sharky.Model.UserFolder
             try
             {
                 var user = await GetUserAsync(message.ChannelId);
-                if (user.UserId != null)
-                    return;
 
-                user = new User()
+                if (user != null) // такой юзер есть, проверяем не нужно ли изменить ник и делаем проверку на первое сообщение, выходим из метода
                 {
-                    Id = await User.GetUserListCountAsync() + 1,
-                    Avatar = message.ProfileImageUrl,
-                    UserId = message.ChannelId,
-                    Name = message.DisplayName,
-                    IsModerator = message.IsChatModerator,
-                    IsBan = false,
-                    IsOwner = message.IsChatOwner,
-                    IsSub = message.IsVipUser,
-                    IsVip = message.IsVipUser,
-                    Karma = 0,
-                    Score = await GetScoreForMessage(message.MessageText),
-                };
+                    await user.ChekReNameUserAync(message);
+                    await ChekUserFirstMessage(message, user);
+                    await user.AddUserScoreAsync(await GetScoreForMessage(message.MessageText));
+                    return;
+                }
+                else //новый юзер, создаем и добавляем в список
+                {
+                    user = new User()
+                    {
+                        Id = await User.GetUserListCountAsync() + 1,
+                        Avatar = message.ProfileImageUrl,
+                        UserId = message.ChannelId,
+                        Name = message.DisplayName,
+                        IsModerator = message.IsChatModerator,
+                        IsBan = false,
+                        IsOwner = message.IsChatOwner,
+                        IsSub = message.IsVipUser,
+                        IsVip = message.IsVipUser,
+                        Karma = 0,
+                        Score = await GetScoreForMessage(message.MessageText),
+                    };
 
-                await user.AddUserList(user, message.PlatformName);
-                await user.ChekReNameUserAync(message);
-                await ChekUserFirstMessage(message, user);
+                    await user.AddUserList(user, message.PlatformName);
+                    await ChekUserFirstMessage(message, user);
+
+                }
+
             }
             catch (Exception ex)
             {
@@ -255,13 +260,18 @@ namespace ChatBot_Sharky.Model.UserFolder
             return await Task.FromResult(user);
         }
 
-        public static async Task<User> GetUserAsync(string userId)
+        public static async Task<User?> GetUserAsync(string userId)
         {
             await Semaphore.WaitAsync();
-            var user = new User();
+            User user = null;
             try
             {
-                user = Users.FirstOrDefault(u => u.UserId == userId);
+                bool exist = Users.Any(u => u.UserId == userId);
+                if(exist)
+                {
+                    user = Users.FirstOrDefault(u => u.UserId == userId);
+                }
+                
             }
             catch (Exception ex)
             {
@@ -271,7 +281,7 @@ namespace ChatBot_Sharky.Model.UserFolder
             finally { Semaphore.Release(); }
             
 
-            return await Task.FromResult(user);
+            return user;
         }
 
         public static Task<List<User>> GetUserListAsync()

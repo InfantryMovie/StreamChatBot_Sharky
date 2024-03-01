@@ -270,7 +270,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                                 if (newMessage != null && nick != "")
                                 {
                                     await StreamMessage.AddStreamMessageAsync(messageId.ToString(), nick, newMessage.ProfileImageUrl, userId, isModer, isOwner, message,
-                                        false, dateTimeMoscow.ToString("t"), vipUser, moderatorImg, vipImg, dedicated, _vkPlayLiveIcon, "VkPlayLive");
+                                        false, dateTimeMoscow, vipUser, moderatorImg, vipImg, dedicated, _vkPlayLiveIcon, "VkPlayLive");
 
                                 }
 
@@ -560,12 +560,15 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
 
                     var response = await client.PostAsync(url, content);
 
+
                     if (!response.IsSuccessStatusCode)
                     {
                         Service.SendMessage("Произошла ошибка при отправке запроса.");
                     }
 
                 }
+
+                await Task.Delay(1000);
             }
             catch (Exception ex)
             {
@@ -762,11 +765,11 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
 
             if (DateTime.Now < expireDateTimeSharky)
             {
-                Service.SendMessage($"VkPlayLive: Токен Sharky годен до {expireDateTimeSharky}");
+                //Service.SendMessage($"VkPlayLive: Токен Sharky годен до {expireDateTimeSharky}");
             }
             else
             {
-                Service.SendMessage($"VkPlayLive: Токен Sharky просрочен, нужно обновить!");
+                //Service.SendMessage($"VkPlayLive: Токен Sharky просрочен, нужно обновить!");
             }
 
             DateTime currentTime2 = DateTime.Now;
@@ -774,11 +777,11 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
 
             if (DateTime.Now < expireDateTimeMain)
             {
-                Service.SendMessage($"VkPlayLive: Токен Main годен до {expireDateTimeMain}");
+                //Service.SendMessage($"VkPlayLive: Токен Main годен до {expireDateTimeMain}");
             }
             else
             {
-                Service.SendMessage($"VkPlayLive: Токен Main просрочен, нужно обновить!");
+                //Service.SendMessage($"VkPlayLive: Токен Main просрочен, нужно обновить!");
             }
 
         }

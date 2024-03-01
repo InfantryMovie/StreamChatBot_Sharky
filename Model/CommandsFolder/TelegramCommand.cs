@@ -22,12 +22,16 @@ namespace ChatBot_Sharky.Model.CommandsFolder
             await StreamPlatform.SendMessageHandler("Мои тг каналы:\nhttps://t.me/infantrymoviedamir - для InfantryMovie Damir\nhttps://t.me/DamirLive_Boroda - для Damir Live", message.PlatformName);
         }
 
-        public override void AddCommand()
+        public async override Task AddCommandAsync()
         {
+            await SemaphoreBaseCommand.WaitAsync();
+
             foreach (var item in Name)
             {
                 Commands.Add(item, new TelegramCommand());
             }
+
+            SemaphoreBaseCommand.Release();
         }
     }
 }

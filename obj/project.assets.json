@@ -90,6 +90,22 @@
           }
         }
       },
+      "Hardcodet.NotifyIcon.Wpf/1.1.0": {
+        "type": "package",
+        "compile": {
+          "lib/net5.0-windows7.0/Hardcodet.NotifyIcon.Wpf.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net5.0-windows7.0/Hardcodet.NotifyIcon.Wpf.dll": {
+            "related": ".xml"
+          }
+        },
+        "frameworkReferences": [
+          "Microsoft.WindowsDesktop.App"
+        ]
+      },
       "JeremyAnsel.HLSL.Targets/1.0.13": {
         "type": "package",
         "build": {
@@ -490,6 +506,29 @@
         "lib/netstandard2.0/Google.Apis.YouTube.v3.xml"
       ]
     },
+    "Hardcodet.NotifyIcon.Wpf/1.1.0": {
+      "sha512": "FFEkdRSidMrbMfQVwhCzq6KtSyR1qQojqtiUrkCyjnOOuMf7W3TNQkzFnBBxYxFe7uLk5mz7M38wFh1qdWyfvg==",
+      "type": "package",
+      "path": "hardcodet.notifyicon.wpf/1.1.0",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "LICENSE",
+        "hardcodet.notifyicon.wpf.1.1.0.nupkg.sha512",
+        "hardcodet.notifyicon.wpf.nuspec",
+        "icon.png",
+        "lib/net45/Hardcodet.NotifyIcon.Wpf.dll",
+        "lib/net45/Hardcodet.NotifyIcon.Wpf.xml",
+        "lib/net462/Hardcodet.NotifyIcon.Wpf.dll",
+        "lib/net462/Hardcodet.NotifyIcon.Wpf.xml",
+        "lib/net472/Hardcodet.NotifyIcon.Wpf.dll",
+        "lib/net472/Hardcodet.NotifyIcon.Wpf.xml",
+        "lib/net5.0-windows7.0/Hardcodet.NotifyIcon.Wpf.dll",
+        "lib/net5.0-windows7.0/Hardcodet.NotifyIcon.Wpf.xml",
+        "lib/netcoreapp3.1/Hardcodet.NotifyIcon.Wpf.dll",
+        "lib/netcoreapp3.1/Hardcodet.NotifyIcon.Wpf.xml"
+      ]
+    },
     "JeremyAnsel.HLSL.Targets/1.0.13": {
       "sha512": "uLfE1STTM/o8G2eWEtQWMHm91nO47BIEsjXhO3c6hvsjx+bInTA7LnqI9iAWUWr58Sug+NSoNNZT83i2mWMl7g==",
       "type": "package",
@@ -842,6 +881,7 @@
     "net6.0-windows7.0": [
       "Emoji.Wpf >= 0.3.4",
       "Google.Apis.YouTube.v3 >= 1.62.0.3169",
+      "Hardcodet.NotifyIcon.Wpf >= 1.1.0",
       "MaterialDesignThemes >= 4.9.0",
       "Microsoft.Data.Sqlite.Core >= 7.0.11",
       "SQLitePCLRaw.bundle_e_sqlite3 >= 2.1.6",
@@ -902,6 +942,10 @@
           "Google.Apis.YouTube.v3": {
             "target": "Package",
             "version": "[1.62.0.3169, )"
+          },
+          "Hardcodet.NotifyIcon.Wpf": {
+            "target": "Package",
+            "version": "[1.1.0, )"
           },
           "MaterialDesignThemes": {
             "target": "Package",

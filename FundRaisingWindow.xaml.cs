@@ -24,6 +24,8 @@ namespace ChatBot_Sharky
         {
             InitializeComponent();
             this.DataContext = new FundRaisingWindowViewModel(fundRaising);
+
+           
         }
 
        

@@ -22,12 +22,16 @@ namespace ChatBot_Sharky.Model.CommandsFolder
             await StreamPlatform.SendMessageHandler("Мои группы вк:\nhttps://vk.com/infantryman - для InfantryMan Damir\nhttps://vk.com/club131955596 - для Damir Live", message.PlatformName);  
         }
 
-        public override void AddCommand()
+        public async override Task AddCommandAsync()
         {
+            await SemaphoreBaseCommand.WaitAsync();
+
             foreach (var item in Name)
             {
                 Commands.Add(item, new VkCommand());
             }
+
+            SemaphoreBaseCommand.Release();
         }
     }
 }

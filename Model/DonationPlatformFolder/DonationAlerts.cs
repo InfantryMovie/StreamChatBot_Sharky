@@ -121,7 +121,7 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                             Amount = Convert.ToDouble((decimal)item["amount"]),
                             Currency = (string)item["currency"],
                             Create_At = localTime,
-                            Name = (string)item["username"],
+                            Name = (item["username"] != null && !string.IsNullOrEmpty((string)item["username"])) ? (string)item["username"] : "Аноним",
                             Amount_in_user_currency = Convert.ToDouble((decimal)item["amount_in_user_currency"])
                         });
 
@@ -323,7 +323,8 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                             localTime = TimeZoneInfo.ConvertTime(t, TimeZoneInfo.Local);
 
                             int id = data.id;
-                            string userName = data.username.ToString();
+
+                            string userName = (data.username.ToString() != null && !string.IsNullOrEmpty((string)data.username.ToString())) ? (string)data.username.ToString() : "Аноним";
                             string message = data.message.ToString();
                             double amountInUserCurrency = Math.Round((double)data.amount_in_user_currency);
                             double amount = (double)data.amount;

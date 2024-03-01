@@ -11,14 +11,15 @@ namespace ChatBot_Sharky.ViewModel
     {
         public event PropertyChangedEventHandler? PropertyChanged;
 
-        private string id;
-        private string type;
-        private string message;
-        private string created_at;
-        private double amount;
-        private string currency;
-        private string name;
-        private double amount_in_user_currency;
+        string id;
+        string type;
+        string message;
+        string created_at;
+        double amount;
+        string currency;
+        string name;
+        double amount_in_user_currency;
+        string borderColor;
         public string Id
         {
             get { return id; }
@@ -26,6 +27,16 @@ namespace ChatBot_Sharky.ViewModel
             {
                 id = value;
                 PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(this.Id)));
+            }
+        }
+
+        public string BorderColor
+        {
+            get { return borderColor; }
+            set
+            {
+                borderColor = value;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(this.BorderColor)));
             }
         }
 
@@ -44,6 +55,17 @@ namespace ChatBot_Sharky.ViewModel
             set
             {
                 type = value;
+                if(Type == "DonateAllOnline")
+                {
+                    BorderColor = "#11adff";
+                }
+                else if (Type == "DonationAlerts")
+                {
+                    BorderColor = "DarkOrange";
+                }
+                
+
+
                 PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(this.Type)));
             }
         }

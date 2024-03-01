@@ -22,12 +22,16 @@ namespace ChatBot_Sharky.Model.CommandsFolder
             await StreamPlatform.SendMessageHandler("Заказать музыку можно по ссылке: https://donateall.online/s/infantrymovie | Узнать какая песня сейчас играет можно с командой !чтоиграет", message.PlatformName);
         }
 
-        public override void AddCommand()
+        public async override Task AddCommandAsync()
         {
+            await SemaphoreBaseCommand.WaitAsync();
+
             foreach (var item in Name)
             {
                 Commands.Add(item, new MusicCommand());
             }
+
+            SemaphoreBaseCommand.Release();
         }
     }
 }

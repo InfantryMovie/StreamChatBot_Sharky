@@ -63,6 +63,7 @@ namespace ChatBot_Sharky
             await VkPlayLive.LoadKey();
             await Trovo.LoadTrovoKey();
             await DbSqlite.LoadAllTeammatesAsync();
+            await DonateAllOnline.LoadKey();
             Server server = new Server();
             server.Start();
             DateTime now = DateTime.Now;
@@ -71,6 +72,8 @@ namespace ChatBot_Sharky
 
             Service.SendMessage($"Готов к работе!");
             
+
+
         }
 
         
@@ -120,37 +123,30 @@ namespace ChatBot_Sharky
         private  void CheckBox_youtubeConnect_Checked(object sender, RoutedEventArgs e)
         {
             YouTube.StartYouTube();
+            CheckBox_youtubeConnect.IsChecked = true;
         }
 
-        private void CheckBox_youtubeConnect_Unchecked(object sender, RoutedEventArgs e)
-        {
-
-        }
 
         private void CheckBox_donationAlertsConnect_Checked(object sender, RoutedEventArgs e)
         {
             DonationAlerts.Connect();
+            CheckBox_donationAlertsConnect.IsChecked= true;
         }
 
-        private void CheckBox_donationAlertsConnect_Unchecked(object sender, RoutedEventArgs e)
-        {
 
-        }
 
         private void CheckBox_TrovoConnect_Checked(object sender, RoutedEventArgs e)
         {
             Trovo.Start();
+            CheckBox_TrovoConnect.IsChecked = true;
         }
 
-        private void CheckBox_TrovoConnect_Unchecked(object sender, RoutedEventArgs e)
-        {
 
-        }
 
         private void btn_Setting_Click(object sender, RoutedEventArgs e)
         {
             Setting setting = new Setting();
-            setting.Owner = this;
+            //setting.Owner = this;
             setting.Show();
 
         }
@@ -166,7 +162,7 @@ namespace ChatBot_Sharky
                     item.Join();
                 }*/
 
-                Environment.Exit(0);
+            Environment.Exit(0);
             }
             catch (Exception ex)
             {
@@ -185,7 +181,45 @@ namespace ChatBot_Sharky
             
         }
 
+        private void CheckBox_youtubeConnect_Unchecked(object sender, RoutedEventArgs e)
+        {
 
+        }
+
+        private void CheckBox_donationAlertsConnect_Unchecked(object sender, RoutedEventArgs e)
+        {
+
+        }
+
+        private void CheckBox_TrovoConnect_Unchecked(object sender, RoutedEventArgs e)
+        {
+
+        }
+
+        private void CheckBox_VkPlayConnect_Unchecked_1(object sender, RoutedEventArgs e)
+        {
+
+        }
+
+        private void CheckBox_youtubeConnect_Indeterminate(object sender, RoutedEventArgs e)
+        {
+
+        }
+
+        private void CheckBox_donationAlertsConnect_Indeterminate(object sender, RoutedEventArgs e)
+        {
+
+        }
+
+        private void CheckBox_TrovoConnect_Indeterminate(object sender, RoutedEventArgs e)
+        {
+
+        }
+
+        private void CheckBox_VkPlayConnect_Indeterminate(object sender, RoutedEventArgs e)
+        {
+
+        }
     }
 
     public class WidthSubtractorConverter : IValueConverter

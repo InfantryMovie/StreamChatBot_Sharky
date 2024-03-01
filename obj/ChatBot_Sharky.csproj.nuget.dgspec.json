@@ -53,6 +53,10 @@
               "target": "Package",
               "version": "[1.62.0.3169, )"
             },
+            "Hardcodet.NotifyIcon.Wpf": {
+              "target": "Package",
+              "version": "[1.1.0, )"
+            },
             "MaterialDesignThemes": {
               "target": "Package",
               "version": "[4.9.0, )"

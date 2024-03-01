@@ -151,44 +151,22 @@ namespace ChatBot_Sharky.ViewModel
 
         }
 
-        public async void DisableDonation()
+        public  void DisableDonation()
         {
             IsDonationEnabled = false;
 
-            if(Type == "MainFundRaising")
-            {
-                var fundRaising = await MainFundRaising.GetFundRaising(Id);
-                fundRaising.DisableDonation();
-            }
-            if(Type == "FundRaisingToRandomChallenge")
-            {
-                var fundRaising = await FundRaisingToRandomChallenge.GetFundRaising(Id);
-                fundRaising.DisableDonation();
-            }
-           
         }
 
         
 
-        public async void EnableDonation()
+        public  void EnableDonation()
         {
-            IsDonationEnabled = true;
-
-            if (Type == "MainFundRaising")
-            {
-                var fundRaising = await MainFundRaising.GetFundRaising(Id);
-                fundRaising.EnableDonation();
-            }
-            if (Type == "FundRaisingToRandomChallenge")
-            {
-                var fundRaising = await FundRaisingToRandomChallenge.GetFundRaising(Id);
-                fundRaising.EnableDonation();
-            }
+            IsDonationEnabled = true; 
         }
 
         public async void Delete()
         {
-            await Task.Run(() => { DisableDonation(); });
+            IsDonationEnabled = false;
             IsClosed = true;
             if (Type == "MainFundRaising")
             {

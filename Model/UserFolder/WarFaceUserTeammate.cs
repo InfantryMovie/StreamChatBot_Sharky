@@ -21,8 +21,9 @@ namespace ChatBot_Sharky.Model.UserFolder
         public string UserId { get; set; }
         public string Status { get; set; }
         public bool IsGame { get; set; }
+        public string UserAvatar { get; set; }
 
-        public static async Task AddTeammateAsync(User user, string nick)
+        public static async Task AddTeammateAsync(User user, string nick, string userAvatar, string platformName)
         {
             
             try
@@ -41,17 +42,16 @@ namespace ChatBot_Sharky.Model.UserFolder
                     Status = "ожидает",
                     IsGame = false,
                     UserNick = nick,
-                    UserIsVip = vip
+                    UserIsVip = vip,
+                    UserAvatar = userAvatar
                 });
 
-                await DbSqlite.SqlAddTeammateAsync(user.UserId, user.Name, nick);
+                await WarFaceUserTeammateViewModel.AddTeammate(user.UserId, user.Name, nick, vip, _userVipStatus, "ожидает", userAvatar);
+                await StreamPlatform.SendMessageHandler($"{user.Name} добавлен в очередь на игру", platformName);
+                await DbSqlite.SqlAddTeammateAsync(user.UserId, user.Name, nick, userAvatar);
                 await Voice.VoiceRunAsync($"{user.Name} добавлен в очередь на игру");
-                var youtube = YouTube.GetYouTube();
-                if(youtube == null)
-                    return;
 
-                await youtube.SendMessage($"{user.Name} добавлен в очередь на игру");
-                await WarFaceUserTeammateViewModel.AddTeammate(user.UserId, user.Name, nick, vip, _userVipStatus, "ожидает");
+                
 
             }
             catch (Exception ex)
@@ -62,7 +62,7 @@ namespace ChatBot_Sharky.Model.UserFolder
             finally { Semaphore.Release(); }
         }
 
-        public static async Task AddTeammateInDbAsync(User user, string nick)
+        public static async Task AddTeammateInDbAsync(User user, string nick, string avatar)
         {
 
             try
@@ -81,12 +81,13 @@ namespace ChatBot_Sharky.Model.UserFolder
                     Status = "ожидает",
                     IsGame = false,
                     UserNick = nick,
-                    UserIsVip = vip
+                    UserIsVip = vip,
+                    UserAvatar = avatar
                 });
 
 
                 Service.SendMessage($"{user.Name} добавлен в очередь на игру");
-                await WarFaceUserTeammateViewModel.AddTeammate(user.UserId, user.Name, nick, vip, _userVipStatus, "ожидает");
+                await WarFaceUserTeammateViewModel.AddTeammate(user.UserId, user.Name, nick, vip, _userVipStatus, "ожидает", avatar);
 
             }
             catch (Exception ex)

@@ -134,28 +134,24 @@ namespace ChatBot_Sharky.Model
 
         }
 
-        public static void SendMessage(string msg)
+        public static async void SendMessage(string msg)
         {
-            Thread thread = new Thread(async () =>
-            {
-                var messages = new StreamMessage();
-                messages.Id = "bot_id";
-                messages.MessageText = msg;
-                messages.DisplayName = "Bot Sharky";
-                messages.PlatformUrl = "";
-                messages.PublishedAt = DateTime.Now.ToString("t");
-                messages.ProfileImageUrl = BotAvatar;
-                messages.IsChatModerator = false;
-                messages.IsVipUser = false;
-                messages.IsChatOwner = false;
+            var messages = new StreamMessage();
+            messages.Id = "bot_id";
+            messages.MessageText = msg;
+            messages.DisplayName = "Bot Sharky";
+            messages.PlatformUrl = "";
+            messages.PublishedAt = DateTime.Now.ToString("t");
+            messages.ProfileImageUrl = BotAvatar;
+            messages.IsChatModerator = false;
+            messages.IsVipUser = false;
+            messages.IsChatOwner = false;
 
-                await System.Windows.Application.Current.Dispatcher.BeginInvoke(async () => 
-                {
-                    await MainContextViewModel.AddStreamMessageViewModelAsync(messages, "#ffffff", "#ffffff", false);
-                    
-                });
+            await System.Windows.Application.Current.Dispatcher.BeginInvoke(async () =>
+            {
+                await MainContextViewModel.AddStreamMessageViewModelAsync(messages, "#999999", "#999999", false);
+
             });
-            thread.Start();
         }
 
        

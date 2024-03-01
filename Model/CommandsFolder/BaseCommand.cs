@@ -16,29 +16,21 @@ namespace ChatBot_Sharky.Model.CommandsFolder
     {
         protected static Dictionary<string, BaseCommand> Commands = new Dictionary<string, BaseCommand>();
         static SemaphoreSlim Semaphore = new SemaphoreSlim(1, 1);
-        static SemaphoreSlim SemaphoreAmountCommand = new SemaphoreSlim(1, 1);
+        protected static SemaphoreSlim SemaphoreBaseCommand = new SemaphoreSlim(1, 1);
 
-        protected string[] Name { get; set; }
-        protected int Amount { get; set; }
-        protected int Delay { get ;  set ; }
-        protected bool IsRun { get; set ; }
+        public string[] Name { get; set; }
+        public int Amount { get; set; }
+        public int Delay { get ;  set ; }
+        public bool IsRun { get; set ; }
 
         public abstract Task Execute(StreamMessage message);
-        public virtual void AddCommand()
-        {
-           /* await Task.Run(() =>
-            {
-                foreach (var item in Name)
-                {
-                    Commands.Add(item, new HelpCommand());
-                }
-            });*/
-        }
+        public abstract Task AddCommandAsync();
+        
 
         
         public static async Task<int> GetAmountCommand(string key)
         {
-            await SemaphoreAmountCommand.WaitAsync();
+            await SemaphoreBaseCommand.WaitAsync();
             int result = 0;
             try
             {
@@ -56,7 +48,7 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                 return await Task.FromResult(result);
                 
             }
-            finally { SemaphoreAmountCommand.Release(); }
+            finally { SemaphoreBaseCommand.Release(); }
         }
         public static async Task HandleMEssage(StreamMessage message)
         {
@@ -102,61 +94,47 @@ namespace ChatBot_Sharky.Model.CommandsFolder
             if (!tegs.Contains("minecraft"))
             {
                     //если стрим не по майнкрафту
-                    await Task.Run(() => {
-                        WarFaceTeammateAddCommand warFaceTeammateAddCommand = new WarFaceTeammateAddCommand();
-                        warFaceTeammateAddCommand.AddCommand();
-                    });
-                    await Task.Run(() => {
-                        HelpCommand helpCommand = new HelpCommand();
-                        helpCommand.AddCommand();
-                    });
-                    await Task.Run(() => {
-                        MailCommand mailCommand = new MailCommand();
-                        mailCommand.AddCommand();
-                    });
-                    await Task.Run(() => {
-                        MyScoreCommand scoreCommand = new MyScoreCommand();
-                        scoreCommand.AddCommand();
-                    });
-                    await Task.Run(() => {
-                        SoloChallengeCommand soloChallenge = new SoloChallengeCommand();
-                        soloChallenge.AddCommand();
-                    });
-                    await Task.Run(() => {
-                        DonateCommand donateCommand = new DonateCommand();
-                        donateCommand.AddCommand();
-                    });
-                    await Task.Run(() => {
-                        TelegramCommand telegramCommand = new TelegramCommand();
-                        telegramCommand.AddCommand();
-                    });
-                    await Task.Run(() => {
-                        VkCommand vkCommand = new VkCommand();
-                        vkCommand.AddCommand();
-                    });
-                    await Task.Run(() => {
-                        BoostyCommand boostyCommand = new BoostyCommand();
-                        boostyCommand.AddCommand();
-                    });
-                    await Task.Run(() => {
-                        AddScoreCommand addScoreCommand = new AddScoreCommand();
-                        addScoreCommand.AddCommand();
-                    });
-                    await Task.Run(() => {
-                        RandomScreamerCommand randomScreamerCommand = new RandomScreamerCommand();
-                        randomScreamerCommand.AddCommand();
-                    });
-                    await Task.Run(() => {
-                        MusicCommand musicCommand = new MusicCommand();
-                        musicCommand.AddCommand();
-                    });
-                    await Task.Run(() => {
-                        WhatIsPlayCommand whatIsPlayCommand = new WhatIsPlayCommand();
-                        whatIsPlayCommand.AddCommand();
-                    });
+                    WarFaceTeammateAddCommand warFaceTeammateAddCommand = new WarFaceTeammateAddCommand();
+                    await warFaceTeammateAddCommand.AddCommandAsync();
 
+                    HelpCommand helpCommand = new HelpCommand();
+                    await helpCommand.AddCommandAsync();
 
+                    MailCommand mailCommand = new MailCommand();
+                    await mailCommand.AddCommandAsync();
 
+                    MyScoreCommand scoreCommand = new MyScoreCommand();
+                    await scoreCommand.AddCommandAsync();
+
+                    SoloChallengeCommand soloChallenge = new SoloChallengeCommand();
+                    await soloChallenge.AddCommandAsync();
+
+                    DonateCommand donateCommand = new DonateCommand();
+                    await donateCommand.AddCommandAsync();
+
+                    TelegramCommand telegramCommand = new TelegramCommand();
+                    await telegramCommand.AddCommandAsync();
+
+                    VkCommand vkCommand = new VkCommand();
+                    await vkCommand.AddCommandAsync();
+
+                    BoostyCommand boostyCommand = new BoostyCommand();
+                    await boostyCommand.AddCommandAsync();
+
+                    AddScoreCommand addScoreCommand = new AddScoreCommand();
+                    await addScoreCommand.AddCommandAsync();
+
+                    RandomScreamerCommand randomScreamerCommand = new RandomScreamerCommand();
+                    await randomScreamerCommand.AddCommandAsync();
+
+                    MusicCommand musicCommand = new MusicCommand();
+                    await musicCommand.AddCommandAsync();
+
+                    WhatIsPlayCommand whatIsPlayCommand = new WhatIsPlayCommand();
+                    await whatIsPlayCommand.AddCommandAsync();
+
+                    CommandListCommand commandListCommand = new CommandListCommand();
+                    await commandListCommand.AddCommandAsync();
 
                     Service.SendMessage("команды загружены");
 
@@ -164,10 +142,24 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                 else
                 {
                     //если стрим по майнкрафту
-
-
                 }
             });
         }
+
+        public override bool Equals(object obj)
+        {
+            if (obj == null || GetType() != obj.GetType())
+            {
+                return false;
+            }
+            BaseCommand other = (BaseCommand)obj;
+            return this.Amount == other.Amount; 
+        }
+
+        public override int GetHashCode()
+        {
+            return this.Name.GetHashCode(); 
+        }
+
     }
 }

@@ -811,12 +811,24 @@
         </TabControl>
 
         <Grid Grid.Row="1" Grid.Column="1">
-            <Button
-                x:Name="btn_settingExit"
+            <Border
+                Width="auto"
+                Height="50"
+                Margin="5"
+                Padding="5"
                 HorizontalAlignment="Center"
-                VerticalAlignment="Center"
-                Click="btn_settingExit_Click"
-                Content="Выход" />
+                Background="#FF313131"
+                CornerRadius="10">
+                <Button
+                    x:Name="btn_settingExit"
+                    Background="{x:Null}"
+                    BorderBrush="{x:Null}"
+                    Click="btn_settingExit_Click"
+                    Foreground="White">
+                    <TextBlock Text="Закрыть" />
+                </Button>
+            </Border>
+
         </Grid>
     </Grid>
 </Window>

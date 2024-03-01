@@ -1,0 +1,2 @@
+System.InvalidCastException: Unable to cast object of type 'MS.Internal.NamedObject' to type 'ChatBot_Sharky.ViewModel.FundRaisingViewModel'.
+   at ChatBot_Sharky.Setting.Cb_DonationEnable_Unchecked(Object sender, RoutedEventArgs e) in C:\Users\Дамир\Documents\Project\в разработке\ChatBot_Sharky\Setting.xaml.cs:line 100

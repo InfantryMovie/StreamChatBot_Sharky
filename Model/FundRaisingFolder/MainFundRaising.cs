@@ -162,6 +162,7 @@ namespace ChatBot_Sharky.Model.FundRaisingFolder
             try
             {
                 FundRaisings.Remove(this);
+                IsDonationEnabled = false;
                 IsClosed = true;
                 await DbSqlite.DeleteMainFundRaisingAsync(this);
 

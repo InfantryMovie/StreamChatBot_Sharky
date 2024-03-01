@@ -1,0 +1,4 @@
+System.NullReferenceException: Object reference not set to an instance of an object.
+   at ChatBot_Sharky.Model.UserFolder.User.ChekNewUserAsync(StreamMessage message) in C:\Users\Дамир\Documents\Project\в разработке\ChatBot_Sharky\Model\UserFolder\User.cs:line 92
+System.NullReferenceException: Object reference not set to an instance of an object.
+   at ChatBot_Sharky.Model.UserFolder.User.ChekNewUserAsync(StreamMessage message) in C:\Users\Дамир\Documents\Project\в разработке\ChatBot_Sharky\Model\UserFolder\User.cs:line 92

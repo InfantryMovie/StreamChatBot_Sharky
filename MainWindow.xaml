@@ -46,7 +46,7 @@
                 x:Name="borderListChat"
                 Margin="5"
                 BorderBrush="LightGray"
-                BorderThickness="1"
+                BorderThickness="0.5"
                 CornerRadius="10">
                 <ListBox
                     x:Name="listMessage"
@@ -59,7 +59,7 @@
                         <DataTemplate>
                             <StackPanel>
                                 <Grid>
-                                    <Border Width="{Binding ElementName=borderListChat, Path=ActualWidth}" Background="{Binding UserMessageColor}">
+                                    <Border Width="{Binding ElementName=borderListChat, Path=ActualWidth}" Background="{Binding MessageColor}">
                                         <StackPanel>
                                             <WrapPanel Margin="10">
                                                 <Menu
@@ -129,13 +129,20 @@
                                                     VerticalAlignment="Center"
                                                     Source="{Binding ModeratorAvatar}" />
 
-
                                                 <Image
-                                                    x:Name="imageAvatar"
-                                                    Width="auto"
-                                                    MaxWidth="42"
-                                                    VerticalAlignment="Center"
-                                                    Source="{Binding UserAvatar}" />
+                                                    Width="42"
+                                                    Height="42"
+                                                    Source="{Binding UserAvatar}">
+                                                    <Image.Clip>
+                                                        <EllipseGeometry
+                                                            Center="21,21"
+                                                            RadiusX="21"
+                                                            RadiusY="21" />
+                                                    </Image.Clip>
+                                                </Image>
+
+
+
 
                                                 <TextBlock
                                                     Width="auto"
@@ -154,6 +161,7 @@
                                                     VerticalAlignment="Center"
                                                     FontFamily="Segoe UI Emoji"
                                                     FontSize="16"
+                                                    FontWeight="Bold"
                                                     Foreground="LightGray"
                                                     Text="{Binding UserMessage}"
                                                     TextWrapping="Wrap" />
@@ -181,90 +189,92 @@
                 x:Name="BorderListDonate"
                 Margin="5"
                 BorderBrush="LightGray"
-                BorderThickness="1"
+                BorderThickness="0.5"
                 CornerRadius="10">
-                <StackPanel Margin="5">
-                    <StackPanel>
-                        <ListBox
-                            Width="{Binding ElementName=GridlistDonate}"
-                            Height="{Binding ElementName=BorderListDonate, Path=ActualHeight}"
-                            ItemsSource="{Binding StreamSupports}"
-                            Style="{StaticResource ListBoxChatStyle}">
-                            <ListBox.ItemTemplate>
-                                <DataTemplate>
-                                    <StackPanel>
+                <ListBox
+                    x:Name="lb_DonateEvent"
+                    Width="{Binding ElementName=GridlistDonate}"
+                    Height="{Binding ElementName=BorderListDonate, Path=ActualHeight}"
+                    Margin="5"
+                    ItemsSource="{Binding StreamSupports}"
+                    Style="{StaticResource ListBoxChatStyle}">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel>
+                                <Border
+                                    Width="{Binding ElementName=lb_DonateEvent, Path=ActualWidth}"
+                                    Margin="-5,0,-5,0"
+                                    Padding="0"
+                                    Background="#3d3d3d"
+                                    CornerRadius="10">
+                                    <Grid>
                                         <Border
-                                            Width="{Binding ElementName=GridlistDonate, Path=ActualWidth}"
-                                            Margin="0"
-                                            Padding="0"
-                                            Background="#3d3d3d"
-                                            CornerRadius="10">
-                                            <Grid>
-                                                <Border
-                                                    Width="auto"
-                                                    Height="10"
-                                                    Margin="0,0,0,0"
-                                                    VerticalAlignment="Top"
-                                                    Background="DarkOrange"
-                                                    CornerRadius="5" />
-                                                <StackPanel Margin="0,10,0,0">
-                                                    <WrapPanel>
-                                                        <TextBlock
-                                                            Margin="10,1,1,1"
-                                                            HorizontalAlignment="Center"
-                                                            VerticalAlignment="Center"
-                                                            FontSize="16"
-                                                            FontWeight="Bold"
-                                                            Foreground="LightGray"
-                                                            Text="{Binding Name}"
-                                                            TextWrapping="Wrap" />
-                                                        <TextBlock
-                                                            Margin="10,1,1,1"
-                                                            HorizontalAlignment="Left"
-                                                            FontSize="16"
-                                                            Foreground="DarkGray"
-                                                            Text="отправил" />
-                                                        <TextBlock
-                                                            Margin="10,1,1,1"
-                                                            HorizontalAlignment="left"
-                                                            FontSize="16"
-                                                            FontWeight="Bold"
-                                                            Foreground="LightGray"
-                                                            Text="{Binding Amount}"
-                                                            TextWrapping="Wrap" />
-                                                        <TextBlock
-                                                            Margin="10,1,1,1"
-                                                            HorizontalAlignment="Left"
-                                                            FontSize="14"
-                                                            FontWeight="Bold"
-                                                            Foreground="LightGray"
-                                                            Text="{Binding Currency}" />
-                                                    </WrapPanel>
-                                                    <emoji:TextBlock
-                                                        Width="{Binding ElementName=listEvents, Path=ActualWidth, Converter={StaticResource WidthConverter}}"
-                                                        Margin="10,5,0,0"
-                                                        HorizontalAlignment="left"
-                                                        FontSize="16"
-                                                        Foreground="LightGray"
-                                                        Text="{Binding Message}"
-                                                        TextWrapping="Wrap" />
-                                                    <TextBlock
-                                                        Margin="0,0,60,0"
-                                                        HorizontalAlignment="Right"
-                                                        VerticalAlignment="Bottom"
-                                                        FontSize="10"
-                                                        Foreground="LightGray"
-                                                        Text="{Binding Created_at}"
-                                                        TextWrapping="Wrap" />
-                                                </StackPanel>
-                                            </Grid>
-                                        </Border>
-                                    </StackPanel>
-                                </DataTemplate>
-                            </ListBox.ItemTemplate>
-                        </ListBox>
-                    </StackPanel>
-                </StackPanel>
+                                            Width="auto"
+                                            Height="10"
+                                            Margin="0,0,0,0"
+                                            VerticalAlignment="Top"
+                                            Background="{Binding BorderColor}"
+                                            CornerRadius="5" />
+                                        <TextBlock
+                                            Margin="0,15,11,0"
+                                            HorizontalAlignment="Right"
+                                            VerticalAlignment="Top"
+                                            FontSize="10"
+                                            Foreground="LightGray"
+                                            Text="{Binding Created_at}"
+                                            TextWrapping="Wrap" />
+                                        <StackPanel Margin="0,10,0,0">
+
+                                            <WrapPanel>
+                                                <TextBlock
+                                                    Margin="10,1,1,1"
+                                                    HorizontalAlignment="Center"
+                                                    VerticalAlignment="Center"
+                                                    FontSize="16"
+                                                    FontWeight="Bold"
+                                                    Foreground="LightGray"
+                                                    Text="{Binding Name}"
+                                                    TextWrapping="Wrap" />
+                                                <TextBlock
+                                                    Margin="10,1,1,1"
+                                                    HorizontalAlignment="Left"
+                                                    FontSize="16"
+                                                    Foreground="DarkGray"
+                                                    Text="отправил" />
+                                                <TextBlock
+                                                    Margin="10,1,1,1"
+                                                    HorizontalAlignment="left"
+                                                    FontSize="16"
+                                                    FontWeight="Bold"
+                                                    Foreground="LightGray"
+                                                    Text="{Binding Amount}"
+                                                    TextWrapping="Wrap" />
+                                                <TextBlock
+                                                    Margin="10,1,1,1"
+                                                    HorizontalAlignment="Left"
+                                                    FontSize="14"
+                                                    FontWeight="Bold"
+                                                    Foreground="LightGray"
+                                                    Text="{Binding Currency}" />
+
+                                            </WrapPanel>
+
+                                            <emoji:TextBlock
+                                                Width="{Binding ElementName=listEvents, Path=ActualWidth, Converter={StaticResource WidthConverter}}"
+                                                Margin="10,5,0,10"
+                                                HorizontalAlignment="left"
+                                                FontSize="16"
+                                                Foreground="LightGray"
+                                                Text="{Binding Message}"
+                                                TextWrapping="Wrap" />
+
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
             </Border>
         </Grid>
 
@@ -280,7 +290,7 @@
                 x:Name="border_teamMate"
                 Margin="5"
                 BorderBrush="LightGray"
-                BorderThickness="1"
+                BorderThickness="0.5"
                 CornerRadius="10">
 
                 <TabControl Foreground="#FF404040">
@@ -289,24 +299,28 @@
                         Header="WarFace Тиммейты"
                         Style="{StaticResource MaterialDesignNavigationRailTabItem}">
                         <ListBox
-                            HorizontalAlignment="Center"
+                            Width="{Binding ElementName=grid_teammate, Path=ActualWidth}"
+                            HorizontalAlignment="Left"
                             VerticalAlignment="Top"
                             ItemsSource="{Binding warFaceUserTeammates}"
                             ScrollViewer.CanContentScroll="False"
                             ScrollViewer.HorizontalScrollBarVisibility="Hidden"
-                            ScrollViewer.VerticalScrollBarVisibility="Auto">
+                            ScrollViewer.VerticalScrollBarVisibility="Hidden">
                             <ListBox.ItemTemplate>
                                 <DataTemplate>
-                                    <StackPanel Orientation="Horizontal" >
-                                        <TextBlock
-                                            Margin="15"
-                                            HorizontalAlignment="Center"
-                                            VerticalAlignment="Center"
-                                            FontSize="16"
-                                            FontWeight="Bold"
-                                            Foreground="White"
-                                            Text="{Binding UserName}"
-                                            TextWrapping="Wrap" />
+                                    <StackPanel Margin="0,-10,0,-15" Orientation="Horizontal">
+
+                                        <Image
+                                            Width="42"
+                                            Height="42"
+                                            Source="{Binding UserAvatar}">
+                                            <Image.Clip>
+                                                <EllipseGeometry
+                                                    Center="21,21"
+                                                    RadiusX="21"
+                                                    RadiusY="21" />
+                                            </Image.Clip>
+                                        </Image>
 
                                         <TextBlock
                                             Margin="15"
@@ -329,9 +343,8 @@
                                             TextWrapping="Wrap" />
 
                                         <Border
-                                            Width="100"
+                                            Width="auto"
                                             Margin="15"
-                                            Padding="5"
                                             HorizontalAlignment="Center"
                                             Background="#FF313131"
                                             CornerRadius="10">
@@ -353,8 +366,47 @@
 
                     <TabItem
                         Width="150"
-                        Header="Соло Челленджи"
-                        Style="{StaticResource MaterialDesignNavigationRailTabItem}" />
+                        Header="На Стриме"
+                        Style="{StaticResource MaterialDesignNavigationRailTabItem}">
+
+                        <ListBox
+                            Width="{Binding ElementName=grid_teammate, Path=ActualWidth}"
+                            HorizontalAlignment="Left"
+                            VerticalAlignment="Top"
+                            ItemsSource="{Binding ListUsersThisStream}"
+                            ScrollViewer.CanContentScroll="False"
+                            ScrollViewer.HorizontalScrollBarVisibility="Hidden"
+                            ScrollViewer.VerticalScrollBarVisibility="Hidden">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Image
+                                            Width="42"
+                                            Height="42"
+                                            Source="{Binding UserAvatar}">
+                                            <Image.Clip>
+                                                <EllipseGeometry
+                                                    Center="21,21"
+                                                    RadiusX="21"
+                                                    RadiusY="21" />
+                                            </Image.Clip>
+                                        </Image>
+
+                                        <TextBlock
+                                            Margin="15"
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Center"
+                                            FontSize="16"
+                                            FontWeight="Bold"
+                                            Foreground="White"
+                                            Text="{Binding Name}"
+                                            TextWrapping="Wrap" />
+
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </TabItem>
                 </TabControl>
 
 
@@ -389,18 +441,15 @@
                         FontSize="16"
                         Foreground="Black"
                         Text="YouTube: " />
-                    <StackPanel x:Name="sp_youtubeViewers">
-                        <TextBlock
-                            x:Name="tb_yotubeCount"
-                            Width="auto"
-                            Margin="0,5,10,0"
-                            Background="LightGray"
-                            DataContext="{Binding ElementName=sp_ytViewers}"
-                            FontSize="16"
-                            FontWeight="Bold"
-                            Foreground="Green"
-                            Text="{Binding YoutubeStat.Viewers}" />
-                    </StackPanel>
+                    <TextBlock
+                        x:Name="tb_yotubeCount"
+                        Width="auto"
+                        Margin="0,5,10,0"
+                        Background="LightGray"
+                        FontSize="16"
+                        FontWeight="Bold"
+                        Foreground="Green"
+                        Text="{Binding YoutubeStat.Viewers}" />
                     <TextBlock
                         Margin="0,5,0,0"
                         Background="LightGray"
@@ -415,7 +464,7 @@
                         FontSize="16"
                         FontWeight="Bold"
                         Foreground="Green"
-                        Text="" />
+                        Text="{Binding YoutubeStat.Like}" />
                     <TextBlock
                         Margin="0,5,0,0"
                         Background="LightGray"
@@ -430,7 +479,7 @@
                         FontSize="16"
                         FontWeight="Bold"
                         Foreground="Red"
-                        Text="" />
+                        Text="{Binding YoutubeStat.Dislike}" />
 
                     <TextBlock
                         Margin="0,5,0,0"
@@ -483,9 +532,9 @@
                     <CheckBox
                         x:Name="CheckBox_youtubeConnect"
                         Margin="2"
-                        Background="{x:Null}"
                         BorderBrush="Red"
                         Checked="CheckBox_youtubeConnect_Checked"
+                        Indeterminate="CheckBox_youtubeConnect_Indeterminate"
                         IsThreeState="True"
                         Unchecked="CheckBox_youtubeConnect_Unchecked">
                         <TextBlock
@@ -503,9 +552,9 @@
                     <CheckBox
                         x:Name="CheckBox_donationAlertsConnect"
                         Margin="2"
-                        Background="{x:Null}"
                         BorderBrush="#FFD8B305"
                         Checked="CheckBox_donationAlertsConnect_Checked"
+                        Indeterminate="CheckBox_donationAlertsConnect_Indeterminate"
                         IsThreeState="True"
                         Unchecked="CheckBox_donationAlertsConnect_Unchecked">
                         <TextBlock
@@ -523,9 +572,9 @@
                     <CheckBox
                         x:Name="CheckBox_TrovoConnect"
                         Margin="2"
-                        Background="{x:Null}"
                         BorderBrush="LightGreen"
                         Checked="CheckBox_TrovoConnect_Checked"
+                        Indeterminate="CheckBox_TrovoConnect_Indeterminate"
                         IsThreeState="True"
                         Unchecked="CheckBox_TrovoConnect_Unchecked">
 
@@ -544,11 +593,11 @@
                     <CheckBox
                         x:Name="CheckBox_VkPlayConnect"
                         Margin="2"
-                        Background="{x:Null}"
                         BorderBrush="#4fa1fb"
                         Checked="CheckBox_VkPlayConnect_Checked"
+                        Indeterminate="CheckBox_VkPlayConnect_Indeterminate"
                         IsThreeState="True"
-                        Unchecked="CheckBox_VkPlayConnect_Unchecked">
+                        Unchecked="CheckBox_VkPlayConnect_Unchecked_1">
 
                         <TextBlock
                             FontSize="16"

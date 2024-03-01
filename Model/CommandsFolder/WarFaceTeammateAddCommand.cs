@@ -52,11 +52,11 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                     }
 
                     await user.SubtractUserScoreAsync(Amount);
-                    await WarFaceUserTeammate.AddTeammateAsync(user, nick);
+                    await WarFaceUserTeammate.AddTeammateAsync(user, nick, message.ProfileImageUrl, message.PlatformName);
                 }
                 else
                 {
-                    await WarFaceUserTeammate.AddTeammateAsync(user, nick);
+                    await WarFaceUserTeammate.AddTeammateAsync(user, nick, message.ProfileImageUrl, message.PlatformName);
                 }
             }
             catch (Exception ex)
@@ -66,12 +66,16 @@ namespace ChatBot_Sharky.Model.CommandsFolder
             }
         }
 
-        public override void AddCommand()
+        public async override Task AddCommandAsync()
         {
+            await SemaphoreBaseCommand.WaitAsync();
+
             foreach (var item in Name)
             {
                 Commands.Add(item, new WarFaceTeammateAddCommand());
             }
+
+            SemaphoreBaseCommand.Release();
         }
     }
 }

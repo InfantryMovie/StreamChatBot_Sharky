@@ -112,9 +112,17 @@ namespace ChatBot_Sharky
 
         private void btn_deleteFundRaising_Click(object sender, RoutedEventArgs e)
         {
-            Button button = sender as Button;
-            FundRaisingViewModel fundRaising = (FundRaisingViewModel)button.DataContext;
-            fundRaising.Delete();
+            try
+            {
+                Button button = sender as Button;
+                FundRaisingViewModel fundRaising = (FundRaisingViewModel)button.DataContext;
+                fundRaising.Delete();
+            }
+            catch (Exception ex)
+            {
+                Service.SendMessage($"Ошибка: {ex.Message} в методе Setting.btn_deleteFundRaising_Click");
+                Service.AddCrashlog(ex);
+            }
         }
 
         private void btn_settingExit_Click(object sender, RoutedEventArgs e)
@@ -122,7 +130,7 @@ namespace ChatBot_Sharky
             Close();
         }
 
-        private void btn_OpenWindow_Click(object sender, RoutedEventArgs e)
+        private async void btn_OpenWindow_Click(object sender, RoutedEventArgs e)
         {
             Button button = sender as Button;
             FundRaisingViewModel fundRaising = (FundRaisingViewModel)button.DataContext;
@@ -130,7 +138,9 @@ namespace ChatBot_Sharky
             window.Title = fundRaising.Name + "_" + fundRaising.Id.ToString();
             window.Show();
 
-            
+
+
+
         }
 
         private void btn_Add_repeatMessage_Click(object sender, RoutedEventArgs e)

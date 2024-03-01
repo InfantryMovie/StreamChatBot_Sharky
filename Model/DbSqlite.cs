@@ -82,7 +82,7 @@ namespace ChatBot_Sharky.Model
                             vipStatus = "Vip";
                         }
 
-                        await WarFaceUserTeammate.AddTeammateInDbAsync(user, (string)reader.GetValue(2));
+                        await WarFaceUserTeammate.AddTeammateInDbAsync(user, (string)reader.GetValue(2), (string)reader.GetValue(4));
 
 
 
@@ -515,9 +515,10 @@ namespace ChatBot_Sharky.Model
             {
                 SqliteCommand command = new SqliteCommand();
                 command.Connection = sqliteConnection;
-                command.CommandText = "UPDATE MainFundRaising SET IsClosed = @IsClosed WHERE Id = @Id";
+                command.CommandText = "UPDATE MainFundRaising SET IsClosed = @IsClosed, IsDonationEnabled = @IsDonationEnabled  WHERE Id = @Id";
                 command.Parameters.AddWithValue("@Id", mainFundRaising.Id);
                 command.Parameters.AddWithValue("@IsClosed", mainFundRaising.IsClosed.ToString());
+                command.Parameters.AddWithValue("@IsDonationEnabled", mainFundRaising.IsDonationEnabled.ToString());
                 command.Transaction = transaction;
                 await command.ExecuteNonQueryAsync();
                 await transaction.CommitAsync();
@@ -538,9 +539,10 @@ namespace ChatBot_Sharky.Model
             {
                 SqliteCommand command = new SqliteCommand();
                 command.Connection = sqliteConnection;
-                command.CommandText = "UPDATE FundRaisingToRandomCHallenge SET IsClosed = @IsClosed WHERE Id = @Id";
+                command.CommandText = "UPDATE FundRaisingToRandomCHallenge SET IsClosed = @IsClosed, IsDonationEnabled = @IsDonationEnabled WHERE Id = @Id";
                 command.Parameters.AddWithValue("@Id", fundRaising.Id);
                 command.Parameters.AddWithValue("@IsClosed", fundRaising.IsClosed.ToString());
+                command.Parameters.AddWithValue("@IsDonationEnabled", fundRaising.IsDonationEnabled.ToString());
                 command.Transaction = transaction;
                 await command.ExecuteNonQueryAsync();
                 await transaction.CommitAsync();
@@ -631,18 +633,19 @@ namespace ChatBot_Sharky.Model
             }
         }
 
-        public static async Task SqlAddTeammateAsync(string userId, string userName, string userNick)
+        public static async Task SqlAddTeammateAsync(string userId, string userName, string userNick, string userAvatar)
         {
             using var transaction = sqliteConnection.BeginTransaction();
             try
             {
                 SqliteCommand command = new SqliteCommand();
                 command.Connection = sqliteConnection;
-                command.CommandText = "INSERT INTO WarFaceTeammate (UserName, UserId, UserNick) VALUES" +
-                " (@UserName, @UserId, @UserNick)";
+                command.CommandText = "INSERT INTO WarFaceTeammate (UserName, UserId, UserNick, UserAvatar) VALUES" +
+                " (@UserName, @UserId, @UserNick, @UserAvatar)";
                 command.Parameters.AddWithValue("@UserName", userName);
                 command.Parameters.AddWithValue("@UserId", userId);
                 command.Parameters.AddWithValue("@UserNick", userNick);
+                command.Parameters.AddWithValue("@UserAvatar", userAvatar);
                 command.Transaction = transaction;
                 await command.ExecuteNonQueryAsync();
                 await transaction.CommitAsync();
@@ -810,7 +813,7 @@ namespace ChatBot_Sharky.Model
                 SqliteCommand command = new SqliteCommand();
                 command.Connection = sqliteConnection;
                 command.CommandText = "INSERT INTO Users (UserId, UserName, UserScore, UserKarma, UserBoostySubStatus, UserBoostySubLvl, UserBanStatus, StreamPlatform ) VALUES" +
-                " (@UserId, @UserName, @MessageCount, @UserScore, @UserKarma, @UserDonationCount, @UserBoostySubStatus, @UserBoostySubLvl, @UserBanStatus, @StreamPlatform)";
+                                               " (@UserId, @UserName, @UserScore, @UserKarma, @UserBoostySubStatus, @UserBoostySubLvl, @UserBanStatus, @StreamPlatform)";
                 command.Parameters.AddWithValue("@UserId", user.UserId);
                 command.Parameters.AddWithValue("@UserName", user.Name);
                 command.Parameters.AddWithValue("@UserScore", user.Score);
@@ -1075,7 +1078,7 @@ namespace ChatBot_Sharky.Model
                     if (user == null)
                         return;
 
-                    await WarFaceUserTeammate.AddTeammateAsync(user, (string)reader.GetValue(2));
+                    await WarFaceUserTeammate.AddTeammateInDbAsync(user, (string)reader.GetValue(2), (string)reader.GetValue(4));
                 }
                 await reader.CloseAsync();
                 await transaction.CommitAsync();

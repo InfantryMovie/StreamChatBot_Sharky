@@ -22,7 +22,7 @@ namespace ChatBot_Sharky.ViewModel
             set
             {
                 isOnlie = value;
-                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(this.isOnlie)));
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(this.IsOnlie)));
             }
         }
 
@@ -32,7 +32,7 @@ namespace ChatBot_Sharky.ViewModel
             set
             {
                 viewers = value;
-                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(this.viewers)));
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(this.Viewers)));
             }
         }
 
@@ -42,7 +42,7 @@ namespace ChatBot_Sharky.ViewModel
             set
             {
                 dislike = value;
-                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(this.dislike)));
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(this.Dislike)));
             }
         }
 
@@ -54,7 +54,7 @@ namespace ChatBot_Sharky.ViewModel
             set
             {
                 like = value;
-                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(this.like)));
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(this.Like)));
             }
         }
     }

@@ -124,29 +124,36 @@ namespace ChatBot_Sharky.Model
         }
 
         public static async Task AddStreamMessageAsync(string id, string displayName, string profileImageUrl, string channelId, bool IsChatModerator, bool isChatOwner, string messageText,
-            bool showTihsMessage, string publishedAt, bool isVipUser, string imageModerator, string imageVip, bool dedicated, string platformUrl, string platformName)
+            bool showTihsMessage, DateTime? time, bool isVipUser, string imageModerator, string imageVip, bool dedicated, string platformUrl, string platformName)
         {
             await Semaphore.WaitAsync();
             try
             {
-                var streamMessage = new StreamMessage(id, displayName, profileImageUrl, channelId, IsChatModerator, isChatOwner, messageText, showTihsMessage, publishedAt,
+                if (displayName == "Bot_Sharky" || displayName == "Bot Sharky")
+                    return;
+
+                // Получить информацию о часовом поясе Москвы
+                TimeZoneInfo moscowTimeZone = TimeZoneInfo.FindSystemTimeZoneById("Europe/Moscow");
+
+                // Конвертировать в московское время
+                DateTimeOffset moscowTime = TimeZoneInfo.ConvertTime(DateTime.Parse(time.ToString()), moscowTimeZone);
+
+                DateTime dateTime = moscowTime.DateTime;
+
+                var streamMessage = new StreamMessage(id, displayName, profileImageUrl, channelId, IsChatModerator, isChatOwner, messageText, showTihsMessage, dateTime.ToString("t"),
                         isVipUser, imageModerator, imageVip, dedicated, platformUrl, platformName);
-                
+
                 streamMessages.Add(streamMessage);
 
-                string nickColor = "#ffffff";
+                string nickColor = "#00ff94";
                 string msgColor = "#ffffff";
-                if (isVipUser)
+                if (isVipUser || isChatOwner)
                 {
                     nickColor = "#ffc300";
                 }
 
-                await User.ChekNewUserAsync(streamMessage);
-
+               
                 await MainContextViewModel.AddStreamMessageViewModelAsync(streamMessage,  nickColor,  msgColor, dedicated);
-                var msgTime = DateTime.Parse(publishedAt);
-                await BaseCommand.HandleMEssage(streamMessage);
-
 
                 HtmlStreamMessage htmlNewMsg = new HtmlStreamMessage
                 {
@@ -166,10 +173,13 @@ namespace ChatBot_Sharky.Model
                     PlatformName = platformName,
                 };
 
-                await Server.SendMessage(htmlNewMsg, "new_message");
+                
 
-                if (MyStream.StartedTime < msgTime)
+                if (MyStream.StartedTime < dateTime)
                 {
+                    await BaseCommand.HandleMEssage(streamMessage);
+                    await Server.SendMessage(htmlNewMsg, "new_message");
+                    await User.ChekNewUserAsync(streamMessage);
                 }
             }
             catch (Exception ex)

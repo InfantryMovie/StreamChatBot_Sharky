@@ -15,12 +15,23 @@ namespace ChatBot_Sharky.ViewModel
     {
         public event PropertyChangedEventHandler PropertyChanged;
         static SemaphoreSlim Semaphore = new SemaphoreSlim(1,1);
-        private string userName;
-        private string userId;
-        private string status;
-        private string userNick;
-        private bool userIsVip;
-        private string userVipStatus;
+        string userName;
+        string userId;
+        string status;
+        string userNick;
+        bool userIsVip;
+        string userVipStatus;
+        string userAvatar;
+
+        public string UserAvatar
+        {
+            get { return this.userAvatar; }
+            set
+            {
+                userAvatar = value;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(this.userAvatar)));
+            }
+        }
 
         public string UserVipStatus
         {
@@ -79,7 +90,7 @@ namespace ChatBot_Sharky.ViewModel
             }
         }
 
-        public static async Task AddTeammate(string userId, string userName, string nick, bool isVip, string userVipStatus, string status)
+        public static async Task AddTeammate(string userId, string userName, string nick, bool isVip, string userVipStatus, string status, string userAvatar)
         {
             await Semaphore.WaitAsync();
             try
@@ -93,7 +104,8 @@ namespace ChatBot_Sharky.ViewModel
                         UserNick = nick,
                         UserIsVip = isVip,
                         UserVipStatus = userVipStatus,
-                        Status = status
+                        Status = status,
+                        UserAvatar = userAvatar
 
                     });
                 });

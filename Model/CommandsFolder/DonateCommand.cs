@@ -24,12 +24,16 @@ namespace ChatBot_Sharky.Model.CommandsFolder
             await StreamPlatform.SendMessageHandler(@"Поддержать стримера можно донатом, перейдя по ссылке: https://www.donationalerts.com/r/infantrymovie", message.PlatformName);               
         }
 
-        public override void AddCommand()
+        public async override Task AddCommandAsync()
         {
+            await SemaphoreBaseCommand.WaitAsync();
+
             foreach (var item in Name)
             {
                 Commands.Add(item, new DonateCommand());
             }
+
+            SemaphoreBaseCommand.Release();
         }
     }
 }
