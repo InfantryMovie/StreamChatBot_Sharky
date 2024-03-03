@@ -33,8 +33,6 @@ namespace ChatBot_Sharky.Model.CommandsFolder
 
                 if (isFree)
                 {
-
-
                     if (_msg.StartsWith('#'))
                     {
                         _msg = _msg.Substring(_msg.IndexOf('#') + 6);
@@ -44,7 +42,27 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                         _msg = _msg.Substring(_msg.IndexOf('!') + 6);
                     }
 
-                    _msg = $"{message.DisplayName} говорит " + _msg;
+                    string name = "";
+                    var user = await User.GetUserAsync(message.ChannelId);
+
+                    if(user == null)
+                    {
+                        name = message.DisplayName;
+                    }
+                    else
+                    {
+                        if (user.AlternativeName != "")
+                        {
+                            name = user.AlternativeName;
+                        }
+                        else
+                        {
+                            name = message.DisplayName;
+                        }
+                    }
+
+
+                    _msg = $"{name} говорит " + _msg;
                     await Server.SendMessage(message, "pochta");
                     await Voice.VoiceRunAsync(_msg);
                 }
@@ -73,11 +91,22 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                         _msg = _msg.Substring(_msg.IndexOf('!') + 6);
                     }
 
+                    string name = "";
+                    if (user.AlternativeName != "")
+                    {
+                        name = user.AlternativeName;
+                    }
+                    else
+                    {
+                        name = message.DisplayName;
+                    }
+
+
                     await user.SubtractUserScoreAsync(150);
                     await DbSqlite.EditUserScoreAsync(user.UserId, user.Score);
 
                     await Server.SendMessage(message, "pochta");
-                    await Voice.VoiceRunAsync(new string($"{user.Name} говорит " + _msg));
+                    await Voice.VoiceRunAsync(new string($"{name} говорит " + _msg));
 
                 }
             }

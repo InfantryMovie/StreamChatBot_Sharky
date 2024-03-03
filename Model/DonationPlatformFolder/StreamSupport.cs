@@ -48,8 +48,7 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
 
                 if(create_At > MainWindow.StreamUpTime)
                 {
-                    await BaseFundRaising.GetDonation(Convert.ToInt32(support.Amount_in_user_currency));
-
+                    
                     if(amount_in_user_currency == 333)
                     {
                         RandomChallenge.IsGet = true;
@@ -67,6 +66,22 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
 
                         await Server.SendMessage(Object, "roulette");
                     }
+
+                    if (support.Name != "test")
+                    {
+                        if (type != "music_promo")
+                        {
+                            await BaseFundRaising.GetDonation(Convert.ToInt32(support.Amount_in_user_currency));
+
+                            var user = await User.GetUserInNameAsync(name);
+                            if(user != null)
+                            {
+                                await user.AddUserScoreAsync(Convert.ToInt32(amount_in_user_currency), type);
+                            }
+                        }
+                    }
+
+
                 }
                 
             }
@@ -100,7 +115,7 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
             return exist;
         }
 
-        public static async Task HandlerUserDonationStatAsync (string userName, int amount)
+       /* public static async Task HandlerUserDonationStatAsync (string userName, int amount)
         {
             try
             {
@@ -118,7 +133,7 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                 Service.AddCrashlog(ex);
                 Service.SendMessage($"ошибка {ex.Message} в методе HandlerUserDonationStat");
             }
-        }
+        }*/
 
     }
 }

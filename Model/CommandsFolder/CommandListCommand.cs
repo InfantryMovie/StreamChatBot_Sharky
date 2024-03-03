@@ -44,6 +44,9 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                         continue;
                     }
 
+                    if (item.Value is AddScoreCommand)
+                        continue;
+
                     command = item.Value;
 
                     if(item.Value.Amount == 0)

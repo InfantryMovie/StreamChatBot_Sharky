@@ -22,6 +22,7 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
         static string AccessToken { get; set; }
         static string RefreshToken { get; set; }
         static DateTime LocalTime { get; set; }
+        static bool IsWork { get; set; }
         public static async Task LoadKey()
         {
             AccessToken = await File.ReadAllTextAsync("C:/Users/Дамир/Documents/Project/в разработке/Keys/donateAllOnlineAccessToken.TXT");
@@ -140,8 +141,15 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
 
         public void GetSongQueue()
         {
+            if (IsWork)
+            {
+                Service.SendMessage($"DonateAllOnline: Модуль музыки уже включен");
+                return;
+            }    
+
             Thread thread = new Thread(async () =>
             {
+                Service.SendMessage($"DonateAllOnline: Включаю модуль музыки");
                 DonateAllOnlineSong nowPlaying = new DonateAllOnlineSong();
                 while (true)
                 {
@@ -172,6 +180,7 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                             {
                                 
                                 Service.SendMessage($"DonateAllOnline: {response.StatusCode}, модуль музыки выключен");
+                                IsWork = false;
                                 return;
                             }
 
@@ -182,77 +191,75 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                             List<DonateAllOnlineSong> songs = Newtonsoft.Json.JsonConvert.DeserializeObject<List<DonateAllOnlineSong>>(responseBody);
                             var youTube = YouTube.GetYouTube();
                             var trovo = Trovo.GetTrovo();
-                            if (firstSong.id != 0)
+                            if (firstSong.id == 0 )
                             {
-                                if (nowPlaying.id != firstSong.id)
+                                continue;
+                            }
+
+                            if (nowPlaying.id != firstSong.id)
+                            {
+
+                                if (firstSong.isPromo)
                                 {
-
-                                    if (firstSong.isPromo)
+                                    foreach (var item in StreamPlatform.StreamPlatforms)
                                     {
-                                        foreach (var item in StreamPlatform.StreamPlatforms)
-                                        {
-                                            if (!item.IsOnline)
-                                                continue;
-
-                                            await item.SendMessage($"@{firstSong.author} заказал песню {firstSong.songName} по промокоду");
-                                        }
-
-                                        
-
-                                        Random random = new Random();
-                                        int randomNumber = random.Next(1000000, 9999999);
-
-                                        await StreamSupport.AddSupport(randomNumber.ToString(), firstSong.author, "DonateAllOnline",
-                                            $"заказал песню {firstSong.songName}, в очереди {songs.Count} песен.", Convert.ToDouble(firstSong.ammountPayed), Convert.ToDouble(firstSong.ammountPayed), "RUB", DateTime.Now);
-
-                                        nowPlaying = firstSong;
-                                    }
-                                    else
-                                    {
-
-                                        foreach (var item in StreamPlatform.StreamPlatforms)
-                                        {
-                                            if (!item.IsOnline)
-                                                continue;
-
-                                            await item.SendMessage($"@{firstSong.author} заказал песню {firstSong.songName} за {firstSong.ammountPayed}руб");
-                                        }
-
-                                        
-
-                                        Random random = new Random();
-                                        int randomNumber = random.Next(1000000, 9999999);
-
-                                        await StreamSupport.AddSupport(randomNumber.ToString(), firstSong.author, "DonateAllOnline",
-                                            $"заказал песню {firstSong.songName}, в очереди {songs.Count} песен.", Convert.ToDouble(firstSong.ammountPayed), Convert.ToDouble(firstSong.ammountPayed), "RUB", DateTime.Now);
-
-                                        nowPlaying = firstSong;
-                                    }
-
-                                }
-
-                                bool exist = await DonateAllOnlineSong.ChekNewSong(firstSong);
-                                //если вернулось true значит это новая песня, добавляем в список.
-                                if (exist)
-                                {
-                                    await DonateAllOnlineSong.AddSongToList(firstSong);
-
-
-                                    if (LocalTime > MainWindow.StreamUpTime && !firstSong.isPromo)
-                                    {
-                                        var user = await User.GetUserInNameAsync(firstSong.author);
-                                        if (user == null)
+                                        if (!item.IsOnline)
                                             continue;
 
-                                        await user.AddUserScoreAsync(Convert.ToInt32(firstSong.ammountPayed));
-                                        
+                                        await item.SendMessage($"@{firstSong.author} заказал песню {firstSong.songName} по промокоду");
                                     }
+
+                                    Random random = new Random();
+                                    int randomNumber = random.Next(1000000, 9999999);
+
+                                    await StreamSupport.AddSupport(randomNumber.ToString(), firstSong.author, "music_promo",
+                                        $"заказал песню {firstSong.songName}, в очереди {songs.Count} песен.", Convert.ToDouble(firstSong.ammountPayed), Convert.ToDouble(firstSong.ammountPayed), "RUB", DateTime.Now);
+
+                                    nowPlaying = firstSong;
+                                }
+                                else
+                                {
+
+                                    foreach (var item in StreamPlatform.StreamPlatforms)
+                                    {
+                                        if (!item.IsOnline)
+                                            continue;
+
+                                        await item.SendMessage($"@{firstSong.author} заказал песню {firstSong.songName} за {firstSong.ammountPayed}руб");
+                                    }
+
+                                    Random random = new Random();
+                                    int randomNumber = random.Next(1000000, 9999999);
+
+                                    await StreamSupport.AddSupport(randomNumber.ToString(), firstSong.author, "music",
+                                        $"заказал песню {firstSong.songName}, в очереди {songs.Count} песен.", Convert.ToDouble(firstSong.ammountPayed), Convert.ToDouble(firstSong.ammountPayed), "RUB", DateTime.Now);
+
+                                    nowPlaying = firstSong;
+                                }
+
+                            }
+
+                            bool exist = await DonateAllOnlineSong.ChekNewSong(firstSong);
+                            //если вернулось true значит это новая песня, добавляем в список.
+                            if (exist)
+                            {
+                                await DonateAllOnlineSong.AddSongToList(firstSong);
+
+
+                                if (LocalTime > MainWindow.StreamUpTime && !firstSong.isPromo)
+                                {
+                                    var user = await User.GetUserInNameAsync(firstSong.author);
+                                    if (user == null)
+                                        continue;
+
+                                    await user.AddUserScoreAsync(Convert.ToInt32(firstSong.ammountPayed), "music");
 
                                 }
 
                             }
 
-                            if (songs == null)
+                            //очередь
+                            if (songs.Count == 0)
                             {
                                 continue;
                             }
@@ -276,9 +283,9 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                                     isPromo = item.isPromo,
                                 };
 
-                                bool exist = await DonateAllOnlineSong.ChekNewSong(song);
+                                bool existNewSong = await DonateAllOnlineSong.ChekNewSong(song);
 
-                                if (!exist)
+                                if (!existNewSong)
                                     continue;
 
                                 if (LocalTime > MainWindow.StreamUpTime)
@@ -287,7 +294,7 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                                     if (user == null)
                                         continue;
 
-                                    await user.AddUserScoreAsync(Convert.ToInt32(song.ammountPayed));
+                                    await user.AddUserScoreAsync(Convert.ToInt32(song.ammountPayed), "music");
 
    
                                 }
@@ -307,7 +314,7 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                
             });
             thread.Start();
-            Service.SendMessage("DonateAllOnline: Запущено отслеживание новых заказов.");
+            
         }
 
         public async Task<DonateAllOnlineSong> GetSongNowPlaying()

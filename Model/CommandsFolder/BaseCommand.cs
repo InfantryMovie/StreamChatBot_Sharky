@@ -106,8 +106,8 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                     MyScoreCommand scoreCommand = new MyScoreCommand();
                     await scoreCommand.AddCommandAsync();
 
-                    SoloChallengeCommand soloChallenge = new SoloChallengeCommand();
-                    await soloChallenge.AddCommandAsync();
+                   // SoloChallengeCommand soloChallenge = new SoloChallengeCommand();
+                   // await soloChallenge.AddCommandAsync();
 
                     DonateCommand donateCommand = new DonateCommand();
                     await donateCommand.AddCommandAsync();

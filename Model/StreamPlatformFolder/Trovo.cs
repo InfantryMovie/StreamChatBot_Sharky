@@ -269,7 +269,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                     Service.SendMessage($"Trovo: Access Token закончился");
                 }
 
-                Service.SendMessage($"Trovo: StatusCode == {response.StatusCode}");
+                //Service.SendMessage($"Trovo: StatusCode == {response.StatusCode}");
 
             }
             catch (Exception ex)
@@ -828,7 +828,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                         if(user != null)
                         {
                             //пользователь уже в базе
-                            await user.AddUserScoreAsync(giftValue / 2);
+                            await user.AddUserScoreAsync(giftValue / 2, "elexir");
                         }
                         else
                         {
@@ -856,7 +856,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                             if (newUser != null)
                             {
                                 //пользователь уже в базе
-                                await newUser.AddUserScoreAsync(giftValue / 2);
+                                await newUser.AddUserScoreAsync(giftValue / 2, "elexir");
                             }
 
                         }
@@ -1122,7 +1122,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                     return;
                 }
 
-                await user.AddUserScoreAsync(scoreUp);
+                await user.AddUserScoreAsync(scoreUp,"raid");
                 await _trovo.SendMessage($"@{user.Name} получает {scoreUp} баллов за {viewersCount} рейдеров!");
             }
             catch (Exception ex)
@@ -1144,7 +1144,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                     return;
                 }
 
-                await user.AddUserScoreAsync(300);
+                await user.AddUserScoreAsync(300, "follow");
                 await _trovo.SendMessage($"@{user.Name} получает 300 приветственных баллов!");
             }
             catch (Exception ex)
@@ -1169,16 +1169,16 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
 
                 if (subTier == "1")
                 {
-                    await user.AddUserScoreAsync(Convert.ToInt32(Math.Round(Tier1 * Service.CurseDollarToRuble)));
+                    await user.AddUserScoreAsync(Convert.ToInt32(Math.Round(Tier1 * Service.CurseDollarToRuble)),"trovo_sub");
 
                 }
                 if (subTier == "2")
                 {
-                    await user.AddUserScoreAsync(Convert.ToInt32(Math.Round(Tier2 * Service.CurseDollarToRuble)));
+                    await user.AddUserScoreAsync(Convert.ToInt32(Math.Round(Tier2 * Service.CurseDollarToRuble)), "trovo_sub");
                 }
                 if (subTier == "3")
                 {
-                    await user.AddUserScoreAsync(Convert.ToInt32(Math.Round(Tier3 * Service.CurseDollarToRuble)));
+                    await user.AddUserScoreAsync(Convert.ToInt32(Math.Round(Tier3 * Service.CurseDollarToRuble)), "trovo_sub");
                 }
             }
             catch (Exception ex)

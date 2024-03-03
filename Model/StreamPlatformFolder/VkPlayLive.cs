@@ -293,7 +293,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                                     var user = await User.GetUserAsync(userId);
                                     if (user != null)
                                     {
-                                        await user.AddUserScoreAsync(1000);
+                                        await user.AddUserScoreAsync(1000,"vk_trade");
                                         await _vkPlayLive.SendMessage($"@{userName.Trim()} получил 1000 баллов канала.");
                                     }
 

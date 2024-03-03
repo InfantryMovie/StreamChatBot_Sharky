@@ -26,6 +26,19 @@ namespace ChatBot_Sharky.Model.UserFolder
         public bool IsBan{ get; set; }
         public bool IsOnline { get; set; }
 
+        public List<string> Messages { get; set; } = new List<string>();
+        public int TotalDonateThisStream { get; set; }
+        public string LastLogin { get; set; }
+        public string PlatformName { get; set; }
+        public string PlatformUrl { get; set; }
+
+        public int TotalDonateAllTime { get; set; }
+        public int MusicDonateCount { get; set; }
+        public int ElexirAllTime { get; set; }
+        public int ElexirThisStream { get; set; }
+        public int ManaAllTime { get; set; }
+        public int ManaThisStream { get; set; }
+        public string AlternativeName { get; set; }
 
         public User() : base() 
         {
@@ -64,7 +77,7 @@ namespace ChatBot_Sharky.Model.UserFolder
                 
                 await UserThisStream.AddUserOnlineList(message);
 
-                if(user.IsVip)
+                if(user.IsVip || user.IsSub )
                 {
                     // юзер из списка вип, первый раз написал сообщение на стриме, добавляем приветствие 
                     await StreamPlatform.SendMessageHandler($"@{user.Name}, добро пожаловать дорогой! усаживайся поудобнее, бери вкусняшки и приятного просмотра, тебе тут рады :)", message.PlatformName);
@@ -80,7 +93,7 @@ namespace ChatBot_Sharky.Model.UserFolder
         }
         public static async Task ChekNewUserAsync(StreamMessage message)
         {
-            //метод проверяет есть ли текущий пользователь в списке? если нет то добавляем и загружаем в базу
+            //метод проверяет есть ли текущий пользователь в списке/базе? если нет то добавляем и загружаем в базу
             
             try
             {
@@ -88,9 +101,19 @@ namespace ChatBot_Sharky.Model.UserFolder
 
                 if (user != null) // такой юзер есть, проверяем не нужно ли изменить ник и делаем проверку на первое сообщение, выходим из метода
                 {
+                    if(!user.IsOnline)
+                        user.IsOnline = true;
+
+                    user.Avatar = message.ProfileImageUrl;
+                    user.PlatformName = message.PlatformName;
+                    user.PlatformUrl = message.PlatformUrl;
+                    user.LastLogin = DateTime.Parse(message.PublishedAt).ToString("g");
+                    user.Messages.Add(DateTime.Parse(message.PublishedAt).ToString("g") + " " +message.MessageText.Trim());
+                    await DbSqlite.AddUserMessagesAsync(user.UserId, DateTime.Parse(message.PublishedAt).ToString("g") + " " + message.MessageText.Trim(), user.Name);
+
                     await user.ChekReNameUserAync(message);
                     await ChekUserFirstMessage(message, user);
-                    await user.AddUserScoreAsync(await GetScoreForMessage(message.MessageText));
+                    await user.AddUserScoreAsync(await GetScoreForMessage(message.MessageText),"message");
                     return;
                 }
                 else //новый юзер, создаем и добавляем в список
@@ -108,9 +131,17 @@ namespace ChatBot_Sharky.Model.UserFolder
                         IsVip = message.IsVipUser,
                         Karma = 0,
                         Score = await GetScoreForMessage(message.MessageText),
-                    };
+                        IsOnline = true,
+                        PlatformUrl = message.PlatformUrl,
+                        PlatformName = message.PlatformName,
+                        LastLogin = DateTime.Parse(message.PublishedAt).ToString("g"),
+                        Messages = new List<string> { DateTime.Parse(message.PublishedAt).ToString("g") + " " + message.MessageText.Trim() },
+
+
+                };
 
                     await user.AddUserList(user, message.PlatformName);
+                    await DbSqlite.AddUserMessagesAsync(user.UserId, DateTime.Parse(message.PublishedAt).ToString("g") + " " + message.MessageText.Trim(), user.Name);
                     await ChekUserFirstMessage(message, user);
 
                 }
@@ -190,8 +221,10 @@ namespace ChatBot_Sharky.Model.UserFolder
         }
 
         
-        public async Task AddUserScoreAsync(int amount)
+        public async Task AddUserScoreAsync(int amount, string type)
         {
+            //в type нужно передавать тип операции из за которой мы увеличиваем кол-во баллов
+            //вариации type: donation,message,system,music
             await Semaphore.WaitAsync();
             try
             {
@@ -200,7 +233,20 @@ namespace ChatBot_Sharky.Model.UserFolder
                     return;
                 }
 
+                var user = this;
+
                 Score += amount;
+                if(type == "donation" || type == "music")
+                {
+                    TotalDonateAllTime += amount;
+                    TotalDonateThisStream += amount;
+
+                    if(type == "music")
+                    {
+                        MusicDonateCount++;
+                    }
+                }
+                
             }
             catch (Exception ex)
             {
@@ -210,7 +256,7 @@ namespace ChatBot_Sharky.Model.UserFolder
             }
             finally { Semaphore.Release(); }
 
-            await DbSqlite.EditUserScoreInDonationsAsync(Name, Score);
+            await DbSqlite.EditUserScoreInDonationsAsync(UserId, Score, TotalDonateAllTime, TotalDonateThisStream, MusicDonateCount);
         }
 
         public async Task SubtractUserScoreAsync(int amount)
@@ -237,7 +283,30 @@ namespace ChatBot_Sharky.Model.UserFolder
                 Semaphore.Release();
             }
 
-            await DbSqlite.EditUserScoreInDonationsAsync(Name, Score);
+            await DbSqlite.EditUserScoreInDonationsAsync(UserId, Score);
+
+        }
+
+        public async Task EditAlternativeNameAsync (string name)
+        {
+            await Semaphore.WaitAsync();
+            try
+            {
+               AlternativeName = name;
+            }
+            catch (Exception ex)
+            {
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"Ошибка: {ex.Message} в методе User.EditAlternativeName");
+
+            }
+            finally
+            {
+
+                Semaphore.Release();
+            }
+
+            await DbSqlite.EditUserAlternativeNameAsync(UserId, AlternativeName);
 
         }
 
@@ -245,9 +314,19 @@ namespace ChatBot_Sharky.Model.UserFolder
         {
             await Semaphore.WaitAsync();
             var user = new User();
+            user = null;
             try
             {
-                user = Users.FirstOrDefault(u => u.Name == name);
+                var matchingUsers = Users.Where(u => u.Name == name).ToList();
+                if (matchingUsers.Count == 1)
+                {
+                    user = matchingUsers.FirstOrDefault();
+                }
+                else 
+                {
+                    Service.SendMessage($"Не могу начислить пользователю {name} баллы за поддержку, потому что пользователей с таким именем больше одного. Нужно начислить баллы вручную.");
+                    return null;
+                }
             }
             catch (Exception ex)
             {
@@ -312,6 +391,29 @@ namespace ChatBot_Sharky.Model.UserFolder
             
         }
 
+        public static async Task AddLoadAllMessageAsync(string userId, string message)
+        {
+            await Semaphore.WaitAsync();
+            
+            try
+            {
+                var user = Users.FirstOrDefault(u => u.UserId == userId);
+                if(user == null) {
+                    Service.SendMessage($"Пользователь не найден, в методе User.AddLoadAllMessageAsync");
+                    return;
+                }
+                user.Messages.Add(message);
+            }
+            catch (Exception ex)
+            {
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"Ошибка: {ex.Message} в методе User.AddLoadAllMessageAsync");
 
+            }
+            finally
+            {
+                Semaphore.Release();
+            }
+        }
     }
 }

@@ -55,11 +55,11 @@ namespace ChatBot_Sharky.ViewModel
             set
             {
                 type = value;
-                if(Type == "DonateAllOnline")
+                if(Type == "music" || Type == "music_promo")
                 {
                     BorderColor = "#11adff";
                 }
-                else if (Type == "DonationAlerts")
+                else if (Type == "donation")
                 {
                     BorderColor = "DarkOrange";
                 }

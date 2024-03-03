@@ -139,7 +139,7 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
 
                 foreach (var item in sortedList)
                 {
-                    await StreamSupport.AddSupport(item.Id, item.Name, "DonationAlerts", item.Message, item.Amount, item.Amount_in_user_currency, item.Currency, item.Create_At);
+                    await StreamSupport.AddSupport(item.Id, item.Name, "donation", item.Message, item.Amount, item.Amount_in_user_currency, item.Currency, item.Create_At);
                 }
 
 
@@ -203,9 +203,11 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                     };
                     string json = JsonConvert.SerializeObject(message);
                     socket.Send(json);
+
+                    Service.SendMessage("DonationAlerts: wss соединение установлено");
                 };
                 socket.OnMessage += (sender, e) =>
-                {
+                {   
                     var response = JsonConvert.DeserializeObject<dynamic>(e.Data);
                     if (response != null && response.result.client != null)
                     {
@@ -215,12 +217,14 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                 };
                 socket.OnClose += (sender, e) =>
                 {
-                    Service.SendMessage("DonationAlerts: wss соединение закрыто: " + e.Code + " and reason:" + e.Reason);
+                    Service.SendMessage("DonationAlerts: wss соединение закрыто");
+                    Service.SendMessage("DonationAlerts: восстанавливаю wss соединение");
                     GetSocketConnectionToken();
                 };
                 socket.OnError += (sender, e) =>
                 {
-                    Service.SendMessage($"DonationAlerts: ошибка {e.Message}");
+                    Service.SendMessage($"DonationAlerts: ошибка в сокете {e.Message}");
+                    
                 };
                 socket.Connect();
 
@@ -293,16 +297,19 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                 string json = JsonConvert.SerializeObject(message);
                 Sokect.Send(json);
 
+                
+
                 Sokect.OnMessage += async (sender, e) =>
                 {
                     var response = JsonConvert.DeserializeObject<dynamic>(e.Data);
+
                     if (response != null && response.result.data != null && response.result.data.data == null)
                     {
                         if (response.result.type != null)
                         {
                             if (response.result.type == 1)
                             {
-                                Service.SendMessage($"DonationAlerts: wss подключение установлено");
+                               
                                 string client = response.result.data.info.client.ToString();
                                 string user = response.result.data.info.user.ToString();
                             }
@@ -334,7 +341,7 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                             {
                                 try
                                 {
-                                    await StreamSupport.HandlerUserDonationStatAsync(userName, Convert.ToInt32(Math.Round(amountInUserCurrency, 0)));
+                                    //await StreamSupport.HandlerUserDonationStatAsync(userName, Convert.ToInt32(Math.Round(amountInUserCurrency, 0)));
                                     //await FundRaising.AddAmount(Convert.ToInt32(amountInUserCurrency));
 
                                 }
@@ -358,7 +365,7 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                             };
 
                             
-                            await StreamSupport.AddSupport(newDonation.Id, newDonation.Name, "DonationAlerts", newDonation.Message, newDonation.Amount, newDonation.Amount_in_user_currency, newDonation.Currency, newDonation.Create_At);
+                            await StreamSupport.AddSupport(newDonation.Id, newDonation.Name, "donation", newDonation.Message, newDonation.Amount, newDonation.Amount_in_user_currency, newDonation.Currency, newDonation.Create_At);
                            
                         }
                         catch (Exception ex)

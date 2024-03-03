@@ -53,6 +53,7 @@ namespace ChatBot_Sharky
             await DbSqlite.OpenSqlConnectionAsync();
             await DbSqlite.LoadAllUsersAsync("Users");
             await DbSqlite.LoadAllVipUserAsync("Vips");
+            await DbSqlite.LoadAllUsersMessagesAsync();
             await DbSqlite.LoadMainFundRaisingAsync();
             await DbSqlite.LoadFundRaisingToRandomChallengeAsync();
             await DbSqlite.LoadRepeatMessages();
@@ -87,10 +88,7 @@ namespace ChatBot_Sharky
 
         }
 
-        private void btn_stat_Click(object sender, RoutedEventArgs e)
-        {
 
-        }
 
 
 
@@ -153,21 +151,7 @@ namespace ChatBot_Sharky
 
         private void btn_Exit_Click(object sender, RoutedEventArgs e)
         {
-            try
-            {
-                /*CancellationTokenSource.Cancel();
-
-                foreach (var item in Threads)
-                {
-                    item.Join();
-                }*/
-
             Environment.Exit(0);
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"Произошла ошибка: {ex.Message}\nСтек вызовов: {ex.StackTrace}");
-            }
         }
 
         private void CheckBox_VkPlayConnect_Checked(object sender, RoutedEventArgs e)
@@ -175,7 +159,7 @@ namespace ChatBot_Sharky
             VkPlayLive.VkPlayLiveStart();
         }
 
-        private async void CheckBox_VkPlayConnect_Unchecked(object sender, RoutedEventArgs e)
+        private void CheckBox_VkPlayConnect_Unchecked(object sender, RoutedEventArgs e)
         {
             
             
@@ -208,7 +192,11 @@ namespace ChatBot_Sharky
 
         private void CheckBox_donationAlertsConnect_Indeterminate(object sender, RoutedEventArgs e)
         {
-
+            if (DonationAlerts.Sokect != null)
+            {
+                DonationAlerts.Sokect.Close();
+                Service.SendMessage($"DA сокеты выключены");
+            }
         }
 
         private void CheckBox_TrovoConnect_Indeterminate(object sender, RoutedEventArgs e)
@@ -219,6 +207,22 @@ namespace ChatBot_Sharky
         private void CheckBox_VkPlayConnect_Indeterminate(object sender, RoutedEventArgs e)
         {
 
+        }
+
+        private async void btn_userProfile_Click(object sender, RoutedEventArgs e)
+        {
+            Button button = sender as Button;
+            var message = (StreamMessageViewModel)button.DataContext;
+            if (message == null)
+                return;
+
+            var user = await User.GetUserAsync(message.UserId);
+            if(user == null) return;
+
+            UserProfile window = new UserProfile(user);
+            window.Title = $"Профиль: {user.Name}";
+            window.Owner = this;
+            window.Show();
         }
     }
 

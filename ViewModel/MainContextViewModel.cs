@@ -45,7 +45,7 @@ namespace ChatBot_Sharky.ViewModel
                 try
                 {
                     Messages.Add(new StreamMessageViewModel(message.Id, message.MessageText, message.DisplayName, message.PublishedAt, message.ProfileImageUrl, message.PlatformUrl, message.PlatformName, msgColor, nickColor, message.IsChatModerator,
-                    message.IsChatOwner, message.IsVipUser, message.PublishedAt, dedicated, message.ImageModerator, message.ImageVip));
+                    message.IsChatOwner, message.IsVipUser, message.PublishedAt, dedicated, message.ImageModerator, message.ImageVip, message.ChannelId));
 
                 }
                 catch (Exception ex)

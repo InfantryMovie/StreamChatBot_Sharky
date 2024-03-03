@@ -24,7 +24,7 @@ namespace ChatBot_Sharky.Model.CommandsFolder
             try
             {
 
-                var user = await User.GetUserAsync(message.DisplayName);
+                var user = await User.GetUserAsync(message.ChannelId);
 
                 var youtube = YouTube.GetYouTube();
                 if (user == null)

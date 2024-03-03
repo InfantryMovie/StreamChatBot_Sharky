@@ -91,13 +91,13 @@
                                                             Foreground="Gray" />
 
                                                         <Button
-                                                            Name="btn_stat"
+                                                            Name="btn_userProfile"
                                                             Width="100"
                                                             HorizontalAlignment="Left"
                                                             VerticalAlignment="Center"
                                                             Background="{x:Null}"
                                                             BorderBrush="{x:Null}"
-                                                            Click="btn_stat_Click"
+                                                            Click="btn_userProfile_Click"
                                                             Content="Stat"
                                                             Foreground="Gray" />
 
@@ -119,6 +119,7 @@
                                                     Margin="0,0,0,0"
                                                     HorizontalAlignment="Left"
                                                     VerticalAlignment="Center"
+                                                    RenderOptions.BitmapScalingMode="HighQuality"
                                                     Source="{Binding PlatformAvatar}" />
                                                 <Image
                                                     x:Name="imageModerators"
@@ -127,11 +128,13 @@
                                                     Margin="0,0,2,0"
                                                     HorizontalAlignment="Left"
                                                     VerticalAlignment="Center"
+                                                    RenderOptions.BitmapScalingMode="HighQuality"
                                                     Source="{Binding ModeratorAvatar}" />
 
                                                 <Image
                                                     Width="42"
                                                     Height="42"
+                                                    RenderOptions.BitmapScalingMode="HighQuality"
                                                     Source="{Binding UserAvatar}">
                                                     <Image.Clip>
                                                         <EllipseGeometry
@@ -164,7 +167,8 @@
                                                     FontWeight="Bold"
                                                     Foreground="LightGray"
                                                     Text="{Binding UserMessage}"
-                                                    TextWrapping="Wrap" />
+                                                    TextWrapping="Wrap"
+                                                    RenderOptions.BitmapScalingMode="HighQuality"/>
                                             </WrapPanel>
                                         </StackPanel>
                                     </Border>
@@ -313,7 +317,8 @@
                                         <Image
                                             Width="42"
                                             Height="42"
-                                            Source="{Binding UserAvatar}">
+                                            Source="{Binding UserAvatar}"
+                                            RenderOptions.BitmapScalingMode="HighQuality">
                                             <Image.Clip>
                                                 <EllipseGeometry
                                                     Center="21,21"
@@ -383,7 +388,8 @@
                                         <Image
                                             Width="42"
                                             Height="42"
-                                            Source="{Binding UserAvatar}">
+                                            Source="{Binding UserAvatar}"
+                                            RenderOptions.BitmapScalingMode="HighQuality">
                                             <Image.Clip>
                                                 <EllipseGeometry
                                                     Center="21,21"

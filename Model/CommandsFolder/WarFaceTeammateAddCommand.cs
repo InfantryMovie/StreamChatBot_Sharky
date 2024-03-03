@@ -38,7 +38,7 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                 if (nick == "" || nick == null)
                 {
 
-                    await StreamPlatform.SendMessageHandler($"@{message.DisplayName} ты не правильно написал команду, вот пример: \"#играть ИнфантриМен__\" только вместо моего ника напиши свой", message.PlatformName);
+                    await StreamPlatform.SendMessageHandler($"@{message.DisplayName} ты не правильно написал команду, вот пример: #играть ИнфантриМен__ только вместо моего ника напиши свой", message.PlatformName);
                     return;
                 }
 

@@ -17,13 +17,15 @@ namespace ChatBot_Sharky.Model.SoundFolder
 
         public override async Task AddSound()
         {
-            await Task.Run(() =>
+            await SemaphoreBaseSound.WaitAsync();
+
+            foreach (var item in CommandName)
             {
-                foreach (var item in CommandName)
-                {
-                    Commands.Add(item, new CheerSound());
-                }
-            });
+                Commands.Add(item, new CheerSound());
+            }
+
+            SemaphoreBaseSound.Release();
+
         }
 
         public override async void Execute(StreamMessage streamMessage)
@@ -31,24 +33,17 @@ namespace ChatBot_Sharky.Model.SoundFolder
             var user = await User.GetUserAsync(streamMessage.ChannelId);
             if (user == null) return;
 
-            if (streamMessage.PlatformName == "youtube")
+            if (user.Score >= Cost)
             {
-                var youtube = YouTube.GetYouTube();
-                if (youtube == null) return;
+                await user.SubtractUserScoreAsync(Cost);
+                await SoundQueue.Add(new CheerSound());
+            }
+            else
+            {
+                await StreamPlatform.SendMessageHandler($"@{user.Name} команда {streamMessage.MessageText} стоит {Cost}, у вас же {user.Score}, чтобы узнать как получить баллы, напишите !help", streamMessage.PlatformName);
+            }
 
-                if (user.Score >= Cost)
-                {
-                    await user.SubtractUserScoreAsync(Cost);
-                    await SoundQueue.Add(new CheerSound());
-                }
-                else
-                {
-                    await youtube.SendMessage($"@{user.Name} команда {streamMessage.MessageText} стоит {Cost}, у вас же {user.Score}, чтобы узнать как получить баллы, напишите !help");
-                }
-            }
-            if (streamMessage.PlatformName == "trovo")
-            {
-            }
+            
         }
     }
 }

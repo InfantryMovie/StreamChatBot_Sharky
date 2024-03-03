@@ -11,7 +11,7 @@ namespace ChatBot_Sharky.Model.SoundFolder
     public abstract class BaseSound
     {
         public static Dictionary<string, BaseSound> Commands = new Dictionary<string, BaseSound>();
-        static SemaphoreSlim Semaphore = new SemaphoreSlim(1, 1);
+        protected static SemaphoreSlim SemaphoreBaseSound = new SemaphoreSlim(1, 1);
 
         public static bool IsRun { get; set; }
         public string FullName { get; set; }
@@ -24,20 +24,21 @@ namespace ChatBot_Sharky.Model.SoundFolder
         public abstract Task AddSound();
         public static async Task LoadAllCommands()
         {
-            await Task.Run(async () =>
-            {
-                CheerSound cheerSound = new CheerSound();
-                await cheerSound.AddSound();
+            CheerSound cheerSound = new CheerSound();
+            await cheerSound.AddSound();
 
-                FatalitySound fatality = new FatalitySound();
-                await fatality.AddSound();
+            FatalitySound fatality = new FatalitySound();
+            await fatality.AddSound();
 
-                HeadShotSound headShotSound = new HeadShotSound();
-                await headShotSound.AddSound();
+            HeadShotSound headShotSound = new HeadShotSound();
+            await headShotSound.AddSound();
 
-                LoLSound loLSound = new LoLSound();
-                await loLSound.AddSound();
-            });
+            LoLSound loLSound = new LoLSound();
+            await loLSound.AddSound();
+
+            Service.SendMessage("Звуки загружены.");
         }
+
+        
     }
 }

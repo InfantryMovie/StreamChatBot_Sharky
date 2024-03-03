@@ -170,7 +170,7 @@ namespace ChatBot_Sharky.Model.SoundFolder
                             await Task.Delay(7000);
                             sound.IsVoised = true;
                             IsWork = false;
-                            //mediaPlayer.Pause();
+                            
                         }
 
                         if (sound.Type == "screamer")
@@ -184,7 +184,7 @@ namespace ChatBot_Sharky.Model.SoundFolder
                             await Task.Delay(7000);
                             sound.IsVoised = true;
                             IsWork = false;
-                            //mediaPlayer.Pause();
+                            
                         }
                     }
                 }

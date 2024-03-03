@@ -5,10 +5,15 @@
     <TargetFramework>net6.0-windows</TargetFramework>
     <Nullable>enable</Nullable>
     <UseWPF>true</UseWPF>
+    <ApplicationIcon>sharky.ico</ApplicationIcon>
   </PropertyGroup>
 
   <ItemGroup>
     <None Remove="botIcon.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="sharky.ico" />
   </ItemGroup>
 
   <ItemGroup>

@@ -19,33 +19,35 @@ namespace ChatBot_Sharky.Model.CommandsFolder
         {
             try
             {
-                if (!message.IsChatOwner || !message.IsChatModerator)
-                    return;
-
-                string[] messages = message.MessageText.Split(' ');
-                string name = messages[1];
-                string scoreUpCount = messages[2];
-                var user = await User.GetUserAsync(name);
-                int scoreUp = 0;
-
-                if (user == null)
+                if (message.IsChatOwner || message.IsChatModerator)
                 {
-                    await StreamPlatform.SendMessageHandler($"@{message.DisplayName} пользователь с ником \"{name}\" не найден.", message.PlatformName);
+                    string[] messages = message.MessageText.Split(' ');
+                    string name = messages[1];
+                    string scoreUpCount = messages[2];
+                    var user = await User.GetUserInNameAsync(name);
+                    int scoreUp = 0;
+
+                    if (user == null)
+                    {
+                        await StreamPlatform.SendMessageHandler($"@{message.DisplayName} пользователю с ником {name} не получается начислить баллы, пусть стример сделает это вручную через карточку пользователя", message.PlatformName);
                         
-                    return;
+                        return;
+                    }
+                    if (!Int32.TryParse(scoreUpCount, out scoreUp))
+                    {
+                        await StreamPlatform.SendMessageHandler($"@{message.DisplayName} число введено некорретно, пример ввода \"!addscore {name} 500\" вы же ввели: \"{message.MessageText}\"", message.PlatformName);
+                        return;
+                    }
+                    else
+                    {
+                        scoreUp = Int32.Parse(scoreUpCount);
+                        await user.AddUserScoreAsync(scoreUp,"system");
+                        await StreamPlatform.SendMessageHandler($"@{name} добрый человек {message.DisplayName} подкинул тебе {scoreUp} баллов, теперь у тебя целых {user.Score} баллов!", message.PlatformName);
+                        return;
+                    }
                 }
-                if (!Int32.TryParse(scoreUpCount, out scoreUp))
-                {
-                    await StreamPlatform.SendMessageHandler($"@{message.DisplayName} число введено некорретно, пример ввода \"!addscore InfantryMovie 500\"", message.PlatformName);
-                    return;
-                }
-                else
-                {
-                    scoreUp = Int32.Parse(scoreUpCount);
-                    await user.AddUserScoreAsync(scoreUp);
-                    await StreamPlatform.SendMessageHandler($"@{name} добрый человек {message.DisplayName} подкинул тебе {scoreUp} баллов, теперь у тебя целых {user.Score} баллов!", message.PlatformName);
-                    return;
-                }
+                    
+
             }
             catch (Exception ex)
             {

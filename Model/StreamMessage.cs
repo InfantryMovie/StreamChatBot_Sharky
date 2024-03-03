@@ -153,6 +153,8 @@ namespace ChatBot_Sharky.Model
                 }
 
                
+                await User.ChekNewUserAsync(streamMessage);
+
                 await MainContextViewModel.AddStreamMessageViewModelAsync(streamMessage,  nickColor,  msgColor, dedicated);
 
                 HtmlStreamMessage htmlNewMsg = new HtmlStreamMessage
@@ -179,7 +181,6 @@ namespace ChatBot_Sharky.Model
                 {
                     await BaseCommand.HandleMEssage(streamMessage);
                     await Server.SendMessage(htmlNewMsg, "new_message");
-                    await User.ChekNewUserAsync(streamMessage);
                 }
             }
             catch (Exception ex)

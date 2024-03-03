@@ -740,72 +740,88 @@
 
             <TabItem Header="Рандом Челлендж" Style="{StaticResource TabItemStyle}">
                 <Grid>
-                    <Border
-                        Width="800"
-                        Height="200"
-                        HorizontalAlignment="Center"
-                        VerticalAlignment="Center"
-                        Background="#FF313131"
-                        ClipToBounds="True"
-                        CornerRadius="10">
+                    <StackPanel>
 
-                        <Grid Width="800" Height="200">
-                            <Grid>
+                        <Button
+                            x:Name="btn_runTempRoulette"
+                            Width="auto"
+                            Margin="15"
+                            HorizontalAlignment="Center"
+                            Click="btn_runTempRoulette_Click"
+                            Content="Запустить Старую Рулетку" />
 
+                        <Grid>
+                            <Border
+                                Width="800"
+                                Height="200"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                Background="#FF313131"
+                                ClipToBounds="True"
+                                CornerRadius="10">
 
-                                <Border
-                                    Width="800"
-                                    Height="2"
-                                    Margin="0,32,0,0"
-                                    HorizontalAlignment="Center"
-                                    VerticalAlignment="Top"
-                                    Background="Orange" />
-                                <Border
-                                    Width="800"
-                                    Height="2"
-                                    Margin="0,0,0,32"
-                                    HorizontalAlignment="Center"
-                                    VerticalAlignment="Bottom"
-                                    Background="Orange" />
+                                <Grid Width="800" Height="200">
+                                    <Grid>
 
 
+                                        <Border
+                                            Width="800"
+                                            Height="2"
+                                            Margin="0,32,0,0"
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Top"
+                                            Background="Orange" />
+                                        <Border
+                                            Width="800"
+                                            Height="2"
+                                            Margin="0,0,0,32"
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Bottom"
+                                            Background="Orange" />
 
-                            </Grid>
 
-                            <Grid x:Name="grid_canvas_roulette">
 
-                                <Canvas
-                                    x:Name="rouletteCanvas"
-                                    HorizontalAlignment="Center"
-                                    VerticalAlignment="Center" />
-                            </Grid>
+                                    </Grid>
+
+                                    <Grid x:Name="grid_canvas_roulette">
+
+                                        <Canvas
+                                            x:Name="rouletteCanvas"
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Center" />
+                                    </Grid>
+
+                                </Grid>
+
+                            </Border>
+                            <Button
+                                x:Name="testRoulette"
+                                Width="100"
+                                Margin="15,500,15,15"
+                                VerticalAlignment="Bottom"
+                                Click="testRoulette_Click"
+                                Content="test" />
+
+                            <Path
+                                Name="arrow"
+                                Width="20"
+                                Height="20"
+                                Margin="0,-180,0,0"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                Data="M 0,0 L 10,20 L 20,0 Z"
+                                Fill="Orange"
+                                RenderTransformOrigin="0.5,0.5"
+                                Stretch="Fill">
+                                <Path.RenderTransform>
+                                    <RotateTransform Angle="0" />
+                                </Path.RenderTransform>
+                            </Path>
 
                         </Grid>
 
-                    </Border>
-                    <Button
-                        x:Name="testRoulette"
-                        Width="100"
-                        Margin="15,500,15,15"
-                        VerticalAlignment="Bottom"
-                        Click="testRoulette_Click"
-                        Content="test" />
+                    </StackPanel>
 
-                    <Path
-                        Name="arrow"
-                        Width="20"
-                        Height="20"
-                        Margin="0,-180,0,0"
-                        HorizontalAlignment="Center"
-                        VerticalAlignment="Center"
-                        Data="M 0,0 L 10,20 L 20,0 Z"
-                        Fill="Orange"
-                        RenderTransformOrigin="0.5,0.5"
-                        Stretch="Fill">
-                        <Path.RenderTransform>
-                            <RotateTransform Angle="0" />
-                        </Path.RenderTransform>
-                    </Path>
                 </Grid>
             </TabItem>
         </TabControl>

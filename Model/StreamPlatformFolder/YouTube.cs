@@ -361,6 +361,15 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
             thread.Start();
 
         }
+
+        public async Task<string> GetChannelAvatar(string channelId)
+        {
+            var request = _youtubeService.Channels.List("snippet");
+            request.Id = channelId;
+            var response = await request.ExecuteAsync();
+          
+            return await Task.FromResult(response.Items[0].Snippet.Thumbnails.High.Url.Replace("yt3", "yt4"));
+        }
         async Task ChekNewMessageAsync(IList<LiveChatMessage> messages)
         {
             try
@@ -406,7 +415,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                         vipImg = "";
                     }
 
-                    string avatar = item.AuthorDetails.ProfileImageUrl.Replace("yt3", "yt4");
+                    string avatar = await this.GetChannelAvatar(item.AuthorDetails.ChannelId);
 
                     await StreamMessage.AddStreamMessageAsync(item.Id, item.AuthorDetails.DisplayName, avatar, item.AuthorDetails.ChannelId, (bool)item.AuthorDetails.IsChatModerator,
                         (bool)item.AuthorDetails.IsChatOwner, item.Snippet.TextMessageDetails.MessageText, false, item.Snippet.PublishedAt,

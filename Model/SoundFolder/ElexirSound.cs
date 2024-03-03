@@ -23,13 +23,14 @@ namespace ChatBot_Sharky.Model.SoundFolder
 
         public override async Task AddSound()
         {
-            await Task.Run(() =>
+            await SemaphoreBaseSound.WaitAsync();
+
+            foreach (var item in CommandName)
             {
-                /*foreach (var item in CommandName)
-                {
-                    Commands.Add(item, new ManaSound());
-                }*/
-            });
+                Commands.Add(item, new ManaSound());
+            }
+
+            SemaphoreBaseSound.Release();
         }
 
         public override async void Execute(StreamMessage streamMessage)

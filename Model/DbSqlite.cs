@@ -3,11 +3,13 @@ using ChatBot_Sharky.Model.FundRaisingFolder;
 using ChatBot_Sharky.Model.UserFolder;
 using ChatBot_Sharky.ViewModel;
 using Microsoft.Data.Sqlite;
+using Microsoft.VisualBasic.ApplicationServices;
 using System;
 using System.Data;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement.StartPanel;
 
 namespace ChatBot_Sharky.Model
 {
@@ -71,7 +73,7 @@ namespace ChatBot_Sharky.Model
                     try
                     {
                         var isVip = await VipUser.ChekContainsUser((string)reader.GetValue(3));
-                        var user = await User.GetUserAsync((string)reader.GetValue(3));
+                        var user = await UserFolder.User.GetUserAsync((string)reader.GetValue(3));
 
                         if (user == null)
                             return;
@@ -143,25 +145,7 @@ namespace ChatBot_Sharky.Model
 
         
 
-        public static async Task EditUserScoreInDonationsAsync(string userName, int score)
-        {
-            using var transaction = sqliteConnection.BeginTransaction();
-            try
-            {
-                SqliteCommand command = new SqliteCommand();
-                command.Connection = sqliteConnection;
-                command.CommandText = $"UPDATE Users SET UserScore ='{score}' WHERE UserName LIKE '{userName}'";
-                command.Transaction = transaction;
-                await command.ExecuteNonQueryAsync();
-                await transaction.CommitAsync();
-            }
-            catch (Exception ex)
-            {
-                await transaction.RollbackAsync();
-                Service.AddCrashlog(ex);
-                Service.SendMessage($"ошибка {ex.Message} в методе EditUserScoreInDonationsAsync");
-            }
-        }
+        
 
         public static async Task EditUserScoreAsync(string userId, int score)
         {
@@ -805,15 +789,42 @@ namespace ChatBot_Sharky.Model
             }
         }
 
-        public static async Task AddUserAsync(User user, string platform)
+        public static async Task AddUserMessagesAsync(string userId, string msg, string name)
         {
             using var transaction = sqliteConnection.BeginTransaction();
             try
             {
                 SqliteCommand command = new SqliteCommand();
                 command.Connection = sqliteConnection;
-                command.CommandText = "INSERT INTO Users (UserId, UserName, UserScore, UserKarma, UserBoostySubStatus, UserBoostySubLvl, UserBanStatus, StreamPlatform ) VALUES" +
-                                               " (@UserId, @UserName, @UserScore, @UserKarma, @UserBoostySubStatus, @UserBoostySubLvl, @UserBanStatus, @StreamPlatform)";
+                command.CommandText = "INSERT INTO UsersMessages (UserId, Messages, UserName) VALUES (@UserId, @Messages, @UserName)";
+                command.Parameters.AddWithValue("@UserId", userId);
+                command.Parameters.AddWithValue("@Messages", msg);
+                command.Parameters.AddWithValue("@UserName", name);
+                command.Transaction = transaction;
+                await command.ExecuteNonQueryAsync();
+                await transaction.CommitAsync();
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync();
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"ошибка {ex.Message} в методе DbSqlite.AddUserMessagesAsync");
+            }
+        }
+
+
+
+        public static async Task AddUserAsync(UserFolder.User user, string platform)
+        {
+            using var transaction = sqliteConnection.BeginTransaction();
+            try
+            {
+                SqliteCommand command = new SqliteCommand();
+                command.Connection = sqliteConnection;
+                command.CommandText = "INSERT INTO Users (UserId, UserName, UserScore, UserKarma, UserBoostySubStatus, UserBoostySubLvl, UserBanStatus, StreamPlatform, MessageCount, UserDonationCount," +
+                    "TotalDonateThisStream, LastLogin, PlatformName, PlatformUrl, TotalDonateAllTime, MusicDonateCount, ElexirAllTime, ElexirThisStream, ManaAllTime, ManaThisStream, AlternativeName ) VALUES" +
+                    " (@UserId, @UserName, @UserScore, @UserKarma, @UserBoostySubStatus, @UserBoostySubLvl, @UserBanStatus, @StreamPlatform, @MessageCount, @UserDonationCount," +
+                  " @TotalDonateThisStream, @LastLogin, @PlatformName, @PlatformUrl, @TotalDonateAllTime, @MusicDonateCount, @ElexirAllTime, @ElexirThisStream, @ManaAllTime, @ManaThisStream, @AlternativeName)";
                 command.Parameters.AddWithValue("@UserId", user.UserId);
                 command.Parameters.AddWithValue("@UserName", user.Name);
                 command.Parameters.AddWithValue("@UserScore", user.Score);
@@ -822,6 +833,19 @@ namespace ChatBot_Sharky.Model
                 command.Parameters.AddWithValue("@UserBoostySubLvl", "0");
                 command.Parameters.AddWithValue("@UserBanStatus", user.IsBan.ToString());
                 command.Parameters.AddWithValue("@StreamPlatform", platform);
+                command.Parameters.AddWithValue("@MessageCount", 1);
+                command.Parameters.AddWithValue("@UserDonationCount", 0);
+                command.Parameters.AddWithValue("@TotalDonateThisStream", user.TotalDonateThisStream);
+                command.Parameters.AddWithValue("@LastLogin", user.LastLogin);
+                command.Parameters.AddWithValue("@PlatformName", user.PlatformName);
+                command.Parameters.AddWithValue("@PlatformUrl", user.PlatformUrl);
+                command.Parameters.AddWithValue("@TotalDonateAllTime", user.TotalDonateAllTime);
+                command.Parameters.AddWithValue("@MusicDonateCount", user.MusicDonateCount);
+                command.Parameters.AddWithValue("@ElexirAllTime", user.ElexirAllTime);
+                command.Parameters.AddWithValue("@ElexirThisStream", user.ElexirThisStream);
+                command.Parameters.AddWithValue("@ManaAllTime", user.ManaAllTime);
+                command.Parameters.AddWithValue("@ManaThisStream", user.ManaThisStream);
+                command.Parameters.AddWithValue("@AlternativeName", user.AlternativeName);
                 command.Transaction = transaction;
                 await command.ExecuteNonQueryAsync();
                 await transaction.CommitAsync();
@@ -1074,7 +1098,7 @@ namespace ChatBot_Sharky.Model
                         vipStatus = "Vip";
                     }
 
-                    var user = await User.GetUserAsync((string)reader.GetValue(3));
+                    var user = await UserFolder.User.GetUserAsync((string)reader.GetValue(3));
                     if (user == null)
                         return;
 
@@ -1088,6 +1112,44 @@ namespace ChatBot_Sharky.Model
                 await transaction.RollbackAsync();
                 Service.AddCrashlog(ex);
                 Service.SendMessage($"ошибка {ex.Message} в методе Sql.LoadAllTeammatesAsync");
+            }
+        }
+
+        public static async Task LoadAllUsersMessagesAsync()
+        {
+            using var transaction = sqliteConnection.BeginTransaction();
+            try
+            {
+                SqliteCommand commandCount = new SqliteCommand();
+                commandCount.Connection = sqliteConnection;
+                commandCount.CommandText = $"SELECT count(*) FROM UsersMessages";
+                commandCount.Transaction = transaction;
+                int count = Convert.ToInt32(await commandCount.ExecuteScalarAsync());
+
+                if (count > 0)
+                {
+                    SqliteCommand command = new SqliteCommand();
+                    command.Connection = sqliteConnection;
+                    command.CommandText = $"SELECT * FROM UsersMessages";
+                    command.Transaction = transaction;
+                    SqliteDataReader reader = await command.ExecuteReaderAsync();
+                    while (await reader.ReadAsync())
+                    {
+
+                        await UserFolder.User.AddLoadAllMessageAsync((string)reader.GetValue(1), (string)reader.GetValue(3));
+                        
+                    }
+
+                    Service.SendMessage($"Сообщения пользователей загружены.");
+                }
+
+                await transaction.CommitAsync();
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync();
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"ошибка {ex.Message} в методе Sql.LoadAllUsersMessagesAsync");
             }
         }
 
@@ -1111,7 +1173,7 @@ namespace ChatBot_Sharky.Model
                     SqliteDataReader reader = await command.ExecuteReaderAsync();
                     while (await reader.ReadAsync())
                     {
-                        var user = new User()
+                        var user = new UserFolder.User()
                         {
                             Id = (int)(long)reader.GetValue(0),
                             UserId = (string)reader.GetValue(1),
@@ -1119,10 +1181,23 @@ namespace ChatBot_Sharky.Model
                             Score = (int)(long)reader.GetValue(4),
                             Karma = (int)(long)reader.GetValue(5),
                             IsOnline = false,
+                            TotalDonateThisStream = 0, // временно убрал, пока не реализован StreamStat, чтобы можно было отследить что это тот самый стрим  reader.IsDBNull(11) ? default(int) : reader.GetFieldValue<int>(11),
+                            LastLogin = reader.IsDBNull(12) ? string.Empty : reader.GetFieldValue<string>(12),
+                            PlatformName = reader.IsDBNull(13) ? string.Empty : reader.GetFieldValue<string>(13),
+                            PlatformUrl = reader.IsDBNull(14) ? string.Empty : reader.GetFieldValue<string>(14),
+                            TotalDonateAllTime = reader.IsDBNull(15) ? default(int) : reader.GetFieldValue<int>(15),
+                            MusicDonateCount = reader.IsDBNull(16) ? default(int) : reader.GetFieldValue<int>(16),
+                            ElexirAllTime = reader.IsDBNull(17) ? default(int) : reader.GetFieldValue<int>(17),
+                            ElexirThisStream = 0, // временно убрал, пока не реализован StreamStat, чтобы можно было отследить что это тот самый стримreader.IsDBNull(18) ? default(int) : reader.GetFieldValue<int>(18),
+                            ManaAllTime = reader.IsDBNull(19) ? default(int) : reader.GetFieldValue<int>(19),
+                            ManaThisStream = 0, // временно убрал, пока не реализован StreamStat, чтобы можно было отследить что это тот самый стримreader.IsDBNull(20) ? default(int) : reader.GetFieldValue<int>(20),
+                            AlternativeName = reader.IsDBNull(21) ? string.Empty : reader.GetFieldValue<string>(21),
+
+
                         };
                         await user.AddUserListInDb(user, (string)reader.GetValue(10));
                     }
-                    //await reader.CloseAsync();
+                    
                 }
 
                 await transaction.CommitAsync();
@@ -1166,6 +1241,76 @@ namespace ChatBot_Sharky.Model
                 await transaction.RollbackAsync();
                 Service.AddCrashlog(ex);
                 Service.SendMessage($"ошибка {ex.Message} в методе DeleteTeammate");
+            }
+        }
+
+        public static async Task EditUserAlternativeNameAsync(string userId, string alternativeName)
+        {
+            using var transaction = sqliteConnection.BeginTransaction();
+            try
+            {
+                SqliteCommand command = new SqliteCommand();
+                command.Connection = sqliteConnection;
+                command.CommandText = $"UPDATE Users SET AlternativeName = @AlternativeName  WHERE UserId = @UserId";
+                command.Parameters.AddWithValue("@UserId", userId);
+                command.Parameters.AddWithValue("@AlternativeName", alternativeName);
+                command.Transaction = transaction;
+                await command.ExecuteNonQueryAsync();
+                await transaction.CommitAsync();
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync();
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"ошибка {ex.Message} в методе DbSqlite.EditUserAlternativeNameAsync");
+            }
+        }
+
+        public static async Task EditUserScoreInDonationsAsync(string userId, int score, int totalDonateAllTime, int totalDonateThisStream, int musicDonateCount)
+        {
+            using var transaction = sqliteConnection.BeginTransaction();
+            try
+            {
+                SqliteCommand command = new SqliteCommand();
+                command.Connection = sqliteConnection;
+                command.CommandText = $"UPDATE Users SET UserScore = @UserScore, TotalDonateAllTime = @TotalDonateAllTime, TotalDonateThisStream = @TotalDonateThisStream, " +
+                    $"MusicDonateCount = @MusicDonateCount WHERE UserId = @UserId";
+                command.Parameters.AddWithValue("@UserId", userId);
+                command.Parameters.AddWithValue("@TotalDonateAllTime", totalDonateAllTime);
+                command.Parameters.AddWithValue("@TotalDonateThisStream", totalDonateThisStream);
+                command.Parameters.AddWithValue("@MusicDonateCount", musicDonateCount);
+                command.Parameters.AddWithValue("@UserScore", score);
+                command.Transaction = transaction;
+                await command.ExecuteNonQueryAsync();
+                await transaction.CommitAsync();
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync();
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"ошибка {ex.Message} в методе EditUserScoreInDonationsAsync");
+            }
+        }
+
+        public static async Task EditUserScoreInDonationsAsync(string userId, int score)
+        {
+            using var transaction = sqliteConnection.BeginTransaction();
+            try
+            {
+                SqliteCommand command = new SqliteCommand();
+                command.Connection = sqliteConnection;
+                command.CommandText = $"UPDATE Users SET UserScore = @UserScore WHERE UserId = @UserId";
+                command.Parameters.AddWithValue("@UserId", userId);
+                command.Parameters.AddWithValue("@UserScore", score);
+                command.Transaction = transaction;
+                await command.ExecuteNonQueryAsync();
+                await transaction.CommitAsync();
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync();
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"ошибка {ex.Message} в методе EditUserScoreInDonationsAsync");
             }
         }
     }

@@ -1,6 +1,7 @@
 ﻿using ChatBot_Sharky.Model;
 using ChatBot_Sharky.Model.DonationPlatformFolder;
 using ChatBot_Sharky.Model.FundRaisingFolder;
+using ChatBot_Sharky.Model.SoundFolder;
 using ChatBot_Sharky.Model.StreamPlatformFolder;
 using ChatBot_Sharky.ViewModel;
 using Google.Apis.Auth.OAuth2;
@@ -137,9 +138,6 @@ namespace ChatBot_Sharky
             FundRaisingWindow window = new FundRaisingWindow(fundRaising);
             window.Title = fundRaising.Name + "_" + fundRaising.Id.ToString();
             window.Show();
-
-
-
 
         }
 
@@ -442,7 +440,7 @@ namespace ChatBot_Sharky
 
                 tt.BeginAnimation(TranslateTransform.XProperty, animation);
 
-                Service.RunSound("rouletteSound.wav");
+                await SoundQueue.RunBasicSound(@"C:\Users\Дамир\Documents\Project\в разработке\ChatBot_Sharky\rouletteSound.wav");
 
             }
             catch (Exception ex)
@@ -502,6 +500,22 @@ namespace ChatBot_Sharky
 
         }
 
+        private async void btn_runTempRoulette_Click(object sender, RoutedEventArgs e)
+        {
+            RandomChallenge.IsGet = true;
+            //собрали сумму
+            string challenge = RandomChallenge.GetRandomChallange();
 
+            var Object = new
+            {
+                Challenges = RandomChallenge.RandomChallenges,
+                SelectChallenges = challenge
+            };
+
+
+            SettingMainContext.FundRaisingViewModel.SelectedChallenge = challenge;
+
+            await Server.SendMessage(Object, "roulette");
+        }
     }
 }
