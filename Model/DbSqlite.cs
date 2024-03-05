@@ -845,7 +845,7 @@ namespace ChatBot_Sharky.Model
                 command.Parameters.AddWithValue("@ElexirThisStream", user.ElexirThisStream);
                 command.Parameters.AddWithValue("@ManaAllTime", user.ManaAllTime);
                 command.Parameters.AddWithValue("@ManaThisStream", user.ManaThisStream);
-                command.Parameters.AddWithValue("@AlternativeName", user.AlternativeName);
+                command.Parameters.AddWithValue("@AlternativeName", "");
                 command.Transaction = transaction;
                 await command.ExecuteNonQueryAsync();
                 await transaction.CommitAsync();

@@ -10,6 +10,9 @@
     <Compile Update="FundRaisingWindow.xaml.cs">
       <SubType>Code</SubType>
     </Compile>
+    <Compile Update="RouletteRandowWeaponWindow.xaml.cs">
+      <SubType>Code</SubType>
+    </Compile>
     <Compile Update="Setting.xaml.cs">
       <SubType>Code</SubType>
     </Compile>
@@ -25,6 +28,9 @@
       <SubType>Designer</SubType>
     </Page>
     <Page Update="CustomStyle.xaml">
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Update="RouletteRandowWeaponWindow.xaml">
       <SubType>Designer</SubType>
     </Page>
     <Page Update="Setting.xaml">

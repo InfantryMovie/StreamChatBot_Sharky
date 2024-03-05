@@ -4,6 +4,7 @@ using ChatBot_Sharky.ViewModel;
 using SQLitePCL;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -51,8 +52,8 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                     
                     if(amount_in_user_currency == 333)
                     {
-                        RandomChallenge.IsGet = true;
-                        //собрали сумму
+                        /*RandomChallenge.IsGet = true;
+                        //старая рулетка
                         string challenge = RandomChallenge.GetRandomChallange();
 
                         var Object = new
@@ -61,10 +62,13 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                             SelectChallenges = challenge
                         };
 
-
                         SettingMainContext.FundRaisingViewModel.SelectedChallenge = challenge;
 
-                        await Server.SendMessage(Object, "roulette");
+                        await Server.SendMessage(Object, "roulette"); */
+
+                        await System.Windows.Application.Current.Dispatcher.BeginInvoke(() => { RouletteRandowWeaponWindow.Start(); });
+                        
+
                     }
 
                     if (support.Name != "test")

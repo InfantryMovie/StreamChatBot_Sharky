@@ -47,6 +47,12 @@ namespace ChatBot_Sharky.Model.UserFolder
             {
                 Semaphore.Release();
             }
+
+            var basicUser = await User.GetUserAsync(user.UserId);
+            if(basicUser != null)
+            {
+                basicUser.IsVip = true; 
+            }
         }
     }
 }

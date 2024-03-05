@@ -1,0 +1,10 @@
+System.InvalidOperationException: Value must be set.
+   at Microsoft.Data.Sqlite.SqliteParameter.Bind(sqlite3_stmt stmt)
+   at Microsoft.Data.Sqlite.SqliteParameterCollection.Bind(sqlite3_stmt stmt)
+   at Microsoft.Data.Sqlite.SqliteCommand.GetStatements(Stopwatch timer)+MoveNext()
+   at Microsoft.Data.Sqlite.SqliteDataReader.NextResult()
+   at Microsoft.Data.Sqlite.SqliteCommand.ExecuteReader(CommandBehavior behavior)
+   at Microsoft.Data.Sqlite.SqliteCommand.ExecuteNonQuery()
+   at System.Data.Common.DbCommand.ExecuteNonQueryAsync(CancellationToken cancellationToken)
+--- End of stack trace from previous location ---
+   at ChatBot_Sharky.Model.DbSqlite.AddUserAsync(User user, String platform) in C:\Users\Дамир\Documents\Project\в разработке\ChatBot_Sharky\Model\DbSqlite.cs:line 850

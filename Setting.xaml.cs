@@ -33,12 +33,9 @@ namespace ChatBot_Sharky
     /// </summary>
     public partial class Setting : Window
     {
-        private double currentPosition = 0;
-        private DispatcherTimer timer;
         public Setting()
         {
             InitializeComponent();
-            InitializeRoulette();
         }
 
         private async void btn_addFundRaising_Click(object sender, RoutedEventArgs e)
@@ -312,192 +309,15 @@ namespace ChatBot_Sharky
         
         private void btn_wfMainClass_Click(object sender, RoutedEventArgs e)
         {
-            //Основа
-            RandomChallenge.RandomChallenges.Clear();
-            string[] weaponName =
-            {
-                "АК-103 Штык + Подствол + 3х", "каждый рауд новый класс", "АС-ВАЛ", "Только Топор", "AA-12", "Макмиллан",
-                "MP5", "ACR", "JackHammer", "HUD off", "Жнец", "Cobray Striker", "Usas", "Daewoo k3 Штурм",
-                "FN F2000", "FN SCAR-L PDW", "UMP CUSTOM", "FN P90", "JS 9mm", "Мосина", "Наган",
-                "ПКМ Зенит от бедра", "SMG-45", "Thompson", "Stealth Pistol", "Vigilance", "ППШ-41 Победа",
-                "АКС-74у", "Uzi Pro", "Gilboa Snake DBR", "Золотой AM-17", "Tavor TS12 Custom", "Fostech Origin-12",
-                "Remington Model 870 Special", "Winchester 1887", "Sentry 12", "Золотой Mossberg 590 Custom", "Cobray Striker Special",
-                "Derya MK-10 VR 102", "Kel-Tec KS7", "SPAS-12 Special", "Калашников MP-155 Ultima", "MAG-7",
-                "Chiappa", "Utas UTS-15", "Uzkon", "Enfield", "F90", "Harms CQR",
-                "AK-47", "G36 Assault", "Grot", "IWI Galil ACE Gen II", "IMBEL IA2", "ОЦ-14",
-                "KAC PDW", "M4A1 Custom", "AK-15 Custom", "Абакан", "Radon Киберпанк", "Золотой Sten MkIIS",
-                "Ак-12", "VHS-2", "Grot", "HCAR", "M16A3 Custom", "FN FAL",
-                "Золотая Beretta ARX160", "Grot", "AWP ЭЛИТА", "G28", "Kel-Tec RDB-C", "Золотой Kar98k"
-            };
-
-            foreach (var item in weaponName)
-            {
-                RandomChallenge.RandomChallenges.Add(item);
-            }
-            Service.SendMessage($"Список оружия для рулетки с аккаунта Инфантримен__ загружен");
+            RandomChallenge.LoadMainWeapon();
+            RouletteRandomWeapon.Profile = "main";
         }
 
         private void btn_wfFishClass_Click(object sender, RoutedEventArgs e)
         {
             //рыба
-
-            RandomChallenge.RandomChallenges.Clear();
-            string[] weaponName =
-            {
-                "F90", "AK-47", "АК АЛЬФА", "VHS-2", "SAI GRY AR-15", "AK-103",
-                "Calico M995a", "G36K", "Tavor TAR-12", "Cobalt Kinetics EDGE Rifle", "IMBEL IA2",
-                "РПД Custom", "АС-ВАЛ", "Galil AR", "Tavor TS12 Custom", "Typhoon F12",
-                "SAP6", "Сайга H.G.C. Custom", "Sidewinder Venom", "Benelli M4 Classic", "Benelli Nova Tactical",
-                "Remington 870 CB", "Сайга", "MC 255 12", "Hawk Pump", "Сайга Spike",
-                "Derya MK-10 VR 102", "Stealth Pistol", "ACR CQB Custom", "Gilboa Snake DBR", "M4 SMG Custom",
-                "LWRC SMG-45", "Kriss Super V Custom", "Uzi Pro", "MP5A5 Custom", "Kriss Super V",
-                "Daewoo K1", "AK-9", "ПП-2000", "Twenty-Seven", "G28", "Двл"
-            };
-
-            foreach (var item in weaponName)
-            {
-                RandomChallenge.RandomChallenges.Add(item);
-            }
-
-            Service.SendMessage($"Список оружия для рулетки с аккаунта Рыба загружен");
-        }
-
-        private void InitializeRoulette()
-        {
-            string directoryPath = @"C:\Users\Дамир\Documents\Project\в разработке\ChatBot_Sharky\bin\Debug\net6.0-windows\WarFaceWeaponImg\Fish";
-
-            foreach (string filePath in Directory.GetFiles(directoryPath, "*.png"))
-            {
-                string weaponName = System.IO.Path.GetFileNameWithoutExtension(filePath);
-                Border border = new Border();
-                border.Background = Brushes.White;
-                border.BorderBrush = Brushes.Black; 
-                border.CornerRadius = new CornerRadius(20);
-                border.Width = 120;
-                border.Height = 120;
-
-                StackPanel stackPanel = new StackPanel();
-                stackPanel.Orientation = Orientation.Vertical;
-                stackPanel.HorizontalAlignment = HorizontalAlignment.Center;
-
-                TextBlock textBlock = new TextBlock();
-                textBlock.TextAlignment = TextAlignment.Center;
-                textBlock.Foreground = Brushes.Black;
-                textBlock.FontWeight = FontWeights.Bold;
-                textBlock.FontSize = 10;
-                textBlock.Text = weaponName;
-
-                BitmapImage bitmap = new BitmapImage();
-                bitmap.BeginInit();
-                bitmap.UriSource = new Uri(filePath);
-                bitmap.DecodePixelWidth = 300; 
-                bitmap.EndInit();
-
-                Image image = new Image();
-                image.Source = bitmap;
-                image.VerticalAlignment = VerticalAlignment.Center;
-                image.Width = 100;
-                image.Height = 100;
-                image.SnapsToDevicePixels = true;
-                image.Stretch = Stretch.Uniform;
-
-               
-
-                stackPanel.Children.Add(image); 
-                stackPanel.Children.Add(textBlock); 
-                border.Child = stackPanel;
-
-                rouletteCanvas.Children.Add(border);
-
-                Canvas.SetTop(border, -60);
-                Canvas.SetLeft(border, currentPosition);
-                currentPosition += 140; // добавляем нужно расстояние для след. элемента, чтобы было не в упор ставим чуть больше ширины объекта
-            }
-            rouletteCanvas.Opacity = 0;
-
-        }
-        private async void testRoulette_Click(object sender, RoutedEventArgs e)
-        {
-            try
-            {
-                rouletteCanvas.Opacity = 1;
-                string desiredItem = "Tavor TS12 Custom";
-                double desiredPosition = GetDesiredPosition(desiredItem);
-               
-                DoubleAnimation animation = new DoubleAnimation();
-                animation.From = 300;
-                animation.To = -desiredPosition;
-                animation.Duration = TimeSpan.FromSeconds(5);
-
-                // Задаем квадратичную функцию времени (EaseOut)
-                QuadraticEase easingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut };
-                animation.EasingFunction = easingFunction;
-                animation.Completed += (s, args) => StopAtDesiredItem(desiredItem);
-
-                TranslateTransform tt = new TranslateTransform();
-                rouletteCanvas.RenderTransform = tt;
-
-
-                tt.BeginAnimation(TranslateTransform.XProperty, animation);
-
-                await SoundQueue.RunBasicSound(@"C:\Users\Дамир\Documents\Project\в разработке\ChatBot_Sharky\rouletteSound.wav");
-
-            }
-            catch (Exception ex)
-            {
-                Service.AddCrashlog(ex);
-                Service.SendMessage($"Ошибка: {ex.Message} в методе Setting.testRoulette_Click.");
-            }
-        }
-
-        private void StopAtDesiredItem(string desiredItem)
-        {
-            try
-            {
-                double offset = GetDesiredPosition(desiredItem); // Добавление смещения
-                TranslateTransform tt = (rouletteCanvas.RenderTransform as TranslateTransform);
-                tt.X = -offset;
-            }
-            catch (Exception ex)
-            {
-                Service.AddCrashlog(ex);
-                Service.SendMessage($"Ошибка: {ex.Message} в методе StopAtDesiredItem");
-            }
-        }
-        private double GetDesiredPosition(string desiredItem)
-        {
-            double position = 0;
-            try
-            {
-                foreach (var element in rouletteCanvas.Children)
-                {
-                    if (element is Border border)
-                    {
-                        StackPanel stackPanel = border.Child as StackPanel;
-                        if (stackPanel != null)
-                        {
-                            foreach (var child in stackPanel.Children)
-                            {
-                                if (child is TextBlock textBlock && textBlock.Text == desiredItem)
-                                {
-                                    position = Canvas.GetLeft(border) + 60; // Может потребоваться находить смещение относительно StackPanel, если содержимое в нем не выровнено по левому краю
-                                    break;
-                                }
-                            }
-                        }
-                    }
-                }
-
-            }
-            catch (Exception ex)
-            {
-
-                Service.AddCrashlog(ex);
-                Service.SendMessage($"Ошибка: {ex.Message} в методе GetDesiredPosition");
-            }
-
-            return position;
-
+            RandomChallenge.LoadFishWeapon();
+            RouletteRandomWeapon.Profile = "fish";
         }
 
         private async void btn_runTempRoulette_Click(object sender, RoutedEventArgs e)
@@ -516,6 +336,24 @@ namespace ChatBot_Sharky
             SettingMainContext.FundRaisingViewModel.SelectedChallenge = challenge;
 
             await Server.SendMessage(Object, "roulette");
+        }
+
+        private void btn_roulette_window_open_Click(object sender, RoutedEventArgs e)
+        {
+            RouletteRandowWeaponWindow window = new RouletteRandowWeaponWindow();
+            window.Show();
+        }
+
+        private void test_start_roulette_window_Click(object sender, RoutedEventArgs e)
+        {
+            RouletteRandowWeaponWindow.Start();
+        }
+
+        private void btn_del_weapon_Click(object sender, RoutedEventArgs e)
+        {
+            Button button = sender as Button;
+            WarFaceWeaponViewModel weapon = (WarFaceWeaponViewModel)button.DataContext;
+            SettingMainContext.DelWarFaceWeapon(weapon);
         }
     }
 }

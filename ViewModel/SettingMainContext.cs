@@ -15,6 +15,7 @@ namespace ChatBot_Sharky.ViewModel
         public static ObservableCollection<FundRaisingViewModel> FundRaisings { get; set; } = new ObservableCollection<FundRaisingViewModel>();
         public static RepeatMessageViewModel RepeatMessageViewModel { get; set; } = new RepeatMessageViewModel();
         public static ObservableCollection<RepeatMessageViewModel> RepeatMessages { get; set; } = new ObservableCollection<RepeatMessageViewModel>();
+        public static ObservableCollection<WarFaceWeaponViewModel> SelectedWeapons { get; set; } = new ObservableCollection<WarFaceWeaponViewModel> ();
         public static async Task AddFundRaisingViewModelAsync(BaseFundRaising fundRaising)
         {
             await System.Windows.Application.Current.Dispatcher.BeginInvoke(() =>
@@ -37,6 +38,27 @@ namespace ChatBot_Sharky.ViewModel
                 {
                    Service.AddCrashlog(ex);
                    Service.SendMessage($"Ошибка: {ex.Message} в методе SettingMainContext.AddFundRaisingViewModelAsync");
+                }
+            });
+        }
+
+        public static async void AddSelectedWeapon(WarFaceWeapon weapon)
+        {
+            await System.Windows.Application.Current.Dispatcher.BeginInvoke(() =>
+            {
+                try
+                {
+                    SelectedWeapons.Add(new WarFaceWeaponViewModel()
+                    {
+                        WeaponName = weapon.WeaponName,
+                        WeaponUri = weapon.WeaponUri,
+                    });
+                }
+                catch (Exception ex)
+                {
+
+                    Service.AddCrashlog(ex);
+                    Service.SendMessage($"Ошибка: {ex.Message} в методе SettingMainContext.AddSelectedWeaponAsync");
                 }
             });
         }
@@ -77,6 +99,14 @@ namespace ChatBot_Sharky.ViewModel
                 if (fundRaising == null) return;
                 fundRaising.CurrentAmount += amount;
 
+            });
+        }
+
+        public async static void DelWarFaceWeapon(WarFaceWeaponViewModel weapon)
+        {
+            await System.Windows.Application.Current.Dispatcher.BeginInvoke(() =>
+            {
+                SelectedWeapons.Remove(weapon);
             });
         }
     }

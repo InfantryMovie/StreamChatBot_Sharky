@@ -57,7 +57,7 @@ namespace ChatBot_Sharky
             await DbSqlite.LoadMainFundRaisingAsync();
             await DbSqlite.LoadFundRaisingToRandomChallengeAsync();
             await DbSqlite.LoadRepeatMessages();
-            await RandomChallenge.LoadChallange();
+            RandomChallenge.LoadFishWeapon();
             await BaseCommand.LoadAllCommands();
             await BaseSound.LoadAllCommands();
             await Service.ChekCourseRubleToDollar();
@@ -65,6 +65,7 @@ namespace ChatBot_Sharky
             await Trovo.LoadTrovoKey();
             await DbSqlite.LoadAllTeammatesAsync();
             await DonateAllOnline.LoadKey();
+            await RouletteRandomWeapon.LoadAllWeapon();
             Server server = new Server();
             server.Start();
             DateTime now = DateTime.Now;

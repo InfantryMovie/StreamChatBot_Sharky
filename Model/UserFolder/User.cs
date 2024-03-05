@@ -8,6 +8,7 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using static System.Formats.Asn1.AsnWriter;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement.TaskbarClock;
 
 namespace ChatBot_Sharky.Model.UserFolder
 {
@@ -79,8 +80,16 @@ namespace ChatBot_Sharky.Model.UserFolder
 
                 if(user.IsVip || user.IsSub )
                 {
-                    // юзер из списка вип, первый раз написал сообщение на стриме, добавляем приветствие 
-                    await StreamPlatform.SendMessageHandler($"@{user.Name}, добро пожаловать дорогой! усаживайся поудобнее, бери вкусняшки и приятного просмотра, тебе тут рады :)", message.PlatformName);
+                    TimeZoneInfo moscowTimeZone = TimeZoneInfo.FindSystemTimeZoneById("Europe/Moscow");
+                    DateTimeOffset moscowTime = TimeZoneInfo.ConvertTime(DateTime.Parse(message.PublishedAt), moscowTimeZone);
+                    DateTime dateTime = moscowTime.DateTime;
+
+                    if (MyStream.StartedTime < dateTime)
+                    {
+                        // юзер из списка вип, первый раз написал сообщение на стриме, добавляем приветствие 
+                        await StreamPlatform.SendMessageHandler($"@{user.Name}, добро пожаловать дорогой! усаживайся поудобнее, бери вкусняшки и приятного просмотра, тебе тут рады :)", message.PlatformName);
+
+                    }
                 }
 
             }
@@ -103,6 +112,9 @@ namespace ChatBot_Sharky.Model.UserFolder
                 {
                     if(!user.IsOnline)
                         user.IsOnline = true;
+
+                    if(message.IsChatModerator)
+                        user.IsModerator = true;
 
                     user.Avatar = message.ProfileImageUrl;
                     user.PlatformName = message.PlatformName;
@@ -136,9 +148,10 @@ namespace ChatBot_Sharky.Model.UserFolder
                         PlatformName = message.PlatformName,
                         LastLogin = DateTime.Parse(message.PublishedAt).ToString("g"),
                         Messages = new List<string> { DateTime.Parse(message.PublishedAt).ToString("g") + " " + message.MessageText.Trim() },
+                    };
 
-
-                };
+                    if (message.IsChatModerator)
+                        user.IsModerator = true;
 
                     await user.AddUserList(user, message.PlatformName);
                     await DbSqlite.AddUserMessagesAsync(user.UserId, DateTime.Parse(message.PublishedAt).ToString("g") + " " + message.MessageText.Trim(), user.Name);
@@ -399,7 +412,7 @@ namespace ChatBot_Sharky.Model.UserFolder
             {
                 var user = Users.FirstOrDefault(u => u.UserId == userId);
                 if(user == null) {
-                    Service.SendMessage($"Пользователь не найден, в методе User.AddLoadAllMessageAsync");
+                    //Service.SendMessage($"Пользователь не найден, в методе User.AddLoadAllMessageAsync");
                     return;
                 }
                 user.Messages.Add(message);
