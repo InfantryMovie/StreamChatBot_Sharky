@@ -54,7 +54,6 @@
                     Margin="5"
                     ItemsSource="{Binding Messages}"
                     Style="{StaticResource ListBoxChatStyle}">
-
                     <ListBox.ItemTemplate>
                         <DataTemplate>
                             <StackPanel>
@@ -66,30 +65,12 @@
                                                     VerticalAlignment="Center"
                                                     Background="{x:Null}"
                                                     BorderBrush="{x:Null}"
-                                                    Foreground="Gray">
-                                                    <MenuItem Header="⋮">
-                                                        <Button
-                                                            Name="btn_addVip"
-                                                            Width="100"
-                                                            HorizontalAlignment="Left"
-                                                            VerticalAlignment="Center"
-                                                            Background="{x:Null}"
-                                                            BorderBrush="{x:Null}"
-                                                            Click="btn_addVip_Click"
-                                                            Content="Add Vip"
-                                                            Foreground="Gray" />
-
-                                                        <Button
-                                                            Name="btn_delVip"
-                                                            Width="100"
-                                                            HorizontalAlignment="Left"
-                                                            VerticalAlignment="Center"
-                                                            Background="{x:Null}"
-                                                            BorderBrush="{x:Null}"
-                                                            Click="btn_delVip_Click"
-                                                            Content="Delete Vip"
-                                                            Foreground="Gray" />
-
+                                                    Foreground="Gray"
+                                                    IsTabStop="True">
+                                                    <MenuItem
+                                                        x:Name="menuItem_messages"
+                                                        Header="⋮"
+                                                        StaysOpenOnClick="False">
                                                         <Button
                                                             Name="btn_userProfile"
                                                             Width="100"
@@ -98,9 +79,8 @@
                                                             Background="{x:Null}"
                                                             BorderBrush="{x:Null}"
                                                             Click="btn_userProfile_Click"
-                                                            Content="Stat"
+                                                            Content="Профиль"
                                                             Foreground="Gray" />
-
                                                     </MenuItem>
                                                 </Menu>
                                                 <TextBlock
@@ -166,9 +146,9 @@
                                                     FontSize="16"
                                                     FontWeight="Bold"
                                                     Foreground="LightGray"
+                                                    RenderOptions.BitmapScalingMode="HighQuality"
                                                     Text="{Binding UserMessage}"
-                                                    TextWrapping="Wrap"
-                                                    RenderOptions.BitmapScalingMode="HighQuality"/>
+                                                    TextWrapping="Wrap" />
                                             </WrapPanel>
                                         </StackPanel>
                                     </Border>
@@ -317,8 +297,8 @@
                                         <Image
                                             Width="42"
                                             Height="42"
-                                            Source="{Binding UserAvatar}"
-                                            RenderOptions.BitmapScalingMode="HighQuality">
+                                            RenderOptions.BitmapScalingMode="HighQuality"
+                                            Source="{Binding UserAvatar}">
                                             <Image.Clip>
                                                 <EllipseGeometry
                                                     Center="21,21"
@@ -388,8 +368,8 @@
                                         <Image
                                             Width="42"
                                             Height="42"
-                                            Source="{Binding UserAvatar}"
-                                            RenderOptions.BitmapScalingMode="HighQuality">
+                                            RenderOptions.BitmapScalingMode="HighQuality"
+                                            Source="{Binding UserAvatar}">
                                             <Image.Clip>
                                                 <EllipseGeometry
                                                     Center="21,21"

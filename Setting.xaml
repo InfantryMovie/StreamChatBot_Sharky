@@ -12,6 +12,8 @@
     Height="900"
     MinWidth="900"
     MinHeight="900"
+    MaxWidth="900"
+    MaxHeight="900"
     Background="#1c1c1c"
     WindowStartupLocation="CenterOwner"
     WindowStyle="ToolWindow"
@@ -145,6 +147,510 @@
             Margin="0"
             Background="#212121"
             BorderBrush="#FF212121">
+
+            <TabItem Header="Сборы" Style="{StaticResource TabItemStyle}">
+                <Border
+                    Width="auto"
+                    Height="auto"
+                    Margin="5"
+                    Background="#212121"
+                    BorderBrush="LightGray"
+                    BorderThickness="0">
+                    <Grid>
+                        <StackPanel Margin="15">
+                            <Border
+                                Margin="0,10,0,0"
+                                Background="#282828"
+                                BorderBrush="LightGray"
+                                BorderThickness="0"
+                                CornerRadius="15">
+
+                                <Grid Margin="5">
+                                    <StackPanel
+                                        Margin="50,0,0,0"
+                                        HorizontalAlignment="Left"
+                                        VerticalAlignment="Center">
+                                        <TextBox
+                                            x:Name="textBox_nameRindRaising"
+                                            Width="280"
+                                            Margin="5"
+                                            Padding="5"
+                                            materialDesign:HintAssist.Hint="Название Сбора"
+                                            FontSize="16"
+                                            Foreground="White" />
+                                        <TextBox
+                                            x:Name="textBox_targetAmountRindRaising"
+                                            Width="280"
+                                            Margin="5"
+                                            Padding="5"
+                                            materialDesign:HintAssist.Hint="Сколько собираем?"
+                                            FontSize="16"
+                                            Foreground="White" />
+                                    </StackPanel>
+
+                                    <StackPanel
+                                        Margin="50,0,0,0"
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Center">
+                                        <CheckBox
+                                            x:Name="Cb_basic"
+                                            Margin="5"
+                                            Content="Обычный" />
+                                        <CheckBox
+                                            x:Name="Cb_roulette"
+                                            Margin="5"
+                                            Content="Рулетка" />
+                                    </StackPanel>
+
+                                    <StackPanel
+                                        Margin="0,0,50,0"
+                                        HorizontalAlignment="Right"
+                                        VerticalAlignment="Center">
+                                        <Border
+                                            Width="180"
+                                            Margin="5"
+                                            Padding="5"
+                                            HorizontalAlignment="Center"
+                                            Background="#FF313131"
+                                            CornerRadius="10">
+                                            <Button
+                                                x:Name="btn_addFundRaising"
+                                                Background="{x:Null}"
+                                                BorderBrush="{x:Null}"
+                                                Click="btn_addFundRaising_Click"
+                                                Foreground="White">
+                                                <TextBlock Text="Создать Сбор" />
+                                            </Button>
+                                        </Border>
+
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+
+                            <Border
+                                Height="690"
+                                Margin="0,15,0,0"
+                                VerticalAlignment="Center"
+                                Background="#282828"
+                                BorderBrush="LightGray"
+                                BorderThickness="0"
+                                CornerRadius="15">
+                                <ListBox
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Top"
+                                    ItemsSource="{Binding FundRaisings}"
+                                    ScrollViewer.CanContentScroll="False"
+                                    ScrollViewer.HorizontalScrollBarVisibility="Hidden"
+                                    ScrollViewer.VerticalScrollBarVisibility="Auto">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <WrapPanel>
+                                                <Grid>
+                                                    <ProgressBar
+                                                        Width="400"
+                                                        Height="50"
+                                                        Margin="2"
+                                                        HorizontalAlignment="Center"
+                                                        VerticalAlignment="Center"
+                                                        Foreground="#FFFF9800"
+                                                        Maximum="{Binding TargetAmount}"
+                                                        Minimum="0"
+                                                        Style="{StaticResource RoundedProgressBar}"
+                                                        Value="{Binding CurrentAmount}" />
+
+                                                    <TextBlock
+                                                        Margin="2"
+                                                        HorizontalAlignment="Center"
+                                                        VerticalAlignment="Center"
+                                                        FontSize="16"
+                                                        FontWeight="Bold"
+                                                        Foreground="White"
+                                                        Text="{Binding Name}"
+                                                        TextWrapping="Wrap" />
+
+                                                    <TextBlock
+                                                        Margin="15,2,2,2"
+                                                        HorizontalAlignment="Left"
+                                                        VerticalAlignment="Center"
+                                                        FontSize="16"
+                                                        FontWeight="Bold"
+                                                        Foreground="White"
+                                                        Text="{Binding CurrentAmount}"
+                                                        TextWrapping="Wrap" />
+
+                                                    <TextBlock
+                                                        Margin="2,2,15,5"
+                                                        HorizontalAlignment="Right"
+                                                        VerticalAlignment="Center"
+                                                        FontSize="16"
+                                                        FontWeight="Bold"
+                                                        Foreground="White"
+                                                        Text="{Binding TargetAmount}"
+                                                        TextWrapping="Wrap" />
+                                                </Grid>
+
+                                                <StackPanel>
+                                                    <CheckBox
+                                                        x:Name="cb_DonationEnable"
+                                                        Margin="10"
+                                                        HorizontalAlignment="Left"
+                                                        VerticalAlignment="Center"
+                                                        Checked="Cb_DonationEnable_Checked"
+                                                        Content="{Binding DonationEnabled}"
+                                                        Foreground="White"
+                                                        IsChecked="{Binding IsDonationEnabled}"
+                                                        Unchecked="Cb_DonationEnable_Unchecked" />
+
+                                                    <TextBlock
+                                                        Margin="13,-5,0,0"
+                                                        HorizontalAlignment="Left"
+                                                        VerticalAlignment="Center"
+                                                        Foreground="White"
+                                                        Text="{Binding TypeView}" />
+                                                </StackPanel>
+
+                                                <Border
+                                                    Width="100"
+                                                    Margin="2"
+                                                    HorizontalAlignment="Center"
+                                                    Background="#FF313131"
+                                                    CornerRadius="10">
+                                                    <Button
+                                                        x:Name="btn_OpenWindow"
+                                                        HorizontalAlignment="Center"
+                                                        VerticalAlignment="Center"
+                                                        Background="{x:Null}"
+                                                        BorderBrush="{x:Null}"
+                                                        Click="btn_OpenWindow_Click"
+                                                        Foreground="White">
+                                                        <TextBlock Text="OBS" />
+                                                    </Button>
+                                                </Border>
+
+                                                <Border
+                                                    Width="100"
+                                                    Margin="2"
+                                                    HorizontalAlignment="Center"
+                                                    Background="#FF313131"
+                                                    CornerRadius="10">
+                                                    <Button
+                                                        x:Name="btn_OpenfundRisingHistory"
+                                                        HorizontalAlignment="Center"
+                                                        VerticalAlignment="Center"
+                                                        Background="{x:Null}"
+                                                        BorderBrush="{x:Null}"
+                                                        Click="btn_OpenfundRisingHistory_Click"
+                                                        Foreground="White">
+                                                        <TextBlock Text="История" />
+                                                    </Button>
+                                                </Border>
+
+                                                <Border
+                                                    Width="100"
+                                                    Margin="2"
+                                                    HorizontalAlignment="Center"
+                                                    Background="#FF313131"
+                                                    CornerRadius="10">
+                                                    <Button
+                                                        x:Name="btn_deleteFundRaising"
+                                                        HorizontalAlignment="Center"
+                                                        VerticalAlignment="Center"
+                                                        Background="{x:Null}"
+                                                        BorderBrush="{x:Null}"
+                                                        Click="btn_deleteFundRaising_Click"
+                                                        Foreground="White">
+                                                        <TextBlock Text="Удалить" />
+                                                    </Button>
+                                                </Border>
+                                            </WrapPanel>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                            </Border>
+                        </StackPanel>
+
+                    </Grid>
+                </Border>
+            </TabItem>
+
+            <TabItem Header="Рандом Челлендж" Style="{StaticResource TabItemStyle}">
+                <Border
+                    Margin="5"
+                    Background="#212121"
+                    BorderBrush="LightGray"
+                    BorderThickness="0">
+                    <Grid Margin="10">
+                        <StackPanel HorizontalAlignment="Center" Orientation="Horizontal">
+                            <StackPanel Margin="15" HorizontalAlignment="Right">
+                                <Border
+                                    Width="200"
+                                    Height="50"
+                                    Margin="5"
+                                    HorizontalAlignment="Center"
+                                    Background="#FF313131"
+                                    CornerRadius="15">
+                                    <Button
+                                        x:Name="btn_roulette_window_open"
+                                        HorizontalAlignment="Center"
+                                        Background="{x:Null}"
+                                        BorderBrush="{x:Null}"
+                                        Click="btn_roulette_window_open_Click"
+                                        Foreground="White">
+                                        <TextBlock Text="Окно для ОБС" />
+                                    </Button>
+                                </Border>
+
+                                <Border
+                                    Width="200"
+                                    Height="50"
+                                    Margin="5"
+                                    HorizontalAlignment="Center"
+                                    Background="#FF313131"
+                                    CornerRadius="15">
+                                    <Button
+                                        x:Name="test_start_roulette_window"
+                                        HorizontalAlignment="Center"
+                                        Background="{x:Null}"
+                                        BorderBrush="{x:Null}"
+                                        Click="test_start_roulette_window_Click"
+                                        Foreground="White">
+                                        <TextBlock Text="Ручная прокрутка" />
+                                    </Button>
+                                </Border>
+
+                                <CheckBox
+                                    x:Name="cb_mainWeapon"
+                                    Margin="5"
+                                    Checked="cb_mainWeapon_Checked"
+                                    Content="Оружие с ИнфантриМен__"
+                                    Unchecked="cb_mainWeapon_Unchecked" />
+
+                                <CheckBox
+                                    x:Name="cb_fishWeapon"
+                                    Margin="5"
+                                    Checked="cb_fishWeapon_Checked"
+                                    Content="Оружие с Рыыыыба"
+                                    Unchecked="cb_fishWeapon_Unchecked" />
+                            </StackPanel>
+
+                            <StackPanel Margin="15">
+                                <Border
+                                    Width="600"
+                                    Height="770"
+                                    Margin="5"
+                                    Background="#FF313131"
+                                    CornerRadius="15">
+                                    <StackPanel>
+                                        <TextBlock
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Top"
+                                            FontSize="16"
+                                            FontWeight="Bold"
+                                            Text="Очередь Пушек" />
+                                        <Border
+                                            Height="2"
+                                            Margin="0,5,0,10"
+                                            Background="Gray" />
+
+                                        <ListBox
+                                            x:Name="list_weapon"
+                                            Width="600"
+                                            Height="760"
+                                            Margin="-5,10,-5,-5"
+                                            HorizontalAlignment="Left"
+                                            VerticalAlignment="Top"
+                                            ItemsSource="{Binding SelectedWeapons}"
+                                            ScrollViewer.CanContentScroll="False"
+                                            ScrollViewer.HorizontalScrollBarVisibility="Hidden"
+                                            ScrollViewer.VerticalScrollBarVisibility="Hidden">
+                                            <ListBox.ItemTemplate>
+                                                <DataTemplate>
+                                                    <StackPanel Width="600" Orientation="Vertical">
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <Grid>
+                                                                <Grid.Effect>
+                                                                    <DropShadowEffect
+                                                                        BlurRadius="1"
+                                                                        Direction="320"
+                                                                        ShadowDepth="1"
+                                                                        Color="Black" />
+                                                                </Grid.Effect>
+                                                                <Image
+                                                                    Width="180"
+                                                                    Height="100"
+                                                                    Margin="15"
+                                                                    HorizontalAlignment="Center"
+                                                                    VerticalAlignment="Center"
+                                                                    RenderOptions.BitmapScalingMode="HighQuality">
+                                                                    <Image.Source>
+                                                                        <BitmapImage
+                                                                            DecodePixelWidth="500"
+                                                                            RenderOptions.BitmapScalingMode="HighQuality"
+                                                                            UriSource="{Binding WeaponUri}" />
+                                                                    </Image.Source>
+                                                                </Image>
+                                                            </Grid>
+
+                                                            <TextBlock
+                                                                Width="240"
+                                                                Margin="15"
+                                                                HorizontalAlignment="Center"
+                                                                VerticalAlignment="Center"
+                                                                FontSize="16"
+                                                                FontWeight="Bold"
+                                                                Foreground="White"
+                                                                Text="{Binding WeaponName}" />
+
+                                                            <Border
+                                                                Width="auto"
+                                                                Margin="15"
+                                                                HorizontalAlignment="Right"
+                                                                VerticalAlignment="Center"
+                                                                Background="#212121"
+                                                                CornerRadius="10">
+                                                                <Button
+                                                                    x:Name="btn_del_weapon"
+                                                                    HorizontalAlignment="Right"
+                                                                    Background="{x:Null}"
+                                                                    BorderBrush="{x:Null}"
+                                                                    Click="btn_del_weapon_Click"
+                                                                    Foreground="White">
+                                                                    <TextBlock Text="Удалить" />
+                                                                </Button>
+                                                            </Border>
+
+                                                        </StackPanel>
+                                                        <Border
+                                                            Height="1"
+                                                            Margin="1"
+                                                            Background="Gray" />
+                                                    </StackPanel>
+                                                </DataTemplate>
+                                            </ListBox.ItemTemplate>
+                                        </ListBox>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </TabItem>
+
+            <TabItem Header="Сообщения" Style="{StaticResource TabItemStyle}">
+                <Border
+                    x:Name="borderMsg"
+                    Margin="5"
+                    Background="#212121"
+                    BorderBrush="LightGray"
+                    BorderThickness="0">
+                    <StackPanel Margin="15">
+                        <Border
+                            Margin="5"
+                            Background="#282828"
+                            CornerRadius="15">
+                            <WrapPanel Margin="0,10,0,10" HorizontalAlignment="Center">
+                                <TextBox
+                                    x:Name="tb_add_message"
+                                    Width="350"
+                                    Height="auto"
+                                    Margin="5"
+                                    Padding="5"
+                                    HorizontalContentAlignment="Left"
+                                    VerticalContentAlignment="Bottom"
+                                    materialDesign:HintAssist.Hint="message"
+                                    TextWrapping="Wrap" />
+                                <TextBox
+                                    x:Name="tb_add_delay"
+                                    Width="50"
+                                    Margin="5"
+                                    HorizontalContentAlignment="Left"
+                                    VerticalContentAlignment="Bottom"
+                                    materialDesign:HintAssist.Hint="delay" />
+                                <Border
+                                    Width="auto"
+                                    Margin="5"
+                                    Padding="5"
+                                    Background="#FF313131"
+                                    CornerRadius="10">
+                                    <Button
+                                        x:Name="btn_Add_repeatMessage"
+                                        Background="{x:Null}"
+                                        BorderBrush="{x:Null}"
+                                        Click="btn_Add_repeatMessage_Click"
+                                        Foreground="White">
+                                        <TextBlock Text="Add" />
+                                    </Button>
+                                </Border>
+
+                            </WrapPanel>
+                        </Border>
+
+                        <ListBox
+                            Width="auto"
+                            Height="650"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            ItemsSource="{Binding RepeatMessages}"
+                            ScrollViewer.CanContentScroll="False"
+                            ScrollViewer.HorizontalScrollBarVisibility="Hidden"
+                            ScrollViewer.VerticalScrollBarVisibility="Hidden">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <Border
+                                        Margin="0"
+                                        Padding="5"
+                                        Background="#282828"
+                                        CornerRadius="15">
+                                        <WrapPanel Margin="2">
+                                            <TextBox
+                                                x:Name="tb_edit_message"
+                                                Width="600"
+                                                Height="auto"
+                                                Margin="5"
+                                                Padding="5"
+                                                VerticalAlignment="Bottom"
+                                                Foreground="White"
+                                                Text="{Binding Message}"
+                                                TextWrapping="Wrap" />
+                                            <TextBox
+                                                x:Name="tb_edit_delay"
+                                                Width="50"
+                                                Height="25"
+                                                Margin="5"
+                                                Padding="5"
+                                                VerticalAlignment="Bottom"
+                                                Foreground="White"
+                                                Text="{Binding Delay}" />
+                                            <CheckBox
+                                                x:Name="cb_edit_isRun"
+                                                Margin="5"
+                                                Padding="5"
+                                                VerticalAlignment="Center"
+                                                Checked="cb_edit_isRun_Checked"
+                                                Content=""
+                                                Foreground="White"
+                                                IsChecked="{Binding IsRun}"
+                                                Unchecked="cb_edit_isRun_Unchecked" />
+                                            <Button
+                                                x:Name="btn_edit_repeatMessage"
+                                                Width="auto"
+                                                Height="auto"
+                                                Margin="5"
+                                                VerticalAlignment="Center"
+                                                Background="#FF212121"
+                                                BorderBrush="{x:Null}"
+                                                Click="btn_edit_repeatMessage_Click"
+                                                Foreground="White">
+                                                <TextBlock Text="Edit" />
+                                            </Button>
+                                        </WrapPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </StackPanel>
+                </Border>
+            </TabItem>
 
             <TabItem Header="YouTube" Style="{StaticResource TabItemStyle}">
                 <Border
@@ -387,525 +893,6 @@
                 </Border>
             </TabItem>
 
-            <TabItem Header="Сообщения" Style="{StaticResource TabItemStyle}">
-                <Border
-                    x:Name="borderMsg"
-                    Margin="5"
-                    Background="#212121"
-                    BorderBrush="LightGray"
-                    BorderThickness="0">
-                    <StackPanel Margin="15">
-                        <Border
-                            Margin="5"
-                            Background="#282828"
-                            CornerRadius="15">
-                            <WrapPanel Margin="0,10,0,10" HorizontalAlignment="Center">
-                                <TextBox
-                                    x:Name="tb_add_message"
-                                    Width="350"
-                                    Height="auto"
-                                    Margin="5"
-                                    Padding="5"
-                                    materialDesign:HintAssist.Hint="message"
-                                    TextWrapping="Wrap" />
-                                <TextBox
-                                    x:Name="tb_add_delay"
-                                    Width="50"
-                                    Margin="5"
-                                    materialDesign:HintAssist.Hint="delay" />
-                                <Border
-                                    Width="auto"
-                                    Margin="5"
-                                    Padding="5"
-                                    Background="#FF313131"
-                                    CornerRadius="10">
-                                    <Button
-                                        x:Name="btn_Add_repeatMessage"
-                                        Background="{x:Null}"
-                                        BorderBrush="{x:Null}"
-                                        Click="btn_Add_repeatMessage_Click"
-                                        Foreground="White">
-                                        <TextBlock Text="Add" />
-                                    </Button>
-                                </Border>
-
-                            </WrapPanel>
-                        </Border>
-
-                        <ListBox
-                            Width="auto"
-                            Height="650"
-                            HorizontalAlignment="Center"
-                            VerticalAlignment="Center"
-                            ItemsSource="{Binding RepeatMessages}"
-                            ScrollViewer.CanContentScroll="False"
-                            ScrollViewer.HorizontalScrollBarVisibility="Hidden"
-                            ScrollViewer.VerticalScrollBarVisibility="Auto">
-                            <ListBox.ItemTemplate>
-                                <DataTemplate>
-                                    <Border
-                                        Margin="0"
-                                        Padding="5"
-                                        Background="#282828"
-                                        CornerRadius="15">
-                                        <WrapPanel Margin="2">
-                                            <TextBox
-                                                x:Name="tb_edit_message"
-                                                Width="650"
-                                                Height="auto"
-                                                Margin="5"
-                                                Padding="5"
-                                                VerticalAlignment="Bottom"
-                                                Foreground="White"
-                                                Text="{Binding Message}"
-                                                TextWrapping="Wrap" />
-                                            <TextBox
-                                                x:Name="tb_edit_delay"
-                                                Width="50"
-                                                Height="25"
-                                                Margin="5"
-                                                Padding="5"
-                                                VerticalAlignment="Bottom"
-                                                Foreground="White"
-                                                Text="{Binding Delay}" />
-                                            <CheckBox
-                                                x:Name="cb_edit_isRun"
-                                                Margin="5"
-                                                Padding="5"
-                                                VerticalAlignment="Center"
-                                                Checked="cb_edit_isRun_Checked"
-                                                Content="IsRun"
-                                                Foreground="White"
-                                                IsChecked="{Binding IsRun}"
-                                                Unchecked="cb_edit_isRun_Unchecked" />
-                                            <Button
-                                                x:Name="btn_edit_repeatMessage"
-                                                Width="auto"
-                                                Height="auto"
-                                                Margin="5"
-                                                VerticalAlignment="Center"
-                                                Background="#FF212121"
-                                                BorderBrush="{x:Null}"
-                                                Click="btn_edit_repeatMessage_Click"
-                                                Foreground="White">
-                                                <TextBlock Text="Edit" />
-                                            </Button>
-                                        </WrapPanel>
-                                    </Border>
-                                </DataTemplate>
-                            </ListBox.ItemTemplate>
-                        </ListBox>
-                    </StackPanel>
-                </Border>
-            </TabItem>
-
-            <TabItem Header="Сборы" Style="{StaticResource TabItemStyle}">
-                <Border
-                    Width="auto"
-                    Height="auto"
-                    Margin="5"
-                    Background="#212121"
-                    BorderBrush="LightGray"
-                    BorderThickness="0">
-                    <Grid>
-                        <StackPanel Margin="15">
-                            <Border
-                                Margin="0,10,0,0"
-                                Background="#282828"
-                                BorderBrush="LightGray"
-                                BorderThickness="0"
-                                CornerRadius="15">
-
-                                <Grid Margin="5">
-                                    <StackPanel
-                                        Margin="50,0,0,0"
-                                        HorizontalAlignment="Left"
-                                        VerticalAlignment="Center">
-                                        <TextBox
-                                            x:Name="textBox_nameRindRaising"
-                                            Width="280"
-                                            Margin="5"
-                                            Padding="5"
-                                            materialDesign:HintAssist.Hint="Название Сбора"
-                                            FontSize="16"
-                                            Foreground="White" />
-                                        <TextBox
-                                            x:Name="textBox_targetAmountRindRaising"
-                                            Width="280"
-                                            Margin="5"
-                                            Padding="5"
-                                            materialDesign:HintAssist.Hint="Сколько собираем?"
-                                            FontSize="16"
-                                            Foreground="White" />
-                                    </StackPanel>
-
-                                    <StackPanel
-                                        Margin="50,0,0,0"
-                                        HorizontalAlignment="Center"
-                                        VerticalAlignment="Center">
-                                        <CheckBox
-                                            x:Name="Cb_basic"
-                                            Margin="5"
-                                            Content="Обычный" />
-                                        <CheckBox
-                                            x:Name="Cb_roulette"
-                                            Margin="5"
-                                            Content="Рулетка" />
-                                    </StackPanel>
-
-                                    <StackPanel
-                                        Margin="0,0,50,0"
-                                        HorizontalAlignment="Right"
-                                        VerticalAlignment="Center">
-                                        <Border
-                                            Width="180"
-                                            Margin="5"
-                                            Padding="5"
-                                            HorizontalAlignment="Center"
-                                            Background="#FF313131"
-                                            CornerRadius="10">
-                                            <Button
-                                                x:Name="btn_addFundRaising"
-                                                Background="{x:Null}"
-                                                BorderBrush="{x:Null}"
-                                                Click="btn_addFundRaising_Click"
-                                                Foreground="White">
-                                                <TextBlock Text="Создать Сбор" />
-                                            </Button>
-                                        </Border>
-
-                                    </StackPanel>
-                                </Grid>
-                            </Border>
-
-                            <Border
-                                Margin="0,15,0,0"
-                                Background="#282828"
-                                BorderBrush="LightGray"
-                                BorderThickness="0"
-                                CornerRadius="15">
-                                <ListBox
-                                    HorizontalAlignment="Center"
-                                    VerticalAlignment="Center"
-                                    ItemsSource="{Binding FundRaisings}"
-                                    ScrollViewer.CanContentScroll="False"
-                                    ScrollViewer.HorizontalScrollBarVisibility="Hidden"
-                                    ScrollViewer.VerticalScrollBarVisibility="Auto">
-                                    <ListBox.ItemTemplate>
-                                        <DataTemplate>
-                                            <WrapPanel>
-                                                <Grid>
-                                                    <ProgressBar
-                                                        Width="auto"
-                                                        Height="50"
-                                                        MinWidth="500"
-                                                        Margin="5"
-                                                        HorizontalAlignment="Center"
-                                                        VerticalAlignment="Center"
-                                                        Foreground="#FFFF9800"
-                                                        Maximum="{Binding TargetAmount}"
-                                                        Minimum="0"
-                                                        Style="{StaticResource RoundedProgressBar}"
-                                                        Value="{Binding CurrentAmount}" />
-
-                                                    <TextBlock
-                                                        Margin="5"
-                                                        HorizontalAlignment="Center"
-                                                        VerticalAlignment="Center"
-                                                        FontSize="16"
-                                                        FontWeight="Bold"
-                                                        Foreground="White"
-                                                        Text="{Binding Name}"
-                                                        TextWrapping="Wrap" />
-
-                                                    <TextBlock
-                                                        Margin="15,5,5,5"
-                                                        HorizontalAlignment="Left"
-                                                        VerticalAlignment="Center"
-                                                        FontSize="16"
-                                                        FontWeight="Bold"
-                                                        Foreground="White"
-                                                        Text="{Binding CurrentAmount}"
-                                                        TextWrapping="Wrap" />
-
-                                                    <TextBlock
-                                                        Margin="5,5,15,5"
-                                                        HorizontalAlignment="Right"
-                                                        VerticalAlignment="Center"
-                                                        FontSize="16"
-                                                        FontWeight="Bold"
-                                                        Foreground="White"
-                                                        Text="{Binding TargetAmount}"
-                                                        TextWrapping="Wrap" />
-                                                </Grid>
-
-                                                <StackPanel>
-                                                    <CheckBox
-                                                        x:Name="cb_DonationEnable"
-                                                        Margin="10"
-                                                        HorizontalAlignment="Left"
-                                                        VerticalAlignment="Center"
-                                                        Checked="Cb_DonationEnable_Checked"
-                                                        Content="{Binding DonationEnabled}"
-                                                        Foreground="White"
-                                                        IsChecked="{Binding IsDonationEnabled}"
-                                                        Unchecked="Cb_DonationEnable_Unchecked" />
-
-                                                    <TextBlock
-                                                        Margin="13,-5,0,0"
-                                                        HorizontalAlignment="Left"
-                                                        VerticalAlignment="Center"
-                                                        Foreground="White"
-                                                        Text="{Binding TypeView}" />
-                                                </StackPanel>
-
-                                                <Border
-                                                    Width="100"
-                                                    Margin="5"
-                                                    Padding="5"
-                                                    HorizontalAlignment="Center"
-                                                    Background="#FF313131"
-                                                    CornerRadius="10">
-                                                    <Button
-                                                        x:Name="btn_OpenWindow"
-                                                        HorizontalAlignment="Center"
-                                                        VerticalAlignment="Center"
-                                                        Background="{x:Null}"
-                                                        BorderBrush="{x:Null}"
-                                                        Click="btn_OpenWindow_Click"
-                                                        Foreground="White">
-                                                        <TextBlock Text="OBS" />
-                                                    </Button>
-                                                </Border>
-
-                                                <Border
-                                                    Width="100"
-                                                    Margin="5"
-                                                    Padding="5"
-                                                    HorizontalAlignment="Center"
-                                                    Background="#FF313131"
-                                                    CornerRadius="10">
-                                                    <Button
-                                                        x:Name="btn_deleteFundRaising"
-                                                        HorizontalAlignment="Center"
-                                                        VerticalAlignment="Center"
-                                                        Background="{x:Null}"
-                                                        BorderBrush="{x:Null}"
-                                                        Click="btn_deleteFundRaising_Click"
-                                                        Foreground="White">
-                                                        <TextBlock Text="Удалить" />
-                                                    </Button>
-                                                </Border>
-
-
-                                            </WrapPanel>
-                                        </DataTemplate>
-                                    </ListBox.ItemTemplate>
-                                </ListBox>
-                            </Border>
-
-                        </StackPanel>
-
-                    </Grid>
-                </Border>
-            </TabItem>
-
-            <TabItem Header="WF Profile" Style="{StaticResource TabItemStyle}">
-                <Border
-                    Grid.Row="0"
-                    Grid.Column="0"
-                    Margin="5"
-                    Background="#212121"
-                    BorderBrush="LightGray"
-                    BorderThickness="0">
-                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Top">
-                        <Border
-                            Width="180"
-                            Margin="5"
-                            Padding="5"
-                            HorizontalAlignment="Center"
-                            Background="#FF313131"
-                            CornerRadius="10">
-                            <Button
-                                x:Name="btn_wfMainClass"
-                                Background="{x:Null}"
-                                BorderBrush="{x:Null}"
-                                Click="btn_wfMainClass_Click"
-                                Foreground="White">
-                                <TextBlock Text="Основа" />
-                            </Button>
-                        </Border>
-
-
-                        <Border
-                            Width="180"
-                            Margin="5"
-                            Padding="5"
-                            HorizontalAlignment="Center"
-                            Background="#FF313131"
-                            CornerRadius="10">
-                            <Button
-                                x:Name="btn_wfFishClass"
-                                Background="{x:Null}"
-                                BorderBrush="{x:Null}"
-                                Click="btn_wfFishClass_Click"
-                                Foreground="White">
-                                <TextBlock Text="Рыба" />
-                            </Button>
-                        </Border>
-
-
-                    </StackPanel>
-                </Border>
-            </TabItem>
-
-            <TabItem Header="Рандом Челлендж" Style="{StaticResource TabItemStyle}">
-                <Border
-                    Margin="5"
-                    Background="#212121"
-                    BorderBrush="LightGray"
-                    BorderThickness="0">
-                    <Grid Margin="10">
-                        <StackPanel HorizontalAlignment="Center" Orientation="Horizontal">
-                            <StackPanel Margin="15" HorizontalAlignment="Right">
-                                <Border
-                                    Width="200"
-                                    Height="50"
-                                    Margin="5"
-                                    HorizontalAlignment="Center"
-                                    Background="#FF313131"
-                                    CornerRadius="15">
-                                    <Button
-                                        x:Name="btn_roulette_window_open"
-                                        HorizontalAlignment="Center"
-                                        Background="{x:Null}"
-                                        BorderBrush="{x:Null}"
-                                        Click="btn_roulette_window_open_Click"
-                                        Foreground="White">
-                                        <TextBlock Text="Окно для ОБС" />
-                                    </Button>
-                                </Border>
-
-                                <Border
-                                    Width="200"
-                                    Height="50"
-                                    Margin="5"
-                                    HorizontalAlignment="Center"
-                                    Background="#FF313131"
-                                    CornerRadius="15">
-                                    <Button
-                                        x:Name="test_start_roulette_window"
-                                        HorizontalAlignment="Center"
-                                        Background="{x:Null}"
-                                        BorderBrush="{x:Null}"
-                                        Click="test_start_roulette_window_Click"
-                                        Foreground="White">
-                                        <TextBlock Text="Ручная прокрутка" />
-                                    </Button>
-                                </Border>
-                            </StackPanel>
-
-                            <StackPanel Margin="15">
-                                <Border
-                                    Width="600"
-                                    Height="770"
-                                    Margin="5"
-                                    Background="#FF313131"
-                                    CornerRadius="15">
-                                    <StackPanel>
-                                        <TextBlock
-                                            HorizontalAlignment="Center"
-                                            VerticalAlignment="Top"
-                                            FontSize="16"
-                                            FontWeight="Bold"
-                                            Text="Очередь Пушек" />
-                                        <Border
-                                            Height="2"
-                                            Margin="0,5,0,10"
-                                            Background="Gray" />
-
-                                        <ListBox
-                                            x:Name="list_weapon"
-                                            Width="600"
-                                            Height="760"
-                                            Margin="-5 10 -5 -5"
-                                            HorizontalAlignment="Left"
-                                            VerticalAlignment="Top"
-                                            ItemsSource="{Binding SelectedWeapons}"
-                                            ScrollViewer.CanContentScroll="False"
-                                            ScrollViewer.HorizontalScrollBarVisibility="Hidden"
-                                            ScrollViewer.VerticalScrollBarVisibility="Hidden">
-                                            <ListBox.ItemTemplate>
-                                                <DataTemplate>
-                                                    <StackPanel Width="600" Orientation="Vertical">
-                                                        <StackPanel Orientation="Horizontal">
-                                                            <Grid>
-                                                                <Grid.Effect>
-                                                                    <DropShadowEffect
-                                                                        BlurRadius="1"
-                                                                        Direction="320"
-                                                                        ShadowDepth="1"
-                                                                        Color="Black" />
-                                                                </Grid.Effect>
-                                                                <Image
-                                                                    Width="180"
-                                                                    Height="100"
-                                                                    Margin="15"
-                                                                    HorizontalAlignment="Center"
-                                                                    VerticalAlignment="Center"
-                                                                    RenderOptions.BitmapScalingMode="HighQuality">
-                                                                    <Image.Source>
-                                                                        <BitmapImage
-                                                                            DecodePixelWidth="500"
-                                                                            RenderOptions.BitmapScalingMode="HighQuality"
-                                                                            UriSource="{Binding WeaponUri}" />
-                                                                    </Image.Source>
-                                                                </Image>
-                                                            </Grid>
-
-                                                            <TextBlock
-                                                                Margin="15"
-                                                                HorizontalAlignment="Center"
-                                                                VerticalAlignment="Center"
-                                                                FontSize="16"
-                                                                FontWeight="Bold"
-                                                                Foreground="White"
-                                                                Text="{Binding WeaponName}" />
-
-                                                            <Border
-                                                                Width="auto"
-                                                                Margin="15"
-                                                                HorizontalAlignment="Right"
-                                                                VerticalAlignment="Center"
-                                                                Background="#212121"
-                                                                CornerRadius="10">
-                                                                <Button
-                                                                    x:Name="btn_del_weapon"
-                                                                    HorizontalAlignment="Right"
-                                                                    Background="{x:Null}"
-                                                                    BorderBrush="{x:Null}"
-                                                                    Click="btn_del_weapon_Click"
-                                                                    Foreground="White">
-                                                                    <TextBlock Text="Удалить" />
-                                                                </Button>
-                                                            </Border>
-                                                            
-                                                        </StackPanel>
-                                                        <Border
-                                                            Height="1"
-                                                            Margin="1"
-                                                            Background="Gray" />
-                                                    </StackPanel>
-                                                </DataTemplate>
-                                            </ListBox.ItemTemplate>
-                                        </ListBox>
-                                    </StackPanel>
-                                </Border>
-                            </StackPanel>
-                        </StackPanel>
-                    </Grid>
-                </Border>
-            </TabItem>
         </TabControl>
     </Grid>
 </Window>

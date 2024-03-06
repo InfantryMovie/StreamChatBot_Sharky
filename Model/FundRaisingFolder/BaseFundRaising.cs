@@ -1,4 +1,5 @@
-﻿using ChatBot_Sharky.ViewModel;
+﻿using ChatBot_Sharky.Model.DonationPlatformFolder;
+using ChatBot_Sharky.ViewModel;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -36,7 +37,8 @@ namespace ChatBot_Sharky.Model.FundRaisingFolder
 
         public abstract Task DeleteFundRaising(int id);
 
-        public abstract Task AddAmount(int amount);
+        public abstract Task AddAmount(StreamSupport donation);
+        public abstract Task SubtractDonate(int amount);
         public virtual int GenerateId()
         {
             int uniqueId;
@@ -49,7 +51,7 @@ namespace ChatBot_Sharky.Model.FundRaisingFolder
             return uniqueId;
         }
 
-        public static async Task GetDonation(int amount)
+        public static async Task GetDonation(StreamSupport donation)
         {
             await Semaphore.WaitAsync();
             try
@@ -58,12 +60,33 @@ namespace ChatBot_Sharky.Model.FundRaisingFolder
                 {
                     if(item.IsClosed || !item.IsDonationEnabled) continue;
 
-                    await item.AddAmount(amount);
+                    await item.AddAmount(donation);
                 }
             }
             catch (Exception ex)
             {
                 Service.SendMessage($"Ошибка: {ex.Message}. В методе BaseFundRaising.GetDonation");
+                Service.AddCrashlog(ex);
+
+            }
+            finally { Semaphore.Release(); }
+        }
+
+        public static async Task DeleteDonation(DonationHistoryViewModel donate)
+        {
+            await Semaphore.WaitAsync();
+            try
+            {
+                foreach (var item in FundRaisings)
+                {
+                    if (item.Id != donate.FundRaisingId) continue;
+
+                    await item.SubtractDonate(donate.Amount);
+                }
+            }
+            catch (Exception ex)
+            {
+                Service.SendMessage($"Ошибка: {ex.Message}. В методе BaseFundRaising.DeleteDonation");
                 Service.AddCrashlog(ex);
 
             }

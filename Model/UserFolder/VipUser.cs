@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -14,8 +15,8 @@ namespace ChatBot_Sharky.Model.UserFolder
 
         public VipUser(string name, string userId) : base()
         {
-            int id = Users.Count() + 1;
-            this.Id = id;
+            
+            this.Id = Random.Shared.Next(1,1000000);
             this.Name = name;
             this.UserId = userId;
         }
@@ -36,7 +37,7 @@ namespace ChatBot_Sharky.Model.UserFolder
             return await Task.FromResult(exist);
         }
 
-        public static async Task AddUserList(VipUser user)
+        public static async Task AddUserInDbList(VipUser user)
         {
             await Semaphore.WaitAsync();
             try
@@ -53,6 +54,36 @@ namespace ChatBot_Sharky.Model.UserFolder
             {
                 basicUser.IsVip = true; 
             }
+        }
+
+        public async Task DeleteVipUser()
+        {
+            await Semaphore.WaitAsync();
+            try
+            {
+                Users.Remove(this);
+            }
+            finally
+            {
+                Semaphore.Release();
+            }
+
+            await DbSqlite.SqlDeleteVipUserAsync(UserId, Name);
+        }
+
+        public static async Task AddUserList(VipUser user)
+        {
+            await Semaphore.WaitAsync();
+            try
+            {
+                Users.Add(user);
+            }
+            finally
+            {
+                Semaphore.Release();
+            }
+
+            await DbSqlite.SqlAddVipUserAsync(user.UserId, user.Name);
         }
     }
 }

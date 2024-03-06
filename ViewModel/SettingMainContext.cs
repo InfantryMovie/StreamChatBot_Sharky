@@ -109,5 +109,16 @@ namespace ChatBot_Sharky.ViewModel
                 SelectedWeapons.Remove(weapon);
             });
         }
+
+        public async static void SubtractDonateFundRaising(int id, int amount)
+        {
+            await System.Windows.Application.Current.Dispatcher.BeginInvoke(() =>
+            {
+                var fundRaising = FundRaisings.FirstOrDefault(x => x.Id == id);
+                if (fundRaising == null) return;
+                fundRaising.CurrentAmount -= amount;
+
+            });
+        }
     }
 }

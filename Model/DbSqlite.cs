@@ -1,10 +1,12 @@
 ﻿using ChatBot_Sharky.Model.ChallengeFolder;
+using ChatBot_Sharky.Model.DonationPlatformFolder;
 using ChatBot_Sharky.Model.FundRaisingFolder;
 using ChatBot_Sharky.Model.UserFolder;
 using ChatBot_Sharky.ViewModel;
 using Microsoft.Data.Sqlite;
 using Microsoft.VisualBasic.ApplicationServices;
 using System;
+using System.Collections.ObjectModel;
 using System.Data;
 using System.IO;
 using System.Threading;
@@ -31,7 +33,7 @@ namespace ChatBot_Sharky.Model
             catch (Exception ex)
             {
                 Service.AddCrashlog(ex);
-                Service.SendMessage($"ошибка {ex.Message} в методе CreateSqlConnectionAsync");
+                Service.SendMessage($"ошибка {ex.Message} в методе DbSqlite.CreateSqlConnectionAsync");
             }
         }
 
@@ -119,7 +121,7 @@ namespace ChatBot_Sharky.Model
             {
                 await transaction.RollbackAsync();
                 Service.AddCrashlog(ex);
-                Service.SendMessage($"ошибка {ex.Message} в методе EditUserName");
+                Service.SendMessage($"ошибка {ex.Message} в методе DbSqlite.EditUserName");
             }
         }
 
@@ -139,7 +141,7 @@ namespace ChatBot_Sharky.Model
             {
                 await transaction.RollbackAsync();
                 Service.AddCrashlog(ex);
-                Service.SendMessage($"ошибка {ex.Message} в методе EditUserScoreAndDonationCountInChatAsync");
+                Service.SendMessage($"ошибка {ex.Message} в методе DbSqlite.EditUserScoreAndDonationCountInChatAsync");
             }
         }
 
@@ -164,7 +166,7 @@ namespace ChatBot_Sharky.Model
             {
                 await transaction.RollbackAsync();
                 Service.AddCrashlog(ex);
-                Service.SendMessage($"ошибка {ex.Message} в методе EditUserScoreAsync");
+                Service.SendMessage($"ошибка {ex.Message} в методе DbSqlite.EditUserScoreAsync");
             }
         }
 
@@ -186,7 +188,7 @@ namespace ChatBot_Sharky.Model
                 await transaction.RollbackAsync();
 
                 Service.AddCrashlog(ex);
-                Service.SendMessage($"ошибка {ex.Message} в методе EditUserDonationsCountAsync");
+                Service.SendMessage($"ошибка {ex.Message} в методе DbSqlite.EditUserDonationsCountAsync");
             }
         }
 
@@ -206,7 +208,7 @@ namespace ChatBot_Sharky.Model
             {
                 await transaction.RollbackAsync();
                 Service.AddCrashlog(ex);
-                Service.SendMessage($"ошибка {ex.Message} в методе EditUserStatMessageCountAndScoreAsync");
+                Service.SendMessage($"ошибка {ex.Message} в методе DbSqlite.EditUserStatMessageCountAndScoreAsync");
             }
         }
 
@@ -241,7 +243,7 @@ namespace ChatBot_Sharky.Model
             {
                 await transaction.RollbackAsync();
                 Service.AddCrashlog(ex);
-                Service.SendMessage($"ошибка {ex.Message} в методе MainFundRaisingUpdateAsync");
+                Service.SendMessage($"ошибка {ex.Message} в методе DbSqlite.MainFundRaisingUpdateAsync");
             }
         }
 
@@ -279,7 +281,7 @@ namespace ChatBot_Sharky.Model
                 }
                 catch (Exception ex)
                 {
-                    Service.SendMessage($"ошибка {ex.Message} в методе Sqlite.LoadRepeatMessages");
+                    Service.SendMessage($"ошибка {ex.Message} в методе DbSqlite.LoadRepeatMessages");
                     Service.AddCrashlog(ex);
                 }
             }
@@ -298,7 +300,7 @@ namespace ChatBot_Sharky.Model
             catch (Exception ex)
             {
                 await transaction.RollbackAsync();
-                Service.SendMessage($"ошибка {ex.Message} в методе EditRepeatMessage");
+                Service.SendMessage($"ошибка {ex.Message} в методе DbSqlite.EditRepeatMessage");
                 Service.AddCrashlog(ex);
             }
         }
@@ -324,7 +326,7 @@ namespace ChatBot_Sharky.Model
             catch (Exception ex)
             {
                 await transaction.RollbackAsync();
-                Service.SendMessage($"ошибка {ex.Message} в методе AddRepeatMessage");
+                Service.SendMessage($"ошибка {ex.Message} в методе DbSqlite.AddRepeatMessage");
                 Service.AddCrashlog(ex);
             }
 
@@ -361,7 +363,7 @@ namespace ChatBot_Sharky.Model
             {
                 await transaction.RollbackAsync();
                 Service.AddCrashlog(ex);
-                Service.SendMessage($"ошибка {ex.Message} в методе MainFundRaisingUpdateAsync");
+                Service.SendMessage($"ошибка {ex.Message} в методе DbSqlite.MainFundRaisingUpdateAsync");
             }
         }
 
@@ -425,7 +427,7 @@ namespace ChatBot_Sharky.Model
             {
                 await transaction.RollbackAsync();
                 Service.AddCrashlog(ex);
-                Service.SendMessage($"ошибка {ex.Message} в методе Sql.LoadMainFundRaisingAsync");
+                Service.SendMessage($"ошибка {ex.Message} в методе DbSqlite.LoadMainFundRaisingAsync");
             }
         }
 
@@ -489,7 +491,7 @@ namespace ChatBot_Sharky.Model
             {
                 await transaction.RollbackAsync();
                 Service.AddCrashlog(ex);
-                Service.SendMessage($"ошибка {ex.Message} в методе Sql.LoadFundRaisingToRandomChallengeAsync");
+                Service.SendMessage($"ошибка {ex.Message} в методе DbSqlite.LoadFundRaisingToRandomChallengeAsync");
             }
         }
         public static async Task DeleteMainFundRaisingAsync(MainFundRaising mainFundRaising)
@@ -512,7 +514,7 @@ namespace ChatBot_Sharky.Model
 
                 await transaction.RollbackAsync();
                 Service.AddCrashlog(ex);
-                Service.SendMessage($"ошибка {ex.Message} в методе DeleteMainFundRaisingAsync");
+                Service.SendMessage($"ошибка {ex.Message} в методе DbSqlite.DeleteMainFundRaisingAsync");
             }
         }
 
@@ -536,7 +538,7 @@ namespace ChatBot_Sharky.Model
 
                 await transaction.RollbackAsync();
                 Service.AddCrashlog(ex);
-                Service.SendMessage($"ошибка {ex.Message} в методе DeleteMainFundRaisingAsync");
+                Service.SendMessage($"ошибка {ex.Message} в методе DbSqlite.DeleteMainFundRaisingAsync");
             }
         }
         public static async Task MainFundRaisingAddAsync(MainFundRaising fundRaising)
@@ -574,7 +576,7 @@ namespace ChatBot_Sharky.Model
 
                 await transaction.RollbackAsync();
                 Service.AddCrashlog(ex);
-                Service.SendMessage($"ошибка {ex.Message} в методе MainFundRaisingAdd");
+                Service.SendMessage($"ошибка {ex.Message} в методе DbSqlite.MainFundRaisingAdd");
             }
         }
 
@@ -613,7 +615,7 @@ namespace ChatBot_Sharky.Model
 
                 await transaction.RollbackAsync();
                 Service.AddCrashlog(ex);
-                Service.SendMessage($"ошибка {ex.Message} в методе FundRaisingToRandomChallengeAddAsync");
+                Service.SendMessage($"ошибка {ex.Message} в методе DbSqlite.FundRaisingToRandomChallengeAddAsync");
             }
         }
 
@@ -640,7 +642,7 @@ namespace ChatBot_Sharky.Model
             {
                 await transaction.RollbackAsync();
                 Service.AddCrashlog(ex);
-                Service.SendMessage($"ошибка {ex.Message} в методе SqlAddTeammateAsync");
+                Service.SendMessage($"ошибка {ex.Message} в методе DbSqlite.SqlAddTeammateAsync");
             }
         }
 
@@ -666,7 +668,7 @@ namespace ChatBot_Sharky.Model
             {
                 await transaction.RollbackAsync();
                 Service.AddCrashlog(ex);
-                Service.SendMessage($"ошибка {ex.Message} в методе AddChallangeAsync");
+                Service.SendMessage($"ошибка {ex.Message} в методе DbSqlite.AddChallangeAsync");
             }
         }
 
@@ -687,7 +689,7 @@ namespace ChatBot_Sharky.Model
             {
                 await transaction.RollbackAsync();
                 Service.AddCrashlog(ex);
-                Service.SendMessage($"ошибка {ex.Message} в методе SqlDeleteSoloChallengeAsync");
+                Service.SendMessage($"ошибка {ex.Message} в методе DbSqlite.SqlDeleteSoloChallengeAsync");
             }
         }
 
@@ -708,7 +710,7 @@ namespace ChatBot_Sharky.Model
             {
                 await transaction.RollbackAsync();
                 Service.AddCrashlog(ex);
-                Service.SendMessage($"ошибка {ex.Message} в методе SqlDeleteTeammateAsync");
+                Service.SendMessage($"ошибка {ex.Message} в методе DbSqlite.SqlDeleteTeammateAsync");
             }
         }
 
@@ -733,7 +735,7 @@ namespace ChatBot_Sharky.Model
             {
                 await transaction.RollbackAsync();
                 Service.AddCrashlog(ex);
-                Service.SendMessage($"ошибка {ex.Message} в методе SqlAddVipUserAsync");
+                Service.SendMessage($"ошибка {ex.Message} в методе DbSqlite.SqlAddVipUserAsync");
             }
         }
 
@@ -762,7 +764,7 @@ namespace ChatBot_Sharky.Model
             {
                 await transaction.RollbackAsync();
                 Service.AddCrashlog(ex);
-                Service.SendMessage($"ошибка {ex.Message} в методе SqlCheckVipUserAsync");
+                Service.SendMessage($"ошибка {ex.Message} в методе DbSqlite.SqlCheckVipUserAsync");
                 return await Task.FromResult(exists);
             }
         }
@@ -779,13 +781,13 @@ namespace ChatBot_Sharky.Model
                 command.Transaction = transaction;
                 await command.ExecuteNonQueryAsync();
                 await transaction.CommitAsync();
-                Service.SendMessage($"Sqlite: Удален Vip {vipName}");
+                Service.SendMessage($"Пользователь {vipName} лишен статуса VIP");
             }
             catch (Exception ex)
             {
                 await transaction.RollbackAsync();
                 Service.AddCrashlog(ex);
-                Service.SendMessage($"ошибка {ex.Message} в методе SqlDeleteVipUserAsync");
+                Service.SendMessage($"ошибка {ex.Message} в методе DbSqlite.SqlDeleteVipUserAsync");
             }
         }
 
@@ -854,7 +856,7 @@ namespace ChatBot_Sharky.Model
             {
                 await transaction.RollbackAsync();
                 Service.AddCrashlog(ex);
-                Service.SendMessage($"ошибка {ex.Message} в методе AddUserAsync");
+                Service.SendMessage($"ошибка {ex.Message} в методе DbSqlite.AddUserAsync");
             }
         }
 
@@ -876,7 +878,7 @@ namespace ChatBot_Sharky.Model
             {
                 await transaction.RollbackAsync();
                 Service.AddCrashlog(ex);
-                Service.SendMessage($"ошибка {ex.Message} в методе GetUserScoreAsync");
+                Service.SendMessage($"ошибка {ex.Message} в методе DbSqlite.GetUserScoreAsync");
                 return await Task.FromResult(result);
             }
         }
@@ -899,7 +901,7 @@ namespace ChatBot_Sharky.Model
             {
                 await transaction.RollbackAsync();
                 Service.AddCrashlog(ex);
-                Service.SendMessage($"ошибка {ex.Message} в методе AddPollThisDayTableAsync");
+                Service.SendMessage($"ошибка {ex.Message} в методе DbSqlite.AddPollThisDayTableAsync");
             }
         }
 
@@ -972,7 +974,7 @@ namespace ChatBot_Sharky.Model
             {
                 await transaction.RollbackAsync();
                 Service.AddCrashlog(ex);
-                Service.SendMessage($"ошибка {ex.Message} в методе ChekPollThisDayTableAsync");
+                Service.SendMessage($"ошибка {ex.Message} в методе DbSqlite.ChekPollThisDayTableAsync");
             }
         }
 
@@ -1024,7 +1026,7 @@ namespace ChatBot_Sharky.Model
             {
                 await transaction.RollbackAsync();
                 Service.AddCrashlog(ex);
-                Service.SendMessage($"ошибка {ex.Message} в методе Sql.LoadAllSoloChallengeAsync");
+                Service.SendMessage($"ошибка {ex.Message} в методе DbSqlite.LoadAllSoloChallengeAsync");
             }
         }
 
@@ -1039,32 +1041,32 @@ namespace ChatBot_Sharky.Model
                 commandCount.Transaction = transaction;
                 int count = Convert.ToInt32(await commandCount.ExecuteScalarAsync());
 
-                if (count == 0)
+                if (count > 0)
                 {
-                    return;
+                    SqliteCommand command = new SqliteCommand();
+                    command.Connection = sqliteConnection;
+                    command.CommandText = $"SELECT * FROM {tableName}";
+                    command.Transaction = transaction;
+                    SqliteDataReader reader = await command.ExecuteReaderAsync();
+                    while (await reader.ReadAsync())
+                    {
+                        VipUser user = new VipUser((string)reader.GetValue(2), (string)reader.GetValue(1));
+                        if (user != null)
+                        {
+                            await VipUser.AddUserInDbList(user);
+                        }
+                    }
+                    await reader.CloseAsync();
+                    await transaction.CommitAsync();
+                   
                 }
 
-                SqliteCommand command = new SqliteCommand();
-                command.Connection = sqliteConnection;
-                command.CommandText = $"SELECT * FROM {tableName}";
-                command.Transaction = transaction;
-                SqliteDataReader reader = await command.ExecuteReaderAsync();
-                while (await reader.ReadAsync())
-                {
-                    VipUser user = new VipUser((string)reader.GetValue(2), (string)reader.GetValue(1));
-                    if (user != null)
-                    {
-                        await VipUser.AddUserList(user);
-                    }
-                }
-                await reader.CloseAsync();
-                await transaction.CommitAsync();
             }
             catch (Exception ex)
             {
                 await transaction.RollbackAsync();
                 Service.AddCrashlog(ex);
-                Service.SendMessage($"ошибка {ex.Message} в методе Sql.LoadAllVipuserAsync");
+                Service.SendMessage($"ошибка {ex.Message} в методе DbSqlite.LoadAllVipuserAsync");
             }
         }
 
@@ -1111,7 +1113,7 @@ namespace ChatBot_Sharky.Model
             {
                 await transaction.RollbackAsync();
                 Service.AddCrashlog(ex);
-                Service.SendMessage($"ошибка {ex.Message} в методе Sql.LoadAllTeammatesAsync");
+                Service.SendMessage($"ошибка {ex.Message} в методе DbSqlite.LoadAllTeammatesAsync");
             }
         }
 
@@ -1149,7 +1151,7 @@ namespace ChatBot_Sharky.Model
             {
                 await transaction.RollbackAsync();
                 Service.AddCrashlog(ex);
-                Service.SendMessage($"ошибка {ex.Message} в методе Sql.LoadAllUsersMessagesAsync");
+                Service.SendMessage($"ошибка {ex.Message} в методе DbSqlite.LoadAllUsersMessagesAsync");
             }
         }
 
@@ -1206,7 +1208,7 @@ namespace ChatBot_Sharky.Model
             {
                 await transaction.RollbackAsync();
                 Service.AddCrashlog(ex);
-                Service.SendMessage($"ошибка {ex.Message} в методе Sql.LoadAllUsersAsync");
+                Service.SendMessage($"ошибка {ex.Message} в методе DbSqlite.LoadAllUsersAsync");
             }
         }
 
@@ -1219,7 +1221,7 @@ namespace ChatBot_Sharky.Model
             catch (Exception ex)
             {
                 Service.AddCrashlog(ex);
-                Service.SendMessage($"ошибка {ex.Message} в методе CreateSqlConnectionAsync");
+                Service.SendMessage($"ошибка {ex.Message} в методе DbSqlite.CreateSqlConnectionAsync");
             }
         }
 
@@ -1240,7 +1242,7 @@ namespace ChatBot_Sharky.Model
             {
                 await transaction.RollbackAsync();
                 Service.AddCrashlog(ex);
-                Service.SendMessage($"ошибка {ex.Message} в методе DeleteTeammate");
+                Service.SendMessage($"ошибка {ex.Message} в методе DbSqlite.DeleteTeammate");
             }
         }
 
@@ -1288,10 +1290,47 @@ namespace ChatBot_Sharky.Model
             {
                 await transaction.RollbackAsync();
                 Service.AddCrashlog(ex);
-                Service.SendMessage($"ошибка {ex.Message} в методе EditUserScoreInDonationsAsync");
+                Service.SendMessage($"ошибка {ex.Message} в методе DbSqlite.EditUserScoreInDonationsAsync");
             }
         }
 
+        public static async Task AddDonationAsync(StreamSupport donation)
+        {
+            using var transaction = sqliteConnection.BeginTransaction();
+            try
+            {
+                SqliteCommand command = new SqliteCommand();
+                command.Connection = sqliteConnection;
+                command.CommandText = "INSERT INTO Donation (DonationId, Amount, Amount_in_user_currency, Currency, Message, UserName, Date, Type) VALUES" +
+                " (@DonationId, @Amount, @Amount_in_user_currency, @Currency, @Message, @UserName, @Date, @Type)";
+                command.Parameters.AddWithValue("@DonationId", donation.Id);
+                command.Parameters.AddWithValue("@Amount", donation.Amount);
+                command.Parameters.AddWithValue("@Amount_in_user_currency", donation.Amount_in_user_currency);
+                command.Parameters.AddWithValue("@Currency", donation.Currency);
+                if (donation.Message != null)
+                {
+                    command.Parameters.AddWithValue("@Message", donation.Message);
+                }
+                if (donation.Name != null)
+                {
+                    command.Parameters.AddWithValue("@UserName", donation.Name);
+                }
+                command.Parameters.AddWithValue("@Date", donation.Create_At.ToString());
+                command.Parameters.AddWithValue("@Type", donation.Type);
+                command.Transaction = transaction;
+
+                await command.ExecuteNonQueryAsync();
+                await transaction.CommitAsync();
+
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync();
+                Service.SendMessage($"ошибка {ex.Message} в методе DbSqlite.AddDonation");
+                Service.AddCrashlog(ex);
+            }
+
+        }
         public static async Task EditUserScoreInDonationsAsync(string userId, int score)
         {
             using var transaction = sqliteConnection.BeginTransaction();
@@ -1303,6 +1342,54 @@ namespace ChatBot_Sharky.Model
                 command.Parameters.AddWithValue("@UserId", userId);
                 command.Parameters.AddWithValue("@UserScore", score);
                 command.Transaction = transaction;
+                command.ExecuteNonQuery();
+                await transaction.CommitAsync();
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync();
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"ошибка {ex.Message} в методе DbSqlite.EditUserScoreInDonationsAsync");
+            }
+        }
+
+        public async static Task MainFundRaisingHistoryAddAsync(StreamSupport donation, MainFundRaising mainFundRaising)
+        {
+            using var transaction = sqliteConnection.BeginTransaction();
+            try
+            {
+                SqliteCommand command = new SqliteCommand();
+                command.Connection = sqliteConnection;
+                command.CommandText = "INSERT INTO MainFundRaisingHistory (FundRaisingId, Type, Amount, Create_At, DonationId) VALUES (@FundRaisingId, @Type, @Amount, @Create_At, @DonationId)";
+                command.Parameters.AddWithValue("@FundRaisingId", mainFundRaising.Id);
+                command.Parameters.AddWithValue("@Type", donation.Type);
+                command.Parameters.AddWithValue("@DonationId", donation.Id);
+                command.Parameters.AddWithValue("@Amount", donation.Amount_in_user_currency);
+                command.Parameters.AddWithValue("@Create_At", donation.Create_At);
+                command.Transaction = transaction;
+                await command.ExecuteNonQueryAsync();
+                await transaction.CommitAsync();
+
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync();
+                Service.SendMessage($"ошибка {ex.Message} в методе DbSqlite.MainFundRaisingHistoryAddAsync");
+                Service.AddCrashlog(ex);
+            }
+        }
+
+        public static async Task DeleteMainFundRaisingHistoryAsync(int fundRaisingId, string donationId)
+        {
+            using var transaction = sqliteConnection.BeginTransaction();
+            try
+            {
+                SqliteCommand command = new SqliteCommand();
+                command.Connection = sqliteConnection;
+                command.CommandText = "DELETE FROM MainFundRaisingHistory WHERE FundRaisingId = @FundRaisingId AND DonationId = @DonationId";
+                command.Parameters.AddWithValue("@FundRaisingId", fundRaisingId);
+                command.Parameters.AddWithValue("@DonationId", donationId);
+                command.Transaction = transaction;
                 await command.ExecuteNonQueryAsync();
                 await transaction.CommitAsync();
             }
@@ -1310,8 +1397,59 @@ namespace ChatBot_Sharky.Model
             {
                 await transaction.RollbackAsync();
                 Service.AddCrashlog(ex);
-                Service.SendMessage($"ошибка {ex.Message} в методе EditUserScoreInDonationsAsync");
+                Service.SendMessage($"ошибка {ex.Message} в методе DbSqlite.SqlDeleteTeammateAsync");
             }
         }
+
+        public static async Task<ObservableCollection<DonationHistoryViewModel>> GetHistoryDonationListAsync(int fundRaisingId)
+        {
+            using var transaction = sqliteConnection.BeginTransaction();
+            ObservableCollection<DonationHistoryViewModel> list = new ObservableCollection<DonationHistoryViewModel>();
+            try
+            {
+                SqliteCommand commandCount = new SqliteCommand();
+                commandCount.Connection = sqliteConnection;
+                commandCount.CommandText = $"SELECT count(*) FROM MainFundRaisingHistory";
+                commandCount.Transaction = transaction;
+                int count = Convert.ToInt32(await commandCount.ExecuteScalarAsync());
+
+                if (count < 0)
+                {
+                    await transaction.CommitAsync();
+                    return null;
+                }
+
+                SqliteCommand command = new SqliteCommand();
+                command.Connection = sqliteConnection;
+                command.CommandText = $"SELECT * FROM MainFundRaisingHistory WHERE FundRaisingId = @FundRaisingId";
+                command.Parameters.AddWithValue("@FundRaisingId", fundRaisingId);
+                command.Transaction = transaction;
+                SqliteDataReader reader = await command.ExecuteReaderAsync();
+                while (await reader.ReadAsync())
+                {
+                    var t = (string)reader.GetString(3);
+                    DonationHistoryViewModel donation = new DonationHistoryViewModel();
+                    donation.Id = (int)reader.GetInt32(0);
+                    donation.FundRaisingId = (int)reader.GetInt32(1);
+                    donation.DonationId = (string)reader.GetValue(2);
+                    donation.Type = t;
+                    donation.Amount = (int)reader.GetInt32(4);
+                    donation.Create_At = (string)reader.GetString(5);
+                    list.Add(donation);
+
+                }
+                await transaction.CommitAsync();
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync();
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"ошибка {ex.Message} в методе DbSqlite.GetHistoryDonationListAsync");
+            }
+
+            return list;
+        }
+
+        
     }
 }

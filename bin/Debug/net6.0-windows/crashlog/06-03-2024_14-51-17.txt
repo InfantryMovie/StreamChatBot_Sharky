@@ -1,0 +1,2 @@
+System.InvalidCastException: Unable to cast object of type 'System.Int64' to type 'System.Int32'.
+   at ChatBot_Sharky.Model.DbSqlite.GetHistoryDonationListAsync(Int32 fundRaisingId) in C:\Users\Дамир\Documents\Project\в разработке\ChatBot_Sharky\Model\DbSqlite.cs:line 1431

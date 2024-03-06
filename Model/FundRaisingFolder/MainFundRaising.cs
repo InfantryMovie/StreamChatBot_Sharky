@@ -1,4 +1,5 @@
-﻿using ChatBot_Sharky.ViewModel;
+﻿using ChatBot_Sharky.Model.DonationPlatformFolder;
+using ChatBot_Sharky.ViewModel;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -130,21 +131,23 @@ namespace ChatBot_Sharky.Model.FundRaisingFolder
             finally { Semaphore.Release(); }
         }
 
-        public override async Task AddAmount(int amount)
+        public override async Task AddAmount(StreamSupport donation)
         {
           
             try
             {
-                if(amount <= 0)
+                int amount = Convert.ToInt32(donation.Amount_in_user_currency);
+
+                if (amount <= 0)
                 {
-                    Service.SendMessage($"Ошибка! Сумма для добавления в сбор не может быть 0 или меньше. Текущая сумма \"{amount}\"");
+                    Service.SendMessage($"Ошибка! Сумма для добавления в сбор не может быть 0 или меньше. Текущая сумма \"{amount}\" MainFundRaising.AddAmount");
                     return;
                 }
 
                 CurrentAmount += amount;
                 SettingMainContext.AddAmountFundRaising(Id, amount);
-                await Server.SendMessage(this, "MainFundRaising");
                 await DbSqlite.MainFundRaisingUpdateAsync(this);
+                await DbSqlite.MainFundRaisingHistoryAddAsync(donation, this);
 
             }
             catch (Exception ex)
@@ -154,6 +157,23 @@ namespace ChatBot_Sharky.Model.FundRaisingFolder
 
             }
             
+        }
+
+        public override async Task SubtractDonate(int amount)
+        {
+            try
+            {
+
+                CurrentAmount -= amount;
+                SettingMainContext.SubtractDonateFundRaising(Id, amount);
+                await DbSqlite.MainFundRaisingUpdateAsync(this);
+            }
+            catch (Exception ex)
+            {
+                Service.SendMessage($"Ошибка: {ex.Message}. В методе MainFundRaising.SubtractDonate");
+                Service.AddCrashlog(ex);
+
+            }
         }
 
         public async Task Delete()

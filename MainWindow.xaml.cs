@@ -5,9 +5,11 @@ using ChatBot_Sharky.Model.SoundFolder;
 using ChatBot_Sharky.Model.StreamPlatformFolder;
 using ChatBot_Sharky.Model.UserFolder;
 using ChatBot_Sharky.ViewModel;
+using MaterialDesignThemes.Wpf;
 using SQLitePCL;
 using System;
 using System.Collections.Generic;
+using System.DirectoryServices.ActiveDirectory;
 using System.Globalization;
 using System.Linq;
 using System.Text;
@@ -38,10 +40,10 @@ namespace ChatBot_Sharky
         //public static List<Thread> Threads = new List<Thread>();
         public MainWindow()
         {
-            
+
             InitializeComponent();
             Loaded += MainWindow_Loaded;
-          
+
         }
 
         private async void MainWindow_Loaded(object sender, RoutedEventArgs e)
@@ -73,24 +75,10 @@ namespace ChatBot_Sharky
 
 
             Service.SendMessage($"Готов к работе!");
-            
+
 
 
         }
-
-        
-        private void btn_addVip_Click(object sender, RoutedEventArgs e)
-        {
-
-        }
-
-        private void btn_delVip_Click(object sender, RoutedEventArgs e)
-        {
-
-        }
-
-
-
 
 
         private async void btn_teammate_gameEnd_Click(object sender, RoutedEventArgs e)
@@ -119,7 +107,7 @@ namespace ChatBot_Sharky
             }
         }
 
-        private  void CheckBox_youtubeConnect_Checked(object sender, RoutedEventArgs e)
+        private void CheckBox_youtubeConnect_Checked(object sender, RoutedEventArgs e)
         {
             YouTube.StartYouTube();
             CheckBox_youtubeConnect.IsChecked = true;
@@ -129,7 +117,7 @@ namespace ChatBot_Sharky
         private void CheckBox_donationAlertsConnect_Checked(object sender, RoutedEventArgs e)
         {
             DonationAlerts.Connect();
-            CheckBox_donationAlertsConnect.IsChecked= true;
+            CheckBox_donationAlertsConnect.IsChecked = true;
         }
 
 
@@ -162,8 +150,8 @@ namespace ChatBot_Sharky
 
         private void CheckBox_VkPlayConnect_Unchecked(object sender, RoutedEventArgs e)
         {
-            
-            
+
+
         }
 
         private void CheckBox_youtubeConnect_Unchecked(object sender, RoutedEventArgs e)
@@ -218,12 +206,28 @@ namespace ChatBot_Sharky
                 return;
 
             var user = await User.GetUserAsync(message.UserId);
-            if(user == null) return;
+            if (user == null) return;
+
+            button.Focus();
+            Keyboard.ClearFocus();
 
             UserProfile window = new UserProfile(user);
             window.Title = $"Профиль: {user.Name}";
             window.Owner = this;
-            window.Show();
+            window.Show(); 
+        }
+    
+
+        private Menu FindParentMenu(DependencyObject child)
+        {
+            DependencyObject parent = VisualTreeHelper.GetParent(child);
+
+            while (parent != null && !(parent is Menu))
+            {
+                parent = VisualTreeHelper.GetParent(parent);
+            }
+
+            return parent as Menu;
         }
     }
 

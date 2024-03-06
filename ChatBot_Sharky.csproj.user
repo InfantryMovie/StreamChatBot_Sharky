@@ -10,6 +10,9 @@
     <Compile Update="FundRaisingWindow.xaml.cs">
       <SubType>Code</SubType>
     </Compile>
+    <Compile Update="HistoryMainFundRaisingWindow.xaml.cs">
+      <SubType>Code</SubType>
+    </Compile>
     <Compile Update="RouletteRandowWeaponWindow.xaml.cs">
       <SubType>Code</SubType>
     </Compile>
@@ -22,6 +25,9 @@
   </ItemGroup>
   <ItemGroup>
     <Page Update="FundRaisingWindow.xaml">
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Update="HistoryMainFundRaisingWindow.xaml">
       <SubType>Designer</SubType>
     </Page>
     <Page Update="MainWindow.xaml">

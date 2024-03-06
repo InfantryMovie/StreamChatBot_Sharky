@@ -428,5 +428,32 @@ namespace ChatBot_Sharky.Model.UserFolder
                 Semaphore.Release();
             }
         }
+
+        public async Task EditScoreAsync(int amount)
+        {
+            await Semaphore.WaitAsync();
+            try
+            {
+                if (amount < 0)
+                {
+                    return;
+                }
+
+                Score = amount;
+            }
+            catch (Exception ex)
+            {
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"Ошибка: {ex.Message} в методе EditScoreAsync");
+
+            }
+            finally
+            {
+
+                Semaphore.Release();
+            }
+
+            await DbSqlite.EditUserScoreAsync(UserId, Score);
+        }
     }
 }

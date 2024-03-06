@@ -1,4 +1,5 @@
-﻿using ChatBot_Sharky.ViewModel;
+﻿using ChatBot_Sharky.Model.DonationPlatformFolder;
+using ChatBot_Sharky.ViewModel;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -132,11 +133,17 @@ namespace ChatBot_Sharky.Model.FundRaisingFolder
             finally { Semaphore.Release(); }
         }
 
-        public override async Task AddAmount(int amount)
+        public override async Task SubtractDonate(int amount)
+        {
+
+        }
+        public override async Task AddAmount(StreamSupport donation)
         {
            
             try
             {
+                int amount = Convert.ToInt32(donation.Amount_in_user_currency);
+
                 if (amount <= 0)
                 {
                     Service.SendMessage($"Ошибка! Сумма для добавления в сбор не может быть 0 или меньше. Текущая сумма \"{amount}\"");
@@ -159,10 +166,10 @@ namespace ChatBot_Sharky.Model.FundRaisingFolder
 
                     SettingMainContext.FundRaisingViewModel.SelectedChallenge = challenge;
 
-                    await Server.SendMessage(Object, "roulette");
+                   // await Server.SendMessage(Object, "roulette");
                 }
                     
-                await Server.SendMessage(this, "FundRaising");
+                //await Server.SendMessage(this, "FundRaising");
                 await DbSqlite.FundRaisingToRandomChallengeUpdateAsync(this);
 
             }

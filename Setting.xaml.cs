@@ -8,6 +8,7 @@ using Google.Apis.Auth.OAuth2;
 using MaterialDesignThemes.Wpf;
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Diagnostics.Metrics;
 using System.IO;
 using System.Linq;
@@ -354,6 +355,45 @@ namespace ChatBot_Sharky
             Button button = sender as Button;
             WarFaceWeaponViewModel weapon = (WarFaceWeaponViewModel)button.DataContext;
             SettingMainContext.DelWarFaceWeapon(weapon);
+        }
+
+        private async void btn_OpenfundRisingHistory_Click(object sender, RoutedEventArgs e)
+        {
+            Button button = sender as Button;
+            FundRaisingViewModel fundRaising = (FundRaisingViewModel)button.DataContext;
+            ObservableCollection<DonationHistoryViewModel> donateList = await DbSqlite.GetHistoryDonationListAsync(fundRaising.Id);
+            if(donateList.Count == 0 || donateList == null)
+            {
+                Service.SendMessage($"У сбора средств с названием {fundRaising.Name} нет истории пополнений.");
+                return;
+            }
+            HistoryMainFundRaisingWindow window = new HistoryMainFundRaisingWindow(donateList);
+            window.Show();
+
+        }
+
+        private void cb_mainWeapon_Checked(object sender, RoutedEventArgs e)
+        {
+            RandomChallenge.LoadMainWeapon();
+            RouletteRandomWeapon.Profile = "main";
+            cb_fishWeapon.IsChecked = false;
+        }
+
+        private void cb_mainWeapon_Unchecked(object sender, RoutedEventArgs e)
+        {
+
+        }
+
+        private void cb_fishWeapon_Checked(object sender, RoutedEventArgs e)
+        {
+            RandomChallenge.LoadFishWeapon();
+            RouletteRandomWeapon.Profile = "fish";
+            cb_mainWeapon.IsChecked = false;
+        }
+
+        private void cb_fishWeapon_Unchecked(object sender, RoutedEventArgs e)
+        {
+
         }
     }
 }

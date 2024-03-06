@@ -30,6 +30,57 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
         public double Amount_in_user_currency { get; set; }
 
 
+        public static async Task AddSupport(string id, string name, string userId, string type, string message, double amount, double amount_in_user_currency, string currency, DateTime create_At)
+        {
+            var support = new StreamSupport();
+            await Semaphore.WaitAsync();
+            try
+            {
+                support.Id = id;
+                support.Type = type;
+                support.Message = message;
+                support.Amount = amount;
+                support.Currency = currency;
+                support.Create_At = create_At;
+                support.Name = name;
+                support.Amount_in_user_currency = amount_in_user_currency;
+
+                Supports.Insert(0, support);
+
+                if (create_At > MainWindow.StreamUpTime)
+                {
+
+                    if (amount_in_user_currency == 333)
+                    {
+                        await System.Windows.Application.Current.Dispatcher.BeginInvoke(() => { RouletteRandowWeaponWindow.Start(); });
+                    }
+
+                    if (support.Name != "test")
+                    {
+                        if (type != "music_promo")
+                        {
+                            await BaseFundRaising.GetDonation(support);
+                            await DbSqlite.AddDonationAsync(support);
+
+                            var user = await User.GetUserAsync(userId);
+                            if (user != null)
+                            {
+                                await user.AddUserScoreAsync(Convert.ToInt32(amount_in_user_currency), type);
+                            }
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"Ошибка: {ex.Message}. В StreamSupport.AddSupport");
+
+            }
+            finally { Semaphore.Release(); }
+
+            await MainContextViewModel.AddStreamSupportViewModel(support);
+        }
         public static async Task AddSupport(string id, string name, string type, string message, double amount, double amount_in_user_currency, string currency, DateTime create_At)
         {
             var support = new StreamSupport();
@@ -52,30 +103,15 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                     
                     if(amount_in_user_currency == 333)
                     {
-                        /*RandomChallenge.IsGet = true;
-                        //старая рулетка
-                        string challenge = RandomChallenge.GetRandomChallange();
-
-                        var Object = new
-                        {
-                            Challenges = RandomChallenge.RandomChallenges,
-                            SelectChallenges = challenge
-                        };
-
-                        SettingMainContext.FundRaisingViewModel.SelectedChallenge = challenge;
-
-                        await Server.SendMessage(Object, "roulette"); */
-
                         await System.Windows.Application.Current.Dispatcher.BeginInvoke(() => { RouletteRandowWeaponWindow.Start(); });
-                        
-
                     }
 
                     if (support.Name != "test")
                     {
                         if (type != "music_promo")
                         {
-                            await BaseFundRaising.GetDonation(Convert.ToInt32(support.Amount_in_user_currency));
+                            await DbSqlite.AddDonationAsync(support);
+                            await BaseFundRaising.GetDonation(support);
 
                             var user = await User.GetUserInNameAsync(name);
                             if(user != null)

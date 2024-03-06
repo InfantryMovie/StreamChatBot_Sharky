@@ -1,6 +1,8 @@
 ﻿using ChatBot_Sharky.Model;
+using ChatBot_Sharky.Model.DonationPlatformFolder;
 using ChatBot_Sharky.Model.UserFolder;
 using ChatBot_Sharky.ViewModel;
+using SQLitePCL;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -15,6 +17,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
 using System.Xml.Linq;
+using static Google.Apis.Requests.BatchRequest;
 
 namespace ChatBot_Sharky
 {
@@ -30,54 +33,53 @@ namespace ChatBot_Sharky
         }
 
 
-        private async void сB_addScore_Checked(object sender, RoutedEventArgs e)
+        private async void сB_addVip_Checked(object sender, RoutedEventArgs e)
         {
-            try
+            CheckBox checkBox = sender as CheckBox;
+            UserViewModel userView = (UserViewModel)checkBox.DataContext;
+
+            if (userView == null)
+                return;
+
+            var user = await User.GetUserAsync(userView.UserId);
+            if (user == null) return;
+
+            userView.IsVip = true;
+            user.IsVip = true;
+            bool exist = await VipUser.ChekContainsUser(user.UserId);
+            if (!exist)
             {
-                CheckBox cb = sender as CheckBox;
-                UserViewModel userView = (UserViewModel)cb.DataContext;
-                if (tb_addScore.Text == "")
-                    return;
-
-                if (userView == null)
-                    return;
-
-                int score = Convert.ToInt32(tb_addScore.Text);
-                userView.Score += score;
-                
-
-                var user = await User.GetUserAsync(userView.UserId);
-                if (user == null) return;
-                await user.AddUserScoreAsync(score,"system");
-                Service.SendMessage($"Пользователю {user.Name} начислено: {score} баллов");
-
-            }
-            catch (Exception ex)
-            {
-                Service.AddCrashlog(ex);
-                Service.SendMessage($"Ошибка: {ex.Message} В методе UserProfile.сB_addScore_Checked");
+                var vipUser = new VipUser(userView.Name, userView.UserId);
+                vipUser.SubLvl = 1;
+                await VipUser.AddUserList(vipUser);
+                Service.SendMessage($"Пользователю {user.Name} присвоен VIP статус!");
             }
         }
 
-        private void сB_addScore_Indeterminate(object sender, RoutedEventArgs e)
+        private async void сB_addVip_Indeterminate(object sender, RoutedEventArgs e)
         {
+            CheckBox checkBox = sender as CheckBox;
+            UserViewModel userView = (UserViewModel)checkBox.DataContext;
 
+            if (userView == null)
+                return;
+
+            var user = await User.GetUserAsync(userView.UserId);
+            if (user == null) return;
+
+            user.IsVip = false;
+            userView.IsVip = false;
+
+            bool exist = await VipUser.ChekContainsUser(userView.UserId);
+            if (exist)
+            {
+                var vipUser = new VipUser(userView.Name, userView.UserId);
+                await vipUser.DeleteVipUser();
+
+            }
         }
 
-        private void сB_addScore_Unchecked(object sender, RoutedEventArgs e)
-        {
 
-        }
-
-        private void сB_addVip_Checked(object sender, RoutedEventArgs e)
-        {
-
-        }
-
-        private void сB_addVip_Indeterminate(object sender, RoutedEventArgs e)
-        {
-
-        }
 
         private void сB_addVip_Unchecked(object sender, RoutedEventArgs e)
         {
@@ -89,10 +91,7 @@ namespace ChatBot_Sharky
 
         }
 
-        private void сB_addModerator_Indeterminate(object sender, RoutedEventArgs e)
-        {
 
-        }
 
         private void сB_addModerator_Unchecked(object sender, RoutedEventArgs e)
         {
@@ -104,43 +103,149 @@ namespace ChatBot_Sharky
             Close();
         }
 
-        private async void сB_addAlternaviteName_Checked(object sender, RoutedEventArgs e)
+        
+
+
+        private async void tb_changeAlternativeName_KeyDown(object sender, KeyEventArgs e)
         {
             try
             {
-                CheckBox cb = sender as CheckBox;
-                UserViewModel userView = (UserViewModel)cb.DataContext;
-                if (tb_alternativeName.Text == "")
-                    return;
+                if (e.Key == Key.Enter)
+                {
+               
+                    TextBox textBox = sender as TextBox;
+                    UserViewModel userView = (UserViewModel)textBox.DataContext;
 
-                if (userView == null)
-                    return;
+                    if (userView == null)
+                        return;
 
-                string name = tb_alternativeName.Text;
-                userView.AlternativeName = name;
+                    userView.AlternativeName = textBox.Text;
+                    var user = await User.GetUserAsync(userView.UserId);
+                    if (user == null) return;
+                    await user.EditAlternativeNameAsync(textBox.Text);
+                    textBox.Focus();
+                    Keyboard.ClearFocus();
+                    Service.SendMessage($"Пользователю {user.Name} установлено новое имя для озвучки: {textBox.Text}");
 
-                var user = await User.GetUserAsync(userView.UserId);
-                if (user == null) return;
-                await user.EditAlternativeNameAsync(name);
-                Service.SendMessage($"Пользователю {user.Name} установлено новое имя для озвучки: {name}");
+                }
+                if(e.Key == Key.Escape)
+                {
+                    TextBox textBox = sender as TextBox;
+                    textBox.Focus();
+                    Keyboard.ClearFocus();
+                }
+
             }
             catch (Exception ex)
             {
-
                 Service.AddCrashlog(ex);
-                Service.SendMessage($"Ошибка: {ex.Message} В методе UserProfile.сB_addAlternaviteName_Checked");
+                Service.SendMessage($"Ошибка: {ex.Message} В методе UserProfile.tb_changeAlternativeName_KeyDown");
             }
         }
 
-        private void сB_addAlternaviteName_Indeterminate(object sender, RoutedEventArgs e)
-        {
 
+
+
+
+        private async void tb_changeScore_KeyDown(object sender, KeyEventArgs e)
+        {
+            try
+            {
+                if (e.Key == Key.Enter)
+                {
+
+                    TextBox textBox = sender as TextBox;
+                    UserViewModel userView = (UserViewModel)textBox.DataContext;
+
+                    if (userView == null)
+                        return;
+
+                    int newScore = Convert.ToInt32(textBox.Text);
+                    userView.Score = newScore;
+
+                    var user = await User.GetUserAsync(userView.UserId);
+                    if (user == null) return;
+                    await user.EditScoreAsync(newScore);
+                    textBox.Focus();
+                    Keyboard.ClearFocus();
+                    Service.SendMessage($"Пользователю {user.Name} установлено новое значение баллов: {textBox.Text}");
+
+                }
+                if (e.Key == Key.Escape)
+                {
+                    TextBox textBox = sender as TextBox;
+                    textBox.Focus();
+                    Keyboard.ClearFocus();
+                }
+
+            }
+            catch (Exception ex)
+            {
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"Ошибка: {ex.Message} В методе UserProfile.tb_changeScore_KeyDown");
+            }
         }
 
-        private void сB_addAlternaviteName_Unchecked(object sender, RoutedEventArgs e)
+        private async void tb_addScoreForDonate_KeyDown(object sender, KeyEventArgs e)
         {
+            try
+            {
+                if (e.Key == Key.Enter)
+                {
+                    TextBox textBox = sender as TextBox;
+                    UserViewModel userView = (UserViewModel)textBox.DataContext;
+                    if (tb_addScoreForDonate.Text == "")
+                        return;
 
+                    if (userView == null)
+                        return;
+
+                    int score = Convert.ToInt32(tb_addScoreForDonate.Text);
+                    userView.Score += score;
+
+
+                    var localTime = DateTime.Now;
+
+                    string id = Guid.NewGuid().ToString();
+
+                    string userName = userView.Name;
+                    string message = "ручной ввод доната";
+                    double amountInUserCurrency = score;
+                    double amount = score;
+                    string currency = "RUB";
+
+                    var newDonation = new StreamSupport()
+                    {
+                        Id = id,
+                        Name = userName,
+                        Message = message,
+                        Amount = amount,
+                        Currency = currency,
+                        Create_At = localTime,
+                        Amount_in_user_currency = amountInUserCurrency
+                    };
+
+                    await StreamSupport.AddSupport(newDonation.Id, newDonation.Name, userView.UserId, "donation", newDonation.Message, newDonation.Amount, newDonation.Amount_in_user_currency, newDonation.Currency, newDonation.Create_At);
+                    textBox.Focus();
+                    Keyboard.ClearFocus();
+                }
+                if (e.Key == Key.Escape)
+                {
+                    TextBox textBox = sender as TextBox;
+                    textBox.Focus();
+                    Keyboard.ClearFocus();
+                }
+
+
+            }
+            catch (Exception ex)
+            {
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"Ошибка: {ex.Message} В методе UserProfile.сB_addScore_Checked");
+            }
         }
+
+        
     }
 
 }

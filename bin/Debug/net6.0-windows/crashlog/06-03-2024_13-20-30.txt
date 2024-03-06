@@ -1,0 +1,5 @@
+System.InvalidOperationException: SqliteConnection does not support nested transactions.
+   at Microsoft.Data.Sqlite.SqliteConnection.BeginTransaction(IsolationLevel isolationLevel, Boolean deferred)
+   at ChatBot_Sharky.Model.DbSqlite.SqlAddVipUserAsync(String vipId, String vipName) in C:\Users\Дамир\Documents\Project\в разработке\ChatBot_Sharky\Model\DbSqlite.cs:line 718
+   at ChatBot_Sharky.Model.UserFolder.VipUser.AddUserList(VipUser user) in C:\Users\Дамир\Documents\Project\в разработке\ChatBot_Sharky\Model\UserFolder\VipUser.cs:line 86
+   at ChatBot_Sharky.Model.DbSqlite.LoadAllVipUserAsync(String tableName) in C:\Users\Дамир\Documents\Project\в разработке\ChatBot_Sharky\Model\DbSqlite.cs:line 1058
