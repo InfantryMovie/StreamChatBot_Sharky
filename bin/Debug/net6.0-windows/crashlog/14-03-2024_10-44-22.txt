@@ -1,0 +1,12 @@
+The service youtube has thrown an exception.
+HttpStatusCode is BadRequest.
+Google.Apis.Requests.RequestError
+Incompatible parameters specified in the request: myRecentSubscribers, mine [400]
+Errors [
+	Message[Incompatible parameters specified in the request: myRecentSubscribers, mine] Location[parameters. - other] Reason[incompatibleParameters] Domain[youtube.parameter]
+]
+
+Google.GoogleApiException: The service youtube has thrown an exception. HttpStatusCode is BadRequest. Incompatible parameters specified in the request: myRecentSubscribers, mine
+   at Google.Apis.Requests.ClientServiceRequest`1.ParseResponse(HttpResponseMessage response)
+   at Google.Apis.Requests.ClientServiceRequest`1.Execute()
+   at ChatBot_Sharky.Model.StreamPlatformFolder.YouTube.GetDateSubscribe(String channelId) in C:\Users\Дамир\Documents\Project\в разработке\ChatBot_Sharky\Model\StreamPlatformFolder\YouTube.cs:line 509

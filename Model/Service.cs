@@ -112,25 +112,34 @@ namespace ChatBot_Sharky.Model
         public static void AddCrashlog(Exception ex)
         {
             // данный метод должен записывать краш логи в txt файл
-
-            Thread thread = new Thread(() =>
+            try
             {
-                string logText = ex.ToString();
-                string basePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "crashlog");
-                string date = DateTime.Now.ToString("dd-MM-yyyy_HH-mm-ss");
-                string validDate = string.Concat(date.Select(c => Path.GetInvalidFileNameChars().Contains(c) ? '_' : c));
-                string filePath = Path.Combine(basePath, validDate + ".txt");
-                Directory.CreateDirectory(basePath);
-
-                // Запись лога в файл
-                using (StreamWriter writer = new StreamWriter(filePath, true))
+                Thread thread = new Thread(() =>
                 {
-                    writer.WriteLine(logText);
-                }
-                
-            });
+                    string logText = ex.ToString();
+                    string basePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "crashlog");
+                    string date = DateTime.Now.ToString("dd-MM-yyyy_HH-mm-ss");
+                    string validDate = string.Concat(date.Select(c => Path.GetInvalidFileNameChars().Contains(c) ? '_' : c));
+                    string filePath = Path.Combine(basePath, validDate + ".txt");
+                    Directory.CreateDirectory(basePath);
 
-            thread.Start();
+                    // Запись лога в файл
+                    using (StreamWriter writer = new StreamWriter(filePath, true))
+                    {
+                        writer.WriteLine(logText);
+                    }
+                
+                });
+
+                thread.Start();
+
+            }
+            catch (Exception ex2)
+            {
+                Service.SendMessage($"Ошибка: {ex2.Message} в методе AddCrashlog");
+                
+            }
+
 
         }
 

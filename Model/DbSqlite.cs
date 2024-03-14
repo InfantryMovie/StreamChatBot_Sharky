@@ -824,9 +824,9 @@ namespace ChatBot_Sharky.Model
                 SqliteCommand command = new SqliteCommand();
                 command.Connection = sqliteConnection;
                 command.CommandText = "INSERT INTO Users (UserId, UserName, UserScore, UserKarma, UserBoostySubStatus, UserBoostySubLvl, UserBanStatus, StreamPlatform, MessageCount, UserDonationCount," +
-                    "TotalDonateThisStream, LastLogin, PlatformName, PlatformUrl, TotalDonateAllTime, MusicDonateCount, ElexirAllTime, ElexirThisStream, ManaAllTime, ManaThisStream, AlternativeName ) VALUES" +
+                    "TotalDonateThisStream, LastLogin, PlatformName, PlatformUrl, TotalDonateAllTime, MusicDonateCount, ElexirAllTime, ElexirThisStream, ManaAllTime, ManaThisStream, AlternativeName, DateSub ) VALUES" +
                     " (@UserId, @UserName, @UserScore, @UserKarma, @UserBoostySubStatus, @UserBoostySubLvl, @UserBanStatus, @StreamPlatform, @MessageCount, @UserDonationCount," +
-                  " @TotalDonateThisStream, @LastLogin, @PlatformName, @PlatformUrl, @TotalDonateAllTime, @MusicDonateCount, @ElexirAllTime, @ElexirThisStream, @ManaAllTime, @ManaThisStream, @AlternativeName)";
+                  " @TotalDonateThisStream, @LastLogin, @PlatformName, @PlatformUrl, @TotalDonateAllTime, @MusicDonateCount, @ElexirAllTime, @ElexirThisStream, @ManaAllTime, @ManaThisStream, @AlternativeName, @DateSub)";
                 command.Parameters.AddWithValue("@UserId", user.UserId);
                 command.Parameters.AddWithValue("@UserName", user.Name);
                 command.Parameters.AddWithValue("@UserScore", user.Score);
@@ -848,6 +848,14 @@ namespace ChatBot_Sharky.Model
                 command.Parameters.AddWithValue("@ManaAllTime", user.ManaAllTime);
                 command.Parameters.AddWithValue("@ManaThisStream", user.ManaThisStream);
                 command.Parameters.AddWithValue("@AlternativeName", "");
+                if(user.DateSub != null)
+                {
+                    command.Parameters.AddWithValue("@DateSub", user.DateSub);
+                }
+                else
+                {
+                    command.Parameters.AddWithValue("@DateSub", "");
+                }
                 command.Transaction = transaction;
                 await command.ExecuteNonQueryAsync();
                 await transaction.CommitAsync();
@@ -1194,6 +1202,7 @@ namespace ChatBot_Sharky.Model
                             ManaAllTime = reader.IsDBNull(19) ? default(int) : reader.GetFieldValue<int>(19),
                             ManaThisStream = 0, // временно убрал, пока не реализован StreamStat, чтобы можно было отследить что это тот самый стримreader.IsDBNull(20) ? default(int) : reader.GetFieldValue<int>(20),
                             AlternativeName = reader.IsDBNull(21) ? string.Empty : reader.GetFieldValue<string>(21),
+                            DateSub = reader.IsDBNull(22) ? string.Empty : reader.GetFieldValue<string>(22),
 
 
                         };
@@ -1360,12 +1369,13 @@ namespace ChatBot_Sharky.Model
             {
                 SqliteCommand command = new SqliteCommand();
                 command.Connection = sqliteConnection;
-                command.CommandText = "INSERT INTO MainFundRaisingHistory (FundRaisingId, Type, Amount, Create_At, DonationId) VALUES (@FundRaisingId, @Type, @Amount, @Create_At, @DonationId)";
+                command.CommandText = "INSERT INTO MainFundRaisingHistory (FundRaisingId, Type, Amount, Create_At, DonationId, UserName) VALUES (@FundRaisingId, @Type, @Amount, @Create_At, @DonationId, @UserName)";
                 command.Parameters.AddWithValue("@FundRaisingId", mainFundRaising.Id);
                 command.Parameters.AddWithValue("@Type", donation.Type);
                 command.Parameters.AddWithValue("@DonationId", donation.Id);
                 command.Parameters.AddWithValue("@Amount", donation.Amount_in_user_currency);
                 command.Parameters.AddWithValue("@Create_At", donation.Create_At);
+                command.Parameters.AddWithValue("@UserName", donation.Name == null ? "Анноним" : donation.Name);
                 command.Transaction = transaction;
                 await command.ExecuteNonQueryAsync();
                 await transaction.CommitAsync();
@@ -1435,6 +1445,14 @@ namespace ChatBot_Sharky.Model
                     donation.Type = t;
                     donation.Amount = (int)reader.GetInt32(4);
                     donation.Create_At = (string)reader.GetString(5);
+                    if(!reader.IsDBNull(6))
+                    {
+                        donation.UserName = (string)reader.GetValue(6);
+                    }
+                    else
+                    {
+                        donation.UserName = "Анноним";
+                    }
                     list.Add(donation);
 
                 }
@@ -1450,6 +1468,26 @@ namespace ChatBot_Sharky.Model
             return list;
         }
 
-        
+        public async static Task AddUserDateSubAsync(UserFolder.User user)
+        {
+            using var transaction = sqliteConnection.BeginTransaction();
+            try
+            {
+                SqliteCommand command = new SqliteCommand();
+                command.Connection = sqliteConnection;
+                command.CommandText = $"UPDATE Users SET DateSub = @DateSub  WHERE UserId = @UserId";
+                command.Parameters.AddWithValue("@UserId", user.UserId);
+                command.Parameters.AddWithValue("@DateSub", user.DateSub);
+                command.Transaction = transaction;
+                await command.ExecuteNonQueryAsync();
+                await transaction.CommitAsync();
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync();
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"ошибка {ex.Message} в методе DbSqlite.AddUserDateSubAsync");
+            }
+        }
     }
 }

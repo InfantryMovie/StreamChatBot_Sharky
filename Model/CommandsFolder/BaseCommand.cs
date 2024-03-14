@@ -94,6 +94,10 @@ namespace ChatBot_Sharky.Model.CommandsFolder
             if (!tegs.Contains("minecraft"))
             {
                     //если стрим не по майнкрафту
+
+                    GetSubscribeYouTubeDateCommand getSubscribeYouTubeDateCommand = new GetSubscribeYouTubeDateCommand();
+                    await getSubscribeYouTubeDateCommand.AddCommandAsync();
+
                     WarFaceTeammateAddCommand warFaceTeammateAddCommand = new WarFaceTeammateAddCommand();
                     await warFaceTeammateAddCommand.AddCommandAsync();
 

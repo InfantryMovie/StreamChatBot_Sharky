@@ -161,7 +161,7 @@ namespace ChatBot_Sharky
 
         private void CheckBox_donationAlertsConnect_Unchecked(object sender, RoutedEventArgs e)
         {
-
+            DonationAlerts.IsSocketWorck = true;
         }
 
         private void CheckBox_TrovoConnect_Unchecked(object sender, RoutedEventArgs e)

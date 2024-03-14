@@ -15,14 +15,16 @@ using Google.Apis.Auth.OAuth2.Responses;
 using Google.Apis.Util.Store;
 using ChatBot_Sharky.ViewModel;
 using Google;
+using System.Windows.Documents;
 
 namespace ChatBot_Sharky.Model.StreamPlatformFolder
 {
     public class YouTube : StreamPlatform
     {
         Dictionary<string, string> youtubeEmojis = new Dictionary<string, string>();
-
+        static CancellationTokenSource _cancellationTokenSource { get; set; } = null;
         static YouTube _youTube {get; set; }
+        public static bool IsRun { get; set; }
         static YouTubeService? _youtubeService;
         static YouTubeService? _youtubeServiceSharky;
         public static UserCredential? _userCredential;
@@ -31,6 +33,9 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
         protected string VideoId { get; set; }
         protected int DislikeCount { get; set; }
         public int MessageToRepeatCount { get; set; }
+
+        
+
 
         public YouTube() : base()
         {
@@ -43,19 +48,58 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
         {
             return _youTube;
         }
-        public static void StartYouTube()
+
+        static async Task ReStartStream()
         {
-            Thread thread = new Thread(async () => 
+            _cancellationTokenSource = new CancellationTokenSource();
+            try
             {
-                YouTube youTube = new YouTube();
-                _youTube = youTube;
-                StreamPlatforms.Add(_youTube);
-                await _youTube.MainAuth();
-                await _youTube.SharkyAuth();
-                await _youTube.ConnectStream();
-                
-            });
-            thread.Start();
+                await Task.Run(async () =>
+                {
+                    await _youTube.MainAuth();
+                    await _youTube.SharkyAuth();
+                    await _youTube.ConnectStream(); // запускаем новые циклы
+
+                }, _cancellationTokenSource.Token);
+            }
+            catch (OperationCanceledException ex)
+            {
+                Service.AddCrashlog(ex);
+            }
+        }
+        public static async void StartYouTube()
+        {
+            if(_youTube == null)
+            {
+                _cancellationTokenSource = new CancellationTokenSource();
+                try
+                {
+                    await Task.Run(async () =>
+                    {
+                        YouTube youTube = new YouTube();
+                        _youTube = youTube;
+                        StreamPlatforms.Add(_youTube);
+                        await _youTube.MainAuth();
+                        await _youTube.SharkyAuth();
+                        await _youTube.ConnectStream();
+
+                    }, _cancellationTokenSource.Token);
+
+                    Console.WriteLine("test");
+                }
+                catch (OperationCanceledException ex)
+                {
+                    Service.AddCrashlog(ex);
+
+                }
+            }
+            else
+            {
+                _cancellationTokenSource.Cancel();
+                await Task.Delay(2000); // делаем паузу в 2 секунды перед рестартом, чтобы выйти из циклов с прошлого токена
+                Service.SendMessage("YouTube: Переподключаюсь к стриму...");
+                await ReStartStream();
+            }
         }
         async Task MainAuth()
         {
@@ -137,6 +181,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                     HttpClientInitializer = _userCredential
                 });
                 _youtubeService = youtubeService;
+
 
                 Service.SendMessage("Youtube: Owner успешно авторизирован");
             }
@@ -283,17 +328,27 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                 LiveChatId = stream.Snippet.LiveChatId;
                 ChannelId = stream.Snippet.ChannelId;
                 IsOnline = true;
+                
+
 
                 //получаем теги стрима
                 var videosListRequest = _youtubeService.Videos.List("snippet");
                 videosListRequest.Id = VideoId;
                 var videoListResponse = await videosListRequest.ExecuteAsync();
                 var videoTags = videoListResponse.Items[0].Snippet.Tags;
+
+                var videoCategoriesRequest = _youtubeService.VideoCategories.List("snippet");
+                videoCategoriesRequest.Id = videoListResponse.Items[0].Snippet.CategoryId;
+                var videoCategoriesResponse = await videoCategoriesRequest.ExecuteAsync();
+                var category = videoCategoriesResponse.Items.FirstOrDefault()?.Snippet.Title;
+
+                var title = videoListResponse.Items[0].Snippet.Title;
+
                 if (videoTags.Count > 0)
                 {
                     await AddStreamTag(videoTags.ToList());
 
-                    Service.SendMessage($"YouTube: Найден стрим по игре ... ");
+                    Service.SendMessage($"YouTube: Найден стрим по игре {videoTags[0].ToString()}");
                 }
 
                 StartUpdateYouTubeStat();
@@ -307,59 +362,54 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                 Service.SendMessage($"ошибка: {ex.Message}. В методе YouTube.ConnectStream");
             }
         }
-        protected  void ConnectChat()
+        protected async void ConnectChat()
         {
-           /*
-            * текущий метод раз в 5 секунд отправляет запрос ютубу, и получает весь чат со стрима.
-            * далее весь этот чат отрпавляется в метод ChekNewMessage в котором мы сортируем новые сообщения от старых
-            */
-
-            Thread thread = new Thread(async () =>
+            /*
+             * текущий метод раз в 5 секунд отправляет запрос ютубу, и получает весь чат со стрима.
+             * далее весь этот чат отрпавляется в метод ChekNewMessage в котором мы сортируем новые сообщения от старых
+             */
+            try
             {
-
-                while (true)
+                while (!_cancellationTokenSource.IsCancellationRequested)
                 {
-                    try
+                    var request = _youtubeService.LiveChatMessages.List(LiveChatId, new Repeatable<string>(new string[3] { "id", "snippet", "authorDetails" }));
+                    request.AddCredential(_userCredential);
+                    request.MaxResults = 500;
+
+                    var listRequest = await request.ExecuteAsync();
+                    listRequest.PollingIntervalMillis = 5000;
+                    if (listRequest == null)
                     {
-                        var request = _youtubeService.LiveChatMessages.List(LiveChatId, new Repeatable<string>(new string[3] { "id", "snippet", "authorDetails" }));
-                        request.AddCredential(_userCredential);
-                        request.MaxResults = 500;
-
-                        var listRequest = await request.ExecuteAsync();
-                        listRequest.PollingIntervalMillis = 5000;
-                        if (listRequest == null)
-                        {
-                            continue;
-                        }
-
-                        if (!listRequest.Items.Any())
-                        {
-                            continue;
-                        }
-
-                        await ChekNewMessageAsync(listRequest.Items);
-
-                    }
-                    catch (Google.GoogleApiException ex) when (ex.HttpStatusCode == System.Net.HttpStatusCode.Unauthorized)
-                    {
-                        // Обработка ошибки аутентификации или проблемы с токеном
-
-                        Service.SendMessage($"YouTube: действия текущего токена закончилось.");
-                        Service.AddCrashlog(ex);
-                        await RefreshMainAuthAndTokenAsync();
-                        await RefreshBotAuthAndTokenAsync();
-                    }
-                    catch (Exception ex)
-                    {
-                        Service.AddCrashlog(ex);
-                        Service.SendMessage($"ошибка {ex.Message} в методе YouTubeGetLiveChatMessagesAsync");
+                        continue;
                     }
 
-                    await Task.Delay(5000);
+                    if (!listRequest.Items.Any())
+                    {
+                        continue;
+                    }
+
+                    await ChekNewMessageAsync(listRequest.Items);
+
+                    await Task.Delay(5000, _cancellationTokenSource.Token);
                 }
-            });
-            thread.Start();
 
+                Service.SendMessage("YouTube: вышел из цикла проверки новых сообщений");
+            }
+            catch (Google.GoogleApiException ex) when (ex.HttpStatusCode == System.Net.HttpStatusCode.Unauthorized)
+            {
+                // Обработка ошибки аутентификации или проблемы с токеном
+
+                Service.SendMessage($"YouTube: действия текущего токена закончилось.");
+                Service.AddCrashlog(ex);
+                await RefreshMainAuthAndTokenAsync();
+                await RefreshBotAuthAndTokenAsync();
+            }
+            catch (Exception ex)
+            {
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"ошибка {ex.Message} в методе YouTube.ConnectChat");
+
+            }
         }
 
         public async Task<string> GetChannelAvatar(string channelId)
@@ -447,9 +497,75 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
             Service.SendMessage($"YouTube: Авторизация бота обновлена.");
         }
 
+        public static async Task<string> GetDateSubscribe(string channelId)
+        {
+            string date = "";
+            try
+            {
+                var request = _youtubeService.Subscriptions.List("snippet");
+                request.ChannelId = channelId;
+                request.MaxResults = 50;
+                var response = request.Execute();
+                bool exit = false;
+                while (response != null && response.Items != null)
+                {
+                    foreach ( var item in response.Items)
+                    {
+                        if(item == null)
+                            continue;
+
+                        if(item.Snippet.Title == "InfantryMovie Damir")
+                        {
+
+                            date = item.Snippet.PublishedAt.ToString();
+                            if (!string.IsNullOrEmpty(date))
+                            {
+                                var user = await User.GetUserAsync(channelId);
+                                if (user != null)
+                                {
+                                    date = DateTime.Parse(date).ToString("d");
+                                    await user.AddDateSub(date);
+                                }
+                            }
+
+                            exit = true; // выходим из цикла while чтобы не тратить лишнюю квоту на пролистывания оставшихся страниц
+                            break;
+                        } 
+                    }
+
+                    if(exit)
+                    {
+                        break;
+                    }
+
+                    // Получаем следующую страницу подписчиков
+                    if (response.NextPageToken != null)
+                    {
+                        request.PageToken = response.NextPageToken;
+                        response = request.Execute();
+                    }
+                    else
+                    {
+                        // Если больше страниц нет, выходим из цикла
+                        break;
+                    }
+                }
+
+
+                Service.SendMessage("Всем подписчикам проставлена дата подписки на канал.");
+            }
+            catch (Exception ex)
+            {
+
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"Ошибка: {ex.Message}. В методе YouTube.GetDateSubscribe");
+            }
+
+            return await Task.FromResult(date);
+        }
         async void StartUpdateYouTubeStat()
         {
-            while (true)
+            while (!_cancellationTokenSource.IsCancellationRequested)
             {
                 try
                 {
@@ -486,20 +602,22 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                             break;
                         }
                     }
+
+                    await Task.Delay(60000, _cancellationTokenSource.Token);
                 }
                 catch (GoogleApiException ex)
                 {
                     Service.AddCrashlog(ex);
-                    Service.SendMessage($"YouTube API ошибка: {ex.Message}");
+                    Service.SendMessage($"YouTube API ошибка: {ex.Message}. В методе YouTube.StartUpdateYouTubeStat");
                 }
                 catch (Exception ex)
                 {
 
                     Service.AddCrashlog(ex);
-                    Service.SendMessage($"Ошибка: {ex.Message}. В методе GetYouTubeStat");
+                    Service.SendMessage($"Ошибка: {ex.Message}. В методе YouTube.StartUpdateYouTubeStat");
                 }
-                finally { await Task.Delay(60000); }
             }
+            Service.SendMessage("YouTube: вышел из цикла проверки статистики стрима");
         }
         public override async Task SendMessageToReapetMessage(string sendMsg)
         {

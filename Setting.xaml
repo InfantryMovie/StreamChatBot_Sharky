@@ -551,7 +551,7 @@
                             <WrapPanel Margin="0,10,0,10" HorizontalAlignment="Center">
                                 <TextBox
                                     x:Name="tb_add_message"
-                                    Width="350"
+                                    Width="610"
                                     Height="auto"
                                     Margin="5"
                                     Padding="5"
@@ -652,6 +652,36 @@
                 </Border>
             </TabItem>
 
+            <TabItem Header="DonationAlerts" Style="{StaticResource TabItemStyle}">
+                <Border
+                    Grid.Row="0"
+                    Grid.Column="0"
+                    Margin="5"
+                    Background="#212121"
+                    BorderBrush="LightGray"
+                    BorderThickness="0">
+                    <StackPanel Margin="15" HorizontalAlignment="Left">
+                        <Border
+                            Width="auto"
+                            Margin="5"
+                            Padding="5"
+                            HorizontalAlignment="Center"
+                            Background="#FF313131"
+                            CornerRadius="10">
+                            <Button
+                                x:Name="btn_donationListUpdate"
+                                Click="btn_donationListUpdate_Click"
+                                Background="{x:Null}"
+                                BorderBrush="{x:Null}"
+                                Foreground="White">
+                                <TextBlock Text="Обновить список донатов" />
+                            </Button>
+                        </Border>
+
+                    </StackPanel>
+                </Border>
+            </TabItem>
+
             <TabItem Header="YouTube" Style="{StaticResource TabItemStyle}">
                 <Border
                     Grid.Row="0"
@@ -660,7 +690,7 @@
                     Background="#212121"
                     BorderBrush="LightGray"
                     BorderThickness="0">
-                    <StackPanel Margin="15" HorizontalAlignment="Center">
+                    <StackPanel Margin="15" HorizontalAlignment="Left">
                         <Border
                             Width="180"
                             Margin="5"
@@ -707,7 +737,7 @@
                     Background="#212121"
                     BorderBrush="LightGray"
                     BorderThickness="0">
-                    <StackPanel Margin="15" HorizontalAlignment="Center">
+                    <StackPanel Margin="15" HorizontalAlignment="Left">
                         <Border
                             Width="180"
                             Margin="5"
@@ -753,7 +783,7 @@
                     Background="#212121"
                     BorderBrush="LightGray"
                     BorderThickness="0">
-                    <StackPanel Margin="15" HorizontalAlignment="Center">
+                    <StackPanel Margin="15" HorizontalAlignment="Left">
                         <Border
                             Width="250"
                             Margin="5"
@@ -836,7 +866,7 @@
                     Background="#212121"
                     BorderBrush="LightGray"
                     BorderThickness="0">
-                    <StackPanel Margin="15" HorizontalAlignment="Center">
+                    <StackPanel Margin="15" HorizontalAlignment="Left">
 
                         <Border
                             Width="180"

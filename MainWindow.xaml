@@ -278,76 +278,6 @@
                 CornerRadius="10">
 
                 <TabControl Foreground="#FF404040">
-                    <TabItem
-                        Width="150"
-                        Header="WarFace Тиммейты"
-                        Style="{StaticResource MaterialDesignNavigationRailTabItem}">
-                        <ListBox
-                            Width="{Binding ElementName=grid_teammate, Path=ActualWidth}"
-                            HorizontalAlignment="Left"
-                            VerticalAlignment="Top"
-                            ItemsSource="{Binding warFaceUserTeammates}"
-                            ScrollViewer.CanContentScroll="False"
-                            ScrollViewer.HorizontalScrollBarVisibility="Hidden"
-                            ScrollViewer.VerticalScrollBarVisibility="Hidden">
-                            <ListBox.ItemTemplate>
-                                <DataTemplate>
-                                    <StackPanel Margin="0,-10,0,-15" Orientation="Horizontal">
-
-                                        <Image
-                                            Width="42"
-                                            Height="42"
-                                            RenderOptions.BitmapScalingMode="HighQuality"
-                                            Source="{Binding UserAvatar}">
-                                            <Image.Clip>
-                                                <EllipseGeometry
-                                                    Center="21,21"
-                                                    RadiusX="21"
-                                                    RadiusY="21" />
-                                            </Image.Clip>
-                                        </Image>
-
-                                        <TextBlock
-                                            Margin="15"
-                                            HorizontalAlignment="Center"
-                                            VerticalAlignment="Center"
-                                            FontSize="16"
-                                            FontWeight="Bold"
-                                            Foreground="White"
-                                            Text="{Binding UserNick}"
-                                            TextWrapping="Wrap" />
-
-                                        <TextBlock
-                                            Margin="15"
-                                            HorizontalAlignment="Center"
-                                            VerticalAlignment="Center"
-                                            FontSize="16"
-                                            FontWeight="Bold"
-                                            Foreground="White"
-                                            Text="{Binding UserVipStatus}"
-                                            TextWrapping="Wrap" />
-
-                                        <Border
-                                            Width="auto"
-                                            Margin="15"
-                                            HorizontalAlignment="Center"
-                                            Background="#FF313131"
-                                            CornerRadius="10">
-                                            <Button
-                                                x:Name="btn_teammate_gameEnd"
-                                                Background="{x:Null}"
-                                                BorderBrush="{x:Null}"
-                                                Click="btn_teammate_gameEnd_Click"
-                                                Foreground="White">
-                                                <TextBlock Text="Удалить" />
-                                            </Button>
-                                        </Border>
-                                    </StackPanel>
-                                </DataTemplate>
-                            </ListBox.ItemTemplate>
-                        </ListBox>
-
-                    </TabItem>
 
                     <TabItem
                         Width="150"
@@ -393,6 +323,78 @@
                             </ListBox.ItemTemplate>
                         </ListBox>
                     </TabItem>
+
+                    <TabItem
+                        Width="150"
+                        Header="WarFace Тиммейты"
+                        Style="{StaticResource MaterialDesignNavigationRailTabItem}">
+                        <ListBox
+                            Width="{Binding ElementName=grid_teammate, Path=ActualWidth}"
+                            HorizontalAlignment="Left"
+                            VerticalAlignment="Top"
+                            ItemsSource="{Binding warFaceUserTeammates}"
+                            ScrollViewer.CanContentScroll="False"
+                            ScrollViewer.HorizontalScrollBarVisibility="Hidden"
+                            ScrollViewer.VerticalScrollBarVisibility="Hidden">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Margin="0,-10,0,-15" Orientation="Horizontal">
+
+                                        <Image
+                                            Width="42"
+                                            Height="42"
+                                            RenderOptions.BitmapScalingMode="HighQuality"
+                                            Source="{Binding UserAvatar}">
+                                            <Image.Clip>
+                                                <EllipseGeometry
+                                                    Center="21,21"
+                                                    RadiusX="21"
+                                                    RadiusY="21" />
+                                            </Image.Clip>
+                                        </Image>
+
+                                        <TextBlock
+                                            Width="250"
+                                            Margin="15"
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Center"
+                                            FontSize="16"
+                                            FontWeight="Bold"
+                                            Foreground="White"
+                                            Text="{Binding UserNick}"
+                                            TextWrapping="Wrap" />
+
+                                        <TextBlock
+                                            Margin="15"
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Center"
+                                            FontSize="16"
+                                            FontWeight="Bold"
+                                            Foreground="White"
+                                            Text="{Binding UserVipStatus}"
+                                            TextWrapping="Wrap" />
+
+                                        <Border
+                                            Width="auto"
+                                            Margin="15"
+                                            HorizontalAlignment="Right"
+                                            Background="#FF313131"
+                                            CornerRadius="10">
+                                            <Button
+                                                x:Name="btn_teammate_gameEnd"
+                                                Background="{x:Null}"
+                                                BorderBrush="{x:Null}"
+                                                Click="btn_teammate_gameEnd_Click"
+                                                Foreground="White">
+                                                <TextBlock Text="Удалить" />
+                                            </Button>
+                                        </Border>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </TabItem>
+
                 </TabControl>
 
 

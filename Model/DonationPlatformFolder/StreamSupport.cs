@@ -18,8 +18,9 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
         //данный класс отображает любую поддержку, донат, заказ музыки, мана, элексиры, платные подписки, рейды и т.д.
 
         static List<StreamSupport> Supports = new List<StreamSupport>();
-        static SemaphoreSlim Semaphore = new SemaphoreSlim(1,1);
 
+        static SemaphoreSlim Semaphore = new SemaphoreSlim(1,1);
+        static Object ObjectContains = new object();
         public string Id { get; set; }
         public string Name { get; set; }    
         public string Type { get; set; }
@@ -139,41 +140,51 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
         public static async Task<bool> Contains(string id)
         {
             bool exist = false;
-            await Semaphore.WaitAsync();
+            
             try
             {
-                exist = Supports.Any( support => support.Id == id );
+                lock(ObjectContains)
+                {
+                    exist = Supports.Any( support => support.Id == id );
+                }
             }
             catch (Exception ex)
             {
 
                 Service.AddCrashlog(ex);
                 Service.SendMessage($"Ошибка: {ex.Message}. В StreamSupport.AddSupport");
-                return exist;
+                return await Task.FromResult(exist);
             }
-            finally { Semaphore.Release(); }
-            return exist;
+
+            return await Task.FromResult(exist);
         }
 
-       /* public static async Task HandlerUserDonationStatAsync (string userName, int amount)
+        public async static Task CheckNewSupportAsync(StreamSupport donate)
         {
+            
             try
             {
-                var user = await User.GetUserAsync(userName);
-                if (user == null)
+                bool exist = await Contains(donate.Id);
+                if (exist)
+                {
+                    //Service.SendMessage($"DonationAlerts: Новых донатов нет.");
                     return;
+                }
 
-                await user.AddUserScoreAsync(amount);
-                
-                
+
+                //Service.SendMessage($"DonationAlerts: Найден новый донат.");
+                await AddSupport(donate.Id, donate.Name, donate.Type, donate.Message, donate.Amount, donate.Amount_in_user_currency, donate.Currency, donate.Create_At);
 
             }
             catch (Exception ex)
             {
+
                 Service.AddCrashlog(ex);
-                Service.SendMessage($"ошибка {ex.Message} в методе HandlerUserDonationStat");
+                Service.SendMessage($"Ошибка: {ex.Message}. В StreamSupport.CheckNewSupportAsync");
             }
-        }*/
+        }
+
+        
 
     }
 }

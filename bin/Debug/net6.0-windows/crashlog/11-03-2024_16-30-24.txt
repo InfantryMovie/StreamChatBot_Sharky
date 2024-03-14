@@ -1,0 +1,4 @@
+System.ArgumentException: The conversion could not be completed because the supplied DateTime did not have the Kind property set correctly.  For example, when the Kind property is DateTimeKind.Local, the source time zone must be TimeZoneInfo.Local. (Parameter 'sourceTimeZone')
+   at System.TimeZoneInfo.ConvertTime(DateTime dateTime, TimeZoneInfo sourceTimeZone, TimeZoneInfo destinationTimeZone, TimeZoneInfoOptions flags, CachedData cachedData)
+   at System.TimeZoneInfo.ConvertTimeFromUtc(DateTime dateTime, TimeZoneInfo destinationTimeZone)
+   at ChatBot_Sharky.Model.DonationPlatformFolder.DonateAllOnline.<>c.<<GetSongQueue>b__27_0>d.MoveNext() in C:\Users\Дамир\Documents\Project\в разработке\ChatBot_Sharky\Model\DonationPlatformFolder\DonateAllOnline.cs:line 243

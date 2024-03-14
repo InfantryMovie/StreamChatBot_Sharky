@@ -395,5 +395,17 @@ namespace ChatBot_Sharky
         {
 
         }
+
+        private void btn_donationListUpdate_Click(object sender, RoutedEventArgs e)
+        {
+            if(DonationAlerts.IsRun)
+            {
+                DonationAlerts.ChekNewDonation();
+            }
+            else
+            {
+                Service.SendMessage("Модуль с DonationAlerts еще не запущен, не могу обновить список донатов.");
+            }
+        }
     }
 }

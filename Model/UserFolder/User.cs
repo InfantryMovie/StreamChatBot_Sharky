@@ -40,6 +40,7 @@ namespace ChatBot_Sharky.Model.UserFolder
         public int ManaAllTime { get; set; }
         public int ManaThisStream { get; set; }
         public string AlternativeName { get; set; }
+        public string? DateSub { get; set; }
 
         public User() : base() 
         {
@@ -215,6 +216,8 @@ namespace ChatBot_Sharky.Model.UserFolder
                 Semaphore.Release();
             }
         }
+
+
         public async Task AddUserList(User user, string platform)
         {
             if (user == null)
@@ -233,7 +236,23 @@ namespace ChatBot_Sharky.Model.UserFolder
             }
         }
 
-        
+        public async Task AddDateSub(string dateSub)
+        {
+            
+            await Semaphore.WaitAsync();
+            try
+            {
+                DateSub = dateSub;
+                await DbSqlite.AddUserDateSubAsync(this);
+            }
+            finally
+            {
+
+                Semaphore.Release();
+            }
+        }
+
+
         public async Task AddUserScoreAsync(int amount, string type)
         {
             //в type нужно передавать тип операции из за которой мы увеличиваем кол-во баллов
@@ -337,7 +356,7 @@ namespace ChatBot_Sharky.Model.UserFolder
                 }
                 else 
                 {
-                    Service.SendMessage($"Не могу начислить пользователю {name} баллы за поддержку, потому что пользователей с таким именем больше одного. Нужно начислить баллы вручную.");
+                    //Service.SendMessage($"Не могу начислить пользователю {name} баллы за поддержку, потому что пользователей с таким именем больше одного. Нужно начислить баллы вручную.");
                     return null;
                 }
             }

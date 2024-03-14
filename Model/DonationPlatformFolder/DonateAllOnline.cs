@@ -12,6 +12,8 @@ using System.Threading.Tasks;
 using ChatBot_Sharky.Model.UserFolder;
 using SQLitePCL;
 using ChatBot_Sharky.Model.StreamPlatformFolder;
+using System.Windows.Markup;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement.TaskbarClock;
 
 namespace ChatBot_Sharky.Model.DonationPlatformFolder
 {
@@ -150,6 +152,8 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
             Thread thread = new Thread(async () =>
             {
                 Service.SendMessage($"DonateAllOnline: Включаю модуль музыки");
+                IsWork = true;  
+
                 DonateAllOnlineSong nowPlaying = new DonateAllOnlineSong();
                 while (true)
                 {
@@ -167,7 +171,7 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                             {
                                 //нет очереди
                             }
-                            else if(response.StatusCode == HttpStatusCode.Unauthorized)
+                            if(response.StatusCode == HttpStatusCode.Unauthorized)
                             {
                                 Service.SendMessage($"DonateAllOnline: AccessToken закончился");
                                 Service.SendMessage($"DonateAllOnline: Обновляю AccessToken");
@@ -179,9 +183,9 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                             if (!response.IsSuccessStatusCode && response.StatusCode != HttpStatusCode.Unauthorized)
                             {
                                 
-                                Service.SendMessage($"DonateAllOnline: {response.StatusCode}, модуль музыки выключен");
-                                IsWork = false;
-                                return;
+                                Service.SendMessage($"DonateAllOnline: {response.StatusCode} ");
+                                
+                                continue;
                             }
 
                             string responseBody = await response.Content.ReadAsStringAsync();
@@ -212,8 +216,12 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                                     Random random = new Random();
                                     int randomNumber = random.Next(1000000, 9999999);
 
+                                    DateTime time = new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+                                    DateTime date = time.AddMilliseconds(firstSong.date).ToLocalTime();
+
+
                                     await StreamSupport.AddSupport(randomNumber.ToString(), firstSong.author, "music_promo",
-                                        $"заказал песню {firstSong.songName}, в очереди {songs.Count} песен.", Convert.ToDouble(firstSong.ammountPayed), Convert.ToDouble(firstSong.ammountPayed), "RUB", DateTime.Now);
+                                        $"заказал песню {firstSong.songName}, в очереди {songs.Count} песен.", Convert.ToDouble(firstSong.ammountPayed), Convert.ToDouble(firstSong.ammountPayed), "RUB", date);
 
                                     nowPlaying = firstSong;
                                 }
@@ -231,8 +239,13 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                                     Random random = new Random();
                                     int randomNumber = random.Next(1000000, 9999999);
 
+
+                                    DateTime time = new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+                                    DateTime date = time.AddMilliseconds(firstSong.date).ToLocalTime();
+
+
                                     await StreamSupport.AddSupport(randomNumber.ToString(), firstSong.author, "music",
-                                        $"заказал песню {firstSong.songName}, в очереди {songs.Count} песен.", Convert.ToDouble(firstSong.ammountPayed), Convert.ToDouble(firstSong.ammountPayed), "RUB", DateTime.Now);
+                                        $"заказал песню {firstSong.songName}, в очереди {songs.Count} песен.", Convert.ToDouble(firstSong.ammountPayed), Convert.ToDouble(firstSong.ammountPayed), "RUB", date);
 
                                     nowPlaying = firstSong;
                                 }
@@ -244,18 +257,6 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                             if (exist)
                             {
                                 await DonateAllOnlineSong.AddSongToList(firstSong);
-
-
-                                if (LocalTime > MainWindow.StreamUpTime && !firstSong.isPromo)
-                                {
-                                    var user = await User.GetUserInNameAsync(firstSong.author);
-                                    if (user == null)
-                                        continue;
-
-                                    await user.AddUserScoreAsync(Convert.ToInt32(firstSong.ammountPayed), "music");
-
-                                }
-
                             }
 
                             //очередь
@@ -287,17 +288,6 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
 
                                 if (!existNewSong)
                                     continue;
-
-                                if (LocalTime > MainWindow.StreamUpTime)
-                                {
-                                    var user = await User.GetUserInNameAsync(firstSong.author);
-                                    if (user == null)
-                                        continue;
-
-                                    await user.AddUserScoreAsync(Convert.ToInt32(song.ammountPayed), "music");
-
-   
-                                }
 
                             }
                         }

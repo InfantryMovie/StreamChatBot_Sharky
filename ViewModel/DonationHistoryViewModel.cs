@@ -19,6 +19,7 @@ namespace ChatBot_Sharky.ViewModel
         string type;
         int amount;
         string create_At;
+        string userName;
 
         public DonationHistoryViewModel() { }
         public int Id
@@ -28,6 +29,16 @@ namespace ChatBot_Sharky.ViewModel
             {
                 id = value;
                 OnPropertyChanged(nameof(id));
+            }
+        }
+
+        public string UserName
+        {
+            get { return userName; }
+            set
+            {
+                userName = value;
+                OnPropertyChanged(nameof(userName));
             }
         }
 

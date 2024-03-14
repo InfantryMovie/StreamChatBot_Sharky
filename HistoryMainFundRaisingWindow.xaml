@@ -71,6 +71,19 @@
                         </DataGridTextColumn>
                         <DataGridTextColumn
                             Width="*"
+                            Binding="{Binding UserName}"
+                            Header="Ник">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Foreground" Value="White" />
+                                    <Setter Property="VerticalAlignment" Value="Center" />
+                                    <Setter Property="HorizontalAlignment" Value="Left" />
+                                    <Setter Property="Margin" Value="-15,0,0,0" />
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn
+                            Width="*"
                             Binding="{Binding Amount}"
                             Header="Сумма">
                             <DataGridTextColumn.ElementStyle>
@@ -100,7 +113,7 @@
                                 <DataTemplate>
                                     <Border
                                         Width="95"
-                                        Margin="-26 5 0 0"
+                                        Margin="-26,5,0,0"
                                         Padding="5"
                                         HorizontalAlignment="Left"
                                         Background="#FF313131"
@@ -112,9 +125,9 @@
                                             VerticalAlignment="Center"
                                             Background="{x:Null}"
                                             BorderBrush="{x:Null}"
-                                            Click="btn_deleteDonation_Click" 
-                                            Foreground="White" >
-                                            <TextBlock Text="Удалить"/>
+                                            Click="btn_deleteDonation_Click"
+                                            Foreground="White">
+                                            <TextBlock Text="Удалить" />
                                         </Button>
                                     </Border>
                                 </DataTemplate>

@@ -10,6 +10,9 @@ using System.Net.Http.Headers;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using System.Windows.Documents;
+using System.Windows.Forms;
+using System.Windows.Markup;
 using WebSocket = WebSocketSharp.WebSocket;
 
 namespace ChatBot_Sharky.Model.DonationPlatformFolder
@@ -18,6 +21,7 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
     {
         private static DateTime localTime;
         private static DonationAlerts donationAlerts = new DonationAlerts();
+        public static bool IsSocketWorck { get; set; } = false;
         public static string ApiKey { get; set; }
         public static int ClientId { get; set; }
         public static string RedirectUri { get; set; }
@@ -30,6 +34,7 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
         public static string CentrifugoClientId { get; set; }
         public static string CentrifugoChannelName { get; set; }
         public static string CentrifugoConnectionToken { get; set; }
+        public static bool IsRun { get; set; } 
 
         public static WebSocket Sokect { get; set; }
 
@@ -78,6 +83,70 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
             {
                 Service.AddCrashlog(ex);
                 Service.SendMessage($"Ошибка: {ex.Message}. В DonationAlerts.GetAccessTokenAsync");
+            }
+        }
+
+        public static async void ChekNewDonation()
+        {
+            // метод кастыль, нужен когда у ДА проблемы и по сокетам донаты приходят с задержкой
+            // используя текущий метод можно получить список последних донатов, если есть новые - записать.
+
+            try
+            {
+               
+                string baseAddress = "https://www.donationalerts.com/api/v1/alerts/donations";
+                var httpClient = new HttpClient();
+                httpClient.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+                httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {DaAccessTokenNew} ");
+
+                HttpResponseMessage donationResponse = await httpClient.GetAsync(baseAddress);
+                if (!donationResponse.StatusCode.HasFlag(HttpStatusCode.OK))
+                {
+                    return;
+                }
+
+                var jsonContent = await donationResponse.Content.ReadAsStringAsync();
+
+                JObject donations = JObject.Parse(jsonContent);
+
+
+                foreach (var item in donations["data"])
+                {
+                    try
+                    {
+                        var t = TimeZoneInfo.ConvertTimeFromUtc(DateTime.Parse((string)item["created_at"]), TimeZoneInfo.Local);
+                        localTime = TimeZoneInfo.ConvertTime(t, TimeZoneInfo.Local);
+
+
+                        var donate = new StreamSupport();
+                        donate.Id = item["id"].ToString();
+                        donate.Type = "DonationAlerts";
+                        donate.Message = (string)item["message"];
+                        donate.Amount = Convert.ToDouble((decimal)item["amount"]);
+                        donate.Currency = (string)item["currency"];
+                        donate.Create_At = localTime;
+                        donate.Name = (item["username"] != null && !string.IsNullOrEmpty((string)item["username"])) ? (string)item["username"] : "Аноним";
+                        donate.Amount_in_user_currency = Convert.ToDouble((decimal)item["amount_in_user_currency"]);
+                        donate.Type = "donation";
+
+                        await StreamSupport.CheckNewSupportAsync(donate);
+
+                    }
+                    catch (Exception ex)
+                    {
+
+                        Service.AddCrashlog(ex);
+                        Service.SendMessage($"ошибка: {ex.Message} в методе ChekNewDonation");
+                    }
+
+                }
+
+                
+            }
+            catch (Exception ex)
+            {
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"ошибка: {ex.Message} в методе ChekNewDonation");
             }
         }
 
@@ -144,7 +213,7 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
 
 
                 Service.SendMessage("DonationAlerts: Получил список последних донатов.");
-
+                IsRun = true;
                 GetSocketConnectionToken();
             }
             catch (Exception ex)
@@ -217,8 +286,8 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                 };
                 socket.OnClose += (sender, e) =>
                 {
-                    Service.SendMessage("DonationAlerts: wss соединение закрыто");
-                    Service.SendMessage("DonationAlerts: восстанавливаю wss соединение");
+                    Service.SendMessage("DonationAlerts: wss соединение закрыто...");
+                    Service.SendMessage("DonationAlerts: восстанавливаю wss соединение...");
                     GetSocketConnectionToken();
                 };
                 socket.OnError += (sender, e) =>
@@ -319,7 +388,7 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                             Service.SendMessage($"DonationAlerts: новое сообщение в сокетах:\n{response.result}");
                         }
                     }
-                    //response != null && response.result.data != null && response.result.data.data != null && response.result.data.data.name == "Donations"
+                    
                     if (response != null && response.result.data != null && response.result.data.data != null && response.result.data.data.name == "Donations")
                     {
                         try
@@ -336,22 +405,6 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                             double amountInUserCurrency = Math.Round((double)data.amount_in_user_currency);
                             double amount = (double)data.amount;
                             string currency = data.currency.ToString();
-
-                            if (localTime > MainWindow.StreamUpTime)
-                            {
-                                try
-                                {
-                                    //await StreamSupport.HandlerUserDonationStatAsync(userName, Convert.ToInt32(Math.Round(amountInUserCurrency, 0)));
-                                    //await FundRaising.AddAmount(Convert.ToInt32(amountInUserCurrency));
-
-                                }
-                                catch (Exception ex)
-                                {
-                                    Service.SendMessage($"ошибка {ex.Message} в методе GetDonationList");
-                                }
-                            }
-
-                            
 
                             var newDonation = new StreamSupport()
                             {
@@ -378,17 +431,19 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"ошибка {ex.Message} в методе DonationAlerts.SubscribeToNewDonations");
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"ошибка {ex.Message} в методе DonationAlerts.SubscribeToNewDonations");
             }
         }
 
         public static  void Connect()
         {
-            Thread thread = new Thread(() =>
+            Thread thread = new Thread(async () =>
             {
-                GetLastDonationList();
-
-
+                // GetLastDonationList();
+                DaAccessTokenNew = await File.ReadAllTextAsync("C:/Users/Дамир/Documents/Project/в разработке/Keys/DA_ACCESS_TOKEN_NEW.TXT");
+                IsRun = true;
+                GetSocketConnectionToken();
 
             });
             thread.Start();
