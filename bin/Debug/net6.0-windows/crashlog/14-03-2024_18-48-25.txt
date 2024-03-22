@@ -1,0 +1,12 @@
+The service youtube has thrown an exception.
+HttpStatusCode is Forbidden.
+Google.Apis.Requests.RequestError
+The requester is not allowed to access the requested subscriptions. [403]
+Errors [
+	Message[The requester is not allowed to access the requested subscriptions.] Location[ - ] Reason[subscriptionForbidden] Domain[youtube.subscription]
+]
+
+Google.GoogleApiException: The service youtube has thrown an exception. HttpStatusCode is Forbidden. The requester is not allowed to access the requested subscriptions.
+   at Google.Apis.Requests.ClientServiceRequest`1.ParseResponse(HttpResponseMessage response)
+   at Google.Apis.Requests.ClientServiceRequest`1.Execute()
+   at ChatBot_Sharky.Model.StreamPlatformFolder.YouTube.GetDateSubscribe(String channelId) in C:\Users\Дамир\Documents\Project\в разработке\ChatBot_Sharky\Model\StreamPlatformFolder\YouTube.cs:line 508

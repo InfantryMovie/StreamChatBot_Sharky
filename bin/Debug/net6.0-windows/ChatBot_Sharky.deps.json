@@ -16,7 +16,8 @@
           "SQLitePCLRaw.bundle_e_sqlite3": "2.1.6",
           "SQLitePCLRaw.provider.sqlite3": "2.1.6",
           "System.Speech": "7.0.0",
-          "WebSocketSharp-netstandard": "1.0.1"
+          "WebSocketSharp-netstandard": "1.0.1",
+          "Xceed.Products.Wpf.Toolkit.Base": "4.6.24151.1544"
         },
         "runtime": {
           "ChatBot_Sharky.dll": {}
@@ -329,6 +330,19 @@
             "fileVersion": "1.0.1.0"
           }
         }
+      },
+      "Xceed.Products.Wpf.Toolkit.Base/4.6.24151.1544": {
+        "dependencies": {
+          "Xceed.Wpf.Toolkit": "4.6.24151.1544"
+        }
+      },
+      "Xceed.Wpf.Toolkit/4.6.24151.1544": {
+        "runtime": {
+          "lib/net5.0/Xceed.Wpf.Toolkit.dll": {
+            "assemblyVersion": "4.6.24151.15440",
+            "fileVersion": "4.6.24151.15440"
+          }
+        }
       }
     }
   },
@@ -484,6 +498,20 @@
       "sha512": "sha512-knoinAv31vbdxXdypnzN2MPX5hyntVLWceq6OdWRXkr9zzqp/RWbxSuLFGbkW8De1061URgNAN43BUTlgMx1CA==",
       "path": "websocketsharp-netstandard/1.0.1",
       "hashPath": "websocketsharp-netstandard.1.0.1.nupkg.sha512"
+    },
+    "Xceed.Products.Wpf.Toolkit.Base/4.6.24151.1544": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-GFo02QVIl+ROP2s5GTwTHhh+ObBZyX/ZgOc1ZCNsYJRBgjFzfVCHK4/q7XbMIqX1IXt+YinKBe5dTQbqMDdy/A==",
+      "path": "xceed.products.wpf.toolkit.base/4.6.24151.1544",
+      "hashPath": "xceed.products.wpf.toolkit.base.4.6.24151.1544.nupkg.sha512"
+    },
+    "Xceed.Wpf.Toolkit/4.6.24151.1544": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-kmFvgQV8cUkjwEJkdIsI3jxmI83y2uZK09nyGqLBV20HKxGwSdElZ0RjrGRufrEHNVfbozvme36qkWxIXdYPAg==",
+      "path": "xceed.wpf.toolkit/4.6.24151.1544",
+      "hashPath": "xceed.wpf.toolkit.4.6.24151.1544.nupkg.sha512"
     }
   }
 }

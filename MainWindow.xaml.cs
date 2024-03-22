@@ -52,22 +52,28 @@ namespace ChatBot_Sharky
             listChat = listMessage;
             listChat.ItemsSource = MainContextViewModel.Messages;
             MainContextViewModel.GetRealTimeToView();
-            await DbSqlite.OpenSqlConnectionAsync();
-            await DbSqlite.LoadAllUsersAsync("Users");
-            await DbSqlite.LoadAllVipUserAsync("Vips");
-            await DbSqlite.LoadAllUsersMessagesAsync();
-            await DbSqlite.LoadMainFundRaisingAsync();
-            await DbSqlite.LoadFundRaisingToRandomChallengeAsync();
-            await DbSqlite.LoadRepeatMessages();
-            RandomChallenge.LoadFishWeapon();
-            await BaseCommand.LoadAllCommands();
-            await BaseSound.LoadAllCommands();
-            await Service.ChekCourseRubleToDollar();
-            await VkPlayLive.LoadKey();
-            await Trovo.LoadTrovoKey();
-            await DbSqlite.LoadAllTeammatesAsync();
-            await DonateAllOnline.LoadKey();
-            await RouletteRandomWeapon.LoadAllWeapon();
+            await Task.Run(async () => 
+            {
+                await DbSqlite.OpenSqlConnectionAsync();
+                await DbSqlite.LoadAllUsersAsync("Users");
+                await DbSqlite.LoadAllVipUserAsync("Vips");
+                await DbSqlite.LoadAllUsersMessagesAsync();
+                await DbSqlite.LoadMainFundRaisingAsync();
+                await DbSqlite.LoadFundRaisingToRandomChallengeAsync();
+                await DbSqlite.LoadRepeatMessages();
+                await DbSqlite.LoadAllDonationAsync();
+                RandomChallenge.LoadFishWeapon();
+                await BaseCommand.LoadAllCommands();
+                await BaseSound.LoadAllCommands();
+                await Service.ChekCourseRubleToDollar();
+                await VkPlayLive.LoadKey();
+                await Trovo.LoadTrovoKey();
+                await DbSqlite.LoadAllTeammatesAsync();
+                await DonateAllOnline.LoadKey();
+                await RouletteRandomWeapon.LoadAllWeapon();
+            });
+
+            
             Server server = new Server();
             server.Start();
             DateTime now = DateTime.Now;
@@ -111,6 +117,7 @@ namespace ChatBot_Sharky
         {
             YouTube.StartYouTube();
             CheckBox_youtubeConnect.IsChecked = true;
+
         }
 
 
@@ -228,6 +235,21 @@ namespace ChatBot_Sharky
             }
 
             return parent as Menu;
+        }
+
+        private void CheckBox_donationPayConnect_Indeterminate(object sender, RoutedEventArgs e)
+        {
+            DonatePay.IsCanseled = true;
+        }
+
+        private void CheckBox_donationPayConnect_Unchecked(object sender, RoutedEventArgs e)
+        {
+
+        }
+
+        private void CheckBox_donationPayConnect_Checked(object sender, RoutedEventArgs e)
+        {
+            DonatePay.Connect();
         }
     }
 

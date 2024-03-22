@@ -10,6 +10,7 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Controls;
+using System.Windows.Forms.VisualStyles;
 using System.Windows.Media;
 
 namespace ChatBot_Sharky.ViewModel
@@ -19,12 +20,14 @@ namespace ChatBot_Sharky.ViewModel
         public static ObservableCollection<WarFaceUserTeammateViewModel> warFaceUserTeammates { get; set; } = new ObservableCollection<WarFaceUserTeammateViewModel>();
         public static ObservableCollection<StreamMessageViewModel> Messages { get; set; } = new ObservableCollection<StreamMessageViewModel>();
         public static ObservableCollection<StreamSupportViewModel> StreamSupports { get; set; } = new ObservableCollection<StreamSupportViewModel>();
+        public static bool IsBusy { get; set; }
         public static ObservableCollection<UserThisStreamViewModel> ListUsersThisStream { get; set; } = new ObservableCollection<UserThisStreamViewModel>();
         public static YouTubeStatViewModel YoutubeStat { get; set; } = new YouTubeStatViewModel();
         public static VkPlayLiveViewModel VkPlayLiveStat { get; set; } = new VkPlayLiveViewModel();
         public static TrovoStatViewModel TrovoStat { get; set; } = new TrovoStatViewModel();
 
         public static StreamChatInfo Info { get; set; } = new StreamChatInfo();
+        
 
         public static async void GetRealTimeToView()
         {
@@ -66,29 +69,51 @@ namespace ChatBot_Sharky.ViewModel
 
         public static async Task AddStreamSupportViewModel(StreamSupport support)
         {
-            await System.Windows.Application.Current.Dispatcher.BeginInvoke(() =>
+            try
             {
-                try
+                var view = new StreamSupportViewModel()
                 {
-                    var view = new StreamSupportViewModel() {
-                        Type = support.Type,
-                        Message = support.Message,
-                        Amount = support.Amount,
-                        Created_at = support.Create_At.ToString("dd.MM HH:mm"),
-                        Currency = support.Currency,
-                        Id = support.Id,
-                        Name = support.Name,
-                    };
+                    Type = support.Type,
+                    Message = support.Message,
+                    Amount = support.Amount,
+                    Created_at = support.Create_At.ToString("dd.MM HH:mm"),
+                    Currency = support.Currency,
+                    Id = support.Id,
+                    Name = support.Name,
+                };
 
-                    StreamSupports.Insert(0,view);
-                }
-                catch (Exception ex)
-                {
-
-                    Service.SendMessage($"ошибка: {ex.Message}. В методе MainContextViewModel.AddStreamSupportViewModel");
-                    Service.AddCrashlog(ex);
-                }
-            });
+                await System.Windows.Application.Current.Dispatcher.BeginInvoke(() => { StreamSupports.Insert(0, view); });
+                
+            }
+            catch (Exception ex)
+            {
+                Service.SendMessage($"ошибка: {ex.Message}. В методе MainContextViewModel.AddStreamSupportViewModel");
+                Service.AddCrashlog(ex);
+            }
+           
         }
+
+        public static async Task AddStreamSupportViewModel(ObservableCollection<StreamSupportViewModel> supportList)
+        {
+            try
+            {
+                foreach (var item in supportList)
+                {
+                    await System.Windows.Application.Current.Dispatcher.BeginInvoke(() => { StreamSupports.Insert(0, item); });
+
+                    
+                }
+
+                // Преобразование строковых дат в объекты DateTimeOffset и сортировка
+                //StreamSupports = new ObservableCollection<StreamSupportViewModel>(StreamSupports.OrderByDescending(support => DateTimeOffset.Parse(support.Created_at)));
+
+            }
+            catch (Exception ex)
+            {
+                Service.SendMessage($"ошибка: {ex.Message}. В методе MainContextViewModel.AddStreamSupportViewModel");
+                Service.AddCrashlog(ex);
+            }
+        }
+
     }
 }

@@ -1,0 +1,11 @@
+System.FormatException: String '02.02 17:39' was not recognized as a valid DateTime.
+   at System.DateTimeOffset.Parse(String input)
+   at ChatBot_Sharky.ViewModel.MainContextViewModel.<>c.<AddStreamSupportViewModel>b__35_1(StreamSupportViewModel support) in C:\Users\Дамир\Documents\Project\в разработке\ChatBot_Sharky\ViewModel\MainContextViewModel.cs:line 103
+   at System.Linq.EnumerableSorter`2.ComputeKeys(TElement[] elements, Int32 count)
+   at System.Linq.EnumerableSorter`1.ComputeMap(TElement[] elements, Int32 count)
+   at System.Linq.EnumerableSorter`1.Sort(TElement[] elements, Int32 count)
+   at System.Linq.OrderedEnumerable`1.GetEnumerator()+MoveNext()
+   at System.Collections.Generic.List`1..ctor(IEnumerable`1 collection)
+   at System.Collections.ObjectModel.ObservableCollection`1.CreateCopy(IEnumerable`1 collection, String paramName)
+   at System.Collections.ObjectModel.ObservableCollection`1..ctor(IEnumerable`1 collection)
+   at ChatBot_Sharky.ViewModel.MainContextViewModel.<>c__DisplayClass35_0.<AddStreamSupportViewModel>b__0() in C:\Users\Дамир\Documents\Project\в разработке\ChatBot_Sharky\ViewModel\MainContextViewModel.cs:line 103

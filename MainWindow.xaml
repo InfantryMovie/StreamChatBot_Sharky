@@ -354,7 +354,7 @@
                                         </Image>
 
                                         <TextBlock
-                                            Width="250"
+                                            Width="350"
                                             Margin="15"
                                             HorizontalAlignment="Center"
                                             VerticalAlignment="Center"
@@ -366,7 +366,8 @@
 
                                         <TextBlock
                                             Margin="15"
-                                            HorizontalAlignment="Center"
+                                             Width="50"
+                                            HorizontalAlignment="Right"
                                             VerticalAlignment="Center"
                                             FontSize="16"
                                             FontWeight="Bold"
@@ -548,7 +549,27 @@
                         <TextBlock
                             FontSize="16"
                             Foreground="Black"
-                            Text="DonationAlerts" />
+                            Text="DA" />
+                    </CheckBox>
+
+                    <TextBlock
+                        Margin="5,0,5,0"
+                        VerticalAlignment="Center"
+                        FontSize="16"
+                        Text="|" />
+
+                    <CheckBox
+                        x:Name="CheckBox_donationPayConnect"
+                        Margin="2 2 2 2"
+                        BorderBrush="GreenYellow"
+                        Checked="CheckBox_donationPayConnect_Checked"
+                        Indeterminate="CheckBox_donationPayConnect_Indeterminate"
+                        IsThreeState="True"
+                        Unchecked="CheckBox_donationPayConnect_Unchecked">
+                        <TextBlock
+                            FontSize="16"
+                            Foreground="Black"
+                            Text="DP" />
                     </CheckBox>
 
                     <TextBlock

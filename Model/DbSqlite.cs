@@ -6,11 +6,14 @@ using ChatBot_Sharky.ViewModel;
 using Microsoft.Data.Sqlite;
 using Microsoft.VisualBasic.ApplicationServices;
 using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Data;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
+using System.Windows.Forms;
+using System.Xml.Linq;
 using static System.Windows.Forms.VisualStyles.VisualStyleElement.StartPanel;
 
 namespace ChatBot_Sharky.Model
@@ -1221,6 +1224,52 @@ namespace ChatBot_Sharky.Model
             }
         }
 
+        public static async Task LoadAllDonationAsync()
+        {
+            using var transaction = sqliteConnection.BeginTransaction();
+            try
+            {
+                SqliteCommand commandCount = new SqliteCommand();
+                commandCount.Connection = sqliteConnection;
+                commandCount.CommandText = $"SELECT count(*) FROM Donation";
+                commandCount.Transaction = transaction;
+                int count = Convert.ToInt32(await commandCount.ExecuteScalarAsync());
+
+                if (count > 0)
+                {
+                    SqliteCommand command = new SqliteCommand();
+                    command.Connection = sqliteConnection;
+                    command.CommandText = $"SELECT * FROM Donation";
+                    command.Transaction = transaction;
+                    SqliteDataReader reader = await command.ExecuteReaderAsync();
+                    List <StreamSupport> supportList = new List <StreamSupport>();
+                    while (await reader.ReadAsync())
+                    {
+                        var support = new StreamSupport();
+                        support.Id = reader.IsDBNull(1) ? string.Empty : reader.GetFieldValue<string>(1);
+                        support.Type = reader.IsDBNull(8) ? string.Empty : reader.GetFieldValue<string>(8);
+                        support.Message = reader.IsDBNull(5) ? string.Empty : reader.GetFieldValue<string>(5);
+                        support.Amount = (double)reader.GetDouble(2);
+                        support.Currency = reader.IsDBNull(4) ? string.Empty : reader.GetFieldValue<string>(4);
+                        support.Create_At = DateTime.Parse(reader.IsDBNull(7) ? string.Empty : reader.GetFieldValue<string>(7));
+                        support.Name = reader.IsDBNull(6) ? string.Empty : reader.GetFieldValue<string>(6);
+                        support.Amount_in_user_currency = (int)(long)reader.GetValue(3);
+                        supportList.Add(support);
+                    }
+
+                    await StreamSupport.AddSupport(supportList);
+                }
+
+                await transaction.CommitAsync();
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync();
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"ошибка {ex.Message} в методе DbSqlite.LoadAllDonationAsync");
+            }
+        }
+
         public static async Task CloseSqlConnectionAsync()
         {
             try
@@ -1303,6 +1352,29 @@ namespace ChatBot_Sharky.Model
             }
         }
 
+        
+        public static async Task EditUserScoreInDonationsAsync(string userId, int score)
+        {
+            using var transaction = sqliteConnection.BeginTransaction();
+            try
+            {
+                SqliteCommand command = new SqliteCommand();
+                command.Connection = sqliteConnection;
+                command.CommandText = $"UPDATE Users SET UserScore = @UserScore WHERE UserId = @UserId";
+                command.Parameters.AddWithValue("@UserId", userId);
+                command.Parameters.AddWithValue("@UserScore", score);
+                command.Transaction = transaction;
+                command.ExecuteNonQuery();
+                await transaction.CommitAsync();
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync();
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"ошибка {ex.Message} в методе DbSqlite.EditUserScoreInDonationsAsync");
+            }
+        }
+
         public static async Task AddDonationAsync(StreamSupport donation)
         {
             using var transaction = sqliteConnection.BeginTransaction();
@@ -1340,28 +1412,6 @@ namespace ChatBot_Sharky.Model
             }
 
         }
-        public static async Task EditUserScoreInDonationsAsync(string userId, int score)
-        {
-            using var transaction = sqliteConnection.BeginTransaction();
-            try
-            {
-                SqliteCommand command = new SqliteCommand();
-                command.Connection = sqliteConnection;
-                command.CommandText = $"UPDATE Users SET UserScore = @UserScore WHERE UserId = @UserId";
-                command.Parameters.AddWithValue("@UserId", userId);
-                command.Parameters.AddWithValue("@UserScore", score);
-                command.Transaction = transaction;
-                command.ExecuteNonQuery();
-                await transaction.CommitAsync();
-            }
-            catch (Exception ex)
-            {
-                await transaction.RollbackAsync();
-                Service.AddCrashlog(ex);
-                Service.SendMessage($"ошибка {ex.Message} в методе DbSqlite.EditUserScoreInDonationsAsync");
-            }
-        }
-
         public async static Task MainFundRaisingHistoryAddAsync(StreamSupport donation, MainFundRaising mainFundRaising)
         {
             using var transaction = sqliteConnection.BeginTransaction();

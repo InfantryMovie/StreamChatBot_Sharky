@@ -80,6 +80,10 @@
             "WebSocketSharp-netstandard": {
               "target": "Package",
               "version": "[1.0.1, )"
+            },
+            "Xceed.Products.Wpf.Toolkit.Base": {
+              "target": "Package",
+              "version": "[4.6.24151.1544, )"
             }
           },
           "imports": [

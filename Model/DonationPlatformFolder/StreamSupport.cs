@@ -4,6 +4,7 @@ using ChatBot_Sharky.ViewModel;
 using SQLitePCL;
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.IO;
 using System.Linq;
@@ -135,6 +136,44 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
             finally { Semaphore.Release(); }
 
             await MainContextViewModel.AddStreamSupportViewModel(support);
+        }
+
+        public static async Task AddSupport(List<StreamSupport> supportList)
+        {
+            //метод для загрузки донатов из базы данных
+            var obsList = new ObservableCollection<StreamSupportViewModel>();
+            await Semaphore.WaitAsync();
+            try
+            {
+                Supports = supportList;
+
+                foreach (var item in supportList)
+                {
+  
+                    var support = new StreamSupportViewModel()
+                    {
+                        Type = item.Type,
+                        Message = item.Message,
+                        Amount = item.Amount,
+                        Created_at = item.Create_At.ToString(),
+                        Currency = item.Currency,
+                        Id = item.Id,
+                        Name = item.Name,
+                    };
+
+
+                    obsList.Add(support);
+                }
+            }
+            catch (Exception ex)
+            {
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"Ошибка: {ex.Message}. В StreamSupport.AddSupport");
+
+            }
+            finally { Semaphore.Release(); }
+
+            await MainContextViewModel.AddStreamSupportViewModel(obsList);
         }
 
         public static async Task<bool> Contains(string id)

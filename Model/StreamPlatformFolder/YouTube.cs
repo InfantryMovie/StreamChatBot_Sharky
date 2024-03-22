@@ -16,6 +16,7 @@ using Google.Apis.Util.Store;
 using ChatBot_Sharky.ViewModel;
 using Google;
 using System.Windows.Documents;
+using System.Text;
 
 namespace ChatBot_Sharky.Model.StreamPlatformFolder
 {
@@ -329,20 +330,11 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                 ChannelId = stream.Snippet.ChannelId;
                 IsOnline = true;
                 
-
-
                 //получаем теги стрима
                 var videosListRequest = _youtubeService.Videos.List("snippet");
                 videosListRequest.Id = VideoId;
                 var videoListResponse = await videosListRequest.ExecuteAsync();
-                var videoTags = videoListResponse.Items[0].Snippet.Tags;
-
-                var videoCategoriesRequest = _youtubeService.VideoCategories.List("snippet");
-                videoCategoriesRequest.Id = videoListResponse.Items[0].Snippet.CategoryId;
-                var videoCategoriesResponse = await videoCategoriesRequest.ExecuteAsync();
-                var category = videoCategoriesResponse.Items.FirstOrDefault()?.Snippet.Title;
-
-                var title = videoListResponse.Items[0].Snippet.Title;
+                var videoTags = videoListResponse.Items[0].Snippet.Tags;                
 
                 if (videoTags.Count > 0)
                 {
@@ -371,10 +363,12 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
             try
             {
                 while (!_cancellationTokenSource.IsCancellationRequested)
-                {
+                {   
+                    await Task.Delay(5000, _cancellationTokenSource.Token);
+
                     var request = _youtubeService.LiveChatMessages.List(LiveChatId, new Repeatable<string>(new string[3] { "id", "snippet", "authorDetails" }));
                     request.AddCredential(_userCredential);
-                    request.MaxResults = 500;
+                    request.MaxResults = 100;
 
                     var listRequest = await request.ExecuteAsync();
                     listRequest.PollingIntervalMillis = 5000;
@@ -389,8 +383,6 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                     }
 
                     await ChekNewMessageAsync(listRequest.Items);
-
-                    await Task.Delay(5000, _cancellationTokenSource.Token);
                 }
 
                 Service.SendMessage("YouTube: вышел из цикла проверки новых сообщений");
@@ -429,15 +421,15 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
 
                 foreach (var item in messages)
                 {
+                    if (await StreamMessage.ChekNewMessageAsync(item.Id.ToString()))
+                        continue;
+
+
                     if (item.Snippet.TextMessageDetails == null)
                         continue;
 
 
                     if (item.Snippet.TextMessageDetails.MessageText == null && item.AuthorDetails.DisplayName == "Bot Sharky")
-                        continue;
-
-
-                    if (await StreamMessage.ChekNewMessageAsync(item.Id.ToString()))
                         continue;
 
 
@@ -464,8 +456,40 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                         moderatorImg = "";
                         vipImg = "";
                     }
+                    string avatar = "";
+                    string itemAvatar = item.AuthorDetails.ProfileImageUrl.Replace("yt3", "yt4");
+                    var user = await User.GetUserAsync(item.AuthorDetails.ChannelId);
+                    if (user != null) //юзер есть
+                    {
+                        if(!string.IsNullOrEmpty(user.Avatar))
+                        {
+                            //если у юзера есть проставленный аватар, проверяем он совпадает с тем что в сообщении?
 
-                    string avatar = await this.GetChannelAvatar(item.AuthorDetails.ChannelId);
+                            if(await ChekNewAvatar(user.Avatar, itemAvatar))
+                            {
+                                //аватарка изменилась
+                                avatar = await this.GetChannelAvatar(item.AuthorDetails.ChannelId);
+                                user.Avatar = avatar;
+                            }
+                            else
+                            {
+                                //аватарка не изменилась
+                                avatar = user.Avatar;
+
+                            }                  
+                        }
+                        else
+                        {
+                            avatar = await this.GetChannelAvatar(item.AuthorDetails.ChannelId);
+                            user.Avatar = avatar;
+                        }
+ 
+                    }
+                    else // новый юзер без проставленной атаварки
+                    {
+                        avatar = await this.GetChannelAvatar(item.AuthorDetails.ChannelId);
+                    }
+                    
 
                     await StreamMessage.AddStreamMessageAsync(item.Id, item.AuthorDetails.DisplayName, avatar, item.AuthorDetails.ChannelId, (bool)item.AuthorDetails.IsChatModerator,
                         (bool)item.AuthorDetails.IsChatOwner, item.Snippet.TextMessageDetails.MessageText, false, item.Snippet.PublishedAt,
@@ -482,7 +506,47 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                 Service.SendMessage($"ошибка {ex.Message} в методе ChekerNewMessage");
             }
         }
-        
+
+        private async Task<bool> ChekNewAvatar(string userAvatar, string itemAvatar)
+        {
+            /* текущий метод принимает текущий аватар пользователя и возможно новый полученный с нового сообщения
+             * чтобы проверить изменился ли аватар, мы собираем 2 строки до знака =, потому что если аватар тот же
+             * различия будут только в размере аватарки, что указывается после знака =, получается если 2 ссылка
+             * одинаковые, тогда аватарка та же, если есть разница значит аватарка изменилась
+             */
+
+            StringBuilder oldAvatar = new StringBuilder();
+            StringBuilder newAvatar = new StringBuilder();
+            foreach (var item in userAvatar)
+            {
+                if (item == '=')
+                    break;
+
+                oldAvatar.Append(item);
+
+            }
+
+            foreach (var item in itemAvatar)
+            {
+                if (item == '=')
+                    break;
+
+                newAvatar.Append(item);
+
+            }
+
+            if(oldAvatar.ToString() == newAvatar.ToString())
+            {
+                return await Task.FromResult(false);
+            }
+            else
+            {
+                return await Task.FromResult(true);
+            }
+            
+
+        }
+
         public static async Task RefreshMainAuthAndTokenAsync()
         {
             await GoogleWebAuthorizationBroker.ReauthorizeAsync(YouTube._userCredential, CancellationToken.None);
@@ -552,23 +616,26 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                 }
 
 
-                Service.SendMessage("Всем подписчикам проставлена дата подписки на канал.");
+               
             }
             catch (Exception ex)
             {
 
                 Service.AddCrashlog(ex);
                 Service.SendMessage($"Ошибка: {ex.Message}. В методе YouTube.GetDateSubscribe");
+
             }
 
             return await Task.FromResult(date);
         }
         async void StartUpdateYouTubeStat()
         {
-            while (!_cancellationTokenSource.IsCancellationRequested)
+            try
             {
-                try
+                while (!_cancellationTokenSource.IsCancellationRequested)
                 {
+                    await Task.Delay(60000, _cancellationTokenSource.Token);
+
                     //отслеживаем лайки
                     var requestLike = _youtubeService.Videos.List("statistics");
                     requestLike.Id = VideoId;
@@ -588,12 +655,12 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                     //отслеживаем кол-во зрителей
                     var requestViewers = _youtubeService.LiveBroadcasts.List("statistics");
                     requestViewers.Mine = true;
-                    var listRequest = await requestViewers.ExecuteAsync();
+                    var viewersRequest = await requestViewers.ExecuteAsync();
 
-                    if (listRequest == null)
+                    if (viewersRequest == null)
                         return;
 
-                    foreach (var item in listRequest.Items)
+                    foreach (var item in viewersRequest.Items)
                     {
                         if (item.Id == VideoId)
                         {
@@ -602,22 +669,21 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                             break;
                         }
                     }
-
-                    await Task.Delay(60000, _cancellationTokenSource.Token);
                 }
-                catch (GoogleApiException ex)
-                {
-                    Service.AddCrashlog(ex);
-                    Service.SendMessage($"YouTube API ошибка: {ex.Message}. В методе YouTube.StartUpdateYouTubeStat");
-                }
-                catch (Exception ex)
-                {
-
-                    Service.AddCrashlog(ex);
-                    Service.SendMessage($"Ошибка: {ex.Message}. В методе YouTube.StartUpdateYouTubeStat");
-                }
+                Service.SendMessage("YouTube: вышел из цикла проверки статистики стрима");
             }
-            Service.SendMessage("YouTube: вышел из цикла проверки статистики стрима");
+            catch (GoogleApiException ex)
+            {
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"YouTube API ошибка: {ex.Message}. В методе YouTube.StartUpdateYouTubeStat");
+            }
+            catch (Exception ex)
+            {
+
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"Ошибка: {ex.Message}. В методе YouTube.StartUpdateYouTubeStat");
+            }
+            
         }
         public override async Task SendMessageToReapetMessage(string sendMsg)
         {

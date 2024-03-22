@@ -1,4 +1,5 @@
 ﻿using ChatBot_Sharky.Model.StreamPlatformFolder;
+using ChatBot_Sharky.Model.UserFolder;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -13,10 +14,10 @@ namespace ChatBot_Sharky.Model.CommandsFolder
     {
         public GetSubscribeYouTubeDateCommand()
         {
-            Name = new string[] { "!subscribe", "#subscribe", "!sub", "#sub", "!подписка", "#подписка" };
+            Name = new string[] { "!sub", "#sub", "!subscribe", "#subscribe", "!подписка", "#подписка" };
             Delay = 30;
             IsRun = false;
-            Amount = 0;
+            Amount = 5000;
         }
         public override async Task Execute(StreamMessage message)
         {
@@ -25,15 +26,30 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                 return;
             }
 
-            string date = await YouTube.GetDateSubscribe(message.ChannelId);
-            if(!string.IsNullOrEmpty(date))
+            var user = await User.GetUserAsync(message.ChannelId);
+            if(user == null)
+            { return; }
+
+            if(user.Score < 5000)
             {
-                await StreamPlatform.SendMessageHandler($"@{message.DisplayName} ты подписан на канал с {date}", message.PlatformName);
+                await StreamPlatform.SendMessageHandler($"@{message.DisplayName} команда !sub стоит 5000 баллов, твой баланс {user.Score}", message.PlatformName);
+                return;
             }
             else
             {
-                await StreamPlatform.SendMessageHandler($"@{message.DisplayName} у тебя скрыт список каналов на которые ты подписан, если хочешь получить дату подписки на канал, измени эту настройку тут: https://www.youtube.com/account_privacy", message.PlatformName);
+                string date = await YouTube.GetDateSubscribe(message.ChannelId);
+
+                if (!string.IsNullOrEmpty(date))
+                {
+                    await user.SubtractUserScoreAsync(5000);
+                    await StreamPlatform.SendMessageHandler($"@{message.DisplayName} ты подписан на канал с {date}", message.PlatformName);
+                }
+                else
+                {
+                    await StreamPlatform.SendMessageHandler($"@{message.DisplayName} у тебя скрыт список каналов на которые ты подписан, если хочешь получить дату подписки на канал, измени эту настройку тут: https://www.youtube.com/account_privacy", message.PlatformName);
+                }
             }
+
             
         }
 

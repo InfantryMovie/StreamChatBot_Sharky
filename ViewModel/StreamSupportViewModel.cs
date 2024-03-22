@@ -20,6 +20,7 @@ namespace ChatBot_Sharky.ViewModel
         string name;
         double amount_in_user_currency;
         string borderColor;
+
         public string Id
         {
             get { return id; }
@@ -29,6 +30,8 @@ namespace ChatBot_Sharky.ViewModel
                 PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(this.Id)));
             }
         }
+
+        
 
         public string BorderColor
         {
