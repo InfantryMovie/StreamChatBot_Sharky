@@ -169,6 +169,7 @@ namespace ChatBot_Sharky.Model
                     StreamPlatform = platformUrl,
                     Emotes = StreamMessage.Emotes,
                     VkEmotes = VkPlayLive.Emotes,
+                    YouTubeEmotes = YouTube.youtubeEmojis,
                     IsModerator = IsChatModerator,
                     IsOwner = isChatOwner,
                     IsVip = isVipUser,

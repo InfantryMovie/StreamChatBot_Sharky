@@ -26,30 +26,6 @@ namespace ChatBot_Sharky.Model.CommandsFolder
         public abstract Task Execute(StreamMessage message);
         public abstract Task AddCommandAsync();
         
-
-        
-        public static async Task<int> GetAmountCommand(string key)
-        {
-            await SemaphoreBaseCommand.WaitAsync();
-            int result = 0;
-            try
-            {
-                if(Commands.ContainsKey(key))
-                {
-                    BaseCommand command = Commands[key];
-                    result = command.Amount;
-                }
-                return await Task.FromResult(result);
-            }
-            catch (Exception ex)
-            {
-                Service.AddCrashlog(ex);
-                Service.SendMessage($"Ошибка: {ex.Message}. В методе GetAmountCommand");
-                return await Task.FromResult(result);
-                
-            }
-            finally { SemaphoreBaseCommand.Release(); }
-        }
         public static async Task HandleMEssage(StreamMessage message)
         {
             await Semaphore.WaitAsync();
@@ -95,26 +71,29 @@ namespace ChatBot_Sharky.Model.CommandsFolder
             {
                     //если стрим не по майнкрафту
 
-                    GetSubscribeYouTubeDateCommand getSubscribeYouTubeDateCommand = new GetSubscribeYouTubeDateCommand();
-                    await getSubscribeYouTubeDateCommand.AddCommandAsync();
-
-                    WarFaceTeammateAddCommand warFaceTeammateAddCommand = new WarFaceTeammateAddCommand();
-                    await warFaceTeammateAddCommand.AddCommandAsync();
+                    CommandListCommand commandListCommand = new CommandListCommand();
+                    await commandListCommand.AddCommandAsync();
 
                     HelpCommand helpCommand = new HelpCommand();
                     await helpCommand.AddCommandAsync();
 
-                    MailCommand mailCommand = new MailCommand();
-                    await mailCommand.AddCommandAsync();
-
                     MyScoreCommand scoreCommand = new MyScoreCommand();
                     await scoreCommand.AddCommandAsync();
 
-                   // SoloChallengeCommand soloChallenge = new SoloChallengeCommand();
-                   // await soloChallenge.AddCommandAsync();
+                    GetSubscribeYouTubeDateCommand getSubscribeYouTubeDateCommand = new GetSubscribeYouTubeDateCommand();
+                    await getSubscribeYouTubeDateCommand.AddCommandAsync();
 
                     DonateCommand donateCommand = new DonateCommand();
                     await donateCommand.AddCommandAsync();
+
+                    MusicCommand musicCommand = new MusicCommand();
+                    await musicCommand.AddCommandAsync();
+
+                    WhatIsPlayCommand whatIsPlayCommand = new WhatIsPlayCommand();
+                    await whatIsPlayCommand.AddCommandAsync();
+
+                    LastPlayedSongCommand lastPlayedSong = new LastPlayedSongCommand();
+                    await lastPlayedSong.AddCommandAsync();
 
                     TelegramCommand telegramCommand = new TelegramCommand();
                     await telegramCommand.AddCommandAsync();
@@ -125,20 +104,28 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                     BoostyCommand boostyCommand = new BoostyCommand();
                     await boostyCommand.AddCommandAsync();
 
-                    AddScoreCommand addScoreCommand = new AddScoreCommand();
-                    await addScoreCommand.AddCommandAsync();
+                    VkPlayLiveCommand vkPlayLiveCommand = new VkPlayLiveCommand();
+                    await vkPlayLiveCommand.AddCommandAsync();
+
+                    TrovoCommand trovoCommand = new TrovoCommand();
+                    await trovoCommand.AddCommandAsync();
+
+                    GameRequestCommand gameRequestCommand = new GameRequestCommand();
+                    await gameRequestCommand.AddCommandAsync();
 
                     RandomScreamerCommand randomScreamerCommand = new RandomScreamerCommand();
                     await randomScreamerCommand.AddCommandAsync();
 
-                    MusicCommand musicCommand = new MusicCommand();
-                    await musicCommand.AddCommandAsync();
+                    WarFaceTeammateAddCommand warFaceTeammateAddCommand = new WarFaceTeammateAddCommand();
+                    await warFaceTeammateAddCommand.AddCommandAsync();
 
-                    WhatIsPlayCommand whatIsPlayCommand = new WhatIsPlayCommand();
-                    await whatIsPlayCommand.AddCommandAsync();
+                    MailCommand mailCommand = new MailCommand();
+                    await mailCommand.AddCommandAsync();
 
-                    CommandListCommand commandListCommand = new CommandListCommand();
-                    await commandListCommand.AddCommandAsync();
+
+                    //AddScoreCommand addScoreCommand = new AddScoreCommand();
+                    //await addScoreCommand.AddCommandAsync();
+
 
                     Service.SendMessage("команды загружены");
 

@@ -35,6 +35,18 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                 if (user == null)
                     return;
 
+                if(await WarFaceUserTeammate.ChekContainTeammateAsync(message.ChannelId))
+                {
+                    await StreamPlatform.SendMessageHandler($"@{message.DisplayName} ты уже записан на игру, если хочешь записаться еще раз попроси Дамира удалить тебя из списка.", message.PlatformName);
+                    return;
+                }    
+
+                if (DateTime.Parse(DateTime.Now.ToString("t")) >= DateTime.Parse("21:00"))
+                {
+                    await StreamPlatform.SendMessageHandler($"@{message.DisplayName} Запись на игру доступна с 18:00 до 21:00 по мск, сейчас {DateTime.Now.ToString("t")}", message.PlatformName);
+                    return;
+                }
+
                 if (nick == "" || nick == null)
                 {
 

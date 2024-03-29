@@ -70,55 +70,161 @@ namespace ChatBot_Sharky.Model
             }
         }
 
-        public void RepeatRun()
+
+       
+        async Task YouTubeRepeatRunAsync()
         {
-            Thread thread = new Thread(async () =>
+            await Task.Delay(60000);
+            while (IsRun)
             {
-                try
+                var youTube = YouTube.GetYouTube();
+                if(youTube == null || !youTube.IsOnline)
                 {
-                    IsRun = true;
-
-                    Service.SendMessage($"Запущено повторяющиеся сообщение: \"{Message}\" с задержкой \"{Delay}\" минут");
-                    while (IsRun)
+                    await Task.Delay(Delay * 60 * 1000);
+                    continue;
+                }
+                else
+                {
+                    //если обычных сообщений на стриме меньше 10 с момента последнего сообщения от бота, ждем пока наберутся еще сообщения
+                    if (YouTube.MessageCountToRepeat < 10)
                     {
-                        await Task.Delay(Delay * 60 * 1000);
 
-                        //если обычных сообщений на стриме меньше 10 с момента последнего сообщения от бота, ждем пока наберутся еще сообщения
-                        if (StreamPlatform.MessageCountToRepeat < 10)
+                        while (true)
                         {
-
-                            while (true)
+                            await Task.Delay(25000);
+                            if (YouTube.MessageCountToRepeat >= 10)
                             {
-                                await Task.Delay(25000);
-                                if (StreamPlatform.MessageCountToRepeat >= 10)
-                                {
-                                    StreamPlatform.MessageCountToRepeat = 0;
-                                    break;
-                                }
+                                YouTube.MessageCountToRepeat = 0;
+                                break;
                             }
                         }
-
-                        if (!IsRun)
-                            break;
-
-                        await StreamPlatform.SendMessageToAllPlatforms(Message, "all");
-
-
-                        Service.SendMessage($"Сообщение \"{Message}\" отправлено.");
-                        StreamPlatform.MessageCountToRepeat = 0;
-
-
                     }
 
-                }
-                catch (Exception ex)
-                {
+                    if (!IsRun)
+                        break;
 
-                    Service.SendMessage($"Ошибка: {ex.Message} в методе RepeatRun");
-                    Service.AddCrashlog(ex);
+                    await StreamPlatform.SendMessageToAllPlatforms(Message, "youtube");
+
+
+                    //Service.SendMessage($"Сообщение \"{Message}\" отправлено.");
+                    YouTube.MessageCountToRepeat = 0;
+
+
+                    await Task.Delay(Delay * 60 * 1000);
+
                 }
-            });
-            thread.Start();
+
+            }
+        }
+        async Task VkPlayLiveRepeatRunAsync()
+        {
+            await Task.Delay(60000);
+            while (IsRun)
+            {
+                var vkplay = VkPlayLive.GetVkPlayLive();
+
+                if (vkplay == null || !vkplay.IsOnline)
+                {
+                    await Task.Delay(Delay * 60 * 1000);
+                    continue;
+                }
+                else
+                {
+                    //если обычных сообщений на стриме меньше 10 с момента последнего сообщения от бота, ждем пока наберутся еще сообщения
+                    if (VkPlayLive.MessageCountToRepeat < 5)
+                    {
+
+                        while (true)
+                        {
+                            await Task.Delay(25000);
+                            if (VkPlayLive.MessageCountToRepeat >= 5)
+                            {
+                                VkPlayLive.MessageCountToRepeat = 0;
+                                break;
+                            }
+                        }
+                    }
+
+                    if (!IsRun)
+                        break;
+
+                    await StreamPlatform.SendMessageToAllPlatforms(Message, "vkplaylive");
+
+
+                    //Service.SendMessage($"Сообщение \"{Message}\" отправлено.");
+                    VkPlayLive.MessageCountToRepeat = 0;
+
+                    await Task.Delay(Delay * 60 * 1000);
+
+                }
+
+
+            }
+        }
+        async Task TrovoRepeatRunAsync()
+        {
+            await Task.Delay(60000);
+            while (IsRun)
+            {
+                var trovo = Trovo.GetTrovo();
+                if (trovo == null || !trovo.IsOnline)
+                {
+                    await Task.Delay(Delay * 60 * 1000);
+                    continue;
+                }
+                else
+                {
+                    //если обычных сообщений на стриме меньше 10 с момента последнего сообщения от бота, ждем пока наберутся еще сообщения
+                    if (Trovo.MessageCountToRepeat < 10)
+                    {
+
+                        while (true)
+                        {
+                            await Task.Delay(25000);
+                            if (Trovo.MessageCountToRepeat >= 10)
+                            {
+                                Trovo.MessageCountToRepeat = 0;
+                                break;
+                            }
+                        }
+                    }
+
+                    if (!IsRun)
+                        break;
+
+                    await StreamPlatform.SendMessageToAllPlatforms(Message, "trovo");
+
+
+                    //Service.SendMessage($"Сообщение \"{Message}\" отправлено.");
+                    Trovo.MessageCountToRepeat = 0;
+
+                    await Task.Delay(Delay * 60 * 1000);
+
+                }
+
+
+            }
+        }
+        public async void RepeatRun()
+        {
+            try
+            {
+                await Task.Run(async () =>
+                {
+                    IsRun = true;
+                    var youtubeTask = YouTubeRepeatRunAsync();
+                    var trovoTask = TrovoRepeatRunAsync();
+                    var vkTask = VkPlayLiveRepeatRunAsync();
+
+                    await Task.WhenAll(youtubeTask, trovoTask, vkTask);
+                });
+            }
+            catch (Exception ex)
+            {
+
+                Service.SendMessage($"Ошибка: {ex.Message} в методе RepeatRun");
+                Service.AddCrashlog(ex);
+            }
         }
 
         public void RepeatStop()

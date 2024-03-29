@@ -19,6 +19,9 @@
     <Compile Update="Setting.xaml.cs">
       <SubType>Code</SubType>
     </Compile>
+    <Compile Update="TopStreamWindow.xaml.cs">
+      <SubType>Code</SubType>
+    </Compile>
     <Compile Update="UserProfile.xaml.cs">
       <SubType>Code</SubType>
     </Compile>
@@ -40,6 +43,9 @@
       <SubType>Designer</SubType>
     </Page>
     <Page Update="Setting.xaml">
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Update="TopStreamWindow.xaml">
       <SubType>Designer</SubType>
     </Page>
     <Page Update="UserProfile.xaml">

@@ -36,10 +36,16 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
         public static string _vkPlayLiveIcon { get; set; } = @"https://i.ibb.co/tYRGr8j/vklogo.png";
         private static HttpListener listener;
         public static Dictionary<string, string> Emotes = new Dictionary<string, string>();
+        public static int MessageCountToRepeat { get; set; }
         public VkPlayLive() : base()
         {
             StreamTags = new List<string>();
             PlatformName = "VkPlayLive";
+        }
+
+        public static VkPlayLive GetVkPlayLive()
+        {
+            return _vkPlayLive;
         }
 
         public static async Task LoadKey()
@@ -414,7 +420,6 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
             try
             {
                 if (!IsOnline) return;
-                if (MessageToRepeatCount < 10) return;
 
                 string[] messages = message.Split(' ');
                 VkPlayLiveMessage msgText = new VkPlayLiveMessage();

@@ -28,6 +28,7 @@ namespace ChatBot_Sharky.Model
         public bool IsModerator { get; set; }
         public Dictionary<string, string> Emotes { get; set; }
         public Dictionary<string, string> VkEmotes { get; set; }
+        public Dictionary<string, string> YouTubeEmotes { get; set; }
 
 
         public HtmlStreamMessage()

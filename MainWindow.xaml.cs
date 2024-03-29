@@ -6,6 +6,7 @@ using ChatBot_Sharky.Model.StreamPlatformFolder;
 using ChatBot_Sharky.Model.UserFolder;
 using ChatBot_Sharky.ViewModel;
 using MaterialDesignThemes.Wpf;
+using Microsoft.VisualBasic.ApplicationServices;
 using SQLitePCL;
 using System;
 using System.Collections.Generic;
@@ -20,6 +21,7 @@ using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Documents;
 using System.Windows.Input;
+using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
@@ -62,6 +64,7 @@ namespace ChatBot_Sharky
                 await DbSqlite.LoadFundRaisingToRandomChallengeAsync();
                 await DbSqlite.LoadRepeatMessages();
                 await DbSqlite.LoadAllDonationAsync();
+                await DbSqlite.LoadGameRequestsAsync();
                 RandomChallenge.LoadFishWeapon();
                 await BaseCommand.LoadAllCommands();
                 await BaseSound.LoadAllCommands();
@@ -71,19 +74,17 @@ namespace ChatBot_Sharky
                 await DbSqlite.LoadAllTeammatesAsync();
                 await DonateAllOnline.LoadKey();
                 await RouletteRandomWeapon.LoadAllWeapon();
+                await YouTube.LoadYouTubeEmojiAsync();
+                
             });
 
-            
             Server server = new Server();
             server.Start();
             DateTime now = DateTime.Now;
             StreamPlatform.StreamUpTime = now;
-
+            await StreamSupport.UpdateTopStreamAsync();
 
             Service.SendMessage($"Готов к работе!");
-
-
-
         }
 
 
@@ -212,7 +213,7 @@ namespace ChatBot_Sharky
             if (message == null)
                 return;
 
-            var user = await User.GetUserAsync(message.UserId);
+            var user = await Model.UserFolder.User.GetUserAsync(message.UserId);
             if (user == null) return;
 
             button.Focus();
@@ -250,6 +251,16 @@ namespace ChatBot_Sharky
         private void CheckBox_donationPayConnect_Checked(object sender, RoutedEventArgs e)
         {
             DonatePay.Connect();
+        }
+
+        private async void btn_request_Click(object sender, RoutedEventArgs e)
+        {
+            Button button = sender as Button;
+            var request = (GameRequestViewModel)button.DataContext;
+            if (request == null)
+                return;
+
+            await request.Delete();
         }
     }
 

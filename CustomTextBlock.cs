@@ -16,6 +16,7 @@ using System.IO;
 using System.Net.Http;
 using System.Threading;
 using ChatBot_Sharky.Model;
+using ChatBot_Sharky.Model.StreamPlatformFolder;
 
 namespace ChatBot_Sharky
 {
@@ -67,20 +68,29 @@ namespace ChatBot_Sharky
                                 };
                                 block.Inlines.Add(new InlineUIContainer(emojiImage));
                             }
+                            else if (YouTube.youtubeEmojis.TryGetValue(item, out string emotePathYouTube))
+                            {
+                                var emojiImage = new Image
+                                {
+                                    Source = new BitmapImage(new System.Uri(emotePathYouTube)),
+                                    Width = 26,
+                                    Height = 26
+                                };
+                                block.Inlines.Add(new InlineUIContainer(emojiImage));
+
+                            }
+                            else if (VkPlayLive.Emotes.TryGetValue(item, out string emotePathVkPlayLive))
+                            {
+                                var emojiImage = new Image
+                                {
+                                    Source = new BitmapImage(new System.Uri(emotePathVkPlayLive)),
+                                    Width = 26,
+                                    Height = 26
+                                };
+                                block.Inlines.Add(new InlineUIContainer(emojiImage));
+                            }
                             else
                             {
-                                /*if (YouTubeProvider.youtubeEmojis.TryGetValue(item, out string emotePathYouTube))
-                                {
-                                    var emojiImage = new Image
-                                    {
-                                        Source = new BitmapImage(new System.Uri(emotePathYouTube)),
-                                        Width = 26,
-                                        Height = 26
-                                    };
-                                    block.Inlines.Add(new InlineUIContainer(emojiImage));
-                                }
-                                else
-                                    block.Inlines.Add(new Run(item));*/
                                 block.Inlines.Add(new Run(item));
                             }
                         }
@@ -136,7 +146,7 @@ namespace ChatBot_Sharky
                             Source = new BitmapImage(new Uri(emojiPath)),
                             Width = 26,
                             Height = 26
-                        }; */
+                        };*/ 
 
                         block.Inlines.Add(new Run(item));
                     }

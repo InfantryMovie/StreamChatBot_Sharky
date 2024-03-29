@@ -29,7 +29,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
         
         public string PlatformUrl { get; set; }
 
-        public static int MessageCountToRepeat { get; set; }
+        //public static int MessageCountToRepeat { get; set; }
 
         public abstract Task SendMessage(string msg);
         public abstract Task SendMessageToReapetMessage(string sendMessage);
@@ -73,7 +73,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                 {
                     foreach (var item in StreamPlatforms)
                     {
-                        if (!item.IsOnline && item.PlatformName != platformName)
+                        if (!item.IsOnline || item.PlatformName != platformName)
                             continue;
 
                         await item.SendMessage(msg);

@@ -9,11 +9,11 @@
     xmlns:viewModels="clr-namespace:ChatBot_Sharky.ViewModel"
     xmlns:xctk="http://schemas.xceed.com/wpf/xaml/toolkit"
     Title="Sharky: Настройки"
-    Width="900"
+    Width="1000"
+    MinWidth="1000"
+    MaxWidth="1000"
     Height="900"
-    MinWidth="900"
     MinHeight="900"
-    MaxWidth="900"
     MaxHeight="900"
     Background="#1c1c1c"
     WindowStartupLocation="CenterOwner"
@@ -26,6 +26,8 @@
         <viewModels:MainContextViewModel x:Key="MainViewModel" />
         <local:ProgressBarValueConverter x:Key="ProgressBarValueConverter" />
         <Style x:Key="TabItemStyle" TargetType="TabItem">
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Margin" Value="0"/>
             <Setter Property="Foreground" Value="LightGray" />
             <Setter Property="Template">
                 <Setter.Value>
@@ -33,7 +35,7 @@
                         <Grid>
                             <Border
                                 Name="Border"
-                                Margin="-1"
+                                Margin="0"
                                 Background="#333333"
                                 BorderBrush="#FF212121"
                                 BorderThickness="0.1">
@@ -548,9 +550,10 @@
                     BorderThickness="0">
                     <StackPanel Margin="15">
                         <Border
-                            Margin="5"
+                            Margin="15"
                             Background="#282828"
-                            CornerRadius="15">
+                            CornerRadius="15"
+                            Width="800">
                             <WrapPanel Margin="0,10,0,10" HorizontalAlignment="Center">
                                 <TextBox
                                     x:Name="tb_add_message"
@@ -768,6 +771,46 @@
                                 </DataGrid>
                             </Grid>
 
+                        </Border>
+                    </StackPanel>
+                </Border>
+            </TabItem>
+
+            <TabItem Header="Топ Стрима" Style="{StaticResource TabItemStyle}">
+                <Border
+                    Grid.Row="0"
+                    Grid.Column="0"
+                    Margin="5"
+                    Background="#212121"
+                    BorderBrush="LightGray"
+                    BorderThickness="0">
+                    <StackPanel Margin="15" HorizontalAlignment="Stretch">
+                        <Border
+                            Height="790"
+                            Margin="15"
+                            VerticalAlignment="Center"
+                            Background="#282828"
+                            CornerRadius="15">
+                            <Grid Margin="15">
+                                <Border
+                                    Width="auto"
+                                    Margin="5"
+                                    Padding="5"
+                                    HorizontalAlignment="Left"
+                                    VerticalAlignment="Top"
+                                    Background="#FF313131"
+                                    CornerRadius="10">
+                                    <Button
+                                        x:Name="btn_openTopStreamWindow"
+                                        Background="{x:Null}"
+                                        BorderBrush="{x:Null}"
+                                        Click="btn_openTopStreamWindow_Click"
+                                        Foreground="White">
+                                        <TextBlock Text="Топ Стрима" />
+                                    </Button>
+                                </Border>
+
+                            </Grid>
                         </Border>
                     </StackPanel>
                 </Border>

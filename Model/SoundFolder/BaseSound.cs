@@ -39,6 +39,21 @@ namespace ChatBot_Sharky.Model.SoundFolder
             Service.SendMessage("Звуки загружены.");
         }
 
-        
+        public override bool Equals(object obj)
+        {
+            if (obj == null || GetType() != obj.GetType())
+            {
+                return false;
+            }
+            BaseSound other = (BaseSound)obj;
+            return this.Cost == other.Cost;
+        }
+
+        public override int GetHashCode()
+        {
+            return this.CommandName.GetHashCode();
+        }
+
+
     }
 }

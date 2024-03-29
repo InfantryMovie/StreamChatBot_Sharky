@@ -17,12 +17,13 @@ using ChatBot_Sharky.ViewModel;
 using Google;
 using System.Windows.Documents;
 using System.Text;
+using System.Text.RegularExpressions;
 
 namespace ChatBot_Sharky.Model.StreamPlatformFolder
 {
     public class YouTube : StreamPlatform
     {
-        Dictionary<string, string> youtubeEmojis = new Dictionary<string, string>();
+        public static Dictionary<string, string> youtubeEmojis { get; set; } = new Dictionary<string, string>();
         static CancellationTokenSource _cancellationTokenSource { get; set; } = null;
         static YouTube _youTube {get; set; }
         public static bool IsRun { get; set; }
@@ -34,8 +35,8 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
         protected string VideoId { get; set; }
         protected int DislikeCount { get; set; }
         public int MessageToRepeatCount { get; set; }
+        public static int MessageCountToRepeat { get; set; }
 
-        
 
 
         public YouTube() : base()
@@ -100,6 +101,31 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                 await Task.Delay(2000); // делаем паузу в 2 секунды перед рестартом, чтобы выйти из циклов с прошлого токена
                 Service.SendMessage("YouTube: Переподключаюсь к стриму...");
                 await ReStartStream();
+            }
+        }
+
+        public static async Task LoadYouTubeEmojiAsync()
+        {
+            try
+            {
+                string folderPath = @"C:\Users\Дамир\Documents\Project\в разработке\ChatBot_Sharky\Images\emoji\youtube";
+
+                string[] allFile = Directory.GetFiles(folderPath);
+
+                foreach (string emoji in allFile)
+                {
+                    string name = ":" + Path.GetFileNameWithoutExtension(emoji) + ":";
+
+                    if (!youtubeEmojis.ContainsKey(name))
+                    {
+                        youtubeEmojis.Add(name, emoji);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"ошибка {ex.Message} в методе LoadYouTubeEmoji");
             }
         }
         async Task MainAuth()
@@ -437,6 +463,10 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                     string moderatorImg = "";
                     string vipImg = "";
 
+
+                    var msg = item.Snippet.TextMessageDetails.MessageText;
+                    msg = SmileHandler(msg);
+
                     if (await VipUser.ChekContainsUser(item.AuthorDetails.ChannelId))
                     {
                         vipUser = true;
@@ -492,7 +522,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                     
 
                     await StreamMessage.AddStreamMessageAsync(item.Id, item.AuthorDetails.DisplayName, avatar, item.AuthorDetails.ChannelId, (bool)item.AuthorDetails.IsChatModerator,
-                        (bool)item.AuthorDetails.IsChatOwner, item.Snippet.TextMessageDetails.MessageText, false, item.Snippet.PublishedAt,
+                        (bool)item.AuthorDetails.IsChatOwner, msg, false, item.Snippet.PublishedAt,
                         vipUser, moderatorImg, vipImg, dedicated, _youTube.PlatformUrl, "youtube");
 
                     MessageCountToRepeat++;
@@ -507,6 +537,45 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
             }
         }
 
+        static string SmileHandler(string msg)
+        {
+            bool isClosed = false;
+            int index = 0;
+            StringBuilder sb = new StringBuilder();
+            foreach (var item in msg)
+            {
+                if(item == ':')
+                {
+                    if(index == 1)
+                    {
+                        isClosed = true;
+                        index = 0;
+                    }
+                    else
+                    {
+                        index = 1;
+                    }
+                }
+
+                if(isClosed)
+                {
+                    sb.Append(item + " ");
+                    isClosed = false;
+                }
+                else
+                {
+                    sb.Append(item);
+                }
+                
+            }
+
+            return sb.ToString();
+
+            /*string pattern = @"(:\w+?:)";
+
+            // Используем Regex.Replace с MatchEvaluator для добавления пробела после каждого смайлика
+            return  Regex.Replace(msg, pattern, m => m.Value + " ");*/
+        }
         private async Task<bool> ChekNewAvatar(string userAvatar, string itemAvatar)
         {
             /* текущий метод принимает текущий аватар пользователя и возможно новый полученный с нового сообщения
@@ -622,7 +691,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
             {
 
                 Service.AddCrashlog(ex);
-                Service.SendMessage($"Ошибка: {ex.Message}. В методе YouTube.GetDateSubscribe");
+                //Service.SendMessage($"Ошибка: {ex.Message}. В методе YouTube.GetDateSubscribe");
 
             }
 
@@ -690,7 +759,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
             try
             {
                 if (!IsOnline) return;
-                if (MessageToRepeatCount < 10) return;
+               
 
                 if (_youtubeServiceSharky != null)
                 {

@@ -9,23 +9,30 @@
     xmlns:local="clr-namespace:ChatBot_Sharky"
     xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:viewModels="clr-namespace:ChatBot_Sharky.ViewModel"
     Title="Профиль Пользователя"
     Width="1150"
     Height="450"
     MinWidth="1150"
+    MinHeight="450"
+    MaxWidth="1150"
+    MaxHeight="450"
     Background="#212121"
     WindowStartupLocation="CenterOwner"
     WindowStyle="ToolWindow"
     mc:Ignorable="d">
+    <Window.Resources>
+        <viewModels:MainContextViewModel x:Key="MainViewModel" />
+    </Window.Resources>
     <Grid>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="279*" />
-            <ColumnDefinition Width="441*" />
-            <ColumnDefinition Width="280*" />
+            <ColumnDefinition Width="362*" />
+            <ColumnDefinition Width="425*" />
+            <ColumnDefinition Width="363*" />
         </Grid.ColumnDefinitions>
         <Grid.RowDefinitions>
-            <RowDefinition Height="207*" />
-            <RowDefinition Height="227*" />
+            <RowDefinition Height="211*" />
+            <RowDefinition Height="223*" />
 
         </Grid.RowDefinitions>
 
@@ -33,8 +40,8 @@
             Grid.Column="0"
             Grid.ColumnSpan="3"
             Height="3"
-            Margin="0"
-            VerticalAlignment="Bottom"
+            Margin="0,204,0,0"
+            VerticalAlignment="Top"
             BorderBrush="#3b3b3b"
             BorderThickness="5" />
 
@@ -155,8 +162,8 @@
                             <TextBox
                                 x:Name="tb_changeScore"
                                 Width="125"
-                                Margin="0,-4,0,0"
                                 MaxWidth="125"
+                                Margin="0,-4,0,0"
                                 HorizontalAlignment="Right"
                                 HorizontalContentAlignment="Right"
                                 FontSize="14"
@@ -380,6 +387,22 @@
                                 FontSize="14"
                                 FontWeight="Bold"
                                 Foreground="Gray"
+                                Text="Подписан на YouTube: " />
+
+                            <TextBlock
+                                HorizontalAlignment="Right"
+                                FontSize="14"
+                                FontWeight="Bold"
+                                Foreground="White"
+                                Text="{Binding User.DateSub}" />
+                        </Grid>
+
+                        <Grid>
+                            <TextBlock
+                                HorizontalAlignment="Left"
+                                FontSize="14"
+                                FontWeight="Bold"
+                                Foreground="Gray"
                                 Text="Последний заход: " />
 
                             <TextBlock
@@ -406,7 +429,7 @@
 
             <StackPanel Margin="15">
 
-                <Grid Margin="0 0 0 5">
+                <Grid Margin="0,0,0,5">
                     <TextBlock
                         HorizontalAlignment="Left"
                         VerticalAlignment="Center"
@@ -418,10 +441,10 @@
                     <TextBox
                         x:Name="tb_addScoreForDonate"
                         Width="125"
-                        Margin="0 -10 0 0"
+                        Margin="0,-10,0,0"
                         HorizontalAlignment="Right"
-                        HorizontalContentAlignment="Right"
                         VerticalAlignment="Center"
+                        HorizontalContentAlignment="Right"
                         FontSize="14"
                         FontWeight="Bold"
                         Foreground="White"
@@ -429,7 +452,7 @@
 
                 </Grid>
 
-                <Grid Margin="0 0 0 5">
+                <Grid Margin="0,0,0,5">
                     <TextBlock
                         VerticalAlignment="Center"
                         FontSize="14"
@@ -442,13 +465,13 @@
                         Margin="5,0,0,0"
                         HorizontalAlignment="Right"
                         Checked="сB_addVip_Checked"
+                        Indeterminate="сB_addVip_Indeterminate"
                         IsThreeState="True"
-                        Unchecked="сB_addVip_Unchecked"
-                        Indeterminate="сB_addVip_Indeterminate"/>
+                        Unchecked="сB_addVip_Unchecked" />
 
                 </Grid>
 
-                <Grid Margin="0 0 0 5">
+                <Grid Margin="0,0,0,5">
                     <TextBlock
                         VerticalAlignment="Center"
                         FontSize="14"
@@ -470,8 +493,9 @@
 
         <Grid
             x:Name="grid_message"
-            Grid.Row="1"
-            Grid.Column="1">
+            Grid.RowSpan="2"
+            Grid.Column="1"
+            Margin="0,207,0,0">
             <Border Margin="0" Background="#4b4b4b">
                 <ListBox
                     HorizontalAlignment="Center"
@@ -509,25 +533,137 @@
             </Border>
         </Grid>
 
-        <Border
-            Grid.Row="1"
+        <Grid
+            x:Name="grid_linked"
+            Grid.RowSpan="2"
             Grid.Column="2"
-            Width="100"
-            Height="40"
-            Margin="0,0,15,15"
-            HorizontalAlignment="Right"
-            VerticalAlignment="Bottom"
-            Background="#FF313131"
-            CornerRadius="10">
-            <Button
-                x:Name="btn_close"
-                Background="{x:Null}"
-                BorderBrush="{x:Null}"
-                Click="btn_close_Click"
-                Foreground="White">
-                <TextBlock Text="Закрыть" />
-            </Button>
-        </Border>
+            Margin="0,207,0,0">
+
+            <StackPanel Margin="15">
+                <Grid Margin="0,0,0,5">
+                    <TextBlock
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Center"
+                        FontSize="14"
+                        FontWeight="Bold"
+                        Foreground="Gray"
+                        Text="Связать с: " />
+
+                    <TextBox
+                        x:Name="tb_linkedAccaunt"
+                        Width="200"
+                        Margin="0,-10,0,0"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Center"
+                        HorizontalContentAlignment="Right"
+                        FontSize="14"
+                        FontWeight="Bold"
+                        Foreground="White"
+                        TextChanged="tb_linkedAccaunt_TextChanged" />
+
+                </Grid>
+
+                <Grid Margin="0,0,0,5">
+                    <ListBox
+                        DataContext="{StaticResource MainViewModel}"
+                        ItemsSource="{Binding FiltredUser.FilteredUsers}"
+                        ScrollViewer.CanContentScroll="False"
+                        ScrollViewer.HorizontalScrollBarVisibility="Hidden"
+                        ScrollViewer.VerticalScrollBarVisibility="Hidden">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal">
+                                    <Image
+                                        Width="15"
+                                        Height="15"
+                                        Source="{Binding PlatformUrl}" />
+                                    <Image
+                                        Width="30"
+                                        Height="30"
+                                        RenderOptions.BitmapScalingMode="HighQuality"
+                                        Source="{Binding Avatar}">
+                                        <Image.Clip>
+                                            <EllipseGeometry
+                                                Center="15,15"
+                                                RadiusX="15"
+                                                RadiusY="15" />
+                                        </Image.Clip>
+                                    </Image>
+                                    <TextBlock
+                                        Margin="5"
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Center"
+                                        FontSize="12"
+                                        FontWeight="Bold"
+                                        Foreground="White"
+                                        Text="{Binding Name}"
+                                        TextWrapping="Wrap" />
+                                    <TextBlock
+                                        Margin="5"
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Center"
+                                        FontSize="10"
+                                        FontWeight="Bold"
+                                        Foreground="White"
+                                        Text="{Binding LinkedAccountsId}"
+                                        TextWrapping="Wrap" />
+
+                                    <Border
+                                        Width="75"
+                                        Height="30"
+                                        Margin="5"
+                                        HorizontalAlignment="Center"
+                                        Background="#FF313131"
+                                        CornerRadius="5">
+                                        <Button
+                                            x:Name="btn_openLinkedProfile"
+                                            Width="auto"
+                                            Height="auto"
+                                            Margin="0"
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Center"
+                                            HorizontalContentAlignment="Center"
+                                            VerticalContentAlignment="Center"
+                                            Background="{x:Null}"
+                                            BorderBrush="{x:Null}"
+                                            Click="btn_openLinkedProfile_Click"
+                                            Foreground="White">
+                                            <TextBlock FontSize="10" Text="Профиль" />
+                                        </Button>
+                                    </Border>
+
+                                    <Border
+                                        Width="75"
+                                        Height="30"
+                                        HorizontalAlignment="Center"
+                                        Background="#FF313131"
+                                        CornerRadius="5">
+                                        <Button
+                                            x:Name="btn_linked"
+                                            Width="auto"
+                                            Height="auto"
+                                            Margin="0"
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Center"
+                                            HorizontalContentAlignment="Center"
+                                            VerticalContentAlignment="Center"
+                                            Background="{x:Null}"
+                                            BorderBrush="{x:Null}"
+                                            Click="btn_linked_Click"
+                                            Foreground="White">
+                                            <TextBlock FontSize="10" Text="Связать" />
+                                        </Button>
+                                    </Border>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Grid>
+            </StackPanel>
+        </Grid>
+
+
+
 
 
     </Grid>

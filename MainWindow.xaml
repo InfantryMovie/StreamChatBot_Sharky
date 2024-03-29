@@ -326,7 +326,7 @@
 
                     <TabItem
                         Width="150"
-                        Header="WarFace Тиммейты"
+                        Header="Тиммейты"
                         Style="{StaticResource MaterialDesignNavigationRailTabItem}">
                         <ListBox
                             Width="{Binding ElementName=grid_teammate, Path=ActualWidth}"
@@ -365,8 +365,8 @@
                                             TextWrapping="Wrap" />
 
                                         <TextBlock
+                                            Width="50"
                                             Margin="15"
-                                             Width="50"
                                             HorizontalAlignment="Right"
                                             VerticalAlignment="Center"
                                             FontSize="16"
@@ -386,6 +386,114 @@
                                                 Background="{x:Null}"
                                                 BorderBrush="{x:Null}"
                                                 Click="btn_teammate_gameEnd_Click"
+                                                Foreground="White">
+                                                <TextBlock Text="Удалить" />
+                                            </Button>
+                                        </Border>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </TabItem>
+
+                    <TabItem
+                        Width="150"
+                        Header="Задание на Игру"
+                        Style="{StaticResource MaterialDesignNavigationRailTabItem}">
+                        <ListBox
+                            Width="{Binding ElementName=grid_teammate, Path=ActualWidth}"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Top"
+                            HorizontalContentAlignment="Center"
+                            ItemsSource="{Binding GameRequests}"
+                            ScrollViewer.CanContentScroll="False"
+                            ScrollViewer.HorizontalScrollBarVisibility="Hidden"
+                            ScrollViewer.VerticalScrollBarVisibility="Hidden">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel
+                                        Width="auto"
+                                        Height="110"
+                                        Margin="-5"
+                                        Orientation="Horizontal">
+
+                                        <Grid>
+                                            <TextBlock
+                                                Width="100"
+                                                Margin="2"
+                                                HorizontalAlignment="Center"
+                                                VerticalAlignment="Top"
+                                                FontSize="10"
+                                                FontWeight="Bold"
+                                                Foreground="White"
+                                                Text="{Binding UserName}"
+                                                TextAlignment="Center"
+                                                TextWrapping="Wrap" />
+
+                                            <Border
+                                                Width="75"
+                                                Height="75"
+                                                Margin="5"
+                                                Background="Gray"
+                                                CornerRadius="100">
+                                                <Image
+                                                    Width="68"
+                                                    Height="68"
+                                                    Margin="2"
+                                                    HorizontalAlignment="Center"
+                                                    VerticalAlignment="Center"
+                                                    RenderOptions.BitmapScalingMode="HighQuality"
+                                                    Source="{Binding UserAvatar}">
+                                                    <Image.Clip>
+                                                        <EllipseGeometry
+                                                            Center="34,34"
+                                                            RadiusX="34"
+                                                            RadiusY="34" />
+                                                    </Image.Clip>
+                                                </Image>
+
+                                            </Border>
+                                        </Grid>
+
+
+                                        <Grid>
+                                            <Border
+                                                Width="400"
+                                                Height="80"
+                                                MaxHeight="150"
+                                                Margin="2"
+                                                Background="Gray"
+                                                CornerRadius="20">
+                                                <TextBlock
+                                                    Margin="15,5,2,2"
+                                                    HorizontalAlignment="Left"
+                                                    VerticalAlignment="Top"
+                                                    FontSize="12"
+                                                    FontWeight="Bold"
+                                                    Foreground="White"
+                                                    Text="{Binding Request}"
+                                                    TextWrapping="Wrap" />
+
+                                            </Border>
+
+
+                                        </Grid>
+
+
+
+                                        <Border
+                                            Width="auto"
+                                            Height="40"
+                                            Margin="15"
+                                            HorizontalAlignment="Right"
+                                            VerticalAlignment="Center"
+                                            Background="#FF313131"
+                                            CornerRadius="10">
+                                            <Button
+                                                x:Name="btn_request"
+                                                Background="{x:Null}"
+                                                BorderBrush="{x:Null}"
+                                                Click="btn_request_Click"
                                                 Foreground="White">
                                                 <TextBlock Text="Удалить" />
                                             </Button>
@@ -560,7 +668,7 @@
 
                     <CheckBox
                         x:Name="CheckBox_donationPayConnect"
-                        Margin="2 2 2 2"
+                        Margin="2,2,2,2"
                         BorderBrush="GreenYellow"
                         Checked="CheckBox_donationPayConnect_Checked"
                         Indeterminate="CheckBox_donationPayConnect_Indeterminate"

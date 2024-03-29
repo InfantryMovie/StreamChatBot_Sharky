@@ -444,5 +444,11 @@ namespace ChatBot_Sharky
 
             }
         }
+
+        private void btn_openTopStreamWindow_Click(object sender, RoutedEventArgs e)
+        {
+            TopStreamWindow window = new TopStreamWindow();
+            window.Show();
+        }
     }
 }

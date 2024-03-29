@@ -68,6 +68,7 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                             if (user != null)
                             {
                                 await user.AddUserScoreAsync(Convert.ToInt32(amount_in_user_currency), type);
+                               
                             }
                         }
                     }
@@ -81,14 +82,55 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
             }
             finally { Semaphore.Release(); }
 
+            await UpdateTopStreamAsync();
+
             await MainContextViewModel.AddStreamSupportViewModel(support);
         }
+
+        public static async Task UpdateTopStreamAsync()
+        {
+            //обновляем топ донатера за сегодня
+            await Semaphore.WaitAsync();
+            try
+            {
+                var topSupporterToday = Supports
+                    .Where(s => s.Create_At.Date == DateTime.Today) // Фильтруем донаты только за сегодняшний день
+                    .GroupBy(s => s.Name) // Группируем донаты по имени донатера
+                    .Select(g => new
+                    {
+                        Name = g.Key, // Имя донатера
+                        TotalAmount = g.Sum(s => s.Amount) // Сумма донатов от данного донатера
+                    })
+                    .MaxBy(g => g.TotalAmount); // Выбираем донатера с максимальной суммой донатов
+
+                // Проверка на null, в случае если донатов за сегодня не было
+                if (topSupporterToday != null)
+                {
+                    Console.WriteLine($"Топ донатер сегодня: {topSupporterToday.Name} с суммой донатов {topSupporterToday.TotalAmount}");
+                    await SettingMainContext.UpdateTopStreams(topSupporterToday.Name + "- ", topSupporterToday.TotalAmount.ToString() + " RUB");
+                }
+                else
+                {
+
+                }
+
+            }
+            catch (Exception ex)
+            {
+
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"Ошибка: {ex.Message}. В StreamSupport.UpdateTopStreamAsync");
+            }
+            finally { Semaphore.Release(); }
+        }
+
         public static async Task AddSupport(string id, string name, string type, string message, double amount, double amount_in_user_currency, string currency, DateTime create_At)
         {
             var support = new StreamSupport();
             await Semaphore.WaitAsync();
             try
             {
+               
                 support.Id = id;
                 support.Type = type;
                 support.Message = message;
@@ -102,6 +144,7 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
 
                 if(create_At > MainWindow.StreamUpTime)
                 {
+                    Service.SendMessage($"Новая поддержка! {type} - {name} {amount_in_user_currency} {currency} {create_At}");
                     
                     if(amount_in_user_currency == 333)
                     {
@@ -120,6 +163,10 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                             {
                                 await user.AddUserScoreAsync(Convert.ToInt32(amount_in_user_currency), type);
                             }
+                            else
+                            {
+                                Service.SendMessage($"Не могу начислить пользователю {name} баллы за {amount_in_user_currency} RUB.");
+                            }
                         }
                     }
 
@@ -136,44 +183,7 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
             finally { Semaphore.Release(); }
 
             await MainContextViewModel.AddStreamSupportViewModel(support);
-        }
-
-        public static async Task AddSupport(List<StreamSupport> supportList)
-        {
-            //метод для загрузки донатов из базы данных
-            var obsList = new ObservableCollection<StreamSupportViewModel>();
-            await Semaphore.WaitAsync();
-            try
-            {
-                Supports = supportList;
-
-                foreach (var item in supportList)
-                {
-  
-                    var support = new StreamSupportViewModel()
-                    {
-                        Type = item.Type,
-                        Message = item.Message,
-                        Amount = item.Amount,
-                        Created_at = item.Create_At.ToString(),
-                        Currency = item.Currency,
-                        Id = item.Id,
-                        Name = item.Name,
-                    };
-
-
-                    obsList.Add(support);
-                }
-            }
-            catch (Exception ex)
-            {
-                Service.AddCrashlog(ex);
-                Service.SendMessage($"Ошибка: {ex.Message}. В StreamSupport.AddSupport");
-
-            }
-            finally { Semaphore.Release(); }
-
-            await MainContextViewModel.AddStreamSupportViewModel(obsList);
+            await UpdateTopStreamAsync();
         }
 
         public static async Task<bool> Contains(string id)

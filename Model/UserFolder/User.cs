@@ -1,4 +1,6 @@
-﻿using ChatBot_Sharky.Model.StreamPlatformFolder;
+﻿using ChatBot_Sharky.Model.DonationPlatformFolder;
+using ChatBot_Sharky.Model.StreamPlatformFolder;
+using ChatBot_Sharky.ViewModel;
 using System;
 using System.Collections.Generic;
 using System.Collections.Specialized;
@@ -7,6 +9,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
+using System.Windows.Forms;
 using static System.Formats.Asn1.AsnWriter;
 using static System.Windows.Forms.VisualStyles.VisualStyleElement.TaskbarClock;
 
@@ -41,6 +44,7 @@ namespace ChatBot_Sharky.Model.UserFolder
         public int ManaThisStream { get; set; }
         public string AlternativeName { get; set; }
         public string? DateSub { get; set; }
+        public string? LinkedAccountsId { get; set; }
 
         public User() : base() 
         {
@@ -52,7 +56,10 @@ namespace ChatBot_Sharky.Model.UserFolder
             try
             {
                 if (Name == message.DisplayName)
+                {
+
                     return;
+                }
 
                 Name = message.DisplayName;
                 await DbSqlite.EditUserNameAsync(UserId, Name);
@@ -63,6 +70,28 @@ namespace ChatBot_Sharky.Model.UserFolder
 
                 Service.AddCrashlog(ex);
                 Service.SendMessage($"Ошибка: {ex.Message}. В методе User.ChekReNameUserAync");
+            }
+        }
+
+        public async Task ChekUpdateAvatarAsync(StreamMessage message)
+        {
+            try
+            {
+                if (Avatar == message.ProfileImageUrl)
+                {
+
+                    return;
+                }
+
+                Avatar = message.ProfileImageUrl;
+                await DbSqlite.EditUserAvatarAsync(UserId, Avatar);
+
+            }
+            catch (Exception ex)
+            {
+
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"Ошибка: {ex.Message}. В методе User.ChekUpdateAvatarAsync");
             }
         }
 
@@ -88,7 +117,43 @@ namespace ChatBot_Sharky.Model.UserFolder
                     if (MyStream.StartedTime < dateTime)
                     {
                         // юзер из списка вип, первый раз написал сообщение на стриме, добавляем приветствие 
-                        await StreamPlatform.SendMessageHandler($"@{user.Name}, добро пожаловать дорогой! усаживайся поудобнее, бери вкусняшки и приятного просмотра, тебе тут рады :)", message.PlatformName);
+                        string[] friendlyGreetings =
+                        {
+                            "Добро пожаловать дорогой! усаживайся поудобнее, бери вкусняшки и приятного просмотра, тебе тут рады",
+                            "Приветик, дорогой друг! Заходи, расслабься, угощайся вкусняшками и готовься к увлекательному просмотру. Очень рады тебя видеть здесь :)",
+                            "С возвращением! Найди самое уютное местечко, окружи себя любимыми лакомствами и наслаждайся моментом. Твоё присутствие освещает всё вокруг!",
+                            "Эй, прекрасный! Добро пожаловать назад! Чувствуй себя как дома, хватай чего-нибудь вкусненького и погрузись в атмосферу радости. Ты знаешь, мы всегда рады тебе :)",
+                            "Привет, уникальный! Твоё любимое место уже ждёт, а угощения только самые изысканные. Позволь себе расслабиться и насладиться каждой минутой здесь.",
+                            "Здорово увидеть тебя, драгоценный гость! Ты как всегда вовремя. Устраивайся поудобнее, выбирай из лучших угощений и дай волю наслаждению.",
+                            "С возвращением, замечательный! Скучали по тебе! Подготовься к прекрасному вечеру, окружи себя вкусняшками и настройся на отличный просмотр.",
+                            "Привет, дорогой! Давай сделаем этот вечер незабываемым. Хватай свои любимые угощения, устройся поудобнее и расслабься. Рады видеть тебя снова!",
+                            "Приветствую тебя! Мы подготовили для тебя место, где можно отдохнуть душой. Выбирай лучшие угощения и наслаждайся каждой минуткой здесь.",
+                            "Здравствуй, дорогой! Приготовили для тебя самые уютные уголки и выбрали изысканные вкусняшки. Пусть этот просмотр будет для тебя настоящим наслаждением.",
+                            "Добро пожаловать, друг мой! Здесь ты всегда найдешь тепло, комфорт и радость. Выбери свои любимые лакомства, расслабься как дома и погрузись в атмосферу нашего вечера.",
+                            "Эй, лучший из лучших! Как здорово, что ты с нами сегодня. Находи своё любимое местечко, захвати пару вкусняшек и погрузись в атмосферу уюта. Ты – звезда этого вечера!",
+                            "О, вот и ты! Мы так рады видеть тебя снова. Подбери себе что-нибудь вкусненькое, устроись поудобнее и давай наслаждаться моментом вместе.",
+                            "Привет, незаменимый! Твоё специальное место уже ждёт тебя. Подготовили массу угощений, так что выбирай на свой вкус и готовься к захватывающему вечеру.",
+                            "Добро пожаловать обратно, герой нашего времени! Ты точно знаешь, как поднять настроение всем вокруг. Захвати свои любимые снеки, и кайфани =)",
+                            "Снова вместе, и это прекрасно! Устроись поудобнее, ведь мы подготовили много интересного. Твоя улыбка – лучшее украшение нашего вечера.",
+                            "Здравствуй, душа компании! Ты как всегда в самый нужный момент. Забудь о всех заботах, погрузись в мир нашего общения и наслаждения.",
+                            "Приятно видеть тебя снова, звезда нашего стрима! Не забудь взять парочку вкусняшек и устроиться поудобнее, ведь мы готовим что-то особенное. !",
+                            "Привет, драгоценный друг! Ты всегда знаешь, как поднять настроение. Возьми свои любимые угощения, устройся расслабленно и наслаждайся каждой минутой. ",
+                            "Добро пожаловать, сердце нашего стрима! Твоё место уже готово, а угощения ждут тебя. Пусть этот вечер будет полон смеха, радости и незабываемых моментов. ",
+                            "Эй, ценный гость! Твоё присутствие освещает всё вокруг. Подготовься к незабываемому вечеру, наполненному теплом и уютом. Твоя улыбка – наша лучшая награда.",
+                            "Снова вместе, и это чудо! Угощения уже на столе, а теплое местечко ждёт тебя. Пусть этот вечер станет ярким воспоминанием. Твоя компания – наше вдохновение!",
+                            "Приветствую тебя, душа нашего стрима! Готовься к увлекательному вечеру, ведь мы всё подготовили именно для тебя. Твоё счастье – наш приоритет!",
+                            "Здравствуй, важнейший гость! Ты как всегда в самое время. Устроись поудобнее и дай волю своим желаниям. Вместе мы сделаем этот вечер незабываемым!",
+                            "Привет, мой дорогой друг! Ты – наша гордость и радость. Захвати что-нибудь вкусненькое, расслабься и наслаждайся прекрасным вечером.",
+                            "Добро пожаловать обратно, искра нашего вечера! Твоё настроение поднимает всех вокруг. Устроись поудобнее, хватай лучшие угощения и готовься к захватывающему просмотру.!",
+                            "С тобой каждый вечер особенный, дорогой друг! Устроись уютно, выбери свои любимые вкусняшки и пусть этот стрим принесет массу веселья и радости.",
+                            "Эй, радость нашего стрима! Твоё возвращение – настоящий праздник. Угощения уже готовы, место теплое – всё для тебя.",
+                            "Привет, замечательный! Ты знаешь, как внести в наш стрим особенную атмосферу. Угощайся, устраивайся поудобнее и позволь себе расслабиться.",
+                            "Добро пожаловать, самый ожидаемый гость! Мы всегда ждём тебя с нетерпением. Возьми что-нибудь вкусненькое, устройся как дома и давай наслаждаться каждой минутой вместе.",
+                            "Эй, наш дорогой! Твоё место здесь, в кругу друзей. Угощения на столе уже ждут тебя. Пусть этот вечер будет полон ярких эмоций и незабываемых моментов."
+                        };
+
+                        string greetings = friendlyGreetings[Random.Shared.Next(friendlyGreetings.Length)];
+                        await StreamPlatform.SendMessageHandler($"@{user.Name}, {greetings}", message.PlatformName);
 
                     }
                 }
@@ -125,6 +190,7 @@ namespace ChatBot_Sharky.Model.UserFolder
                     await DbSqlite.AddUserMessagesAsync(user.UserId, DateTime.Parse(message.PublishedAt).ToString("g") + " " + message.MessageText.Trim(), user.Name);
 
                     await user.ChekReNameUserAync(message);
+                    await user.ChekUpdateAvatarAsync(message);
                     await ChekUserFirstMessage(message, user);
                     await user.AddUserScoreAsync(await GetScoreForMessage(message.MessageText),"message");
                     return;
@@ -149,6 +215,7 @@ namespace ChatBot_Sharky.Model.UserFolder
                         PlatformName = message.PlatformName,
                         LastLogin = DateTime.Parse(message.PublishedAt).ToString("g"),
                         Messages = new List<string> { DateTime.Parse(message.PublishedAt).ToString("g") + " " + message.MessageText.Trim() },
+                        LinkedAccountsId = "",
                     };
 
                     if (message.IsChatModerator)
@@ -210,6 +277,38 @@ namespace ChatBot_Sharky.Model.UserFolder
             try
             {
                 Users.Add(user);
+                /*await System.Windows.Application.Current.Dispatcher.BeginInvoke(() => {
+                    MainContextViewModel.Users.Add(new UserViewModel(user));
+                });*/
+                MainContextViewModel.Users.Add(new UserViewModel(user));
+
+            }
+            catch (Exception ex)
+            {
+                //
+            }
+            finally
+            {
+                Semaphore.Release();
+            }
+        }
+
+        public static async Task<User> GetUserMaxSupportThisStream(User user)
+        {
+            if (user == null)
+                return null;
+
+            await Semaphore.WaitAsync();
+            try
+            {
+                bool exist = Users.Any(u => u.UserId == user.UserId);
+                if(!exist)
+                {
+                    return null;
+                }
+
+                var userMaxSupportThisStream = Users.MaxBy(u => u.TotalDonateThisStream);
+                return userMaxSupportThisStream;
             }
             finally
             {
@@ -344,6 +443,9 @@ namespace ChatBot_Sharky.Model.UserFolder
 
         public static async Task<User> GetUserInNameAsync(string name)
         {
+            //данный метод вызывается при донате, мы берем ник из доната и пытаемся найти такого же пользователя среди нашего списка
+            //если такой 1 - возвращаем этого пользователя, если больше 1-го то возвращаем null 
+
             await Semaphore.WaitAsync();
             var user = new User();
             user = null;
@@ -356,7 +458,7 @@ namespace ChatBot_Sharky.Model.UserFolder
                 }
                 else 
                 {
-                    //Service.SendMessage($"Не могу начислить пользователю {name} баллы за поддержку, потому что пользователей с таким именем больше одного. Нужно начислить баллы вручную.");
+                    
                     return null;
                 }
             }

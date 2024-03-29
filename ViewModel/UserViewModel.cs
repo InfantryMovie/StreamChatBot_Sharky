@@ -40,6 +40,30 @@ namespace ChatBot_Sharky.ViewModel
         string platformUrl;
         string platformName;
         string alternativeName;
+        string linkedAccountsId;
+        string dateSub;
+        
+
+        public string DateSub
+        {
+            get { return dateSub; }
+            set
+            {
+                dateSub = value;
+                OnPropertyChanged(nameof(dateSub));
+            }
+        }
+
+
+        public string LinkedAccountsId
+        {
+            get { return linkedAccountsId; }
+            set
+            {
+                linkedAccountsId = value;
+                OnPropertyChanged(nameof(linkedAccountsId));
+            }
+        }
 
         public int TotalDonateAllTime
         {

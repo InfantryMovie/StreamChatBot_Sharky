@@ -4,6 +4,7 @@ using ChatBot_Sharky.Model.StreamPlatformFolder;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.IO.Packaging;
 using System.Linq;
 using System.Text;
@@ -17,17 +18,21 @@ namespace ChatBot_Sharky.ViewModel
 {
     public  class MainContextViewModel 
     {
+        public event PropertyChangedEventHandler? PropertyChanged;
         public static ObservableCollection<WarFaceUserTeammateViewModel> warFaceUserTeammates { get; set; } = new ObservableCollection<WarFaceUserTeammateViewModel>();
         public static ObservableCollection<StreamMessageViewModel> Messages { get; set; } = new ObservableCollection<StreamMessageViewModel>();
-        public static ObservableCollection<StreamSupportViewModel> StreamSupports { get; set; } = new ObservableCollection<StreamSupportViewModel>();
         public static bool IsBusy { get; set; }
         public static ObservableCollection<UserThisStreamViewModel> ListUsersThisStream { get; set; } = new ObservableCollection<UserThisStreamViewModel>();
+        public static ObservableCollection<GameRequestViewModel> GameRequests { get; set; } = new ObservableCollection<GameRequestViewModel>();
         public static YouTubeStatViewModel YoutubeStat { get; set; } = new YouTubeStatViewModel();
         public static VkPlayLiveViewModel VkPlayLiveStat { get; set; } = new VkPlayLiveViewModel();
         public static TrovoStatViewModel TrovoStat { get; set; } = new TrovoStatViewModel();
-
         public static StreamChatInfo Info { get; set; } = new StreamChatInfo();
-        
+        public static ObservableCollection<StreamSupportViewModel> StreamSupports { get ; set; } = new ObservableCollection<StreamSupportViewModel>();
+        public static ObservableCollection<UserViewModel> Users { get; set; } = new ObservableCollection<UserViewModel>();
+        public static FilteredUsersViewModel FiltredUser { get; set; } = new FilteredUsersViewModel();
+
+
 
         public static async void GetRealTimeToView()
         {
@@ -67,6 +72,30 @@ namespace ChatBot_Sharky.ViewModel
         }
 
 
+        public static async Task AddGameRequestAsync(GameRequest req)
+        {
+            try
+            {
+                var view = new GameRequestViewModel() 
+                {
+                    Id = req.Id,
+                    Request = req.Request,
+                    UserId = req.UserId,
+                    UserName = req.UserName,
+                    UserAvatar = req.UserAvatar
+                };
+
+                await System.Windows.Application.Current.Dispatcher.BeginInvoke(() => { GameRequests.Add(view); });
+
+            }
+            catch (Exception ex)
+            {
+                Service.SendMessage($"ошибка: {ex.Message}. В методе MainContextViewModel.AddStreamSupportViewModel");
+                Service.AddCrashlog(ex);
+            }
+
+        }
+
         public static async Task AddStreamSupportViewModel(StreamSupport support)
         {
             try
@@ -93,27 +122,7 @@ namespace ChatBot_Sharky.ViewModel
            
         }
 
-        public static async Task AddStreamSupportViewModel(ObservableCollection<StreamSupportViewModel> supportList)
-        {
-            try
-            {
-                foreach (var item in supportList)
-                {
-                    await System.Windows.Application.Current.Dispatcher.BeginInvoke(() => { StreamSupports.Insert(0, item); });
-
-                    
-                }
-
-                // Преобразование строковых дат в объекты DateTimeOffset и сортировка
-                //StreamSupports = new ObservableCollection<StreamSupportViewModel>(StreamSupports.OrderByDescending(support => DateTimeOffset.Parse(support.Created_at)));
-
-            }
-            catch (Exception ex)
-            {
-                Service.SendMessage($"ошибка: {ex.Message}. В методе MainContextViewModel.AddStreamSupportViewModel");
-                Service.AddCrashlog(ex);
-            }
-        }
+        
 
     }
 }

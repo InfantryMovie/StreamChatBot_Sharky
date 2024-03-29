@@ -31,6 +31,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
         public static string OauthUrl { get; set; }
         public static DateTime timeStartSocket { get; set; }
         public int MessageToRepeatCount { get; set; }
+        public static int MessageCountToRepeat { get; set; }
 
         static Trovo _trovo { get; set; }
 
@@ -285,7 +286,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
             try
             {
                 if (!IsOnline) return;
-                if (MessageToRepeatCount < 10) return;
+
 
                 string baseAddress = @"https://open-api.trovo.live/openplatform/chat/send";
                 var httpClient = new HttpClient();
@@ -953,6 +954,8 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
 
                         if (matches.Count <= 0)
                         {
+                            MessageCountToRepeat++;
+                            _trovo.MessageToRepeatCount++;
                             await StreamMessage.AddStreamMessageAsync(messageId, nickName, avatar, userId, moder, owner, content,
                                 false, dateTime, vipUser, moderatorImg, vipImg, dedicated, @"https://i.ibb.co/QHhcPm2/trovologo.png", "trovo");
 
@@ -988,67 +991,77 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
 
         private static void AddSmileInMessage(string[] parts, JToken? normalEmoteEnabled)
         {
-            foreach (var item in parts)
+            try
             {
-                string format = ".png";
-                if (item.StartsWith(":"))
+                foreach (var item in parts)
                 {
-                    string emojiId = item.Substring(1).ToString();
-                    if (emojiId.StartsWith("sub"))
+                    string format = ".png";
+                    if (item.StartsWith(":"))
                     {
-                        if (!StreamMessage.Emotes.ContainsKey(emojiId))
+                        string emojiId = item.Substring(1).ToString();
+                        if (emojiId.StartsWith("sub"))
                         {
-                            int uid = 0;
-                            foreach (var emote in normalEmoteEnabled)
+                            if (!StreamMessage.Emotes.ContainsKey(emojiId))
                             {
-
-                                if ((string)emote["id"] == emojiId)
+                                int uid = 0;
+                                foreach (var emote in normalEmoteEnabled)
                                 {
-                                    if (emote["format"] != null)
-                                        format = ".gif";
 
-                                    if (emote["uid"] != null)
-                                        uid = (int)emote["uid"];
+                                    if ((string)emote["id"] == emojiId)
+                                    {
+                                        if (emote["format"] != null)
+                                            format = ".gif";
 
-                                    break;
+                                        if (emote["uid"] != null)
+                                            uid = (int)emote["uid"];
+
+                                        break;
+                                    }
                                 }
+
+                                if (uid == 0)
+                                {
+
+                                }
+                                else
+                                {
+                                    var emojiPath = $"https://custom-file.trovo.live/file/custom_emote/{uid}/{emojiId}{format}";
+                                    StreamMessage.Emotes.Add(emojiId, emojiPath);
+                                }
+
+
                             }
 
-                            if (uid == 0)
+                        }
+                        else
+                        {
+                            if (!StreamMessage.Emotes.ContainsKey(emojiId))
                             {
+                                foreach (var emote in normalEmoteEnabled)
+                                {
+                                    if ((string)emote["id"] == emojiId)
+                                    {
+                                        if (emote["format"] != null)
+                                            format = ".gif";
+                                        break;
+                                    }
+                                }
 
-                            }
-                            else
-                            {
-                                var emojiPath = $"https://custom-file.trovo.live/file/custom_emote/{uid}/{emojiId}{format}";
+                                var emojiPath = $"https://img.trovo.live/emotes/{emojiId}{format}";
                                 StreamMessage.Emotes.Add(emojiId, emojiPath);
                             }
-
-
-                        }
-
-                    }
-                    else
-                    {
-                        if (!StreamMessage.Emotes.ContainsKey(emojiId))
-                        {
-                            foreach (var emote in normalEmoteEnabled)
-                            {
-                                if ((string)emote["id"] == emojiId)
-                                {
-                                    if (emote["format"] != null)
-                                        format = ".gif";
-                                    break;
-                                }
-                            }
-
-                            var emojiPath = $"https://img.trovo.live/emotes/{emojiId}{format}";
-                            StreamMessage.Emotes.Add(emojiId, emojiPath);
                         }
                     }
+
                 }
+            }
+            catch (Exception ex)
+            {
+                Service.SendMessage($"ошибка {ex.Message} в методе Trovo.AddSmileInMessage");
+                Service.AddCrashlog(ex);
 
             }
+            
         }
 
         public static async void RunPingPongMessage(WebSocket socket, int gap)

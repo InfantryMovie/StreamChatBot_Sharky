@@ -12,7 +12,7 @@ namespace ChatBot_Sharky.Model.SoundFolder
     {
         public HeadShotSound()
         {
-            CommandName = new[] { "!headshot", "#headshot", "!hs", "#hs", "!хс", "#хс", "!хеадшот", "#хеадшот" };
+            CommandName = new[] { "!hs", "#hs", "!headshot", "#headshot",  "!хс", "#хс", "!хеадшот", "#хеадшот" };
             FullName = "HeadShot.mp3";
             FullPath = @"C:\Users\Дамир\Documents\Project\в разработке\ChatBot_Sharky\Model\SoundFolder\SoundFile\HeadShot.mp3";
             Cost = 20;

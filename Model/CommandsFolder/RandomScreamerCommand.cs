@@ -14,7 +14,7 @@ namespace ChatBot_Sharky.Model.CommandsFolder
     {
         public RandomScreamerCommand()
         {
-            Name = new string[] { "!screamer", "#screamer", "!скример", "#скример", "!скриммер", "#скриммер" };
+            Name = new string[] { "!скример", "#скример", "!screamer", "#screamer", "!скриммер", "#скриммер" };
             Delay = 0;
             IsRun = false;
             Amount = 500;

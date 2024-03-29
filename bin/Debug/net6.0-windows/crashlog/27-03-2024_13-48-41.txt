@@ -1,0 +1,19 @@
+System.InvalidOperationException: The current state of the connection is not Open.
+   at WebSocketSharp.WebSocket.Send(String data)
+   at ChatBot_Sharky.Model.StreamPlatformFolder.Trovo.<>c__DisplayClass69_0.<<RunPingPongMessage>b__0>d.MoveNext() in C:\Users\Дамир\Documents\Project\в разработке\ChatBot_Sharky\Model\StreamPlatformFolder\Trovo.cs:line 1074
+System.InvalidOperationException: The current state of the connection is not Open.
+   at WebSocketSharp.WebSocket.Send(String data)
+   at ChatBot_Sharky.Model.StreamPlatformFolder.Trovo.<>c__DisplayClass69_0.<<RunPingPongMessage>b__0>d.MoveNext() in C:\Users\Дамир\Documents\Project\в разработке\ChatBot_Sharky\Model\StreamPlatformFolder\Trovo.cs:line 1074
+System.InvalidOperationException: Operations that change non-concurrent collections must have exclusive access. A concurrent update was performed on this collection and corrupted its state. The collection's state is no longer correct.
+   at System.Collections.Generic.Dictionary`2.TryInsert(TKey key, TValue value, InsertionBehavior behavior)
+   at System.Collections.Generic.Dictionary`2.Add(TKey key, TValue value)
+   at ChatBot_Sharky.Model.StreamPlatformFolder.Trovo.AddSmileInMessage(String[] parts, JToken normalEmoteEnabled) in C:\Users\Дамир\Documents\Project\в разработке\ChatBot_Sharky\Model\StreamPlatformFolder\Trovo.cs:line 1024
+   at ChatBot_Sharky.Model.StreamPlatformFolder.Trovo.<>c__DisplayClass67_1.<TrovoNewMessageHandler>b__0() in C:\Users\Дамир\Documents\Project\в разработке\ChatBot_Sharky\Model\StreamPlatformFolder\Trovo.cs:line 965
+   at System.Threading.Tasks.Task.InnerInvoke()
+   at System.Threading.Tasks.Task.<>c.<.cctor>b__272_0(Object obj)
+   at System.Threading.ExecutionContext.RunFromThreadPoolDispatchLoop(Thread threadPoolThread, ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunFromThreadPoolDispatchLoop(Thread threadPoolThread, ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at ChatBot_Sharky.Model.StreamPlatformFolder.Trovo.TrovoNewMessageHandler(JToken chat) in C:\Users\Дамир\Documents\Project\в разработке\ChatBot_Sharky\Model\StreamPlatformFolder\Trovo.cs:line 965

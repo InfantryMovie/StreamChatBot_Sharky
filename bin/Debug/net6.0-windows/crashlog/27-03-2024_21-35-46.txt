@@ -1,0 +1,7 @@
+System.InvalidOperationException: SqliteConnection does not support nested transactions.
+   at Microsoft.Data.Sqlite.SqliteConnection.BeginTransaction(IsolationLevel isolationLevel, Boolean deferred)
+   at Microsoft.Data.Sqlite.SqliteConnection.BeginTransaction(IsolationLevel isolationLevel)
+   at Microsoft.Data.Sqlite.SqliteConnection.BeginTransaction()
+   at ChatBot_Sharky.Model.DbSqlite.EditUserScoreInDonationsAsync(String userId, Int32 score, Int32 totalDonateAllTime, Int32 totalDonateThisStream, Int32 musicDonateCount) in C:\Users\Дамир\Documents\Project\в разработке\ChatBot_Sharky\Model\DbSqlite.cs:line 1332
+   at ChatBot_Sharky.Model.UserFolder.User.AddUserScoreAsync(Int32 amount, String type) in C:\Users\Дамир\Documents\Project\в разработке\ChatBot_Sharky\Model\UserFolder\User.cs:line 315
+   at ChatBot_Sharky.Model.StreamPlatformFolder.VkPlayLive.GetChat() in C:\Users\Дамир\Documents\Project\в разработке\ChatBot_Sharky\Model\StreamPlatformFolder\VkPlayLive.cs:line 296

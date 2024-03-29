@@ -25,6 +25,10 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
         static string RefreshToken { get; set; }
         static DateTime LocalTime { get; set; }
         static bool IsWork { get; set; }
+        public static string? LastPlayedSong { get; set; }
+        public static string? NowPlayedSong { get; set; }
+        public static string? NowPlayedSongUrl { get; set; }
+        public static string? LastPlayedSongUrl { get; set; }
         public static async Task LoadKey()
         {
             AccessToken = await File.ReadAllTextAsync("C:/Users/Дамир/Documents/Project/в разработке/Keys/donateAllOnlineAccessToken.TXT");
@@ -197,7 +201,32 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                             var trovo = Trovo.GetTrovo();
                             if (firstSong.id == 0 )
                             {
+                                if (NowPlayedSong != null)
+                                {
+                                    LastPlayedSong = NowPlayedSong;
+                                    LastPlayedSongUrl = NowPlayedSongUrl;
+                                }
                                 continue;
+                            }
+
+                            if(NowPlayedSong != firstSong.songName)
+                            {
+                                //изменилась текущая песня
+
+                                if(NowPlayedSong == null)
+                                {
+                                    NowPlayedSong = firstSong.songName; //обновляем текущую песню
+                                    NowPlayedSongUrl = firstSong.songUrl;
+                                }
+                                else
+                                {
+                                    LastPlayedSong = NowPlayedSong; //записываем старую песню в отдельную перменную
+                                    LastPlayedSongUrl = NowPlayedSongUrl;
+
+                                    NowPlayedSong = firstSong.songName; //обновляем текущую песню
+                                    NowPlayedSongUrl = firstSong.songUrl;
+                                }
+
                             }
 
                             if (nowPlaying.id != firstSong.id)
@@ -205,13 +234,8 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
 
                                 if (firstSong.isPromo)
                                 {
-                                    foreach (var item in StreamPlatform.StreamPlatforms)
-                                    {
-                                        if (!item.IsOnline)
-                                            continue;
-
-                                        await item.SendMessage($"@{firstSong.author} заказал песню {firstSong.songName} по промокоду");
-                                    }
+                                    
+                                    await StreamPlatform.SendMessageToAllPlatforms($"@{firstSong.author} заказал песню {firstSong.songName} по промокоду", "all");
 
                                     Random random = new Random();
                                     int randomNumber = random.Next(1000000, 9999999);
@@ -228,13 +252,8 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                                 else
                                 {
 
-                                    foreach (var item in StreamPlatform.StreamPlatforms)
-                                    {
-                                        if (!item.IsOnline)
-                                            continue;
-
-                                        await item.SendMessage($"@{firstSong.author} заказал песню {firstSong.songName} за {firstSong.ammountPayed}руб");
-                                    }
+                                    await StreamPlatform.SendMessageToAllPlatforms($"@{firstSong.author} заказал песню {firstSong.songName} за {firstSong.ammountPayed}руб", "all");
+                                    
 
                                     Random random = new Random();
                                     int randomNumber = random.Next(1000000, 9999999);

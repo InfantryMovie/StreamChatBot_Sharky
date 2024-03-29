@@ -1,6 +1,7 @@
 ﻿using ChatBot_Sharky.Model.StreamPlatformFolder;
 using ChatBot_Sharky.Model.VoiceFolder;
 using ChatBot_Sharky.ViewModel;
+using Microsoft.VisualBasic.ApplicationServices;
 using SQLitePCL;
 using System;
 using System.Collections.Generic;
@@ -98,6 +99,27 @@ namespace ChatBot_Sharky.Model.UserFolder
             finally { Semaphore.Release(); }
         }
 
+        public static async Task<bool> ChekContainTeammateAsync(string userId)
+        {
+            bool result = false;
+            await Semaphore.WaitAsync();
+            try
+            {
+                result = Teammates.Any(u => u.UserId == userId);
+                
+            }
+            catch (Exception ex)
+            {
+
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"Ошибка {ex.Message} в методе ChekContainTeammateAsync");
+
+            }
+            finally { Semaphore.Release(); }
+
+            return result;
+        }
+
         internal async static void Delete(WarFaceUserTeammateViewModel user)
         {
             await Semaphore.WaitAsync();
@@ -123,4 +145,6 @@ namespace ChatBot_Sharky.Model.UserFolder
             finally { Semaphore.Release(); }
         }
     }
+        
+    
 }

@@ -16,6 +16,7 @@ namespace ChatBot_Sharky.ViewModel
         public static RepeatMessageViewModel RepeatMessageViewModel { get; set; } = new RepeatMessageViewModel();
         public static ObservableCollection<RepeatMessageViewModel> RepeatMessages { get; set; } = new ObservableCollection<RepeatMessageViewModel>();
         public static ObservableCollection<WarFaceWeaponViewModel> SelectedWeapons { get; set; } = new ObservableCollection<WarFaceWeaponViewModel> ();
+        public static TopStreamViewModel TopStreams { get; set; } = new TopStreamViewModel();
         public static async Task AddFundRaisingViewModelAsync(BaseFundRaising fundRaising)
         {
             await System.Windows.Application.Current.Dispatcher.BeginInvoke(() =>
@@ -39,6 +40,15 @@ namespace ChatBot_Sharky.ViewModel
                    Service.AddCrashlog(ex);
                    Service.SendMessage($"Ошибка: {ex.Message} в методе SettingMainContext.AddFundRaisingViewModelAsync");
                 }
+            });
+        }
+
+        public static async Task UpdateTopStreams(string name, string amount)
+        {
+            await System.Windows.Application.Current.Dispatcher.BeginInvoke(() =>
+            {
+                TopStreams.Name = name;
+                TopStreams.Amount = amount;
             });
         }
 

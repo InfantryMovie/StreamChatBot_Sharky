@@ -827,9 +827,9 @@ namespace ChatBot_Sharky.Model
                 SqliteCommand command = new SqliteCommand();
                 command.Connection = sqliteConnection;
                 command.CommandText = "INSERT INTO Users (UserId, UserName, UserScore, UserKarma, UserBoostySubStatus, UserBoostySubLvl, UserBanStatus, StreamPlatform, MessageCount, UserDonationCount," +
-                    "TotalDonateThisStream, LastLogin, PlatformName, PlatformUrl, TotalDonateAllTime, MusicDonateCount, ElexirAllTime, ElexirThisStream, ManaAllTime, ManaThisStream, AlternativeName, DateSub ) VALUES" +
+                    "TotalDonateThisStream, LastLogin, PlatformName, PlatformUrl, TotalDonateAllTime, MusicDonateCount, ElexirAllTime, ElexirThisStream, ManaAllTime, ManaThisStream, AlternativeName, DateSub, UserAvatar ) VALUES" +
                     " (@UserId, @UserName, @UserScore, @UserKarma, @UserBoostySubStatus, @UserBoostySubLvl, @UserBanStatus, @StreamPlatform, @MessageCount, @UserDonationCount," +
-                  " @TotalDonateThisStream, @LastLogin, @PlatformName, @PlatformUrl, @TotalDonateAllTime, @MusicDonateCount, @ElexirAllTime, @ElexirThisStream, @ManaAllTime, @ManaThisStream, @AlternativeName, @DateSub)";
+                  " @TotalDonateThisStream, @LastLogin, @PlatformName, @PlatformUrl, @TotalDonateAllTime, @MusicDonateCount, @ElexirAllTime, @ElexirThisStream, @ManaAllTime, @ManaThisStream, @AlternativeName, @DateSub, @UserAvatar)";
                 command.Parameters.AddWithValue("@UserId", user.UserId);
                 command.Parameters.AddWithValue("@UserName", user.Name);
                 command.Parameters.AddWithValue("@UserScore", user.Score);
@@ -851,7 +851,15 @@ namespace ChatBot_Sharky.Model
                 command.Parameters.AddWithValue("@ManaAllTime", user.ManaAllTime);
                 command.Parameters.AddWithValue("@ManaThisStream", user.ManaThisStream);
                 command.Parameters.AddWithValue("@AlternativeName", "");
-                if(user.DateSub != null)
+                if(user.Avatar == null)
+                {
+                    command.Parameters.AddWithValue("@UserAvatar", string.Empty);
+                }
+                else
+                {
+                    command.Parameters.AddWithValue("@UserAvatar", user.Avatar);
+                }
+                if (user.DateSub != null)
                 {
                     command.Parameters.AddWithValue("@DateSub", user.DateSub);
                 }
@@ -1186,6 +1194,13 @@ namespace ChatBot_Sharky.Model
                     SqliteDataReader reader = await command.ExecuteReaderAsync();
                     while (await reader.ReadAsync())
                     {
+                        var platformName = string.Empty;
+                        string youtubeUrl = "https://i.ibb.co/mXmDXQN/youtube.png";
+                        string vkUrl = "https://i.ibb.co/tYRGr8j/vklogo.png";
+                        string trovoUrl = "https://i.ibb.co/QHhcPm2/trovologo.png";
+
+                        platformName = reader.IsDBNull(10) ? string.Empty : reader.GetFieldValue<string>(10);
+
                         var user = new UserFolder.User()
                         {
                             Id = (int)(long)reader.GetValue(0),
@@ -1206,9 +1221,24 @@ namespace ChatBot_Sharky.Model
                             ManaThisStream = 0, // временно убрал, пока не реализован StreamStat, чтобы можно было отследить что это тот самый стримreader.IsDBNull(20) ? default(int) : reader.GetFieldValue<int>(20),
                             AlternativeName = reader.IsDBNull(21) ? string.Empty : reader.GetFieldValue<string>(21),
                             DateSub = reader.IsDBNull(22) ? string.Empty : reader.GetFieldValue<string>(22),
-
-
+                            LinkedAccountsId = reader.IsDBNull(23) ? string.Empty : reader.GetFieldValue<string>(23),
+                            Avatar = reader.IsDBNull(24) ? string.Empty : reader.GetFieldValue<string>(24),
                         };
+
+                        if(platformName == "VkPlayLive")
+                        {
+                            user.PlatformUrl = vkUrl;
+                        }
+                        if (platformName == "trovo")
+                        {
+                            user.PlatformUrl = trovoUrl;
+                        }
+                        if (platformName == "youtube")
+                        {
+                            user.PlatformUrl = youtubeUrl;
+                        }
+
+
                         await user.AddUserListInDb(user, (string)reader.GetValue(10));
                     }
                     
@@ -1239,10 +1269,10 @@ namespace ChatBot_Sharky.Model
                 {
                     SqliteCommand command = new SqliteCommand();
                     command.Connection = sqliteConnection;
-                    command.CommandText = $"SELECT * FROM Donation";
+                    command.CommandText = "SELECT * FROM Donation ORDER BY Date DESC LIMIT 20"; 
                     command.Transaction = transaction;
                     SqliteDataReader reader = await command.ExecuteReaderAsync();
-                    List <StreamSupport> supportList = new List <StreamSupport>();
+                    List<StreamSupport> streamSupport = new List<StreamSupport>();
                     while (await reader.ReadAsync())
                     {
                         var support = new StreamSupport();
@@ -1254,10 +1284,17 @@ namespace ChatBot_Sharky.Model
                         support.Create_At = DateTime.Parse(reader.IsDBNull(7) ? string.Empty : reader.GetFieldValue<string>(7));
                         support.Name = reader.IsDBNull(6) ? string.Empty : reader.GetFieldValue<string>(6);
                         support.Amount_in_user_currency = (int)(long)reader.GetValue(3);
-                        supportList.Add(support);
+                        streamSupport.Add(support);
+                        
                     }
 
-                    await StreamSupport.AddSupport(supportList);
+                    streamSupport.Reverse();
+                    foreach (var support in streamSupport)
+                    {
+                        await StreamSupport.CheckNewSupportAsync(support);
+                    }
+
+                    
                 }
 
                 await transaction.CommitAsync();
@@ -1537,6 +1574,119 @@ namespace ChatBot_Sharky.Model
                 await transaction.RollbackAsync();
                 Service.AddCrashlog(ex);
                 Service.SendMessage($"ошибка {ex.Message} в методе DbSqlite.AddUserDateSubAsync");
+            }
+        }
+
+        public static async Task AddGameRequestAsync(GameRequest gameRequest)
+        {
+            using var transaction = sqliteConnection.BeginTransaction();
+            try
+            {
+                SqliteCommand command = new SqliteCommand();
+                command.Connection = sqliteConnection;
+                command.CommandText = "INSERT INTO GameRequest (Id, Request, UserId, UserName, UserAvatar) VALUES (@Id, @Request, @UserId, @UserName, @UserAvatar)";
+                command.Parameters.AddWithValue("@Id", gameRequest.Id);
+                command.Parameters.AddWithValue("@Request", gameRequest.Request);
+                command.Parameters.AddWithValue("@UserId", gameRequest.UserId);
+                command.Parameters.AddWithValue("@UserName", gameRequest.UserName);
+                command.Parameters.AddWithValue("@UserAvatar", gameRequest.UserAvatar);
+                command.Transaction = transaction;
+                await command.ExecuteNonQueryAsync();
+                await transaction.CommitAsync();
+
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync();
+                Service.SendMessage($"ошибка {ex.Message} в методе DbSqlite.AddGameRequestAsync");
+                Service.AddCrashlog(ex);
+            }
+        }
+
+        public static async Task DeleteGameRequestAsync(GameRequest gameRequest)
+        {
+            using var transaction = sqliteConnection.BeginTransaction();
+            try
+            {
+                SqliteCommand command = new SqliteCommand();
+                command.Connection = sqliteConnection;
+                command.CommandText = "DELETE FROM GameRequest WHERE Id = @Id";
+                command.Parameters.AddWithValue("@Id", gameRequest.Id);
+                command.Transaction = transaction;
+                await command.ExecuteNonQueryAsync();
+                await transaction.CommitAsync();
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync();
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"ошибка {ex.Message} в методе DbSqlite.DeleteGameRequestAsync");
+            }
+        }
+
+        public static async Task LoadGameRequestsAsync()
+        {
+            using var transaction = sqliteConnection.BeginTransaction();
+            try
+            {
+                SqliteCommand commandCount = new SqliteCommand();
+                commandCount.Connection = sqliteConnection;
+                commandCount.CommandText = $"SELECT count(*) FROM GameRequest";
+                commandCount.Transaction = transaction;
+                int count = Convert.ToInt32(await commandCount.ExecuteScalarAsync());
+
+                if (count < 0)
+                {
+                    await transaction.CommitAsync();
+                    return;
+                }
+
+                SqliteCommand command = new SqliteCommand();
+                command.Connection = sqliteConnection;
+                command.CommandText = $"SELECT * FROM GameRequest";
+                command.Transaction = transaction;
+                SqliteDataReader reader = await command.ExecuteReaderAsync();
+                while (await reader.ReadAsync())
+                {
+                    var id = (string)reader.GetString(0);
+                    var request = (string)reader.GetString(1);
+                    var userId = (string)reader.GetString(2);
+                    var userName = (string)reader.GetString(3);
+                    var userAvatar = (string)reader.GetString(4);
+
+                    var gameRequest = new GameRequest(id, request, userId, userName, userAvatar);
+
+                    await GameRequest.AddGameRequestInDbAsync(gameRequest);
+
+                }
+                await transaction.CommitAsync();
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync();
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"ошибка {ex.Message} в методе DbSqlite.LoadGameRequestsAsync");
+            }
+
+        }
+
+        public static async Task EditUserAvatarAsync(string userId, string avatar)
+        {
+            using var transaction = sqliteConnection.BeginTransaction();
+            try
+            {
+                SqliteCommand command = new SqliteCommand();
+                command.Connection = sqliteConnection;
+                command.CommandText = $"UPDATE Users SET UserAvatar ='{avatar}' WHERE UserId LIKE '{userId}'";
+                command.Transaction = transaction;
+                await command.ExecuteNonQueryAsync();
+                await transaction.CommitAsync();
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync();
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"ошибка {ex.Message} в методе DbSqlite.EditUserAvatarAsync");
             }
         }
     }

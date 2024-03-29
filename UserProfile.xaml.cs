@@ -245,7 +245,47 @@ namespace ChatBot_Sharky
             }
         }
 
-        
+
+        private void tb_linkedAccaunt_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            FilterUsers(tb_linkedAccaunt.Text);
+        }
+
+        void FilterUsers(string filter)
+        {
+            //filter = filter.ToLower();
+            var filtered = MainContextViewModel.Users.Where(user => user.Name == filter).ToList();
+
+            MainContextViewModel.FiltredUser.FilteredUsers.Clear();
+            foreach (var user in filtered)
+            {
+                MainContextViewModel.FiltredUser.FilteredUsers.Add(user);
+            }
+        }
+
+        private void btn_linked_Click(object sender, RoutedEventArgs e)
+        {
+
+        }
+
+        async void btn_openLinkedProfile_Click(object sender, RoutedEventArgs e)
+        {
+            Button button = sender as Button;
+            var userView = (UserViewModel)button.DataContext;
+            if (userView == null)
+                return;
+
+            var user = await Model.UserFolder.User.GetUserAsync(userView.UserId);
+            if (user == null) return;
+
+            button.Focus();
+            Keyboard.ClearFocus();
+
+            UserProfile window = new UserProfile(user);
+            window.Title = $"Профиль: {user.Name}";
+            window.Owner = this;
+            window.Show();
+        }
     }
 
 }

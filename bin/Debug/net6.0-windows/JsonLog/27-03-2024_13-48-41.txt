@@ -1,0 +1,70 @@
+{
+  "type": 0,
+  "content": ":sub_kakjetak :sub_damirloot :defend! :thumb :smile :tongue :lefthead ",
+  "nick_name": "InfantryMovie",
+  "avatar": "https://headicon.trovo.live/user/tichebqaaaaaba4ldvrlu6ozcy.jpeg?ext=jpeg&t=0",
+  "sub_tier": "0",
+  "medals": [
+    "wealth14badge",
+    "creator"
+  ],
+  "decos": [
+    "wealth14avatar"
+  ],
+  "roles": [
+    "streamer"
+  ],
+  "message_id": "1711536426237740373_108135578_108135578_2887060892_1",
+  "sender_id": 108135578,
+  "send_time": 1711536426,
+  "uid": 108135578,
+  "user_name": "InfantryMovie",
+  "content_data": {
+    "ace_bullet": {
+      "show_bullet": false,
+      "status": false,
+      "user_type": 0
+    },
+    "chatroom": [],
+    "custom_emote_enabled": [
+      {
+        "id": "sub_damirloot"
+      },
+      {
+        "id": "sub_kakjetak"
+      }
+    ],
+    "normal_emote_enabled": [
+      {
+        "format": 3,
+        "id": "defend!"
+      },
+      {
+        "id": "thumb"
+      },
+      {
+        "id": "smile"
+      },
+      {
+        "id": "tongue"
+      },
+      {
+        "id": "lefthead"
+      },
+      {
+        "id": "sub_damirloot",
+        "uid": 108135578
+      },
+      {
+        "id": "sub_kakjetak",
+        "uid": 108135578
+      }
+    ],
+    "space_fans_ext": {
+      "l": "0",
+      "s": "0"
+    },
+    "user_time": 1711536426114
+  },
+  "custom_role": "[{\"roleName\":\"streamer\",\"roleType\":100000}]"
+}

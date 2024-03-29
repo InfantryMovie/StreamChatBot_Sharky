@@ -109,7 +109,7 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
             }
             catch (Exception ex)
             {
-
+                Service.AddCrashlog(ex);
                 Service.SendMessage($"Ошибка: {ex.Message}. В методе DonatePay, GetNotifications");
             }
         }
@@ -166,14 +166,18 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
        
         static async void OnMessage(object sender, MessageEventArgs e)
         {
-            //Service.SendMessage($"DonatePay: получено сообщение: {e.Data}");
-            var responseObject = JsonObject.Parse(e.Data);
-            if (responseObject == null)
-                return;
-
-            if (responseObject["result"] != null)
+            try
             {
-                if (responseObject["result"]["client"] != null)
+                var responseObject = JsonObject.Parse(e.Data);
+                if (responseObject == null)
+                    return;
+
+                if (responseObject["result"] == null)
+                {
+                    return;
+                }
+
+                if (responseObject["result"]["client"] != null) // авторизация сокета
                 {
                     _client = responseObject["result"]["client"].ToString();
 
@@ -183,14 +187,14 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                         client = _client
                     };
 
-                    _channelToken =  await GetWssTokenAsync(JsonConvert.SerializeObject(data));
+                    _channelToken = await GetWssTokenAsync(JsonConvert.SerializeObject(data)); //получаем токен канала для сокета
 
                     var subData = new
                     {
                         method = 1,
                         @params = new
                         {
-                            channel =  $"$public:{_wssId}",
+                            channel = $"$public:{_wssId}",
                             token = _channelToken
 
                         },
@@ -198,15 +202,14 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                     };
 
 
-                    _socket.Send(JsonConvert.SerializeObject(subData));
+                    _socket.Send(JsonConvert.SerializeObject(subData)); //подписываемся на отслеживание донатов
                     Service.SendMessage("DonatePay: wss соединение установлено.");
 
                 }
                 if (responseObject["result"]["data"] != null)
                 {
-                    if (responseObject["result"]["data"]["data"]["notification"] != null)
+                    if (responseObject["result"]["data"]["data"]["notification"] != null) // событие нового доната
                     {
-                        //новый донат
 
                         var notification = responseObject["result"]["data"]["data"]["notification"];
 
@@ -228,8 +231,8 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                         {
                             newDonation.Name = notification["vars"]["name"].ToString();
                         }
-                        
-                        if(notification["vars"]["comment"] == null)
+
+                        if (notification["vars"]["comment"] == null)
                         {
                             newDonation.Message = "";
                         }
@@ -237,13 +240,13 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                         {
                             newDonation.Message = notification["vars"]["comment"].ToString();
                         }
-                        
+
                         newDonation.Amount = (double)notification["vars"]["sum"];
                         newDonation.Amount_in_user_currency = (double)notification["vars"]["sum"];
-                        
+
 
                         newDonation.Currency = notification["vars"]["currency"].ToString();
-                        if(notification["created_at"] == null)
+                        if (notification["created_at"] == null)
                         {
                             newDonation.Create_At = DateTime.Now;
                         }
@@ -251,12 +254,20 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                         {
                             newDonation.Create_At = DateTime.Parse(notification["created_at"].ToString());
                         }
-                        
+
                         newDonation.Type = "donation";
 
                         await StreamSupport.CheckNewSupportAsync(newDonation);
                     }
                 }
+
+
+            }
+            catch (Exception ex)
+            {
+
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"Ошибка: {ex.Message}. В методе DonatePay, DonatePay.OnMessage");
             }
 
         }
@@ -282,55 +293,92 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
 
         static async Task<string> GetWssTokenAsync(string requestContent)
         {
-            using (var httpClient = new HttpClient())
+            string result = string.Empty;
+            try
             {
-                var response = await httpClient.PostAsync(
-                    $"https://donatepay.ru/api/v2/socket/token?access_token={ApiKey}",
-                    new StringContent(requestContent, Encoding.UTF8, "application/json"));
+                using (var httpClient = new HttpClient())
+                {
+                    var response = await httpClient.PostAsync(
+                        $"https://donatepay.ru/api/v2/socket/token?access_token={ApiKey}",
+                        new StringContent(requestContent, Encoding.UTF8, "application/json"));
 
-                string content = await response.Content.ReadAsStringAsync();
-                JObject jsonResponse = JObject.Parse(content);
-               // Service.SendMessage($"DonatePay: Получен wss токен {jsonResponse["channels"][0]["token"].ToString()}");
-                return jsonResponse["channels"][0]["token"].ToString();
+                    string content = await response.Content.ReadAsStringAsync();
+                    JObject jsonResponse = JObject.Parse(content);
+                    // Service.SendMessage($"DonatePay: Получен wss токен {jsonResponse["channels"][0]["token"].ToString()}");
+                    result = jsonResponse["channels"][0]["token"].ToString();
+
+                }
 
             }
+            catch (Exception ex)
+            {
+
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"Ошибка: {ex.Message}. В методе DonatePay, DonatePay.GetWssTokenAsync");
+            }
+            return result;
         }
         static async Task<string> GetWssIdAsync()
         {
-            using (var httpClient = new HttpClient())
+            string result = string.Empty;
+            try
             {
-                string url = $"https://donatepay.ru/api/v1/user?access_token={ApiKey}";
-
-                var response = await httpClient.GetAsync(url);
-
-                string content = await response.Content.ReadAsStringAsync();
-                JObject jsonResponse = JObject.Parse(content);
-                if(jsonResponse["data"]["id"] != null)
+                using (var httpClient = new HttpClient())
                 {
-                    return jsonResponse["data"]["id"].ToString();
+                    string url = $"https://donatepay.ru/api/v1/user?access_token={ApiKey}";
+
+                    var response = await httpClient.GetAsync(url);
+
+                    string content = await response.Content.ReadAsStringAsync();
+                    JObject jsonResponse = JObject.Parse(content);
+                    if(jsonResponse["data"]["id"] != null)
+                    {
+                        result = jsonResponse["data"]["id"].ToString();
+                    }
+
                 }
 
-                return "";
             }
+            catch (Exception ex)
+            {
+
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"Ошибка: {ex.Message}. В методе DonatePay, DonatePay.GetWssIdAsync");
+            }
+
+            return result;
         }
 
         static async Task<string> GetTokenAsync()
         {
-            using (var httpClient = new HttpClient())
+            string result = string.Empty;
+            try
             {
-                var requestContent = new JObject
+                using (var httpClient = new HttpClient())
                 {
-                    { "access_token", ApiKey }
-                };
+                    var requestContent = new JObject
+                    {
+                        { "access_token", ApiKey }
+                    };
 
-                var response = await httpClient.PostAsync(
-                    "https://donatepay.ru/api/v2/socket/token",
-                    new StringContent(requestContent.ToString(), Encoding.UTF8, "application/json"));
+                    var response = await httpClient.PostAsync(
+                        "https://donatepay.ru/api/v2/socket/token",
+                        new StringContent(requestContent.ToString(), Encoding.UTF8, "application/json"));
 
-                string content = await response.Content.ReadAsStringAsync();
-                JObject jsonResponse = JObject.Parse(content);
-                return jsonResponse["token"].ToString();
+                    string content = await response.Content.ReadAsStringAsync();
+                    JObject jsonResponse = JObject.Parse(content);
+                    result = jsonResponse["token"].ToString();
+                }
+
             }
+            catch (Exception ex)
+            {
+
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"Ошибка: {ex.Message}. В методе DonatePay, DonatePay.GetWssIdAsync");
+            }
+
+            return result;
         }
 
         public class Notification
