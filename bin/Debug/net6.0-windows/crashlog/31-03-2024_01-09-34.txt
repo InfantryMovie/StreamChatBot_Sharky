@@ -1,0 +1,5 @@
+System.Threading.SemaphoreFullException: Adding the specified count to the semaphore would cause it to exceed its maximum count.
+   at System.Threading.SemaphoreSlim.Release(Int32 releaseCount)
+   at System.Threading.SemaphoreSlim.Release()
+   at ChatBot_Sharky.Model.UserFolder.User.EditScoreAsync(Int32 amount) in C:\Users\Дамир\Documents\Project\в разработке\ChatBot_Sharky\Model\UserFolder\User.cs:line 673
+   at ChatBot_Sharky.UserProfile.tb_changeScore_KeyDown(Object sender, KeyEventArgs e) in C:\Users\Дамир\Documents\Project\в разработке\ChatBot_Sharky\UserProfile.xaml.cs:line 181

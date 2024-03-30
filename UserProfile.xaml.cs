@@ -2,9 +2,11 @@
 using ChatBot_Sharky.Model.DonationPlatformFolder;
 using ChatBot_Sharky.Model.UserFolder;
 using ChatBot_Sharky.ViewModel;
+using Microsoft.VisualBasic.ApplicationServices;
 using SQLitePCL;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -18,6 +20,7 @@ using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
 using System.Xml.Linq;
 using static Google.Apis.Requests.BatchRequest;
+using User = ChatBot_Sharky.Model.UserFolder.User;
 
 namespace ChatBot_Sharky
 {
@@ -26,12 +29,22 @@ namespace ChatBot_Sharky
     /// </summary>
     public partial class UserProfile : Window
     {
+        User _originalUser; // основная модель оригинального Юзера чем профиль открываем
+        UserViewModel _originalUserViewModel; // его же viewModel
         public UserProfile(User user)
         {
             InitializeComponent();
-            this.DataContext = new UserViewModel(user);
+            Closing += ClosingWindow;
+            _originalUserViewModel = new UserViewModel(user);
+
+            this.DataContext = _originalUserViewModel;
+            _originalUser = user;
         }
 
+        void ClosingWindow(object sender, System.ComponentModel.CancelEventArgs e)
+        {
+            tb_linkedAccaunt.Text = string.Empty;
+        }
 
         private async void сB_addVip_Checked(object sender, RoutedEventArgs e)
         {
@@ -246,7 +259,7 @@ namespace ChatBot_Sharky
         }
 
 
-        private void tb_linkedAccaunt_TextChanged(object sender, TextChangedEventArgs e)
+        void tb_linkedAccaunt_TextChanged(object sender, TextChangedEventArgs e)
         {
             FilterUsers(tb_linkedAccaunt.Text);
         }
@@ -263,8 +276,122 @@ namespace ChatBot_Sharky
             }
         }
 
-        private void btn_linked_Click(object sender, RoutedEventArgs e)
+        async void btn_linked_Click(object sender, RoutedEventArgs e)
         {
+            try
+            {
+                //пытаемся связать аккаунт с тем на который кликнули
+                Button button = sender as Button;
+
+                //userView это юзер на которого мы кликнули и хотим с ним связать юзера на котором открыли профиль
+                var userView = (UserViewModel)button.DataContext;
+                if (userView == null)
+                    return;
+
+                if(!string.IsNullOrEmpty(_originalUser.LinkedAccountsId) && !string.IsNullOrEmpty(userView.LinkedAccountsId))
+                {
+                    //у обоих аккаунтов есть привязка
+
+                    if(_originalUser.LinkedAccountsId == userView.LinkedAccountsId)
+                    {
+                        //оба аккаунта уже связаны друг с другом
+                        Service.SendMessage($"Оба аккаунта уже связаны");
+                        return;
+                    }
+                }
+
+
+                if (string.IsNullOrEmpty(_originalUser.LinkedAccountsId))
+                {
+                    //у нашего основного юзера (чей профиль) нет привязки
+
+                    if (string.IsNullOrEmpty(userView.LinkedAccountsId))
+                    {
+                        //второй аккаунт на который кликнули в списке так же без привязки
+                        //создаем первичную привязку аккаунта для пользователя и объединяем его баланс
+
+
+                        string id = _originalUser.UserId + "-" + userView.UserId + Guid.NewGuid().ToString();
+
+                        var linkedUsersId = new List<string>() { _originalUser.UserId, userView.UserId };
+
+                        userView.LinkedAccountsId = id;
+                        _originalUser.LinkedAccountsId = id;
+                        _originalUserViewModel.LinkedAccountsId = id;
+
+          
+                        int score = _originalUser.Score + userView.Score;
+                        _originalUserViewModel.Score = score;
+
+                        var userLinkedAccaount = new UserLinkedAccount(id, score, linkedUsersId);
+
+                        //создаем залинкованный аккаунт для юзера
+                        await DbSqlite.AddUserLinkedAccountAsync(userLinkedAccaount);
+
+                        //у обоих юзеров проставляем залинкованный id 
+                        await DbSqlite.EditUserLinkedAccountsIdAsync(_originalUser.UserId, _originalUser.LinkedAccountsId);
+                        await DbSqlite.EditUserLinkedAccountsIdAsync(userView.UserId, userView.LinkedAccountsId);
+
+                        //обновляем баланс  юзеров
+                        await _originalUser.EditScoreAsync(score);
+                       
+
+
+                        Service.SendMessage($"Аккаунт {_originalUser.Name} с платформы {_originalUser.PlatformName} связан с аккаунтом {userView.Name} с платформы {userView.PlatformName}");
+                    }
+                    else
+                    {
+                        //второй аккаунт на который кликнули в списке с привязкой
+                        //Добавляем к уже существующей привязки новый аккаунт (тот что выбрали из списка в "связать")
+
+                        var userLinedAccaount = await DbSqlite.GetUserLinkedAccountAsync(userView.LinkedAccountsId);
+                        if (userLinedAccaount == null)
+                        {
+                            Service.SendMessage($"При попытке получить данные связанного аккаунта с базы данных вернулся null, но у юзера проставлен LinkedAccountsId");
+                            return;
+                        }
+
+                        _originalUserViewModel.LinkedAccountsId = userLinedAccaount.LinkedAccountsId;
+                        _originalUserViewModel.Score += userLinedAccaount.Score;
+                        await userLinedAccaount.AddUserLinkedAccountAsync(userView, _originalUser);
+
+
+                    }
+                }
+                else
+                {
+                    //у нашего юзера есть привязка
+
+                    if(string.IsNullOrEmpty(userView.LinkedAccountsId))
+                    {
+                        //второй аккаунт на который кликнули в списке без привязки
+                        //Добавляем к уже существующей привязки новый аккаунт (тот что выбрали из списка в "связать")
+
+                        var userLinedAccaount = await DbSqlite.GetUserLinkedAccountAsync(_originalUser.LinkedAccountsId);
+                        if (userLinedAccaount == null)
+                        {
+                            Service.SendMessage($"При попытке получить данные связанного аккаунта с базы данных вернулся null, но у юзера проставлен LinkedAccountsId");
+                            return;
+                        }
+
+                        _originalUserViewModel.Score += userView.Score;
+                        await userLinedAccaount.AddUserLinkedAccountAsync(_originalUser, userView);
+
+                    }
+                    else
+                    {
+                        Service.SendMessage($"У обоих аккаунтов уже есть разная привязка! у того чей профиль {_originalUser.LinkedAccountsId}, у того что выбрали в списке {userView.LinkedAccountsId} ");
+                    }
+                    
+                }
+
+
+            }
+            catch (Exception ex)
+            {
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"Ошибка: {ex.Message}. btn_linked_Click");
+            }
 
         }
 
@@ -289,3 +416,4 @@ namespace ChatBot_Sharky
     }
 
 }
+

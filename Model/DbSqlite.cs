@@ -10,6 +10,7 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Data;
 using System.IO;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
@@ -159,7 +160,9 @@ namespace ChatBot_Sharky.Model
             {
                 SqliteCommand command = new SqliteCommand();
                 command.Connection = sqliteConnection;
-                command.CommandText = $"UPDATE Users SET UserScore ='{score}' WHERE UserId LIKE '{userId}'";
+                command.CommandText = $"UPDATE Users SET UserScore = @UserScore WHERE UserId = @UserId";
+                command.Parameters.AddWithValue("@UserScore", score);
+                command.Parameters.AddWithValue("@UserId", userId);
                 command.Transaction = transaction;
                 await command.ExecuteNonQueryAsync();
 
@@ -1211,7 +1214,7 @@ namespace ChatBot_Sharky.Model
                             IsOnline = false,
                             TotalDonateThisStream = 0, // временно убрал, пока не реализован StreamStat, чтобы можно было отследить что это тот самый стрим  reader.IsDBNull(11) ? default(int) : reader.GetFieldValue<int>(11),
                             LastLogin = reader.IsDBNull(12) ? string.Empty : reader.GetFieldValue<string>(12),
-                            PlatformName = reader.IsDBNull(13) ? string.Empty : reader.GetFieldValue<string>(13),
+                            PlatformName = reader.IsDBNull(10) ? string.Empty : reader.GetFieldValue<string>(10),
                             PlatformUrl = reader.IsDBNull(14) ? string.Empty : reader.GetFieldValue<string>(14),
                             TotalDonateAllTime = reader.IsDBNull(15) ? default(int) : reader.GetFieldValue<int>(15),
                             MusicDonateCount = reader.IsDBNull(16) ? default(int) : reader.GetFieldValue<int>(16),
@@ -1675,9 +1678,11 @@ namespace ChatBot_Sharky.Model
             using var transaction = sqliteConnection.BeginTransaction();
             try
             {
-                SqliteCommand command = new SqliteCommand();
+                using var command = new SqliteCommand();
                 command.Connection = sqliteConnection;
-                command.CommandText = $"UPDATE Users SET UserAvatar ='{avatar}' WHERE UserId LIKE '{userId}'";
+                command.CommandText = $"UPDATE Users SET UserAvatar = @UserAvatar WHERE UserId = @UserId";
+                command.Parameters.AddWithValue("@UserId", userId);
+                command.Parameters.AddWithValue("@UserAvatar", avatar);
                 command.Transaction = transaction;
                 await command.ExecuteNonQueryAsync();
                 await transaction.CommitAsync();
@@ -1687,6 +1692,112 @@ namespace ChatBot_Sharky.Model
                 await transaction.RollbackAsync();
                 Service.AddCrashlog(ex);
                 Service.SendMessage($"ошибка {ex.Message} в методе DbSqlite.EditUserAvatarAsync");
+            }
+        }
+
+        public static async Task EditUserLinkedAccountsIdAsync(string userId, string linkedAccountsId)
+        {
+            using var transaction = sqliteConnection.BeginTransaction();
+            try
+            {
+                using var command = new SqliteCommand();
+                command.Connection = sqliteConnection;
+                command.CommandText = $"UPDATE Users SET LinkedAccountsId = @LinkedAccountsId WHERE UserId = @UserId";
+                command.Parameters.AddWithValue("@UserId", userId);
+                command.Parameters.AddWithValue("@LinkedAccountsId", linkedAccountsId);
+                command.Transaction = transaction;
+                await command.ExecuteNonQueryAsync();
+                await transaction.CommitAsync();
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync();
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"ошибка {ex.Message} в методе DbSqlite.EditUserLinkedAccountsIdAsync");
+            }
+        }
+
+        public static async Task<UserLinkedAccount?> GetUserLinkedAccountAsync(string linkedAccountsId)
+        {
+            UserLinkedAccount? userLinkedAccount = null;
+            using var transaction = sqliteConnection.BeginTransaction();
+            try
+            {
+                using var command = new SqliteCommand();
+                command.Connection = sqliteConnection;
+                command.CommandText = @"SELECT LinkedAccountsId, LinkedUsersId, Score FROM UserLinkedAccounts  WHERE LinkedAccountsId = @LinkedAccountsId";
+                command.Parameters.AddWithValue("@LinkedAccountsId", linkedAccountsId);
+                command.Transaction = transaction;
+                using (var reader = await command.ExecuteReaderAsync())
+                {
+                    if (await reader.ReadAsync())
+                    {
+                        var linkedUsersId = reader.GetString(1).Split(new char[] { ',' }, StringSplitOptions.RemoveEmptyEntries).ToList();
+                        var score = reader.GetInt32(2);
+
+                        userLinkedAccount = new UserLinkedAccount(linkedAccountsId, score, linkedUsersId);
+                    }
+                }
+                await transaction.CommitAsync();
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync();
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"Ошибка {ex.Message} в методе DbSqlite.GetUserLinkedAccountAsync");
+            }
+            return userLinkedAccount;
+        }
+
+        public static async Task UpdateUserLinkedAccountAsync(UserLinkedAccount user)
+        {
+            using var transaction = sqliteConnection.BeginTransaction();
+            try
+            {
+                using var command = new SqliteCommand();
+                command.Connection = sqliteConnection;
+                command.CommandText = "UPDATE UserLinkedAccounts SET LinkedUsersId = @LinkedUsersId, Score = @Score WHERE LinkedAccountsId = @LinkedAccountsId";
+                command.Parameters.AddWithValue("@LinkedAccountsId", user.LinkedAccountsId);
+                command.Parameters.AddWithValue("@Score", user.Score);
+                var linkedUsersId = user.LinkedUsersId == null ? string.Empty : string.Join(",", user.LinkedUsersId);
+                command.Parameters.AddWithValue("@LinkedUsersId", linkedUsersId);
+
+
+                command.Transaction = transaction;
+                await command.ExecuteNonQueryAsync();
+                await transaction.CommitAsync();
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync();
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"Ошибка {ex.Message} в методе DbSqlite.UpdateUserLinkedAccountAsync");
+            }
+        }
+
+        public static async Task AddUserLinkedAccountAsync(UserLinkedAccount user)
+        {
+            using var transaction = sqliteConnection.BeginTransaction();
+            try
+            {
+                using var command = new SqliteCommand();
+                command.Connection = sqliteConnection;
+                command.CommandText = "INSERT INTO UserLinkedAccounts (LinkedAccountsId, LinkedUsersId, Score) VALUES " +
+                    "(@LinkedAccountsId, @LinkedUsersId, @Score)";
+                command.Parameters.AddWithValue("@LinkedAccountsId", user.LinkedAccountsId);
+                command.Parameters.AddWithValue("@Score", user.Score);
+                var linkedUsersId = user.LinkedUsersId == null ? string.Empty : string.Join(",", user.LinkedUsersId);
+                command.Parameters.AddWithValue("@LinkedUsersId", linkedUsersId);
+                command.Transaction = transaction;
+                await command.ExecuteNonQueryAsync();
+                await transaction.CommitAsync();
+
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync();
+                Service.SendMessage($"ошибка {ex.Message} в методе DbSqlite.AddUserLinkedAccountAsync");
+                Service.AddCrashlog(ex);
             }
         }
     }

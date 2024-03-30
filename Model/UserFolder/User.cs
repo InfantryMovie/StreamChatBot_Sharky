@@ -17,7 +17,7 @@ namespace ChatBot_Sharky.Model.UserFolder
 {
     public class User : BaseUser
     {
-        private static List<User> Users = new List<User>();
+        private static List<User> Users { get; set; } = new List<User>();
         private static SemaphoreSlim Semaphore = new SemaphoreSlim(1,1);
 
         public string Avatar { get; set; }
@@ -277,6 +277,7 @@ namespace ChatBot_Sharky.Model.UserFolder
             try
             {
                 Users.Add(user);
+                Semaphore.Release();
                 /*await System.Windows.Application.Current.Dispatcher.BeginInvoke(() => {
                     MainContextViewModel.Users.Add(new UserViewModel(user));
                 });*/
@@ -285,12 +286,10 @@ namespace ChatBot_Sharky.Model.UserFolder
             }
             catch (Exception ex)
             {
-                //
-            }
-            finally
-            {
+
                 Semaphore.Release();
             }
+            
         }
 
         public static async Task<User> GetUserMaxSupportThisStream(User user)
@@ -359,14 +358,11 @@ namespace ChatBot_Sharky.Model.UserFolder
             await Semaphore.WaitAsync();
             try
             {
-                if (amount < 0)
+                if (amount <= 0 )
                 {
                     return;
                 }
 
-                var user = this;
-
-                Score += amount;
                 if(type == "donation" || type == "music")
                 {
                     TotalDonateAllTime += amount;
@@ -377,17 +373,73 @@ namespace ChatBot_Sharky.Model.UserFolder
                         MusicDonateCount++;
                     }
                 }
+
+                if(string.IsNullOrEmpty(LinkedAccountsId))
+                {
+                    //аккаунт не залинкован
+                    Score += amount;
+                    await DbSqlite.EditUserScoreInDonationsAsync(UserId, Score, TotalDonateAllTime, TotalDonateThisStream, MusicDonateCount);
+                }
+
+
+                if (!string.IsNullOrEmpty(LinkedAccountsId))
+                {
+                    //у юзера есть линк на другие аккаунты, значит нужно прибавить баллы в залинкованный аккаунт
+
+                    //далее присвоить значение баллов залинкованного аккаунта всем связным аккаунтам, в том числе текущему.
+
+                    var linkedAccaunt = await DbSqlite.GetUserLinkedAccountAsync(LinkedAccountsId);
+                    if(linkedAccaunt != null) 
+                    {
+                        linkedAccaunt.Score += amount;
+                        AddUserScoreForLinkedAccount(linkedAccaunt);
+                       
+                    }
+                }
+
+
                 
             }
             catch (Exception ex)
             {
                 Service.AddCrashlog(ex);
                 Service.SendMessage($"Ошибка: {ex.Message} в методе AddUserScoreAsync");
-
             }
             finally { Semaphore.Release(); }
+        }
 
-            await DbSqlite.EditUserScoreInDonationsAsync(UserId, Score, TotalDonateAllTime, TotalDonateThisStream, MusicDonateCount);
+        static async void AddUserScoreForLinkedAccount(UserLinkedAccount linkedAccaunt)
+        {
+            
+            try
+            {
+                await DbSqlite.UpdateUserLinkedAccountAsync(linkedAccaunt);
+
+
+                if (linkedAccaunt.LinkedUsersId.Count > 0)
+                {
+                    foreach (var item in linkedAccaunt.LinkedUsersId)
+                    {
+
+                        //у всех залинкованных юзеров обновляем поля Score, в итоге у всех будет один баланс.
+                        var user = await GetUserAsync(item);
+                        if (user == null)
+                            continue;
+
+                        await Semaphore.WaitAsync();
+                        user.Score = linkedAccaunt.Score;
+                        Semaphore.Release();
+                        await DbSqlite.EditUserScoreAsync(user.UserId, user.Score);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"Ошибка: {ex.Message} в методе AddUserScoreForLinkedAccount");
+
+            }
+
         }
 
         public async Task SubtractUserScoreAsync(int amount)
@@ -406,6 +458,30 @@ namespace ChatBot_Sharky.Model.UserFolder
             {
                 Service.AddCrashlog(ex);
                 Service.SendMessage($"Ошибка: {ex.Message} в методе SubtractUserScoreAsync");
+
+            }
+            finally
+            {
+
+                Semaphore.Release();
+            }
+
+            await DbSqlite.EditUserScoreInDonationsAsync(UserId, Score);
+
+        }
+
+        public async Task EditUserScoreAsync(int amount)
+        {
+            await Semaphore.WaitAsync();
+            try
+            {
+                
+                Score = amount;
+            }
+            catch (Exception ex)
+            {
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"Ошибка: {ex.Message} в методе EditUserScoreAsync");
 
             }
             finally
@@ -555,12 +631,35 @@ namespace ChatBot_Sharky.Model.UserFolder
             await Semaphore.WaitAsync();
             try
             {
-                if (amount < 0)
+                if (amount <= 0)
                 {
                     return;
                 }
 
-                Score = amount;
+                if (string.IsNullOrEmpty(LinkedAccountsId))
+                {
+                    //аккаунт не залинкован
+                    Score = amount;
+                    await DbSqlite.EditUserScoreAsync(UserId, Score);
+
+                }
+
+                if (!string.IsNullOrEmpty(LinkedAccountsId))
+                {
+                    //аккаунт залинкован, значит нужно прибавить баллы в залинкованный аккаунт
+                    //далее присвоить значение баллов залинкованного аккаунта всем связным аккаунтам, в том числе текущему.
+
+                    var linkedAccaunt = await DbSqlite.GetUserLinkedAccountAsync(LinkedAccountsId);
+                    if (linkedAccaunt != null)
+                    {
+                        linkedAccaunt.Score = amount;
+
+                        EditUserScoreForLinkedAccount(linkedAccaunt);
+                        return;
+                    }
+                }
+
+                
             }
             catch (Exception ex)
             {
@@ -568,13 +667,40 @@ namespace ChatBot_Sharky.Model.UserFolder
                 Service.SendMessage($"Ошибка: {ex.Message} в методе EditScoreAsync");
 
             }
-            finally
+            finally { Semaphore.Release(); }
+        }
+
+        async static void EditUserScoreForLinkedAccount(UserLinkedAccount linkedAccaunt)
+        {
+            try
             {
+                await DbSqlite.UpdateUserLinkedAccountAsync(linkedAccaunt);
 
-                Semaphore.Release();
+
+                if (linkedAccaunt.LinkedUsersId.Count > 0)
+                {
+                    foreach (var item in linkedAccaunt.LinkedUsersId)
+                    {
+
+                        //у всех залинкованных юзеров обновляем поля Score, в итоге у всех будет один баланс.
+                        var user = await GetUserAsync(item);
+                        if (user == null)
+                            continue;
+
+                        await Semaphore.WaitAsync();
+                        user.Score = linkedAccaunt.Score;
+                        Semaphore.Release();
+                        await DbSqlite.EditUserScoreAsync(user.UserId, user.Score);
+                    }
+                }
             }
+            catch (Exception ex)
+            {
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"Ошибка: {ex.Message} в методе EditUserScoreForLinkedAccount");
 
-            await DbSqlite.EditUserScoreAsync(UserId, Score);
+            }
+           
         }
     }
 }

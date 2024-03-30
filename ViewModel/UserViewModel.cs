@@ -330,6 +330,7 @@ namespace ChatBot_Sharky.ViewModel
             MusicDonateCount = user.MusicDonateCount;
             AlternativeName = user.AlternativeName;
             UserId = user.UserId;
+            LinkedAccountsId = user.LinkedAccountsId;
 
         }
 

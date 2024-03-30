@@ -18,7 +18,7 @@ namespace ChatBot_Sharky.Model.CommandsFolder
             Name = new string[] { "!сыграй", "#сыграй",  };
             Delay = 30;
             IsRun = false;
-            Amount = 3000;
+            Amount = 5000;
         }
 
         public override async Task Execute(StreamMessage message)
