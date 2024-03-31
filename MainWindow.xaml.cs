@@ -54,27 +54,26 @@ namespace ChatBot_Sharky
             listChat = listMessage;
             listChat.ItemsSource = MainContextViewModel.Messages;
             MainContextViewModel.GetRealTimeToView();
+            await DbSqlite.OpenSqlConnectionAsync();
             await Task.Run(async () => 
             {
-                await DbSqlite.OpenSqlConnectionAsync();
                 await DbSqlite.LoadAllUsersAsync("Users");
                 await DbSqlite.LoadAllVipUserAsync("Vips");
                 await DbSqlite.LoadAllUsersMessagesAsync();
-                await DbSqlite.LoadMainFundRaisingAsync();
-                await DbSqlite.LoadFundRaisingToRandomChallengeAsync();
                 await DbSqlite.LoadRepeatMessages();
-                await DbSqlite.LoadAllDonationAsync();
                 await DbSqlite.LoadGameRequestsAsync();
                 RandomChallenge.LoadFishWeapon();
                 await BaseCommand.LoadAllCommands();
                 await BaseSound.LoadAllCommands();
-                await Service.ChekCourseRubleToDollar();
                 await VkPlayLive.LoadKey();
                 await Trovo.LoadTrovoKey();
                 await DbSqlite.LoadAllTeammatesAsync();
                 await DonateAllOnline.LoadKey();
                 await RouletteRandomWeapon.LoadAllWeapon();
                 await YouTube.LoadYouTubeEmojiAsync();
+                await DbSqlite.LoadMainFundRaisingAsync();
+                await DbSqlite.LoadFundRaisingToRandomChallengeAsync();
+                await DbSqlite.LoadAllDonationAsync();
                 
             });
 
@@ -83,8 +82,8 @@ namespace ChatBot_Sharky
             DateTime now = DateTime.Now;
             StreamPlatform.StreamUpTime = now;
             await StreamSupport.UpdateTopStreamAsync();
-
             Service.SendMessage($"Готов к работе!");
+            await Service.ChekCourseRubleToDollar();
         }
 
 

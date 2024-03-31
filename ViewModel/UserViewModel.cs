@@ -4,6 +4,8 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
 using System.Windows.Input;
 
@@ -42,8 +44,27 @@ namespace ChatBot_Sharky.ViewModel
         string alternativeName;
         string linkedAccountsId;
         string dateSub;
-        
+        string isLinked;
+        string colorIsLinked;
 
+        public string ColorIsLinked
+        {
+            get { return colorIsLinked; }
+            set
+            {
+                colorIsLinked = value;
+                OnPropertyChanged(nameof(colorIsLinked));
+            }
+        }
+        public string IsLinked
+        {
+            get { return isLinked; }
+            set
+            {
+                isLinked = value;
+                OnPropertyChanged(nameof(isLinked));
+            }
+        }
         public string DateSub
         {
             get { return dateSub; }
@@ -61,6 +82,16 @@ namespace ChatBot_Sharky.ViewModel
             set
             {
                 linkedAccountsId = value;
+                if (string.IsNullOrEmpty(linkedAccountsId))
+                {
+                    ColorIsLinked = "White";
+                    IsLinked = "unlinked";
+                }
+                else
+                {
+                    ColorIsLinked = "Green";
+                    IsLinked = "linked";
+                }
                 OnPropertyChanged(nameof(linkedAccountsId));
             }
         }
@@ -240,6 +271,8 @@ namespace ChatBot_Sharky.ViewModel
                 OnPropertyChanged(nameof(isModerator));
             }
         }
+
+
 
         public bool IsVip
         {

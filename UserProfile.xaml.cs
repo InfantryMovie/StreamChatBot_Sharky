@@ -39,7 +39,116 @@ namespace ChatBot_Sharky
 
             this.DataContext = _originalUserViewModel;
             _originalUser = user;
+            InitializeOtherPlatform();
         }
+
+        async void InitializeOtherPlatform()
+        {
+            try
+            {
+                //данный метод проверяет есть ли залинкованные аккаунты, если есть отобразить их в UI
+
+                if(string.IsNullOrEmpty(_originalUser.LinkedAccountsId))
+                {
+                    //залинкованных аккаунтов нет
+                    return;
+                }
+
+                var linkedAccaunts = await DbSqlite.GetUserLinkedAccountAsync(_originalUser.LinkedAccountsId);
+                if(linkedAccaunts == null)
+                {
+                    return;
+                }
+
+                foreach (var item in linkedAccaunts.LinkedUsersId)
+                {
+                    if(item == _originalUser.UserId)
+                    {
+                        //пропускаем Id юзера на котором открыли профиль
+                        continue;
+                    }
+
+                    var user = await User.GetUserAsync(item);
+                    if(user == null)
+                    {
+                        continue;
+                    }
+
+                    //нашли юзера который залинкован к нашему аккаунту
+
+                    AddImageToStackPanel(user.PlatformUrl, user.UserId);
+
+
+                }
+
+            }
+            catch (Exception ex)
+            {
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"Ошибка: {ex.Message}. В методе  UserProfile.InitializeOtherPlatform");
+            }
+        }
+
+        private void AddImageToStackPanel(string platformUrl, string userId)
+        {
+            BitmapImage bitmap = new BitmapImage();
+            bitmap.BeginInit();
+            bitmap.UriSource = new Uri(platformUrl, UriKind.RelativeOrAbsolute);
+            bitmap.DecodePixelWidth = 150; // Установка желаемой ширины изображения
+            bitmap.EndInit();
+
+            // Создание нового экземпляра Image
+            Image platformImage = new Image
+            {
+                Name = $"img_{userId}",
+                Width = 30,
+                Height = 30,
+                VerticalAlignment = VerticalAlignment.Top,
+                Opacity = 0.3,
+                Source = bitmap // Установка источника изображения
+            };
+
+            // Установка BitmapScalingMode для элемента Image
+            RenderOptions.SetBitmapScalingMode(platformImage, BitmapScalingMode.HighQuality);
+
+            // Установка обработчика для события MouseLeftButtonDown
+            platformImage.MouseLeftButtonDown += platformImage_MouseLeftButtonDown;
+
+            // Создание EllipseGeometry для использования в качестве Clip
+            EllipseGeometry clipGeometry = new EllipseGeometry
+            {
+                Center = new Point(15, 15),
+                RadiusX = 15,
+                RadiusY = 15
+            };
+
+            // Применение Clip к изображению
+            platformImage.Clip = clipGeometry;
+
+            // Добавление созданного изображения в StackPanel
+            sp_platforms.Children.Add(platformImage);
+        }
+
+        private async void platformImage_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            Image img = sender as Image;
+            if (img == null)
+                return;
+            string userId = img.Name.Replace("img_", "");
+            if (userId == _originalUser.UserId) return;
+
+            var user = await User.GetUserAsync(userId);
+            if (user == null) return;
+
+            UserProfile window = new UserProfile(user);
+            window.Title = $"Профиль: {user.Name}";
+            window.WindowStartupLocation = WindowStartupLocation.CenterScreen;
+            window.Show();
+            this.Close();
+
+
+        }
+
 
         void ClosingWindow(object sender, System.ComponentModel.CancelEventArgs e)
         {
@@ -269,10 +378,18 @@ namespace ChatBot_Sharky
             //filter = filter.ToLower();
             var filtered = MainContextViewModel.Users.Where(user => user.Name == filter).ToList();
 
-            MainContextViewModel.FiltredUser.FilteredUsers.Clear();
-            foreach (var user in filtered)
+            if(filtered.Count > 0)
             {
-                MainContextViewModel.FiltredUser.FilteredUsers.Add(user);
+                MainContextViewModel.FiltredUser.FilteredUsers.Clear();
+                foreach (var user in filtered)
+                {
+                    MainContextViewModel.FiltredUser.FilteredUsers.Add(user);
+                }
+
+            }
+            else
+            {
+                MainContextViewModel.FiltredUser.FilteredUsers.Clear();
             }
         }
 
@@ -413,6 +530,8 @@ namespace ChatBot_Sharky
             window.Owner = this;
             window.Show();
         }
+
+        
     }
 
 }

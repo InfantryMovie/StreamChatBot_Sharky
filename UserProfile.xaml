@@ -12,10 +12,10 @@
     xmlns:viewModels="clr-namespace:ChatBot_Sharky.ViewModel"
     Title="Профиль Пользователя"
     Width="1150"
-    MinWidth="1150"
-    MaxWidth="1150"
     Height="480"
+    MinWidth="1150"
     MinHeight="480"
+    MaxWidth="1150"
     MaxHeight="480"
     Background="#212121"
     WindowStartupLocation="CenterOwner"
@@ -54,7 +54,6 @@
             BorderBrush="#3b3b3b"
             BorderThickness="5" />
 
-
         <Grid
             x:Name="grid_avatar"
             Grid.Row="0"
@@ -66,7 +65,7 @@
                 HorizontalAlignment="Center"
                 VerticalAlignment="Center"
                 Orientation="Horizontal">
-                <Grid>
+                <Grid x:Name="grid_platforms">
                     <Grid.Effect>
                         <DropShadowEffect
                             BlurRadius="5"
@@ -75,19 +74,24 @@
                             Color="Black" />
                     </Grid.Effect>
 
-                    <Image
-                        Width="30"
-                        Height="30"
-                        VerticalAlignment="Top"
-                        RenderOptions.BitmapScalingMode="HighQuality"
-                        Source="{Binding User.PlatformUrl}">
-                        <Image.Clip>
-                            <EllipseGeometry
-                                Center="15,15"
-                                RadiusX="15"
-                                RadiusY="15" />
-                        </Image.Clip>
-                    </Image>
+                    <StackPanel x:Name="sp_platforms" VerticalAlignment="Center" HorizontalAlignment="Left" Margin="8">
+                        <Image
+                            Name="mainId"
+                            Width="30"
+                            Height="30"
+                            VerticalAlignment="Top"
+                            MouseLeftButtonDown="platformImage_MouseLeftButtonDown"
+                            Opacity="1"
+                            RenderOptions.BitmapScalingMode="HighQuality"
+                            Source="{Binding User.PlatformUrl}">
+                            <Image.Clip>
+                                <EllipseGeometry
+                                    Center="15,15"
+                                    RadiusX="15"
+                                    RadiusY="15" />
+                            </Image.Clip>
+                        </Image>
+                    </StackPanel>
 
                 </Grid>
 
@@ -565,98 +569,125 @@
 
                 <Grid Margin="0,0,0,5">
                     <ListBox
+                        Height="180"
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Top"
                         DataContext="{StaticResource MainViewModel}"
                         ItemsSource="{Binding FiltredUser.FilteredUsers}"
                         ScrollViewer.CanContentScroll="False"
                         ScrollViewer.HorizontalScrollBarVisibility="Hidden"
-                        ScrollViewer.VerticalScrollBarVisibility="Hidden">
+                        ScrollViewer.VerticalScrollBarVisibility="Hidden"
+                        Style="{StaticResource ListBoxChatStyle}">
                         <ListBox.ItemTemplate>
                             <DataTemplate>
-                                <StackPanel Orientation="Horizontal">
-                                    <Image
-                                        Width="15"
-                                        Height="15"
-                                        Source="{Binding PlatformUrl}" />
-                                    <Image
-                                        Width="30"
-                                        Height="30"
-                                        RenderOptions.BitmapScalingMode="HighQuality"
-                                        Source="{Binding Avatar}">
-                                        <Image.Clip>
-                                            <EllipseGeometry
-                                                Center="15,15"
-                                                RadiusX="15"
-                                                RadiusY="15" />
-                                        </Image.Clip>
-                                    </Image>
-                                    <TextBlock
-                                        Margin="5"
-                                        HorizontalAlignment="Center"
-                                        VerticalAlignment="Center"
-                                        FontSize="12"
-                                        FontWeight="Bold"
-                                        Foreground="White"
-                                        Text="{Binding Name}"
-                                        TextWrapping="Wrap" />
-                                    
+                                <Border
+                                    Margin="5"
+                                    Padding="5"
+                                    Background="Gray"
+                                    CornerRadius="10">
+                                    <StackPanel>
+                                        <StackPanel Margin="0,0,0,0" Orientation="Horizontal">
+                                            <Image
+                                                Width="15"
+                                                Height="15"
+                                                VerticalAlignment="Center"
+                                                Source="{Binding PlatformUrl}" />
+                                            <TextBlock
+                                                Margin="5"
+                                                HorizontalAlignment="Center"
+                                                VerticalAlignment="Center"
+                                                FontSize="14"
+                                                FontWeight="Bold"
+                                                Foreground="White"
+                                                Text="{Binding Name}"
+                                                TextWrapping="Wrap" />
 
-                                    <Border
-                                        Width="75"
-                                        Height="30"
-                                        Margin="5"
-                                        HorizontalAlignment="Center"
-                                        Background="#FF313131"
-                                        CornerRadius="5">
-                                        <Button
-                                            x:Name="btn_openLinkedProfile"
-                                            Width="auto"
-                                            Height="auto"
-                                            Margin="0"
-                                            HorizontalAlignment="Center"
-                                            VerticalAlignment="Center"
-                                            HorizontalContentAlignment="Center"
-                                            VerticalContentAlignment="Center"
-                                            Background="{x:Null}"
-                                            BorderBrush="{x:Null}"
-                                            Click="btn_openLinkedProfile_Click"
-                                            Foreground="White">
-                                            <TextBlock FontSize="10" Text="Профиль" />
-                                        </Button>
-                                    </Border>
+                                            <TextBlock
+                                                Margin="5"
+                                                HorizontalAlignment="Center"
+                                                VerticalAlignment="Center"
+                                                FontSize="12"
+                                                FontWeight="Bold"
+                                                Foreground="{Binding ColorIsLinked}"
+                                                Text="{Binding IsLinked}"
+                                                TextWrapping="Wrap" />
+                                        </StackPanel>
 
-                                    <Border
-                                        Width="75"
-                                        Height="30"
-                                        HorizontalAlignment="Center"
-                                        Background="#FF313131"
-                                        CornerRadius="5">
-                                        <Button
-                                            x:Name="btn_linked"
-                                            Width="auto"
-                                            Height="auto"
-                                            Margin="0"
-                                            HorizontalAlignment="Center"
-                                            VerticalAlignment="Center"
-                                            HorizontalContentAlignment="Center"
-                                            VerticalContentAlignment="Center"
-                                            Background="{x:Null}"
-                                            BorderBrush="{x:Null}"
-                                            Click="btn_linked_Click"
-                                            Foreground="White">
-                                            <TextBlock FontSize="10" Text="Связать" />
-                                        </Button>
-                                    </Border>
-                                </StackPanel>
+                                        <StackPanel Orientation="Horizontal">
+                                            <Image
+                                                Width="70"
+                                                Height="70"
+                                                RenderOptions.BitmapScalingMode="HighQuality"
+                                                Source="{Binding Avatar}">
+                                                <Image.Clip>
+                                                    <EllipseGeometry
+                                                        Center="35,35"
+                                                        RadiusX="35"
+                                                        RadiusY="35" />
+                                                </Image.Clip>
+                                            </Image>
+
+                                            <StackPanel Margin="5" HorizontalAlignment="Right">
+                                                <Border
+                                                    Width="75"
+                                                    Height="30"
+                                                    Margin="5"
+                                                    HorizontalAlignment="Center"
+                                                    Background="#FF313131"
+                                                    CornerRadius="5">
+                                                    <Button
+                                                        x:Name="btn_openLinkedProfile"
+                                                        Width="auto"
+                                                        Height="auto"
+                                                        Margin="0"
+                                                        HorizontalAlignment="Center"
+                                                        VerticalAlignment="Center"
+                                                        HorizontalContentAlignment="Center"
+                                                        VerticalContentAlignment="Center"
+                                                        Background="{x:Null}"
+                                                        BorderBrush="{x:Null}"
+                                                        Click="btn_openLinkedProfile_Click"
+                                                        Foreground="White">
+                                                        <TextBlock FontSize="10" Text="Профиль" />
+                                                    </Button>
+                                                </Border>
+
+                                                <Border
+                                                    Width="75"
+                                                    Height="30"
+                                                    HorizontalAlignment="Center"
+                                                    Background="#FF313131"
+                                                    CornerRadius="5">
+                                                    <Button
+                                                        x:Name="btn_linked"
+                                                        Width="auto"
+                                                        Height="auto"
+                                                        Margin="0"
+                                                        HorizontalAlignment="Center"
+                                                        VerticalAlignment="Center"
+                                                        HorizontalContentAlignment="Center"
+                                                        VerticalContentAlignment="Center"
+                                                        Background="{x:Null}"
+                                                        BorderBrush="{x:Null}"
+                                                        Click="btn_linked_Click"
+                                                        Foreground="White">
+                                                        <TextBlock FontSize="10" Text="Связать" />
+                                                    </Button>
+                                                </Border>
+                                            </StackPanel>
+
+                                        </StackPanel>
+
+
+
+                                    </StackPanel>
+                                </Border>
+
                             </DataTemplate>
                         </ListBox.ItemTemplate>
                     </ListBox>
                 </Grid>
             </StackPanel>
         </Grid>
-
-
-
-
-
     </Grid>
 </Window>

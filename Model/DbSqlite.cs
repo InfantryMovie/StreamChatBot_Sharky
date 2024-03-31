@@ -1154,7 +1154,8 @@ namespace ChatBot_Sharky.Model
                 {
                     SqliteCommand command = new SqliteCommand();
                     command.Connection = sqliteConnection;
-                    command.CommandText = $"SELECT * FROM UsersMessages";
+                    command.CommandText = $"SELECT * FROM UsersMessages ORDER BY Id DESC";
+
                     command.Transaction = transaction;
                     SqliteDataReader reader = await command.ExecuteReaderAsync();
                     while (await reader.ReadAsync())

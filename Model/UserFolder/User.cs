@@ -182,11 +182,12 @@ namespace ChatBot_Sharky.Model.UserFolder
                     if(message.IsChatModerator)
                         user.IsModerator = true;
 
-                    user.Avatar = message.ProfileImageUrl;
+                   
+                    
                     user.PlatformName = message.PlatformName;
                     user.PlatformUrl = message.PlatformUrl;
                     user.LastLogin = DateTime.Parse(message.PublishedAt).ToString("g");
-                    user.Messages.Add(DateTime.Parse(message.PublishedAt).ToString("g") + " " +message.MessageText.Trim());
+                    user.Messages.Insert(0,DateTime.Parse(message.PublishedAt).ToString("g") + " " +message.MessageText.Trim());
                     await DbSqlite.AddUserMessagesAsync(user.UserId, DateTime.Parse(message.PublishedAt).ToString("g") + " " + message.MessageText.Trim(), user.Name);
 
                     await user.ChekReNameUserAync(message);
@@ -534,8 +535,39 @@ namespace ChatBot_Sharky.Model.UserFolder
                 }
                 else 
                 {
-                    
-                    return null;
+                    //пользователей с таким же ником больше 1-го в базе
+                    //проверяем среди тех кто у нас в базе с таким ником, все эти пользователи залинкованы ?
+                    //если да то начисляем любому из них баллы, 
+                    //если средит тех у кого такой ник есть и залинкованные и не залинкованные, возвращаем null, и начисляем за донат вручную
+
+
+                    // Проверяем, есть ли среди пользователей с одинаковым именем те, кто не залинкован
+                    bool allLinked = matchingUsers.All(u => !string.IsNullOrEmpty(u.LinkedAccountsId));
+
+                    if (allLinked)
+                    {
+                        // Выбираем первого пользователя для начисления баллов, если все залинкованы
+                        // Проверяем, что все LinkedAccountsId совпадают
+                        var firstLinkedAccountId = matchingUsers.First().LinkedAccountsId;
+                        bool allHaveSameLinkedAccountId = matchingUsers.All(u => u.LinkedAccountsId == firstLinkedAccountId);
+
+                        if (allHaveSameLinkedAccountId)
+                        {
+                            // Все пользователи залинкованы между собой
+                            // берем 1-го пользователя и возвращаем его
+                            user = matchingUsers.First(); 
+                        }
+                        else
+                        {
+                            // Среди пользователей есть как залинкованные, так и не залинкованные
+                            return null; // Начисляем баллы вручную
+                        }
+                    }
+                    else
+                    {
+                        // Среди пользователей есть как залинкованные, так и не залинкованные
+                        return null; // Начисляем баллы вручную
+                    }
                 }
             }
             catch (Exception ex)
@@ -609,7 +641,7 @@ namespace ChatBot_Sharky.Model.UserFolder
             {
                 var user = Users.FirstOrDefault(u => u.UserId == userId);
                 if(user == null) {
-                    //Service.SendMessage($"Пользователь не найден, в методе User.AddLoadAllMessageAsync");
+                    
                     return;
                 }
                 user.Messages.Add(message);
