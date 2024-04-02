@@ -26,6 +26,7 @@ using System.Windows.Media.Animation;
 using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
 using System.Windows.Threading;
+using static System.Net.WebRequestMethods;
 
 namespace ChatBot_Sharky
 {
@@ -126,10 +127,7 @@ namespace ChatBot_Sharky
             }
         }
 
-        private void btn_settingExit_Click(object sender, RoutedEventArgs e)
-        {
-            Close();
-        }
+
 
         private async void btn_OpenWindow_Click(object sender, RoutedEventArgs e)
         {
@@ -410,38 +408,61 @@ namespace ChatBot_Sharky
             }
         }
 
+        private void FilterTextBox_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            TextBox textBox = sender as TextBox;
+            if (textBox == null) return;
+
+
+            string filterText = textBox.Text;
+            string columnName = textBox.Tag.ToString();
+
+
+            var collectionView = CollectionViewSource.GetDefaultView(dataGrid_donationHistory.ItemsSource);
+            collectionView.Filter = (item) =>
+            {
+                var donation = item as StreamSupportViewModel;
+                if (donation == null) return false;
+
+                switch (columnName)
+                {
+                    case "Type":
+                        return donation.Type.Contains(filterText, StringComparison.OrdinalIgnoreCase);
+                    case "Name":
+                        return donation.Name.Contains(filterText, StringComparison.OrdinalIgnoreCase);
+                    case "Amount":
+                        
+                        if(int.TryParse(filterText, out int value))
+                        {
+                            return donation.Amount == value;
+
+                        }
+                        return true;
+
+                    case "Created_at":
+                        
+                        return true; 
+
+                    default:
+                        return false;
+                }
+            };
+        }
+
+
         private async void TabControl_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             TabItem selectedTab = (TabItem)(sender as TabControl).SelectedValue;
             if (selectedTab.Header.ToString() == "Донаты")
             {
-                await Task.Delay(1000);
                 List<StreamSupportViewModel> localStreamSupports = new List<StreamSupportViewModel>(MainContextViewModel.StreamSupports);
                 if(dataGrid_donationHistory.Items.Count > 0) { dataGrid_donationHistory.Items.Clear(); }
-                await Task.Run(() => 
-                {
-                    MainContextViewModel.Info.TotalIndex = dataGrid_donationHistory.Items.Count;
-                    MainContextViewModel.Info.CurrentIndex = 0;
-                    MainContextViewModel.Info.MsgIndex = "Загрузка данных..";
-                    MainContextViewModel.Info.ProgresIndex = 100;
 
-                });
-                foreach (var item in localStreamSupports)
+                dataGrid_donationHistory.ItemsSource = localStreamSupports;
+                /*foreach (var item in localStreamSupports)
                 {
-                    await Task.Run(() =>
-                    {
-                        MainContextViewModel.Info.CurrentIndex++;
-
-                    });
                     dataGrid_donationHistory.Items.Add(item);
-
-                }
-
-                MainContextViewModel.Info.ProgresIndex = 0;
-                MainContextViewModel.Info.CurrentIndex = 0;
-                MainContextViewModel.Info.TotalIndex = 0;
-                MainContextViewModel.Info.MsgIndex = "";
-
+                }*/
             }
         }
 

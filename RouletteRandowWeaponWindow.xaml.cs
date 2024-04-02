@@ -26,6 +26,7 @@ namespace ChatBot_Sharky
     /// </summary>
     public partial class RouletteRandowWeaponWindow : Window
     {
+
         static RouletteRandowWeaponWindow _rouletteWindow;
         private double currentPosition = 0;
         static bool IsWork { get; set; }

@@ -1,0 +1,6 @@
+System.Threading.SemaphoreFullException: Adding the specified count to the semaphore would cause it to exceed its maximum count.
+   at System.Threading.SemaphoreSlim.Release(Int32 releaseCount)
+   at System.Threading.SemaphoreSlim.Release()
+   at ChatBot_Sharky.Model.UserFolder.User.SubtractUserScoreAsync(Int32 amount)
+   at ChatBot_Sharky.Model.CommandsFolder.GameRequestCommand.Execute(StreamMessage message)
+   at ChatBot_Sharky.Model.CommandsFolder.BaseCommand.HandleMEssage(StreamMessage message)

@@ -412,9 +412,12 @@ namespace ChatBot_Sharky
                     if(_originalUser.LinkedAccountsId == userView.LinkedAccountsId)
                     {
                         //оба аккаунта уже связаны друг с другом
-                        Service.SendMessage($"Оба аккаунта уже связаны");
+                        Service.SendMessage($"Оба аккаунта уже связаны друг с другом");
                         return;
                     }
+
+                    Service.SendMessage($"Оба аккаунта уже связаны с другими аккаунтами");
+                    return;
                 }
 
 
@@ -439,6 +442,14 @@ namespace ChatBot_Sharky
           
                         int score = _originalUser.Score + userView.Score;
                         _originalUserViewModel.Score = score;
+                        userView.Score = score;
+
+                        var originalUserView = await User.GetUserAsync(userView.UserId);
+                        if (originalUserView != null) 
+                        {
+                            originalUserView.LinkedAccountsId = id; 
+
+                        }
 
                         var userLinkedAccaount = new UserLinkedAccount(id, score, linkedUsersId);
 
@@ -451,7 +462,8 @@ namespace ChatBot_Sharky
 
                         //обновляем баланс  юзеров
                         await _originalUser.EditScoreAsync(score);
-                       
+
+                      
 
 
                         Service.SendMessage($"Аккаунт {_originalUser.Name} с платформы {_originalUser.PlatformName} связан с аккаунтом {userView.Name} с платформы {userView.PlatformName}");

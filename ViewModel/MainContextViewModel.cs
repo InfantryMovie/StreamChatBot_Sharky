@@ -105,7 +105,7 @@ namespace ChatBot_Sharky.ViewModel
                     Type = support.Type,
                     Message = support.Message,
                     Amount = support.Amount,
-                    Created_at = support.Create_At.ToString("dd.MM HH:mm"),
+                    Created_at = support.Create_At.ToString(),
                     Currency = support.Currency,
                     Id = support.Id,
                     Name = support.Name,

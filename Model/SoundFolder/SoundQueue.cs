@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using System.IO;
 using System.Windows.Media;
 using Typography.OpenFont;
+using System.Windows;
 
 namespace ChatBot_Sharky.Model.SoundFolder
 {
@@ -17,7 +18,9 @@ namespace ChatBot_Sharky.Model.SoundFolder
         static SemaphoreSlim SemaphoreScreamer = new SemaphoreSlim(1, 1);
         static List<SoundQueue> Queue = new List<SoundQueue>();
         static List<SoundQueue> ScreamerQueue = new List<SoundQueue>();
-
+        static MediaPlayer mediaPlayerBasicSound { get; set; } 
+        static MediaPlayer mediaPlayerScreamerSound { get; set; } 
+        static MediaPlayer mediaPlayerCommandSound { get; set; }
         public static bool IsWork { get; set; }
         public  bool IsVoised { get; set; }
         public string FullName { get; set; }
@@ -85,7 +88,6 @@ namespace ChatBot_Sharky.Model.SoundFolder
         }
         public static async Task Add(BaseSound sound)
         {
-            await Semaphore.WaitAsync();
             try
             {
                 SoundQueue queue = new SoundQueue()
@@ -96,9 +98,11 @@ namespace ChatBot_Sharky.Model.SoundFolder
                     CommandName = sound.CommandName,
                     Type = sound.Type
                 };
+                await Semaphore.WaitAsync();
                 Queue.Add(queue);
-
                 await Run(queue);
+                Semaphore.Release();
+
 
             }
             catch (Exception ex)
@@ -107,30 +111,37 @@ namespace ChatBot_Sharky.Model.SoundFolder
                 Service.SendMessage($"Ошибка: {ex.Message}. В методе SoundQueue.Add");
 
             }
-            finally { Semaphore.Release(); }
+           
         }
 
         public static async Task RunBasicSound(string fullPath)
         {
             try
             {
-                await Task.Run(() => 
-                {
-                    MediaPlayer mediaPlayerBasicSound = new MediaPlayer();
-                    mediaPlayerBasicSound.MediaFailed += Player_MediaFailed;
-                    mediaPlayerBasicSound.Open(new Uri(Path.GetFullPath(fullPath), UriKind.RelativeOrAbsolute));
-                    mediaPlayerBasicSound.Volume = 0.5;
-                    mediaPlayerBasicSound.Play();
-                });
+                // Настройка MediaPlayer
 
+                Application.Current.Dispatcher.Invoke(() => 
+                {
+                    mediaPlayerBasicSound = new MediaPlayer();
+                    mediaPlayerBasicSound.MediaFailed += Player_MediaFailed;
+                    mediaPlayerBasicSound.MediaEnded += (sender, e) => {
+                        MediaPlayer player = (MediaPlayer)sender;
+                        player.Close();
+                    };
+                    mediaPlayerBasicSound.Open(new Uri(Path.GetFullPath(fullPath), UriKind.RelativeOrAbsolute));
+                    mediaPlayerBasicSound.Volume = 2;
+                    mediaPlayerBasicSound.Play();
+
+                });
             }
             catch (Exception ex)
             {
-
                 Service.AddCrashlog(ex);
                 Service.SendMessage($"Ошибка: {ex.Message}. В методе SoundQueue.RunBasicSound");
             }
         }
+
+        
 
         public static async Task Run(SoundQueue sound)
         {
@@ -161,29 +172,45 @@ namespace ChatBot_Sharky.Model.SoundFolder
 
                         if (sound.Type != "screamer")
                         {
-                            MediaPlayer mediaPlayer = new MediaPlayer();
-                            mediaPlayer.MediaFailed += Player_MediaFailed;
-                            mediaPlayer.Open(new Uri(Path.GetFullPath(sound.FullPath), UriKind.RelativeOrAbsolute));
-                            mediaPlayer.Volume = 0.3;
-                            mediaPlayer.Play();
+                             Application.Current.Dispatcher.Invoke(() =>
+                            {
+                                mediaPlayerCommandSound = new MediaPlayer();
+                                mediaPlayerCommandSound.MediaFailed += Player_MediaFailed;
+                                mediaPlayerCommandSound.MediaEnded += (sender, e) => {
+                                    MediaPlayer player = (MediaPlayer)sender;
+                                    player.Close();
+                                    sound.IsVoised = true;
+                                    IsWork = false;
+                                };
+                                mediaPlayerCommandSound.Open(new Uri(Path.GetFullPath(sound.FullPath), UriKind.RelativeOrAbsolute));
+                                mediaPlayerCommandSound.Volume = 1;
+                                mediaPlayerCommandSound.Play();
 
-                            await Task.Delay(7000);
-                            sound.IsVoised = true;
-                            IsWork = false;
+                            });
+
+                            
                             
                         }
 
                         if (sound.Type == "screamer")
                         {
-                            MediaPlayer mediaPlayer = new MediaPlayer();
-                            mediaPlayer.MediaFailed += Player_MediaFailed;
-                            mediaPlayer.Open(new Uri(Path.GetFullPath(sound.FullPath), UriKind.RelativeOrAbsolute));
-                            mediaPlayer.Volume = 1;
-                            mediaPlayer.Play();
+                            Application.Current.Dispatcher.Invoke(() =>
+                            {
+                                mediaPlayerScreamerSound = new MediaPlayer();
+                                mediaPlayerScreamerSound.MediaFailed += Player_MediaFailed;
+                                mediaPlayerScreamerSound.MediaEnded += (sender, e) => {
+                                    MediaPlayer player = (MediaPlayer)sender;
+                                    player.Close();
+                                    sound.IsVoised = true;
+                                    IsWork = false;
+                                };
+                                mediaPlayerScreamerSound.Open(new Uri(Path.GetFullPath(sound.FullPath), UriKind.RelativeOrAbsolute));
+                                mediaPlayerScreamerSound.Volume = 1;
+                                mediaPlayerScreamerSound.Play();
 
-                            await Task.Delay(7000);
-                            sound.IsVoised = true;
-                            IsWork = false;
+                            });
+
+                            
                             
                         }
                     }
@@ -197,9 +224,20 @@ namespace ChatBot_Sharky.Model.SoundFolder
             }
         }
 
+        private static void MediaPlayerScreamerSound_MediaEnded(object? sender, EventArgs e)
+        {
+            throw new NotImplementedException();
+        }
+
         private static void Player_MediaFailed(object? sender, ExceptionEventArgs e)
         {
             Service.SendMessage($"ошибка {e.ErrorException.Message} вызвана методом SoundQueue.Player_MediaFailed");
+        }
+
+        private static void Player_MediaEnded(object? sender, EventArgs e)
+        {
+            MediaPlayer player = (MediaPlayer)sender;
+            player.Close(); // Освобождение ресурсов MediaPlayer
         }
     }
 }

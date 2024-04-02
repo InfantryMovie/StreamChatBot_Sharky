@@ -47,7 +47,7 @@ namespace ChatBot_Sharky.Model.CommandsFolder
             catch (Exception ex)
             {
                 Service.AddCrashlog(ex);
-                Service.SendMessage($"Ошибка: {ex.Message}. В методе HandleMEssage");
+                Service.SendMessage($"Ошибка: {ex.Message}. В методе BaseCommand.HandleMEssage");
             }
             finally
             {

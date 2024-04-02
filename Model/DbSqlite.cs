@@ -22,10 +22,10 @@ namespace ChatBot_Sharky.Model
     public static class DbSqlite
     {
         private static string DbName = @"Data Source=C:\Users\Дамир\Documents\Project\в разработке\Keys\MainDB.db";
-        private static SqliteConnection sqliteConnection = new SqliteConnection();
+        //private static SqliteConnection sqliteConnection = new SqliteConnection();
         private static SemaphoreSlim Semaphore = new SemaphoreSlim(1, 1);
 
-        public static async Task OpenSqlConnectionAsync()
+        /*public static async Task OpenSqlConnectionAsync()
         {
             try
             {
@@ -39,10 +39,12 @@ namespace ChatBot_Sharky.Model
                 Service.AddCrashlog(ex);
                 Service.SendMessage($"ошибка {ex.Message} в методе DbSqlite.CreateSqlConnectionAsync");
             }
-        }
+        }*/
 
         public static async Task LoadAllTeammatesAsync()
         {
+            using var sqliteConnection = new SqliteConnection(DbName);
+            await sqliteConnection.OpenAsync();
             using var transaction = sqliteConnection.BeginTransaction();
             int count = 0;
             try
@@ -66,6 +68,7 @@ namespace ChatBot_Sharky.Model
             }
             transaction.Commit();
 
+           
             using var transaction2 = sqliteConnection.BeginTransaction();
             try
             {
@@ -111,6 +114,8 @@ namespace ChatBot_Sharky.Model
 
         public static async Task EditUserNameAsync(string userId, string userName)
         {
+            using var sqliteConnection = new SqliteConnection(DbName);
+            await sqliteConnection.OpenAsync();
             using var transaction = sqliteConnection.BeginTransaction();
             try
             {
@@ -131,6 +136,8 @@ namespace ChatBot_Sharky.Model
 
         public static async Task EditUserScoreAndDonationCountInChatAsync(string userName, int score, int donationCount)
         {
+            using var sqliteConnection = new SqliteConnection(DbName);
+            await sqliteConnection.OpenAsync();
             using var transaction = sqliteConnection.BeginTransaction();
             try
             {
@@ -155,6 +162,8 @@ namespace ChatBot_Sharky.Model
 
         public static async Task EditUserScoreAsync(string userId, int score)
         {
+            using var sqliteConnection = new SqliteConnection(DbName);
+            await sqliteConnection.OpenAsync();
             using var transaction = sqliteConnection.BeginTransaction();
             try
             {
@@ -178,6 +187,8 @@ namespace ChatBot_Sharky.Model
 
         public static async Task EditUserDonationsCountAsync(int amount, string userName)
         {
+            using var sqliteConnection = new SqliteConnection(DbName);
+            await sqliteConnection.OpenAsync();
             using var transaction = sqliteConnection.BeginTransaction();
             try
             {
@@ -200,6 +211,8 @@ namespace ChatBot_Sharky.Model
 
         public static async Task EditUserStatMessageCountAndScoreAsync(string userId, int messageCount, int score)
         {
+            using var sqliteConnection = new SqliteConnection(DbName);
+            await sqliteConnection.OpenAsync();
             using var transaction = sqliteConnection.BeginTransaction();
             try
             {
@@ -220,6 +233,8 @@ namespace ChatBot_Sharky.Model
 
         public static async Task MainFundRaisingUpdateAsync(MainFundRaising fundRaising)
         {
+            using var sqliteConnection = new SqliteConnection(DbName);
+            await sqliteConnection.OpenAsync();
             using var transaction = sqliteConnection.BeginTransaction();
             try
             {
@@ -255,6 +270,8 @@ namespace ChatBot_Sharky.Model
 
         public static async Task LoadRepeatMessages()
         {
+            using var sqliteConnection = new SqliteConnection(DbName);
+            await sqliteConnection.OpenAsync();
             SqliteCommand commandCount = new SqliteCommand();
             commandCount.Connection = sqliteConnection;
             commandCount.CommandText = $"SELECT count(*) FROM RepeatMessages";
@@ -294,6 +311,8 @@ namespace ChatBot_Sharky.Model
         }
         public static async Task EditRepeatMessage(int id, string message, int delay, bool isRun, int messageCount)
         {
+            using var sqliteConnection = new SqliteConnection(DbName);
+            await sqliteConnection.OpenAsync();
             using var transaction = sqliteConnection.BeginTransaction();
             try
             {
@@ -312,6 +331,8 @@ namespace ChatBot_Sharky.Model
         }
         public static async Task AddRepeatMessage(int id, string message, int delay, bool isRun, int messageCount)
         {
+            using var sqliteConnection = new SqliteConnection(DbName);
+            await sqliteConnection.OpenAsync();
             using var transaction = sqliteConnection.BeginTransaction();
             try
             {
@@ -340,6 +361,8 @@ namespace ChatBot_Sharky.Model
 
         public static async Task FundRaisingToRandomChallengeUpdateAsync(FundRaisingToRandomChallenge fundRaising)
         {
+            using var sqliteConnection = new SqliteConnection(DbName);
+            await sqliteConnection.OpenAsync();
             using var transaction = sqliteConnection.BeginTransaction();
             try
             {
@@ -375,6 +398,8 @@ namespace ChatBot_Sharky.Model
 
         public static async Task LoadMainFundRaisingAsync()
         {
+            using var sqliteConnection = new SqliteConnection(DbName);
+            await sqliteConnection.OpenAsync();
             using var transaction = sqliteConnection.BeginTransaction();
             try
             {
@@ -439,6 +464,8 @@ namespace ChatBot_Sharky.Model
 
         public static async Task LoadFundRaisingToRandomChallengeAsync()
         {
+            using var sqliteConnection = new SqliteConnection(DbName);
+            await sqliteConnection.OpenAsync();
             using var transaction = sqliteConnection.BeginTransaction();
             try
             {
@@ -502,6 +529,8 @@ namespace ChatBot_Sharky.Model
         }
         public static async Task DeleteMainFundRaisingAsync(MainFundRaising mainFundRaising)
         {
+            using var sqliteConnection = new SqliteConnection(DbName);
+            await sqliteConnection.OpenAsync();
             using var transaction = sqliteConnection.BeginTransaction();
             try
             {
@@ -526,6 +555,8 @@ namespace ChatBot_Sharky.Model
 
         public static async Task DeleteFundRaisingToRandomChallengeAsync(FundRaisingToRandomChallenge fundRaising)
         {
+            using var sqliteConnection = new SqliteConnection(DbName);
+            await sqliteConnection.OpenAsync();
             using var transaction = sqliteConnection.BeginTransaction();
             try
             {
@@ -549,6 +580,8 @@ namespace ChatBot_Sharky.Model
         }
         public static async Task MainFundRaisingAddAsync(MainFundRaising fundRaising)
         {
+            using var sqliteConnection = new SqliteConnection(DbName);
+            await sqliteConnection.OpenAsync();
             using var transaction = sqliteConnection.BeginTransaction();
             try
             {
@@ -588,6 +621,8 @@ namespace ChatBot_Sharky.Model
 
         public static async Task FundRaisingToRandomChallengeAddAsync(FundRaisingToRandomChallenge fundRaising)
         {
+            using var sqliteConnection = new SqliteConnection(DbName);
+            await sqliteConnection.OpenAsync();
             using var transaction = sqliteConnection.BeginTransaction();
             try
             {
@@ -627,6 +662,8 @@ namespace ChatBot_Sharky.Model
 
         public static async Task SqlAddTeammateAsync(string userId, string userName, string userNick, string userAvatar)
         {
+            using var sqliteConnection = new SqliteConnection(DbName);
+            await sqliteConnection.OpenAsync();
             using var transaction = sqliteConnection.BeginTransaction();
             try
             {
@@ -654,6 +691,8 @@ namespace ChatBot_Sharky.Model
 
         public static async Task AddChallangeAsync(int id, string message, string name)
         {
+            using var sqliteConnection = new SqliteConnection(DbName);
+            await sqliteConnection.OpenAsync();
             using var transaction = sqliteConnection.BeginTransaction();
             try
             {
@@ -680,6 +719,8 @@ namespace ChatBot_Sharky.Model
 
         public static async Task SqlDeleteSoloChallengeAsync(int id)
         {
+            using var sqliteConnection = new SqliteConnection(DbName);
+            await sqliteConnection.OpenAsync();
             using var transaction = sqliteConnection.BeginTransaction();
             try
             {
@@ -701,6 +742,8 @@ namespace ChatBot_Sharky.Model
 
         public static async Task SqlDeleteTeammateAsync(string userId, string userName)
         {
+            using var sqliteConnection = new SqliteConnection(DbName);
+            await sqliteConnection.OpenAsync();
             using var transaction = sqliteConnection.BeginTransaction();
             try
             {
@@ -722,6 +765,8 @@ namespace ChatBot_Sharky.Model
 
         public static async Task SqlAddVipUserAsync(string vipId, string vipName)
         {
+            using var sqliteConnection = new SqliteConnection(DbName);
+            await sqliteConnection.OpenAsync();
             using var transaction = sqliteConnection.BeginTransaction();
             try
             {
@@ -747,6 +792,8 @@ namespace ChatBot_Sharky.Model
 
         public static async Task<bool> SqlCheckVipUserAsync(string vipId)
         {
+            using var sqliteConnection = new SqliteConnection(DbName);
+            await sqliteConnection.OpenAsync();
             using var transaction = sqliteConnection.BeginTransaction();
             bool exists = false;
             try
@@ -777,6 +824,8 @@ namespace ChatBot_Sharky.Model
 
         public static async Task SqlDeleteVipUserAsync(string vipId, string vipName)
         {
+            using var sqliteConnection = new SqliteConnection(DbName);
+            await sqliteConnection.OpenAsync();
             using var transaction = sqliteConnection.BeginTransaction();
             try
             {
@@ -799,6 +848,8 @@ namespace ChatBot_Sharky.Model
 
         public static async Task AddUserMessagesAsync(string userId, string msg, string name)
         {
+            using var sqliteConnection = new SqliteConnection(DbName);
+            await sqliteConnection.OpenAsync();
             using var transaction = sqliteConnection.BeginTransaction();
             try
             {
@@ -824,6 +875,8 @@ namespace ChatBot_Sharky.Model
 
         public static async Task AddUserAsync(UserFolder.User user, string platform)
         {
+            using var sqliteConnection = new SqliteConnection(DbName);
+            await sqliteConnection.OpenAsync();
             using var transaction = sqliteConnection.BeginTransaction();
             try
             {
@@ -884,6 +937,8 @@ namespace ChatBot_Sharky.Model
 
         public static async Task<int> GetUserScoreAsync(string userId)
         {
+            using var sqliteConnection = new SqliteConnection(DbName);
+            await sqliteConnection.OpenAsync();
             using var transaction = sqliteConnection.BeginTransaction();
             int result = 0;
             try
@@ -907,6 +962,8 @@ namespace ChatBot_Sharky.Model
 
         public static async Task AddPollThisDayTableAsync(string userName, string userId, string userVote)
         {
+            using var sqliteConnection = new SqliteConnection(DbName);
+            await sqliteConnection.OpenAsync();
             using var transaction = sqliteConnection.BeginTransaction();
             try
             {
@@ -929,6 +986,8 @@ namespace ChatBot_Sharky.Model
 
         public static async Task ChekPollThisDayTableAsync()
         {
+            using var sqliteConnection = new SqliteConnection(DbName);
+            await sqliteConnection.OpenAsync();
             using var transaction = sqliteConnection.BeginTransaction();
             var thisDay = DateTime.Now.ToString("dd");
             string newTableName = $"PollThisDay{thisDay}";
@@ -1002,6 +1061,8 @@ namespace ChatBot_Sharky.Model
 
         public static async Task LoadAllSoloChallengeAsync(string tableName)
         {
+            using var sqliteConnection = new SqliteConnection(DbName);
+            await sqliteConnection.OpenAsync();
             using var transaction = sqliteConnection.BeginTransaction();
             try
             {
@@ -1054,6 +1115,8 @@ namespace ChatBot_Sharky.Model
 
         public static async Task LoadAllVipUserAsync(string tableName)
         {
+            using var sqliteConnection = new SqliteConnection(DbName);
+            await sqliteConnection.OpenAsync();
             using var transaction = sqliteConnection.BeginTransaction();
             try
             {
@@ -1094,6 +1157,8 @@ namespace ChatBot_Sharky.Model
 
         public static async Task LoadAllTeammatesAsync(string tableName)
         {
+            using var sqliteConnection = new SqliteConnection(DbName);
+            await sqliteConnection.OpenAsync();
             using var transaction = sqliteConnection.BeginTransaction();
             try
             {
@@ -1141,6 +1206,8 @@ namespace ChatBot_Sharky.Model
 
         public static async Task LoadAllUsersMessagesAsync()
         {
+            using var sqliteConnection = new SqliteConnection(DbName);
+            await sqliteConnection.OpenAsync();
             using var transaction = sqliteConnection.BeginTransaction();
             try
             {
@@ -1180,6 +1247,8 @@ namespace ChatBot_Sharky.Model
 
         public static async Task LoadAllUsersAsync(string tableName)
         {
+            using var sqliteConnection = new SqliteConnection(DbName);
+            await sqliteConnection.OpenAsync();
             using var transaction = sqliteConnection.BeginTransaction();
             try
             {
@@ -1260,6 +1329,8 @@ namespace ChatBot_Sharky.Model
 
         public static async Task LoadAllDonationAsync()
         {
+            using var sqliteConnection = new SqliteConnection(DbName);
+            await sqliteConnection.OpenAsync();
             using var transaction = sqliteConnection.BeginTransaction();
             try
             {
@@ -1273,7 +1344,8 @@ namespace ChatBot_Sharky.Model
                 {
                     SqliteCommand command = new SqliteCommand();
                     command.Connection = sqliteConnection;
-                    command.CommandText = "SELECT * FROM Donation ORDER BY Date DESC LIMIT 20"; 
+                    //command.CommandText = "SELECT * FROM Donation ORDER BY Date DESC LIMIT 20"; 
+                    command.CommandText = "SELECT * FROM Donation ORDER BY substr(Date, 7, 4) || '-' || substr(Date, 4, 2) || '-' || substr(Date, 1, 2) || ' ' || substr(Date, 12) DESC LIMIT 50;;";
                     command.Transaction = transaction;
                     SqliteDataReader reader = await command.ExecuteReaderAsync();
                     List<StreamSupport> streamSupport = new List<StreamSupport>();
@@ -1311,21 +1383,12 @@ namespace ChatBot_Sharky.Model
             }
         }
 
-        public static async Task CloseSqlConnectionAsync()
-        {
-            try
-            {
-                await sqliteConnection.CloseAsync();
-            }
-            catch (Exception ex)
-            {
-                Service.AddCrashlog(ex);
-                Service.SendMessage($"ошибка {ex.Message} в методе DbSqlite.CreateSqlConnectionAsync");
-            }
-        }
+        
 
-        internal async static void DeleteTeammate(WarFaceUserTeammate teammate)
+        public async static void DeleteTeammate(WarFaceUserTeammate teammate)
         {
+            using var sqliteConnection = new SqliteConnection(DbName);
+            await sqliteConnection.OpenAsync();
             using var transaction = sqliteConnection.BeginTransaction();
             try
             {
@@ -1347,6 +1410,8 @@ namespace ChatBot_Sharky.Model
 
         public static async Task EditUserAlternativeNameAsync(string userId, string alternativeName)
         {
+            using var sqliteConnection = new SqliteConnection(DbName);
+            await sqliteConnection.OpenAsync();
             using var transaction = sqliteConnection.BeginTransaction();
             try
             {
@@ -1369,6 +1434,8 @@ namespace ChatBot_Sharky.Model
 
         public static async Task EditUserScoreInDonationsAsync(string userId, int score, int totalDonateAllTime, int totalDonateThisStream, int musicDonateCount)
         {
+            using var sqliteConnection = new SqliteConnection(DbName);
+            await sqliteConnection.OpenAsync();
             using var transaction = sqliteConnection.BeginTransaction();
             try
             {
@@ -1396,6 +1463,8 @@ namespace ChatBot_Sharky.Model
         
         public static async Task EditUserScoreInDonationsAsync(string userId, int score)
         {
+            using var sqliteConnection = new SqliteConnection(DbName);
+            await sqliteConnection.OpenAsync();
             using var transaction = sqliteConnection.BeginTransaction();
             try
             {
@@ -1418,6 +1487,8 @@ namespace ChatBot_Sharky.Model
 
         public static async Task AddDonationAsync(StreamSupport donation)
         {
+            using var sqliteConnection = new SqliteConnection(DbName);
+            await sqliteConnection.OpenAsync();
             using var transaction = sqliteConnection.BeginTransaction();
             try
             {
@@ -1455,6 +1526,8 @@ namespace ChatBot_Sharky.Model
         }
         public async static Task MainFundRaisingHistoryAddAsync(StreamSupport donation, MainFundRaising mainFundRaising)
         {
+            using var sqliteConnection = new SqliteConnection(DbName);
+            await sqliteConnection.OpenAsync();
             using var transaction = sqliteConnection.BeginTransaction();
             try
             {
@@ -1482,6 +1555,8 @@ namespace ChatBot_Sharky.Model
 
         public static async Task DeleteMainFundRaisingHistoryAsync(int fundRaisingId, string donationId)
         {
+            using var sqliteConnection = new SqliteConnection(DbName);
+            await sqliteConnection.OpenAsync();
             using var transaction = sqliteConnection.BeginTransaction();
             try
             {
@@ -1504,6 +1579,8 @@ namespace ChatBot_Sharky.Model
 
         public static async Task<ObservableCollection<DonationHistoryViewModel>> GetHistoryDonationListAsync(int fundRaisingId)
         {
+            using var sqliteConnection = new SqliteConnection(DbName);
+            await sqliteConnection.OpenAsync();
             using var transaction = sqliteConnection.BeginTransaction();
             ObservableCollection<DonationHistoryViewModel> list = new ObservableCollection<DonationHistoryViewModel>();
             try
@@ -1561,6 +1638,8 @@ namespace ChatBot_Sharky.Model
 
         public async static Task AddUserDateSubAsync(UserFolder.User user)
         {
+            using var sqliteConnection = new SqliteConnection(DbName);
+            await sqliteConnection.OpenAsync();
             using var transaction = sqliteConnection.BeginTransaction();
             try
             {
@@ -1583,6 +1662,8 @@ namespace ChatBot_Sharky.Model
 
         public static async Task AddGameRequestAsync(GameRequest gameRequest)
         {
+            using var sqliteConnection = new SqliteConnection(DbName);
+            await sqliteConnection.OpenAsync();
             using var transaction = sqliteConnection.BeginTransaction();
             try
             {
@@ -1609,6 +1690,8 @@ namespace ChatBot_Sharky.Model
 
         public static async Task DeleteGameRequestAsync(GameRequest gameRequest)
         {
+            using var sqliteConnection = new SqliteConnection(DbName);
+            await sqliteConnection.OpenAsync();
             using var transaction = sqliteConnection.BeginTransaction();
             try
             {
@@ -1630,6 +1713,8 @@ namespace ChatBot_Sharky.Model
 
         public static async Task LoadGameRequestsAsync()
         {
+            using var sqliteConnection = new SqliteConnection(DbName);
+            await sqliteConnection.OpenAsync();
             using var transaction = sqliteConnection.BeginTransaction();
             try
             {
@@ -1676,6 +1761,8 @@ namespace ChatBot_Sharky.Model
 
         public static async Task EditUserAvatarAsync(string userId, string avatar)
         {
+            using var sqliteConnection = new SqliteConnection(DbName);
+            await sqliteConnection.OpenAsync();
             using var transaction = sqliteConnection.BeginTransaction();
             try
             {
@@ -1698,6 +1785,8 @@ namespace ChatBot_Sharky.Model
 
         public static async Task EditUserLinkedAccountsIdAsync(string userId, string linkedAccountsId)
         {
+            using var sqliteConnection = new SqliteConnection(DbName);
+            await sqliteConnection.OpenAsync();
             using var transaction = sqliteConnection.BeginTransaction();
             try
             {
@@ -1720,6 +1809,8 @@ namespace ChatBot_Sharky.Model
 
         public static async Task<UserLinkedAccount?> GetUserLinkedAccountAsync(string linkedAccountsId)
         {
+            using var sqliteConnection = new SqliteConnection(DbName);
+            await sqliteConnection.OpenAsync();
             UserLinkedAccount? userLinkedAccount = null;
             using var transaction = sqliteConnection.BeginTransaction();
             try
@@ -1752,6 +1843,8 @@ namespace ChatBot_Sharky.Model
 
         public static async Task UpdateUserLinkedAccountAsync(UserLinkedAccount user)
         {
+            using var sqliteConnection = new SqliteConnection(DbName);
+            await sqliteConnection.OpenAsync();
             using var transaction = sqliteConnection.BeginTransaction();
             try
             {
@@ -1778,6 +1871,8 @@ namespace ChatBot_Sharky.Model
 
         public static async Task AddUserLinkedAccountAsync(UserLinkedAccount user)
         {
+            using var sqliteConnection = new SqliteConnection(DbName);
+            await sqliteConnection.OpenAsync();
             using var transaction = sqliteConnection.BeginTransaction();
             try
             {

@@ -54,7 +54,6 @@ namespace ChatBot_Sharky
             listChat = listMessage;
             listChat.ItemsSource = MainContextViewModel.Messages;
             MainContextViewModel.GetRealTimeToView();
-            await DbSqlite.OpenSqlConnectionAsync();
             await Task.Run(async () => 
             {
                 await DbSqlite.LoadAllUsersAsync("Users");
@@ -84,6 +83,8 @@ namespace ChatBot_Sharky
             await StreamSupport.UpdateTopStreamAsync();
             Service.SendMessage($"Готов к работе!");
             await Service.ChekCourseRubleToDollar();
+
+            
         }
 
 

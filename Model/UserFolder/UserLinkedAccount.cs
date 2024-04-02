@@ -45,6 +45,7 @@ namespace ChatBot_Sharky.Model.UserFolder
 
             var _user = await Model.UserFolder.User.GetUserAsync(userView.UserId);
             _user.Score = Score;
+            _user.LinkedAccountsId = LinkedAccountsId;
             await DbSqlite.EditUserScoreAsync(_user.UserId, Score);
 
             await _originalUser.EditScoreAsync(Score);
@@ -68,7 +69,7 @@ namespace ChatBot_Sharky.Model.UserFolder
                 }
             }
 
-            await DbSqlite.EditUserLinkedAccountsIdAsync(userView.UserId, _originalUser.LinkedAccountsId);
+            await DbSqlite.EditUserLinkedAccountsIdAsync(userView.UserId, userView.LinkedAccountsId);
             await DbSqlite.UpdateUserLinkedAccountAsync(this);
 
             Service.SendMessage($"Аккаунт {_originalUser.Name} с платформы {_originalUser.PlatformName} связан с аккаунтом {userView.Name} с платформы {userView.PlatformName}");
@@ -99,8 +100,8 @@ namespace ChatBot_Sharky.Model.UserFolder
                     await DbSqlite.EditUserScoreAsync(user.UserId, user.Score);
                 }
             }
-
-            await DbSqlite.EditUserLinkedAccountsIdAsync(userView.UserId, _originalUser.LinkedAccountsId);
+            
+            await DbSqlite.EditUserLinkedAccountsIdAsync(_originalUser.UserId, _originalUser.LinkedAccountsId);
             await DbSqlite.UpdateUserLinkedAccountAsync(this);
 
             Service.SendMessage($"Аккаунт {_originalUser.Name} с платформы {_originalUser.PlatformName} связан с аккаунтом {userView.Name} с платформы {userView.PlatformName}");

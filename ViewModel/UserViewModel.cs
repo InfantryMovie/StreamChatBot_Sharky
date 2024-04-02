@@ -364,6 +364,7 @@ namespace ChatBot_Sharky.ViewModel
             AlternativeName = user.AlternativeName;
             UserId = user.UserId;
             LinkedAccountsId = user.LinkedAccountsId;
+            DateSub = user.DateSub;
 
         }
 
