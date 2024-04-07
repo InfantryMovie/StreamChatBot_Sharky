@@ -39,7 +39,9 @@ namespace ChatBot_Sharky
         public Setting()
         {
             InitializeComponent();
-            
+            tb_boostyChangeAccessToken.Text = Boosty.AccessToken == null ? string.Empty : Boosty.AccessToken;
+
+
         }
 
         private async void btn_addFundRaising_Click(object sender, RoutedEventArgs e)
@@ -470,6 +472,41 @@ namespace ChatBot_Sharky
         {
             TopStreamWindow window = new TopStreamWindow();
             window.Show();
+        }
+
+        private void tb_boostyChangeAccessToken_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key == Key.Enter)
+            {
+                var textBox = sender as TextBox;
+                if (textBox != null)
+                {
+                    textBox.Focus();
+                    Keyboard.ClearFocus();
+                    return;
+                }
+
+                Boosty.AccessToken = textBox.Text.Trim();
+                string filePath = @"C:\Users\Дамир\Documents\Project\в разработке\Keys\boostyAccessToken.TXT";
+
+                try
+                {
+                    // Перезаписываем содержимое файла с новым токеном
+                    System.IO.File.WriteAllText(filePath, Boosty.AccessToken);
+
+                    Service.SendMessage("Boosty: Токен успешно обновлен.");
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"Произошла ошибка при обновлении Boosty токена: {ex.Message}");
+                }
+            }
+
+        }
+
+        private void btn_boostyRun_Click(object sender, RoutedEventArgs e)
+        {
+            Boosty.Start();
         }
     }
 }

@@ -31,15 +31,19 @@ namespace ChatBot_Sharky
     {
         User _originalUser; // основная модель оригинального Юзера чем профиль открываем
         UserViewModel _originalUserViewModel; // его же viewModel
-        public UserProfile(User user)
+        public UserProfile(BaseUser user)
         {
             InitializeComponent();
             Closing += ClosingWindow;
-            _originalUserViewModel = new UserViewModel(user);
+            if(user is  User)
+            {
+                _originalUserViewModel = new UserViewModel((User)user);
 
-            this.DataContext = _originalUserViewModel;
-            _originalUser = user;
-            InitializeOtherPlatform();
+                this.DataContext = _originalUserViewModel;
+                _originalUser = (User)user;
+                InitializeOtherPlatform();
+
+            }
         }
 
         async void InitializeOtherPlatform()
@@ -377,8 +381,9 @@ namespace ChatBot_Sharky
         {
             //filter = filter.ToLower();
             var filtered = MainContextViewModel.Users.Where(user => user.Name == filter).ToList();
+            var boostyUserFiltered = MainContextViewModel.BoostyUsers.Where(user => user.Name == filter).ToList();
 
-            if(filtered.Count > 0)
+            if (filtered.Count > 0)
             {
                 MainContextViewModel.FiltredUser.FilteredUsers.Clear();
                 foreach (var user in filtered)
@@ -387,9 +392,18 @@ namespace ChatBot_Sharky
                 }
 
             }
-            else
+            if(boostyUserFiltered.Count > 0)
             {
                 MainContextViewModel.FiltredUser.FilteredUsers.Clear();
+                foreach (var user in boostyUserFiltered)
+                {
+                    MainContextViewModel.FiltredUser.FilteredUsers.Add(user);
+                }
+            }
+            if(filtered.Count == 0 && boostyUserFiltered.Count == 0)
+            {
+                MainContextViewModel.FiltredUser.FilteredUsers.Clear();
+                
             }
         }
 
@@ -405,7 +419,25 @@ namespace ChatBot_Sharky
                 if (userView == null)
                     return;
 
-                if(!string.IsNullOrEmpty(_originalUser.LinkedAccountsId) && !string.IsNullOrEmpty(userView.LinkedAccountsId))
+
+                /*UserViewModel userViewModel = userView as UserViewModel;
+                if (userViewModel != null)
+                {
+                    //сюда перекидываем весь код от userView (нужно изменить userViewModel на userView)
+                    
+                }
+
+                BoostyUserViewModel boostyUserViewModel = userView as BoostyUserViewModel;
+                if (boostyUserViewModel != null)
+                {
+                    //сюда дуюлируем код выше с учетом того что это уже бусти, некоторые поля могут быть не актуальны, поле Score например
+                    //по сути нам нужно просто проставить LinkedAccountsId для бусти и в сам userLinkedAccaount добавить еще 1 id от бустиЮ 
+
+                }*/
+
+
+
+                if (!string.IsNullOrEmpty(_originalUser.LinkedAccountsId) && !string.IsNullOrEmpty(userView.LinkedAccountsId))
                 {
                     //у обоих аккаунтов есть привязка
 

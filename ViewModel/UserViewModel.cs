@@ -11,7 +11,7 @@ using System.Windows.Input;
 
 namespace ChatBot_Sharky.ViewModel
 {
-    public class UserViewModel : INotifyPropertyChanged
+    public class UserViewModel : BaseUserViewModel, INotifyPropertyChanged
     {
         public event PropertyChangedEventHandler PropertyChanged;
 
@@ -36,9 +36,9 @@ namespace ChatBot_Sharky.ViewModel
         int manaAllTime;
         int manaThisStream;
 
-        string lastLogin;        //последний раз был на стриме
-        int totalDonateThisStream; //общая сумма поддержки за текущий стрим
-        List<string> messages;     //сообщения пользовтаеля
+        string lastLogin;        
+        int totalDonateThisStream; 
+        List<string> messages;     
         string platformUrl;
         string platformName;
         string alternativeName;
@@ -333,6 +333,7 @@ namespace ChatBot_Sharky.ViewModel
                 OnPropertyChanged(nameof(isOnline));
             }
         }
+
 
 
         public UserViewModel(User user)

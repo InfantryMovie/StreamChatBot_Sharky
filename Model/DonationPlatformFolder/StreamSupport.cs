@@ -18,7 +18,7 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
     {
         //данный класс отображает любую поддержку, донат, заказ музыки, мана, элексиры, платные подписки, рейды и т.д.
 
-        static List<StreamSupport> Supports = new List<StreamSupport>();
+        static List<StreamSupport> Supports { get; set; } = new List<StreamSupport>();
 
         static SemaphoreSlim Semaphore = new SemaphoreSlim(1,1);
         static Object ObjectContains = new object();
@@ -44,7 +44,7 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                 support.Amount = amount;
                 support.Currency = currency;
                 support.Create_At = create_At;
-                support.Name = name;
+                support.Name = name.Trim();
                 support.Amount_in_user_currency = amount_in_user_currency;
 
                 Supports.Insert(0, support);
@@ -99,7 +99,7 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                     .Select(g => new
                     {
                         Name = g.Key, // Имя донатера
-                        TotalAmount = g.Sum(s => s.Amount) // Сумма донатов от данного донатера
+                        TotalAmount = g.Sum(s => s.Amount_in_user_currency) // Сумма донатов от данного донатера
                     })
                     .MaxBy(g => g.TotalAmount); // Выбираем донатера с максимальной суммой донатов
 
@@ -137,7 +137,7 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                 support.Amount = amount;
                 support.Currency = currency;
                 support.Create_At = create_At;
-                support.Name = name;
+                support.Name = name.Trim();
                 support.Amount_in_user_currency = amount_in_user_currency;
 
                 Supports.Insert(0,support);

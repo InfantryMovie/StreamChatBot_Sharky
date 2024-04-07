@@ -59,6 +59,7 @@ namespace ChatBot_Sharky
                 await DbSqlite.LoadAllUsersAsync("Users");
                 await DbSqlite.LoadAllVipUserAsync("Vips");
                 await DbSqlite.LoadAllUsersMessagesAsync();
+                await DbSqlite.LoadBoostyUserAsync();
                 await DbSqlite.LoadRepeatMessages();
                 await DbSqlite.LoadGameRequestsAsync();
                 RandomChallenge.LoadFishWeapon();
@@ -66,6 +67,7 @@ namespace ChatBot_Sharky
                 await BaseSound.LoadAllCommands();
                 await VkPlayLive.LoadKey();
                 await Trovo.LoadTrovoKey();
+                await Boosty.LoadKey();
                 await DbSqlite.LoadAllTeammatesAsync();
                 await DonateAllOnline.LoadKey();
                 await RouletteRandomWeapon.LoadAllWeapon();
@@ -73,6 +75,7 @@ namespace ChatBot_Sharky
                 await DbSqlite.LoadMainFundRaisingAsync();
                 await DbSqlite.LoadFundRaisingToRandomChallengeAsync();
                 await DbSqlite.LoadAllDonationAsync();
+                
                 
             });
 

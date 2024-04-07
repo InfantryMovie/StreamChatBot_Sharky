@@ -30,7 +30,9 @@ namespace ChatBot_Sharky.ViewModel
         public static StreamChatInfo Info { get; set; } = new StreamChatInfo();
         public static ObservableCollection<StreamSupportViewModel> StreamSupports { get ; set; } = new ObservableCollection<StreamSupportViewModel>();
         public static ObservableCollection<UserViewModel> Users { get; set; } = new ObservableCollection<UserViewModel>();
+        public static ObservableCollection<BoostyUserViewModel> BoostyUsers { get; set; } = new ObservableCollection<BoostyUserViewModel>();
         public static FilteredUsersViewModel FiltredUser { get; set; } = new FilteredUsersViewModel();
+        public static FilteredBoostyUsersViewModel BoostyFiltredUser { get; set; } = new FilteredBoostyUsersViewModel();
 
 
 

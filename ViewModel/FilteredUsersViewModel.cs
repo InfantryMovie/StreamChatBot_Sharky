@@ -11,8 +11,8 @@ namespace ChatBot_Sharky.ViewModel
     public class FilteredUsersViewModel : INotifyPropertyChanged
     {
         public event PropertyChangedEventHandler? PropertyChanged;
-        private ObservableCollection<UserViewModel> _filteredUsers = new ObservableCollection<UserViewModel>();
-        public ObservableCollection<UserViewModel> FilteredUsers
+        private ObservableCollection<BaseUserViewModel> _filteredUsers = new ObservableCollection<BaseUserViewModel>();
+        public ObservableCollection<BaseUserViewModel> FilteredUsers
         {
             get => _filteredUsers;
             set

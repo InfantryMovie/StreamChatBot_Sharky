@@ -13,6 +13,7 @@ using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using System.Windows.Documents;
 using System.Windows.Forms;
 using System.Xml.Linq;
 using static System.Windows.Forms.VisualStyles.VisualStyleElement.StartPanel;
@@ -1358,7 +1359,7 @@ namespace ChatBot_Sharky.Model
                         support.Amount = (double)reader.GetDouble(2);
                         support.Currency = reader.IsDBNull(4) ? string.Empty : reader.GetFieldValue<string>(4);
                         support.Create_At = DateTime.Parse(reader.IsDBNull(7) ? string.Empty : reader.GetFieldValue<string>(7));
-                        support.Name = reader.IsDBNull(6) ? string.Empty : reader.GetFieldValue<string>(6);
+                        support.Name = reader.IsDBNull(6) ? string.Empty : reader.GetFieldValue<string>(6).Trim();
                         support.Amount_in_user_currency = (int)(long)reader.GetValue(3);
                         streamSupport.Add(support);
                         
@@ -1841,6 +1842,7 @@ namespace ChatBot_Sharky.Model
             return userLinkedAccount;
         }
 
+        
         public static async Task UpdateUserLinkedAccountAsync(UserLinkedAccount user)
         {
             using var sqliteConnection = new SqliteConnection(DbName);
@@ -1869,6 +1871,8 @@ namespace ChatBot_Sharky.Model
             }
         }
 
+        
+
         public static async Task AddUserLinkedAccountAsync(UserLinkedAccount user)
         {
             using var sqliteConnection = new SqliteConnection(DbName);
@@ -1896,5 +1900,132 @@ namespace ChatBot_Sharky.Model
                 Service.AddCrashlog(ex);
             }
         }
+
+        public static async Task LoadBoostyUserAsync()
+        {
+            using var sqliteConnection = new SqliteConnection(DbName);
+            await sqliteConnection.OpenAsync();
+            using var transaction = sqliteConnection.BeginTransaction();
+            try
+            {
+                using var command = new SqliteCommand();
+                command.Connection = sqliteConnection;
+                command.CommandText = @"SELECT Id, Name, Email, Avatar, Price, Payments, OnTime, SubLvl, LinkedAccountsId, OffTime, NextPayTime FROM BoostyUsers";
+                command.Transaction = transaction;
+
+                SqliteDataReader reader = await command.ExecuteReaderAsync();
+                while (await reader.ReadAsync())
+                {
+                    BoostyUser user = new BoostyUser();
+                    user.Id = reader.GetInt32(0);
+                    user.UserId = user.Id.ToString();
+                    user.Name = reader.GetString(1);
+                    user.Email = reader.IsDBNull(2) ? null : reader.GetString(2);
+                    user.Avatar = reader.IsDBNull(3) ? null : reader.GetString(3);
+                    user.Price = reader.GetInt32(4);
+                    user.Payments = reader.GetInt32(5);
+                    user.OnTime = reader.GetInt64(6);
+                    user.SubLvl = BoostyUser.GetSubLevelFromPrice(Convert.ToDouble(user.Price));
+                    user.LinkedAccountsId = reader.IsDBNull(8) ? null : reader.GetString(8);
+                    user.OffTime = reader.IsDBNull(9) ? null : reader.GetInt64(9);
+                    user.NextPayTime = reader.IsDBNull(10) ? null : reader.GetInt64(10);
+
+                    if(user.OffTime != null)
+                    {
+                        user.OffSubTime = BoostyUser.ConvertUnixTimeSecondsToDateTime((long)user.OffTime);
+                    }
+
+                    if(user.NextPayTime != null)
+                    {
+                        user.NextSubPayTim = BoostyUser.ConvertUnixTimeSecondsToDateTime((long)user.OffTime);
+                    }
+                    await BoostyUser.LoadBoostyUserInDbAsync(user);
+
+                }
+
+              
+                await transaction.CommitAsync();
+                Service.SendMessage($"Пользователи Boosty загружены.");
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync();
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"Ошибка {ex.Message} в методе DbSqlite.LoadBoostyUserAsync");
+            }
+
+        }
+
+        public static async Task AddBoostyUserAsync(BoostyUser user)
+        {
+            using var sqliteConnection = new SqliteConnection(DbName);
+            await sqliteConnection.OpenAsync();
+            using var transaction = sqliteConnection.BeginTransaction();
+            try
+            {
+                using var command = new SqliteCommand();
+                command.Connection = sqliteConnection;
+                command.CommandText = "INSERT INTO BoostyUsers (Id, Name, Email, Avatar, Price, Payments, OnTime, SubLvl, LinkedAccountsId, OffTime, NextPayTime) VALUES " +
+                    "(@Id, @Name, @Email, @Avatar, @Price, @Payments, @OnTime, @SubLvl, @LinkedAccountsId, @OffTime, @NextPayTime)";
+                command.Parameters.AddWithValue("@Id", user.Id);
+                command.Parameters.AddWithValue("@Name", user.Name);
+                command.Parameters.AddWithValue("@Email", user.Email == null ? string.Empty : user.Email);
+                command.Parameters.AddWithValue("@Avatar", user.Avatar == null ? string.Empty : user.Avatar);
+                command.Parameters.AddWithValue("@Price", user.Price);
+                command.Parameters.AddWithValue("@Payments", user.Payments);
+                command.Parameters.AddWithValue("@OnTime", user.OnTime);
+                command.Parameters.AddWithValue("@SubLvl", user.SubLvl.ToString());
+                command.Parameters.AddWithValue("@LinkedAccountsId", user.LinkedAccountsId == null ? string.Empty : user.LinkedAccountsId);
+                command.Parameters.AddWithValue("@OffTime", user.OffTime == null ? 0 : user.OffTime);
+                command.Parameters.AddWithValue("@NextPayTime", user.NextPayTime == null ? 0 : user.NextPayTime);
+                command.Transaction = transaction;
+                await command.ExecuteNonQueryAsync();
+                await transaction.CommitAsync();
+
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync();
+                Service.SendMessage($"ошибка {ex.Message} в методе DbSqlite.AddBoostyUserAsync");
+                Service.AddCrashlog(ex);
+            }
+        }
+
+        public static async Task UpdateBoostyUserAsync(BoostyUser user)
+        {
+            using var sqliteConnection = new SqliteConnection(DbName);
+            await sqliteConnection.OpenAsync();
+            using var transaction = sqliteConnection.BeginTransaction();
+            try
+            {
+                using var command = new SqliteCommand();
+                command.Connection = sqliteConnection;
+                command.CommandText = "UPDATE BoostyUsers SET Name = @Name, Email = @Email, Avatar = @Avatar, Price = @Price, " +
+                      "Payments = @Payments, OnTime = @OnTime, SubLvl = @SubLvl, LinkedAccountsId = @LinkedAccountsId, OffTime = @OffTime, NextPayTime = @NextPayTime  WHERE Id = @Id";
+
+                command.Parameters.AddWithValue("@Id", user.Id);
+                command.Parameters.AddWithValue("@Name", user.Name);
+                command.Parameters.AddWithValue("@Email", user.Email == null ? string.Empty : user.Email);
+                command.Parameters.AddWithValue("@Avatar", user.Avatar == null ? string.Empty : user.Avatar);
+                command.Parameters.AddWithValue("@Price", user.Price);
+                command.Parameters.AddWithValue("@Payments", user.Payments);
+                command.Parameters.AddWithValue("@OnTime", user.OnTime);
+                command.Parameters.AddWithValue("@SubLvl", user.SubLvl.ToString());
+                command.Parameters.AddWithValue("@LinkedAccountsId", user.LinkedAccountsId == null ? string.Empty : user.LinkedAccountsId);
+                command.Parameters.AddWithValue("@OffTime", user.OffTime == null ? 0 : user.OffTime);
+                command.Parameters.AddWithValue("@NextPayTime", user.NextPayTime == null ? 0 : user.NextPayTime);
+                command.Transaction = transaction;
+                await command.ExecuteNonQueryAsync();
+                await transaction.CommitAsync();
+
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync();
+                Service.SendMessage($"ошибка {ex.Message} в методе DbSqlite.UpdateBoostyUserAsync");
+                Service.AddCrashlog(ex);
+            }
+        }
     }
 }
+

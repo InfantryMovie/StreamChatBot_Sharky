@@ -41,7 +41,7 @@
                                 BorderThickness="0.1">
                                 <ContentPresenter
                                     x:Name="ContentSite"
-                                    Margin="0,6,0,6"
+                                    Margin="-10,6,-10,6"
                                     HorizontalAlignment="Center"
                                     VerticalAlignment="Center"
                                     ContentSource="Header"
@@ -378,7 +378,7 @@
                 </Border>
             </TabItem>
 
-            <TabItem Header="Рандом Челлендж" Style="{StaticResource TabItemStyle}">
+            <TabItem Header="Рулетка" Style="{StaticResource TabItemStyle}">
                 <Border
                     Margin="5"
                     Background="#212121"
@@ -1059,6 +1059,63 @@
                                 <TextBlock Text="Update Sharky AccessToken" />
                             </Button>
                         </Border>
+
+
+
+                    </StackPanel>
+                </Border>
+            </TabItem>
+
+            <TabItem Header="Boosty" Style="{StaticResource TabItemStyle}">
+                <Border
+                    Grid.Row="0"
+                    Grid.Column="0"
+                    Margin="5"
+                    Background="#212121"
+                    BorderBrush="LightGray"
+                    BorderThickness="0">
+                    <StackPanel Margin="15" HorizontalAlignment="Center">
+
+                        <Border
+                            Margin="5"
+                            Padding="5"
+                            HorizontalAlignment="Center"
+                            Background="#FF313131"
+                            CornerRadius="10">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock
+                                    Margin="5"
+                                    VerticalAlignment="Center"
+                                    FontSize="16"
+                                    FontWeight="Bold"
+                                    Text="AccessToken:" />
+                                <TextBox
+                                    x:Name="tb_boostyChangeAccessToken"
+                                    Width="400"
+                                    Height="auto"
+                                    MaxWidth="1000"
+                                    Margin="5"
+                                    VerticalContentAlignment="Bottom"
+                                    FontSize="16"
+                                    FontWeight="Bold"
+                                    KeyDown="tb_boostyChangeAccessToken_KeyDown"
+                                    TextAlignment="Left"
+                                    TextWrapping="Wrap" />
+                                <Button
+                                    Name="btn_boostyRun"
+                                    VerticalAlignment="Center"
+                                    Background="{x:Null}"
+                                    BorderBrush="{x:Null}"
+                                    Click="btn_boostyRun_Click"
+                                    Foreground="White">
+                                    <TextBlock Text="Run" />
+                                </Button>
+
+                            </StackPanel>
+                        </Border>
+
+
+
 
 
 

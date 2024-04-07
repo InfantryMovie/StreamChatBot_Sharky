@@ -20,7 +20,7 @@ namespace ChatBot_Sharky.Model.UserFolder
         private static List<User> Users { get; set; } = new List<User>();
         private static SemaphoreSlim Semaphore = new SemaphoreSlim(1,1);
 
-        public string Avatar { get; set; }
+        public string? Avatar { get; set; }
         public bool IsOwner { get; set; }
         public bool IsModerator { get; set; }
         public bool IsVip { get; set; }
@@ -415,7 +415,7 @@ namespace ChatBot_Sharky.Model.UserFolder
             
         }
 
-        async void AddUserScoreForLinkedAccount(UserLinkedAccount linkedAccaunt)
+        public static async void AddUserScoreForLinkedAccount(UserLinkedAccount linkedAccaunt)
         {
             
             try
