@@ -74,23 +74,20 @@
                             Color="Black" />
                     </Grid.Effect>
 
-                    <StackPanel x:Name="sp_platforms" VerticalAlignment="Center" HorizontalAlignment="Left" Margin="8">
+                    <StackPanel
+                        x:Name="sp_platforms"
+                        Margin="8"
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Center">
                         <Image
                             Name="mainId"
-                            Width="30"
-                            Height="30"
+                            Width="16"
+                            Height="16"
                             VerticalAlignment="Top"
                             MouseLeftButtonDown="platformImage_MouseLeftButtonDown"
                             Opacity="1"
                             RenderOptions.BitmapScalingMode="HighQuality"
-                            Source="{Binding User.PlatformUrl}">
-                            <Image.Clip>
-                                <EllipseGeometry
-                                    Center="15,15"
-                                    RadiusX="15"
-                                    RadiusY="15" />
-                            </Image.Clip>
-                        </Image>
+                            Source="{Binding User.PlatformUrl}" />
                     </StackPanel>
 
                 </Grid>
@@ -324,6 +321,24 @@
                                 Text="{Binding User.ElexirAllTime}" />
                         </Grid>
 
+                        <Grid>
+                            <TextBlock
+                                HorizontalAlignment="Left"
+                                FontSize="14"
+                                FontWeight="Bold"
+                                Foreground="Gray"
+                                Text="Списание Boosty: " />
+
+                            <TextBlock
+                                HorizontalAlignment="Right"
+                                FontSize="14"
+                                FontWeight="Bold"
+                                Foreground="White"
+                                Text="{Binding User.NextSubPayTime}" />
+                        </Grid>
+
+
+
                     </StackPanel>
                 </Grid>
 
@@ -415,6 +430,22 @@
                                 FontWeight="Bold"
                                 Foreground="White"
                                 Text="{Binding User.LastLogin}" />
+                        </Grid>
+
+                        <Grid>
+                            <TextBlock
+                                HorizontalAlignment="Left"
+                                FontSize="14"
+                                FontWeight="Bold"
+                                Foreground="Gray"
+                                Text="Отписка Boosty: " />
+
+                            <TextBlock
+                                HorizontalAlignment="Right"
+                                FontSize="14"
+                                FontWeight="Bold"
+                                Foreground="White"
+                                Text="{Binding User.OffSubTime}" />
                         </Grid>
 
                     </StackPanel>

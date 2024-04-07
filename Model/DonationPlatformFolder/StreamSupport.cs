@@ -144,7 +144,7 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
 
                 if(create_At > MainWindow.StreamUpTime)
                 {
-                    Service.SendMessage($"Новая поддержка! {type} - {name} {amount_in_user_currency} {currency} {create_At}");
+                    Service.SendMessage($"Новая поддержка! {type} - {support.Name} {amount_in_user_currency} {currency} {create_At}");
                     
                     if(amount_in_user_currency == 333)
                     {
@@ -158,14 +158,14 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                             await DbSqlite.AddDonationAsync(support);
                             await BaseFundRaising.GetDonation(support);
 
-                            var user = await User.GetUserInNameAsync(name);
+                            var user = await User.GetUserInNameAsync(support.Name);
                             if(user != null)
                             {
                                 await user.AddUserScoreAsync(Convert.ToInt32(amount_in_user_currency), type);
                             }
                             else
                             {
-                                Service.SendMessage($"Не могу начислить пользователю {name} баллы за {amount_in_user_currency} RUB.");
+                                Service.SendMessage($"Не могу начислить пользователю {support.Name} баллы за {amount_in_user_currency} RUB.");
                             }
                         }
                     }

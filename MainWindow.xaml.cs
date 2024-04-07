@@ -75,6 +75,7 @@ namespace ChatBot_Sharky
                 await DbSqlite.LoadMainFundRaisingAsync();
                 await DbSqlite.LoadFundRaisingToRandomChallengeAsync();
                 await DbSqlite.LoadAllDonationAsync();
+                await Model.UserFolder.User.ChekBoostySubAsync();
                 
                 
             });

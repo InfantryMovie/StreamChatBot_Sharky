@@ -48,12 +48,13 @@ namespace ChatBot_Sharky.Model.UserFolder
             _user.LinkedAccountsId = LinkedAccountsId;
             await DbSqlite.EditUserScoreAsync(_user.UserId, Score);
 
+          
             await _originalUser.EditScoreAsync(Score);
+            
 
 
             List<string> linkedUsersId = new List<string>();
 
-           
 
             if (LinkedUsersId.Count > 0)
             {
@@ -70,6 +71,21 @@ namespace ChatBot_Sharky.Model.UserFolder
             }
 
             await DbSqlite.EditUserLinkedAccountsIdAsync(userView.UserId, userView.LinkedAccountsId);
+            await DbSqlite.UpdateUserLinkedAccountAsync(this);
+
+            Service.SendMessage($"Аккаунт {_originalUser.Name} с платформы {_originalUser.PlatformName} связан с аккаунтом {userView.Name} с платформы {userView.PlatformName}");
+        }
+
+        public async Task AddUserLinkedAccountAsync(User _originalUser, BoostyUserViewModel userView)
+        {
+            //текущий метод добавляет в уже залинкованный аккаунт от _originalUser, бусти аккаунт
+
+            LinkedUsersId.Add(userView.UserId);
+            userView.LinkedAccountsId = LinkedAccountsId;
+
+            var boostyUser = await Model.UserFolder.BoostyUser.GetBoostyUserAsync(userView.Id);
+            boostyUser.LinkedAccountsId = LinkedAccountsId;
+            await DbSqlite.UpdateBoostyUserAsync(boostyUser);
             await DbSqlite.UpdateUserLinkedAccountAsync(this);
 
             Service.SendMessage($"Аккаунт {_originalUser.Name} с платформы {_originalUser.PlatformName} связан с аккаунтом {userView.Name} с платформы {userView.PlatformName}");
@@ -107,6 +123,36 @@ namespace ChatBot_Sharky.Model.UserFolder
             Service.SendMessage($"Аккаунт {_originalUser.Name} с платформы {_originalUser.PlatformName} связан с аккаунтом {userView.Name} с платформы {userView.PlatformName}");
         }
 
+        public async Task AddUserLinkedAccountInBoostyAsync(BoostyUserViewModel userView, User _originalUser)
+        {
+            //черех залинкованный бусти аккаунт привязываем другую стрим платформу
+            LinkedUsersId.Add(_originalUser.UserId);
+            Score += _originalUser.Score;
+            _originalUser.Score = Score;
+            _originalUser.LinkedAccountsId = LinkedAccountsId;
+            await _originalUser.EditScoreAsync(Score);
+
+
+            if (LinkedUsersId.Count > 0)
+            {
+                foreach (var item in LinkedUsersId)
+                {
+
+                    //у всех залинкованных юзеров обновляем поля Score, в итоге у всех будет один баланс.
+                    var user = await Model.UserFolder.User.GetUserAsync(item);
+                    if (user == null)
+                        continue;
+
+                    user.Score = Score;
+                    await DbSqlite.EditUserScoreAsync(user.UserId, user.Score);
+                }
+            }
+
+            await DbSqlite.EditUserLinkedAccountsIdAsync(_originalUser.UserId, _originalUser.LinkedAccountsId);
+            await DbSqlite.UpdateUserLinkedAccountAsync(this);
+
+            Service.SendMessage($"Аккаунт {_originalUser.Name} с платформы {_originalUser.PlatformName} связан с аккаунтом {userView.Name} с платформы {userView.PlatformName}");
+        }
     }
 
 

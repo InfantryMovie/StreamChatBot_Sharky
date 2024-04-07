@@ -51,8 +51,8 @@ namespace ChatBot_Sharky.ViewModel
         long onTime;
         long? offTime;
         long? nextPayTime;
-        DateTime? nextSubPayTime;
-        DateTime? offSubTime;
+        string? nextSubPayTime;
+        string? offSubTime;
         BoostySubLvl subLvl;
         int id;
 
@@ -119,7 +119,7 @@ namespace ChatBot_Sharky.ViewModel
                 OnPropertyChanged(nameof(nextPayTime));
             }
         }
-        public DateTime? NextSubPayTime
+        public string? NextSubPayTime
         {
             get { return nextSubPayTime; }
             set
@@ -128,7 +128,7 @@ namespace ChatBot_Sharky.ViewModel
                 OnPropertyChanged(nameof(nextSubPayTime));
             }
         }
-        public DateTime? OffSubTime
+        public string? OffSubTime
         {
             get { return offSubTime; }
             set
@@ -435,6 +435,39 @@ namespace ChatBot_Sharky.ViewModel
                 isOnline = value;
                 OnPropertyChanged(nameof(isOnline));
             }
+        }
+
+        public BoostyUserViewModel() { }
+
+        public BoostyUserViewModel(BoostyUser user)
+        {
+            Name = user.Name;
+            Avatar = user.Avatar;
+            Messages = new List<string>();
+            IsSub = user.Price ==  0 ? false : true;
+            IsVip = user.Price == 0 ? false : true;
+            Karma = 100;
+            User = this;
+            PlatformName = user.PlatformName;
+            PlatformUrl = user.PlatformUrl;
+            UserId = user.UserId;
+            LinkedAccountsId = user.LinkedAccountsId;
+            OffTime = user.OffTime;
+            if (OffTime > 0)
+            {
+                DateTime t = (DateTime)BoostyUser.ConvertUnixTimeSecondsToDateTime(OffTime);
+                OffSubTime = t.ToString("g");
+            }
+
+            NextPayTime = user.NextPayTime;
+            if (NextPayTime > 0)
+            {
+                DateTime t = (DateTime)BoostyUser.ConvertUnixTimeSecondsToDateTime(NextPayTime);
+                NextSubPayTime = t.ToString("g");
+            }
+
+
+
         }
 
         private void OnPropertyChanged(string propertyName)

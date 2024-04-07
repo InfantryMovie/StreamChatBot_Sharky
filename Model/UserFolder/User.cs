@@ -1,6 +1,8 @@
 ﻿using ChatBot_Sharky.Model.DonationPlatformFolder;
 using ChatBot_Sharky.Model.StreamPlatformFolder;
 using ChatBot_Sharky.ViewModel;
+using Google.Apis.Util;
+using Microsoft.VisualBasic.ApplicationServices;
 using System;
 using System.Collections.Generic;
 using System.Collections.Specialized;
@@ -794,6 +796,69 @@ namespace ChatBot_Sharky.Model.UserFolder
 
             }
            
+        }
+
+        public static async Task ChekBoostySubAsync()
+        {
+            //TODO: ПЕРЕДЕЛАТЬ ЛОГИКУ, СЛИШКОМ МНОГО ЦИКЛОВ, ЕСЛИ ЕСТЬ user.LinkedAccountsId ПРОЩЕ ПО LinkedAccountsId
+            //СДЕЛАТЬ 1 ЗАПРОС И ПОЛУЧИТЬ ВСЕ ID АККАУНТОВ КОТОРЫМ НУЖНО ПРОСТАВИТЬ САБКУ
+
+            await Semaphore.WaitAsync();
+            try
+            {
+                foreach (var user in Users)
+                {
+                    if(user.IsVip && user.IsSub)
+                    { continue; }
+
+                    if(string.IsNullOrEmpty(user.LinkedAccountsId)) //есть привязка
+                    { continue; }
+
+                    var accaunt =  await DbSqlite.GetUserLinkedAccountAsync(user.LinkedAccountsId); //получаем привязанный аккаунт
+                    if (accaunt == null)
+                    { continue;  }
+
+                    foreach (var _id in accaunt.LinkedUsersId) //проходимся по всем привязанным id
+                    {
+                        if(int.TryParse(_id, out int result)) //у бусти id состоит из цифр
+                        {
+                            var boostyUser = await BoostyUser.GetBoostyUserAsync(result); //ищем бусти аккаунт
+                            if(boostyUser == null)
+                            { continue; }
+
+                            if(boostyUser.Price > 0) 
+                            {
+                                //нашли бусти аккаунт с активной подпиской, теперь нужно всем привязанным к ним юзерам проставить сабку
+                                var userList = Users.Where(u => u.LinkedAccountsId == user.LinkedAccountsId).ToList();
+                                if(userList.Count > 0)
+                                {
+                                    foreach (var item in userList)
+                                    {
+                                        item.IsVip = true;
+                                        item.IsSub = true;
+                                        Service.SendMessage($"{item.Name} бусти подписчик");
+                                    }
+                                }
+
+                                break; 
+                            }
+
+
+                        }
+                        else
+                        { continue; }
+                    }
+                }
+
+               
+
+            }
+            catch (Exception ex)
+            {
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"Ошибка: {ex.Message} в методе User.ChekBoostySubAsync");
+                Semaphore.Release();
+            }
         }
     }
 }

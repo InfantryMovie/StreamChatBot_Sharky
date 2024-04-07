@@ -81,6 +81,10 @@ namespace ChatBot_Sharky.Model.UserFolder
             await Semaphore.WaitAsync();
             try
             {
+                if(user.Name == "Damir Live")
+                {
+                    Console.WriteLine("hello damir");
+                }
                 Users.Add(user);
                 BoostyUserViewModel userView = new BoostyUserViewModel();
                 userView.Name = user.Name;
@@ -93,10 +97,20 @@ namespace ChatBot_Sharky.Model.UserFolder
                 userView.Payments = user.Payments;
                 userView.OnTime = user.OnTime;
                 userView.SubLvl = user.SubLvl;
+
                 userView.OffTime = user.OffTime;
+                if(userView.OffTime > 0) 
+                {
+                    DateTime t = (DateTime)ConvertUnixTimeSecondsToDateTime(userView.OffTime);
+                    userView.OffSubTime = t.ToString("g");
+                }
+
                 userView.NextPayTime = user.NextPayTime;
-                userView.OffSubTime = ConvertUnixTimeSecondsToDateTime(user.OffTime);
-                userView.NextSubPayTime = ConvertUnixTimeSecondsToDateTime(user.NextPayTime);
+                if(userView.NextPayTime > 0)
+                {
+                    DateTime t = (DateTime)ConvertUnixTimeSecondsToDateTime(userView.NextPayTime);
+                    userView.NextSubPayTime = t.ToString("g");
+                }
 
 
                 MainContextViewModel.BoostyUsers.Add(userView);
