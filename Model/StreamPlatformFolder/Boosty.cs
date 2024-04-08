@@ -161,6 +161,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                                             //TODO: обработать изменение подписки
 
                                             mainUser.Price = user.Price;
+                                            await Voice.VoiceRunAsync($"Пользователь {user.Name} изменил уровень подписки с {mainUser.SubLvl} на {user.SubLvl}");
                                             await mainUser.UpdateBoostyUserAsync(user);
                                             if (string.IsNullOrEmpty(mainUser.LinkedAccountsId))
                                             {
@@ -168,7 +169,8 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                                                 Service.SendMessage($"Boosty: Аккаунт {user.Name} не привязан, не кому начислять баллы.");
                                                 continue;
                                             }
-                                            
+
+                                            continue;
 
 
                                         }
@@ -180,6 +182,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                                             //ЕСЛИ ЭТО ИЗМЕНЕНИЕ УРОВНЯ ПОДПИСКИ, ЗНАЧИТ ВЫШЕ МЫ ЭТО ОБРАБОТАЛИ, А ВОТ ЕСЛИ ПЕРЕПОДПИСКА
                                             //НУЖНО НАЧИСЛИТЬ БАЛЛЫ, НО ЧТОБЫ ТОЧНО ВЫЯВИТЬ ПЕРЕПОДПИСКИ, НУЖНО УЗНАТЬ КОММИСИЮ
                                             //ВЕДЬ В Payments ПРИХОДИТ С УЧЕТОМ КОМИССИИ, ЗА 1 ТИР ОТНИМЕТСЯ МЕНЬШЕ 49Р И ТАК ДАЛЕЕ.
+                                            //КОМИССИЯ 10% ОТ Price
 
 
                                             if(!string.IsNullOrEmpty(mainUser.LinkedAccountsId))
@@ -210,8 +213,8 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                                                 linkedAccaunt.Score += Convert.ToInt32(_amount);
                                                 await DbSqlite.UpdateUserLinkedAccountAsync(linkedAccaunt);
                                                 User.AddUserScoreForLinkedAccount(linkedAccaunt);
-                                                Service.SendMessage($"Boosty: получена поддержка от {mainUser.Name} на сумму {_amount}");
-                                                await Voice.VoiceRunAsync($"Бусти Пользователь {user.Name} поддержал на {_amount} рублей");
+                                                Service.SendMessage($"Boosty: получена поддержка от {mainUser.Name} на сумму {_amount / 0.9}");
+                                                await Voice.VoiceRunAsync($"Бусти Пользователь {user.Name} поддержал на {_amount / 0.9} рублей");
                                                 continue;
                                             }
 
@@ -228,9 +231,10 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
 
                                             }
 
-                                            //задокументированный код ниже не используем пока не поймем какой % забирает себе бусти, без этого нельзя нонять переподписка это или донат
+                                            
 
-                                            /*if (Enum.IsDefined(typeof(BoostySubLvl), amount))
+
+                                            if (Enum.IsDefined(typeof(BoostySubLvl), amount / 0.9))
                                             {
                                                 BoostySubLvl boostySubLvl = (BoostySubLvl)amount;
                                                 string description = BoostyUser.GetEnumDescription(boostySubLvl);
@@ -242,7 +246,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                                             {
                                                 //это не переподписка
                                                 Service.SendMessage($"Boosty: Пользователь {user.Name} сделал поддержку на сумму {amount} через Бусти");
-                                            }*/
+                                            }
 
                                             
 
@@ -252,8 +256,6 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                                             
                                         }
 
-                                        continue;
-                                        
                                     }
                                     else
                                     {

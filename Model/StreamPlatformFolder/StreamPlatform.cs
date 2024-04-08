@@ -69,7 +69,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
         {
             try
             {
-                if(platformName != "all") // сообщение уходит в ту платформу с которой пришел запрос
+                if(platformName != "all") // сообщение уходит в платформу platformName 
                 {
                     foreach (var item in StreamPlatforms)
                     {
@@ -79,7 +79,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                         await item.SendMessage(msg);
                     }
                 }
-                else // сообщение уходит на все платформы, это повторяемые сообщения
+                else // сообщение уходит на все платформы
                 {
                     foreach (var item in StreamPlatforms)
                     {

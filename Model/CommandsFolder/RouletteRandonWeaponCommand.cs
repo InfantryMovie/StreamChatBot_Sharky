@@ -29,6 +29,7 @@ namespace ChatBot_Sharky.Model.CommandsFolder
             }
 
             await user.SubtractUserScoreAsync(Amount);
+            await StreamPlatform.SendMessageHandler($"@{user.Name} крутим рулетку для тебя! Осталось баллов: {user.Score}", message.PlatformName);
             await System.Windows.Application.Current.Dispatcher.BeginInvoke(() => { RouletteRandowWeaponWindow.Start(); });
         }
 

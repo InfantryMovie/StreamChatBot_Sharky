@@ -1,5 +1,6 @@
 ﻿using ChatBot_Sharky.Model.FundRaisingFolder;
 using ChatBot_Sharky.Model.UserFolder;
+using ChatBot_Sharky.Model.VoiceFolder;
 using ChatBot_Sharky.ViewModel;
 using SQLitePCL;
 using System;
@@ -148,6 +149,21 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                     
                     if(amount_in_user_currency == 333)
                     {
+                        //крутим рулетку 1 раз
+                        await Task.Delay(5000);
+                        await Voice.VoiceRunAsync($"Шельмец с ником {support.Name} хочет извращений! Крутим рулетку, Дамир - извини!");
+                        await System.Windows.Application.Current.Dispatcher.BeginInvoke(() => { RouletteRandowWeaponWindow.Start(); });
+                    }
+
+                    if (amount_in_user_currency == 1499)
+                    {
+                        //крутим рулетку 5 раз
+                        await Task.Delay(5000);
+                        await Voice.VoiceRunAsync($"Извращенец с ником {support.Name} хочет видеть боль и страдания! Хорошо, уговорил, кручу рулетку 5 раз, Дамир - извини!");
+                        await System.Windows.Application.Current.Dispatcher.BeginInvoke(() => { RouletteRandowWeaponWindow.Start(); });
+                        await System.Windows.Application.Current.Dispatcher.BeginInvoke(() => { RouletteRandowWeaponWindow.Start(); });
+                        await System.Windows.Application.Current.Dispatcher.BeginInvoke(() => { RouletteRandowWeaponWindow.Start(); });
+                        await System.Windows.Application.Current.Dispatcher.BeginInvoke(() => { RouletteRandowWeaponWindow.Start(); });
                         await System.Windows.Application.Current.Dispatcher.BeginInvoke(() => { RouletteRandowWeaponWindow.Start(); });
                     }
 

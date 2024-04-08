@@ -1,5 +1,6 @@
 ﻿using ChatBot_Sharky.Model;
 using ChatBot_Sharky.Model.SoundFolder;
+using ChatBot_Sharky.Model.StreamPlatformFolder;
 using ChatBot_Sharky.ViewModel;
 using MaterialDesignThemes.Wpf;
 using System;
@@ -107,6 +108,7 @@ namespace ChatBot_Sharky
                 tt.BeginAnimation(TranslateTransform.XProperty, animation);
 
                 await SoundQueue.RunBasicSound(@"C:\Users\Дамир\Documents\Project\в разработке\ChatBot_Sharky\rouletteSound.wav");
+                await StreamPlatform.SendMessageToAllPlatforms($"[Рулетка]: {selectedWeapon}", "all");
 
             }
             catch (Exception ex)
