@@ -99,6 +99,16 @@ namespace ChatBot_Sharky.Model
                 
                 while (shuffledWeapons.Count < 40)
                 {
+
+                    if(shuffledWeapons.Count == 35)
+                    {
+                        if (selectedWeaponObject != null)
+                        {
+                            shuffledWeapons.Add(selectedWeaponObject); // в списке в итоге только 1 пушка на которой должна остановится рулетка
+                            continue;
+                        }
+                    }
+
                     int randomIndex = Random.Shared.Next(_mainWeapon.Count);
                     WarFaceWeapon randomWeapon = _mainWeapon[randomIndex];
                     if (!shuffledWeapons.Contains(randomWeapon))
@@ -107,10 +117,10 @@ namespace ChatBot_Sharky.Model
                     }
                 }
 
-                if(selectedWeaponObject != null)
+                /*if(selectedWeaponObject != null)
                 {
                     shuffledWeapons.Add(selectedWeaponObject); // в списке в итоге только 1 пушка на которой должна остановится рулетка
-                }
+                }*/
 
             }   
             else
@@ -132,6 +142,15 @@ namespace ChatBot_Sharky.Model
 
                 while (shuffledWeapons.Count < _fishWeapon.Count)
                 {
+                    if (shuffledWeapons.Count == 35)
+                    {
+                        if (selectedWeaponObject != null)
+                        {
+                            shuffledWeapons.Add(selectedWeaponObject); // в списке в итоге только 1 пушка на которой должна остановится рулетка
+                            continue;
+                        }
+                    }
+
                     int randomIndex = Random.Shared.Next(_fishWeapon.Count);
                     WarFaceWeapon randomWeapon = _fishWeapon[randomIndex];
                     if (!shuffledWeapons.Contains(randomWeapon))
@@ -140,10 +159,10 @@ namespace ChatBot_Sharky.Model
                     }
                 }
 
-                if (selectedWeaponObject != null)
+                /*if (selectedWeaponObject != null)
                 {
                     shuffledWeapons.Add(selectedWeaponObject); // в списке в итоге только 1 пушка на которой должна остановится рулетка
-                }
+                }*/
             }
 
             return shuffledWeapons;

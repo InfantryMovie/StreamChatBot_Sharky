@@ -423,7 +423,6 @@ namespace ChatBot_Sharky.Model.UserFolder
             try
             {
                 
-
                 if (linkedAccaunt.LinkedUsersId.Count > 0)
                 {
                     foreach (var item in linkedAccaunt.LinkedUsersId)
@@ -431,7 +430,7 @@ namespace ChatBot_Sharky.Model.UserFolder
 
                         //у всех залинкованных юзеров обновляем поля Score, в итоге у всех будет один баланс.
                         var user = await GetUserAsync(item);
-
+                        if (user == null) { continue; }
                         await Semaphore.WaitAsync();
                         user.Score = linkedAccaunt.Score;
                         await DbSqlite.EditUserScoreAsync(user.UserId, user.Score);
@@ -516,6 +515,7 @@ namespace ChatBot_Sharky.Model.UserFolder
                         //у всех залинкованных юзеров обновляем поля Score, в итоге у всех будет один баланс.
 
                         var user = await GetUserAsync(item);
+                        if (user == null) { continue; }
                         await Semaphore.WaitAsync();
                         user.Score = linkedAccaunt.Score;
                         await DbSqlite.EditUserScoreAsync(user.UserId, user.Score);
@@ -781,7 +781,7 @@ namespace ChatBot_Sharky.Model.UserFolder
 
                         //у всех залинкованных юзеров обновляем поля Score, в итоге у всех будет один баланс.
                         var user = await GetUserAsync(item);
-
+                        if(user == null) { continue; }
                         await Semaphore.WaitAsync();
                         user.Score = linkedAccaunt.Score;
                         await DbSqlite.EditUserScoreAsync(user.UserId, user.Score);
@@ -836,7 +836,7 @@ namespace ChatBot_Sharky.Model.UserFolder
                                     {
                                         item.IsVip = true;
                                         item.IsSub = true;
-                                        Service.SendMessage($"{item.Name} бусти подписчик");
+                                        //Service.SendMessage($"{item.Name} бусти подписчик");
                                     }
                                 }
 
@@ -857,8 +857,25 @@ namespace ChatBot_Sharky.Model.UserFolder
             {
                 Service.AddCrashlog(ex);
                 Service.SendMessage($"Ошибка: {ex.Message} в методе User.ChekBoostySubAsync");
-                Semaphore.Release();
+                
             }
+            finally { Semaphore.Release(); }
+        }
+
+        public async Task DeleteBoostyAsync()
+        {
+            await Semaphore.WaitAsync();
+            try
+            {
+                IsSub = false;
+            }
+            catch (Exception ex)
+            {
+
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"Ошибка: {ex.Message} в методе User.DeleteBoostyAsync");
+            }
+            finally { Semaphore.Release(); }
         }
     }
 }

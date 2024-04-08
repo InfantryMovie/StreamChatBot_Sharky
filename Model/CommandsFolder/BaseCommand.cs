@@ -110,6 +110,9 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                     TrovoCommand trovoCommand = new TrovoCommand();
                     await trovoCommand.AddCommandAsync();
 
+                    RouletteRandonWeaponCommand rouletteRandonWeaponCommand = new RouletteRandonWeaponCommand();
+                    await rouletteRandonWeaponCommand.AddCommandAsync();
+
                     GameRequestCommand gameRequestCommand = new GameRequestCommand();
                     await gameRequestCommand.AddCommandAsync();
 

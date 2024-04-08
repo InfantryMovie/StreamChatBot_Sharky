@@ -8,6 +8,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Net.Http;
+using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using System.Threading;
@@ -137,30 +138,62 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                                                 //пользователь отписался
                                                 await mainUser.UpdateBoostyUserAsync(user);
                                                 Service.SendMessage($"Boosty: Пользователь {user.Name} Отписался от бусти.");
+                                                
+                                                if(string.IsNullOrEmpty(mainUser.LinkedAccountsId))
+                                                { continue;  }
+
+                                                var accaunt = await DbSqlite.GetUserLinkedAccountAsync(mainUser.LinkedAccountsId);
+                                                if (accaunt == null) { continue; }
+                                                foreach (var _id in accaunt.LinkedUsersId)
+                                                {
+                                                    var subUser = await User.GetUserAsync(_id);
+                                                    if (subUser == null) continue;
+                                                    await subUser.DeleteBoostyAsync(); //снимаем сабку
+                                                    //TODO: ВРЕМЕННО САБАМИ БУДУТ ТАК ЖЕ ВСЕ ИЗ СТАРОГО ВИП СПИСКА, НЕДЕЛИ ЧЕРЕЗ 2 ПОСЛЕ РУЧНОЙ ПРИВЯЗКИ ТЕХ КТО ПРИХОДИТ НА СТРИМ
+                                                    //МОЖНО УДАЛЯТЬ ВСЕХ КТО ЗАДОНАТИЛ МЕНЬШЕ 50.000 РУБ ИЗ ВИП СПИСКА.
+                                                }
+
                                                 continue;
                                             }
 
                                             Service.SendMessage($"Boosty: Пользователь {user.Name} изменил уровень подписки с {mainUser.Price} на {user.Price}");
 
-                                            //НУЖНО: обработать изменение подписки
+                                            //TODO: обработать изменение подписки
+
+                                            mainUser.Price = user.Price;
+                                            await mainUser.UpdateBoostyUserAsync(user);
+                                            if (string.IsNullOrEmpty(mainUser.LinkedAccountsId))
+                                            {
+                                                //этот бусти аккаунт не привязан, начислять не кому
+                                                Service.SendMessage($"Boosty: Аккаунт {user.Name} не привязан, не кому начислять баллы.");
+                                                continue;
+                                            }
+                                            
+
+
                                         }
 
                                         if(user.Payments != mainUser.Payments)
                                         {
-                                            //изменился показатель общей поддержки от пользователя, значит он или продлил подписки или задонатил
-                                            //если это изменился уровень подписки, то выше мы должны были это обработать, значит тут нужно прибавить баллов за новое действие.
+                                            //ЕСЛИ Payments ИЗМЕНИЛСЯ ЗНАЧИТ БУСТИ БОЛЬЗОВАТЕЛЬ ЗАДОНАТИЛ ИЛИ КАК ТО ПО ДРУГОМУ ПОДДЕРЖАЛ
+                                            //НУЖНО СДЕЛАТЬ ПРОВЕРКУ НЕ ПЕРЕПОДПИСКА ЛИ ЭТО, ТАК ЖЕ МОЖЕТ БЫТЬ ИЗМЕНЕНИЕ УРОВНЯ ПОДПИСКИ
+                                            //ЕСЛИ ЭТО ИЗМЕНЕНИЕ УРОВНЯ ПОДПИСКИ, ЗНАЧИТ ВЫШЕ МЫ ЭТО ОБРАБОТАЛИ, А ВОТ ЕСЛИ ПЕРЕПОДПИСКА
+                                            //НУЖНО НАЧИСЛИТЬ БАЛЛЫ, НО ЧТОБЫ ТОЧНО ВЫЯВИТЬ ПЕРЕПОДПИСКИ, НУЖНО УЗНАТЬ КОММИСИЮ
+                                            //ВЕДЬ В Payments ПРИХОДИТ С УЧЕТОМ КОМИССИИ, ЗА 1 ТИР ОТНИМЕТСЯ МЕНЬШЕ 49Р И ТАК ДАЛЕЕ.
+
 
                                             if(!string.IsNullOrEmpty(mainUser.LinkedAccountsId))
                                             {
                                                 //этот бусти пользователь привязан к какому то аккаунту
                                                 //получаем залинкованный аккаунт к которому могут быть привязаны несколько аккаунтов
+                                                //начисляем баллы
 
                                                 var linkedAccaunt = await DbSqlite.GetUserLinkedAccountAsync(mainUser.LinkedAccountsId);
                                                 if (linkedAccaunt == null)
                                                     continue;
 
                                                 //исходя из разныцы старых и новых данных о Payments получаем сумму на котороую пользователь нас поддержал!
-                                                double _amount = user.Payments - mainUser.Payments;
+                                                double _amount = user.Payments - mainUser.Payments; 
 
                                                 if (_amount <= 0)
                                                 {
@@ -169,40 +202,35 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
 
                                                 }
 
-                                                //проверяем это действие "поддержка" это переподписка или что то другое?
-                                                if (Enum.IsDefined(typeof(BoostySubLvl), _amount))
-                                                {
-                                                    BoostySubLvl boostySubLvl = (BoostySubLvl)_amount;
-                                                    string description = BoostyUser.GetEnumDescription(boostySubLvl);
-                                                    Service.SendMessage($"Boosty: Пользователь {user.Name} переподписался на канал! уровень подписки {boostySubLvl} стоимостью {(int)boostySubLvl} RUB");
+                                                
 
-                                                   
-                                                }
-                                                else
-                                                {
-                                                    //это не переподписка
-                                                    Service.SendMessage($"Boosty: Пользователь {user.Name} сделал поддержку на сумму {_amount}, это не переподписка того же уровня и не подписка");
-                                                }
+                                                //Добавляем сумму поддержки к балансу привязанных аккаунтов
 
-                                                //добавляем к балансу всех привязанных аккаунтов баллы за поддержку
                                                 await mainUser.UpdateBoostyUserAsync(user);
                                                 linkedAccaunt.Score += Convert.ToInt32(_amount);
                                                 await DbSqlite.UpdateUserLinkedAccountAsync(linkedAccaunt);
                                                 User.AddUserScoreForLinkedAccount(linkedAccaunt);
-
+                                                Service.SendMessage($"Boosty: получена поддержка от {mainUser.Name} на сумму {_amount}");
+                                                await Voice.VoiceRunAsync($"Бусти Пользователь {user.Name} поддержал на {_amount} рублей");
                                                 continue;
                                             }
 
+
+                                            //нет привязки, просто делаем оповещение
+
                                             await mainUser.UpdateBoostyUserAsync(user);
                                             //проверяем это действие "поддержка" это переподписка или что то другое?
-                                            double amount = user.Payments - mainUser.Payments;
+                                            double amount = user.Payments - mainUser.Payments; 
                                             if (amount <= 0)
                                             {
                                                 //Service.SendMessage($"Boosty: на проверке amount <= 0, amount был == {_amount}");
                                                 continue;
 
                                             }
-                                            if (Enum.IsDefined(typeof(BoostySubLvl), amount))
+
+                                            //задокументированный код ниже не используем пока не поймем какой % забирает себе бусти, без этого нельзя нонять переподписка это или донат
+
+                                            /*if (Enum.IsDefined(typeof(BoostySubLvl), amount))
                                             {
                                                 BoostySubLvl boostySubLvl = (BoostySubLvl)amount;
                                                 string description = BoostyUser.GetEnumDescription(boostySubLvl);
@@ -214,12 +242,14 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                                             {
                                                 //это не переподписка
                                                 Service.SendMessage($"Boosty: Пользователь {user.Name} сделал поддержку на сумму {amount} через Бусти");
-                                            }
+                                            }*/
 
+                                            
 
-                                            await Voice.VoiceRunAsync($"Пользователь {user.Name} оформил подписку уровня {BoostyUser.GetEnumDescription(user.SubLvl)} за {user.Price} рублей");
+                                            await Voice.VoiceRunAsync($"Бусти Пользователь {user.Name} поддержал на {amount} рублей");
 
                                             Service.SendMessage($"Boosty: У Пользователя {user.Name} изменился Payments с {mainUser.Payments} на {user.Payments}, разница {user.Payments - mainUser.Payments}");
+                                            
                                         }
 
                                         continue;
@@ -232,7 +262,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                                         if (user.Price == 0) //бесплатный подписчик
                                         {
 
-                                            Service.SendMessage($"Boosty: Пользователь {user.Name} оформил БЕСПЛАТНУЮ подписку");
+                                            Service.SendMessage($"Boosty: Пользователь {user.Name} оформил БЕСПЛАТНУЮ подписку, нужно узнать чей это аккаунт и связать его.");
                                             await BoostyUser.AddBoostyUserAsync(user);
                                         }
                                         else
@@ -246,8 +276,8 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                                             */
 
                                             await BoostyUser.AddBoostyUserAsync(user);
-                                            Service.SendMessage($"Boosty: Пользователь {user.Name} оформил подписку уровня {BoostyUser.GetEnumDescription(user.SubLvl)} за {user.Price} рублей");
-                                            //await Voice.VoiceRunAsync($"Пользователь {user.Name} оформил подписку уровня {BoostyUser.GetEnumDescription(user.SubLvl)} за {user.Price} рублей");
+                                            Service.SendMessage($"Boosty: Пользователь {user.Name} оформил подписку уровня {BoostyUser.GetEnumDescription(user.SubLvl)} за {user.Price} рублей, нужно узнать чей это аккаунт и связать его.");
+                                            await Voice.VoiceRunAsync($"Пользователь {user.Name} оформил подписку уровня {BoostyUser.GetEnumDescription(user.SubLvl)} за {user.Price} рублей");
 
                                         }
 
