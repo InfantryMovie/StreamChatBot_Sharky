@@ -1,6 +1,7 @@
 ﻿using ChatBot_Sharky.Model;
 using ChatBot_Sharky.Model.SoundFolder;
 using ChatBot_Sharky.Model.StreamPlatformFolder;
+using ChatBot_Sharky.Model.VoiceFolder;
 using ChatBot_Sharky.ViewModel;
 using MaterialDesignThemes.Wpf;
 using System;
@@ -8,6 +9,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
@@ -27,10 +29,10 @@ namespace ChatBot_Sharky
     /// </summary>
     public partial class RouletteRandowWeaponWindow : Window
     {
-
-        static RouletteRandowWeaponWindow _rouletteWindow;
-        private double currentPosition = 0;
-        static bool IsWork { get; set; }
+        static SemaphoreSlim Semaphore { get; set; } = new SemaphoreSlim(1,1);
+        static RouletteRandowWeaponWindow _rouletteWindow { get; set; } = null;
+        private double currentPosition { get; set; } = 0;
+        static bool IsRun { get; set; }
         public RouletteRandowWeaponWindow()
         {
             InitializeComponent();
@@ -39,52 +41,60 @@ namespace ChatBot_Sharky
         }
         public static async void Start()
         {
-            if (IsWork)
+            await Semaphore.WaitAsync();
+            try
             {
-                //рулетка работает, ждем как закончится чтобы запустить новую
-                await Task.Run(async () =>
+                if(IsRun)
                 {
-                    while (true)
+                    await Task.Run(async () => 
                     {
-                        await Task.Delay(1000);
-                        if (!IsWork)
+                        while (IsRun)
                         {
-                            break;
+                            await Task.Delay(1000);
                         }
-                    }
-                });
-            }
 
-            if (_rouletteWindow != null)
+                    });
+                }
+
+                if (_rouletteWindow != null) 
+                {
+                    IsRun = true;
+                    await _rouletteWindow.RunRoulette(_rouletteWindow.InitializeRoulette());
+                }
+
+                
+
+            }
+            catch (Exception ex)
             {
-                IsWork = true;
-                string selectedWeapon = _rouletteWindow.InitializeRoulette();
-                _rouletteWindow.RunRoulette(selectedWeapon);
-
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"Ошибка: {ex.Message} в методе RouletteRandowWeaponWindow.Start");
             }
+            finally { Semaphore.Release(); }
 
         }
 
-        async void  ClearRoulette()
+        void  ClearRoulette()
         {
             currentPosition = 0;
-            IsWork = false;
             DoubleAnimation animation = new DoubleAnimation
             {
                 From = 1.0,
                 To = 0.0,
                 Duration = new Duration(TimeSpan.FromSeconds(1))
             };
-            grid_roulette.BeginAnimation(Grid.OpacityProperty, animation);
+            grid_roulette.BeginAnimation(Grid.OpacityProperty, animation); 
             rouletteCanvas.Children.Clear();
+            IsRun = false;
+
         }
-        public async void RunRoulette(string selectedWeapon)
+        public async Task RunRoulette(string selectedWeapon)
         {
+            
             try
             {
                 rouletteCanvas.Opacity = 1;
-                string desiredItem = selectedWeapon;
-                double desiredPosition = GetDesiredPosition(desiredItem);
+                double desiredPosition = GetDesiredPosition(selectedWeapon);
 
                 DoubleAnimation animation = new DoubleAnimation();
                 animation.From = 300;
@@ -95,10 +105,13 @@ namespace ChatBot_Sharky
                 QuadraticEase easingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut };
                 animation.EasingFunction = easingFunction;
                 animation.Completed += async (s, args) => {
-                    StopAtDesiredItem(desiredItem);
-                    await Task.Delay(5000);
+                    StopAtDesiredItem(selectedWeapon);
+                    await Voice.VoiceRunAsync($"выпала {selectedWeapon}");
+                    await StreamPlatform.SendMessageToAllPlatforms($"[Рулетка]: {selectedWeapon}", "all");
+                    await Task.Delay(6000);
                     rouletteCanvas.Opacity = 0;
-                    ClearRoulette();
+                    ClearRoulette(); 
+
                 };
 
                 TranslateTransform tt = new TranslateTransform();
@@ -108,7 +121,6 @@ namespace ChatBot_Sharky
                 tt.BeginAnimation(TranslateTransform.XProperty, animation);
 
                 await SoundQueue.RunBasicSound(@"C:\Users\Дамир\Documents\Project\в разработке\ChatBot_Sharky\rouletteSound.wav");
-                await StreamPlatform.SendMessageToAllPlatforms($"[Рулетка]: {selectedWeapon}", "all");
 
             }
             catch (Exception ex)
@@ -116,9 +128,11 @@ namespace ChatBot_Sharky
                 Service.AddCrashlog(ex);
                 Service.SendMessage($"Ошибка: {ex.Message} в методе RouletteRandowWeaponWindow.RunRoulette.");
             }
+           
         }
         public  string InitializeRoulette()
         {
+            currentPosition = 0;
             DoubleAnimation animation = new DoubleAnimation
             {
                 From = 0.0,
@@ -304,6 +318,22 @@ namespace ChatBot_Sharky
             {
                 Service.AddCrashlog(ex);
                 Service.SendMessage($"Ошибка: {ex.Message} в методе StopAtDesiredItem");
+            }
+        }
+
+        private void grid_roulette_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            if (!e.Handled)
+            {
+                // Пытаемся переместить окно
+                try
+                {
+                    this.DragMove();
+                }
+                catch (InvalidOperationException)
+                {
+                    // Обработка возможного исключения, если DragMove не может быть выполнен
+                }
             }
         }
     }

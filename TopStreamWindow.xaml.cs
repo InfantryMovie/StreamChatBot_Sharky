@@ -24,5 +24,22 @@ namespace ChatBot_Sharky
         {
             InitializeComponent();
         }
+
+        private void Border_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            // Проверяем, что событие не было уже обработано
+            if (!e.Handled)
+            {
+                // Пытаемся переместить окно
+                try
+                {
+                    this.DragMove();
+                }
+                catch (InvalidOperationException)
+                {
+                    // Обработка возможного исключения, если DragMove не может быть выполнен
+                }
+            }
+        }
     }
 }

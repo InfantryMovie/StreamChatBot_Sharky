@@ -57,6 +57,8 @@ namespace ChatBot_Sharky
                 _originalBoostyUser = (BoostyUser)user;
                 InitializeOtherPlatform();
             }
+
+            MainContextViewModel.FiltredUser.FilteredUsers.Clear();
         }
 
         async void InitializeOtherPlatform()
@@ -460,10 +462,10 @@ namespace ChatBot_Sharky
             //filter = filter.ToLower();
             var filtered = MainContextViewModel.Users.Where(user => user.Name == filter).ToList();
             var boostyUserFiltered = MainContextViewModel.BoostyUsers.Where(user => user.Name == filter).ToList();
-
+            MainContextViewModel.FiltredUser.FilteredUsers.Clear();
             if (filtered.Count > 0)
             {
-                MainContextViewModel.FiltredUser.FilteredUsers.Clear();
+                //MainContextViewModel.FiltredUser.FilteredUsers.Clear();
                 foreach (var user in filtered)
                 {
                     MainContextViewModel.FiltredUser.FilteredUsers.Add(user);
@@ -472,15 +474,17 @@ namespace ChatBot_Sharky
             }
             if(boostyUserFiltered.Count > 0)
             {
-                MainContextViewModel.FiltredUser.FilteredUsers.Clear();
+                //MainContextViewModel.FiltredUser.FilteredUsers.Clear();
                 foreach (var user in boostyUserFiltered)
                 {
+                    user.PlatformName = "boosty";
+                    user.PlatformUrl = "https://i.ibb.co/kJQpvHM/Color.png";
                     MainContextViewModel.FiltredUser.FilteredUsers.Add(user);
                 }
             }
             if(filtered.Count == 0 && boostyUserFiltered.Count == 0)
             {
-                MainContextViewModel.FiltredUser.FilteredUsers.Clear();
+               // MainContextViewModel.FiltredUser.FilteredUsers.Clear();
                 
             }
         }
@@ -751,20 +755,41 @@ namespace ChatBot_Sharky
         async void btn_openLinkedProfile_Click(object sender, RoutedEventArgs e)
         {
             Button button = sender as Button;
-            var userView = (UserViewModel)button.DataContext;
-            if (userView == null)
-                return;
+            if(button.DataContext is UserViewModel)
+            {
+                var userView = (UserViewModel)button.DataContext;
+                if (userView == null)
+                    return;
 
-            var user = await Model.UserFolder.User.GetUserAsync(userView.UserId);
-            if (user == null) return;
+                var user = await Model.UserFolder.User.GetUserAsync(userView.UserId);
+                if (user == null) return;
 
-            button.Focus();
-            Keyboard.ClearFocus();
+                button.Focus();
+                Keyboard.ClearFocus();
 
-            UserProfile window = new UserProfile(user);
-            window.Title = $"Профиль: {user.Name}";
-            window.Owner = this;
-            window.Show();
+                UserProfile window = new UserProfile(user);
+                window.Title = $"Профиль: {user.Name}";
+                window.Owner = this;
+                window.Show();
+
+            }
+            else
+            {
+                var userView = (BoostyUserViewModel)button.DataContext;
+                if (userView == null)
+                    return;
+
+                var user = await Model.UserFolder.BoostyUser.GetBoostyUserAsync(userView.Id);
+                if (user == null) return;
+
+                button.Focus();
+                Keyboard.ClearFocus();
+
+                UserProfile window = new UserProfile(user);
+                window.Title = $"Профиль: {user.Name}";
+                window.Owner = this;
+                window.Show();
+            }
         }
 
         

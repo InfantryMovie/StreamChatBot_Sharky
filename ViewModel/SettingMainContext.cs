@@ -1,4 +1,5 @@
 ﻿using ChatBot_Sharky.Model;
+using ChatBot_Sharky.Model.DonationPlatformFolder;
 using ChatBot_Sharky.Model.FundRaisingFolder;
 using System;
 using System.Collections.Generic;
@@ -17,6 +18,7 @@ namespace ChatBot_Sharky.ViewModel
         public static ObservableCollection<RepeatMessageViewModel> RepeatMessages { get; set; } = new ObservableCollection<RepeatMessageViewModel>();
         public static ObservableCollection<WarFaceWeaponViewModel> SelectedWeapons { get; set; } = new ObservableCollection<WarFaceWeaponViewModel> ();
         public static TopStreamViewModel TopStreams { get; set; } = new TopStreamViewModel();
+        public static TopStreamMonthViewModel TopStreamsMonths { get; set; } = new TopStreamMonthViewModel();
         public static async Task AddFundRaisingViewModelAsync(BaseFundRaising fundRaising)
         {
             await System.Windows.Application.Current.Dispatcher.BeginInvoke(() =>
@@ -50,6 +52,24 @@ namespace ChatBot_Sharky.ViewModel
                 TopStreams.Name = name;
                 TopStreams.Amount = amount;
             });
+        }
+
+        public static async Task UpdateTopStreamMonths(List<StreamSupport?> topList)
+        {
+            await System.Windows.Application.Current.Dispatcher.BeginInvoke(() => { TopStreamsMonths.TopStreamMonths.Clear(); });
+
+            foreach (var top in topList) 
+            {
+                await System.Windows.Application.Current.Dispatcher.BeginInvoke(() =>
+                {
+                    TopStreamsMonths.TopStreamMonths.Add(new TopStreamMonthViewModel() 
+                    {
+                        Name = top.Name,
+                        Amount = top.Amount_in_user_currency.ToString(),
+                    });
+                });
+
+            }
         }
 
         public static async void AddSelectedWeapon(WarFaceWeapon weapon)

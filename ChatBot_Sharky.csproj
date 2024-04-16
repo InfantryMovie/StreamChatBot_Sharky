@@ -10,6 +10,8 @@
 
   <ItemGroup>
     <None Remove="botIcon.png" />
+    <None Remove="TopStream.png" />
+    <None Remove="TopStreamMonth.png" />
   </ItemGroup>
 
   <ItemGroup>
@@ -36,6 +38,8 @@
 
   <ItemGroup>
     <Resource Include="botIcon.png" />
+    <Resource Include="TopStream.png" />
+    <Resource Include="TopStreamMonth.png" />
   </ItemGroup>
 
 </Project>

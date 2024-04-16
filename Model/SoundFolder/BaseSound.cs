@@ -36,6 +36,8 @@ namespace ChatBot_Sharky.Model.SoundFolder
             LoLSound loLSound = new LoLSound();
             await loLSound.AddSound();
 
+            
+
             Service.SendMessage("Звуки загружены.");
         }
 

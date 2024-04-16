@@ -1,11 +1,18 @@
-﻿using System;
+﻿using Newtonsoft.Json;
+using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using System.Net;
+using System.Net.Http.Headers;
+using System.Net.Http;
 using System.Speech.Synthesis;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
+using System.Windows.Interop;
+using ChatBot_Sharky.Model.SoundFolder;
+using System.IO;
 
 namespace ChatBot_Sharky.Model.VoiceFolder
 {
@@ -24,8 +31,10 @@ namespace ChatBot_Sharky.Model.VoiceFolder
         static object Block = new object();
         protected static bool WorkStatus { get; set; }
         protected static List<VoiceHelper> VoiceQueue = new List<VoiceHelper>();
+        public static string _voiceName { get; set; } = string.Empty;
 
-       
+
+
 
         static string ReplaceNonAlphanumeric(string input)
         {
@@ -108,16 +117,16 @@ namespace ChatBot_Sharky.Model.VoiceFolder
                         if (voice == null)
                             continue;
 
-                        if (WorkStatus == true)
+                        if (WorkStatus)
                         {
-                            while (WorkStatus == true)
-                                await Task.Delay(1000);
+                            while (WorkStatus)
+                                await Task.Delay(100);
                         }
                         else
                         {
-                            await TextToVoice(voice);
+                            TextToVoice(voice);
                         }
-                        await Task.Delay(1000);
+                        await Task.Delay(100);
                     }
 
                 });
@@ -130,23 +139,18 @@ namespace ChatBot_Sharky.Model.VoiceFolder
             }
         }
 
-        public static async Task TextToVoice(VoiceHelper voice)
+        public static async void TextToVoice(VoiceHelper voice)
         {
             try
             {
-                WorkStatus = true;
-                SpeechSynthesizer synthesizer = new SpeechSynthesizer();
-                synthesizer.Volume = 100;  // 0...100
-                synthesizer.Rate = 1;     // -10...10
-
-                lock (Block)
+                bool status =  await ChatGptTtsAsync(voice);
+                if (!status)
                 {
-                    synthesizer.SpeakAsync($"{voice.Message}");
-                    voice.Voiced = true;
+                    DefaultTTS(voice);
+                    return;
                 }
 
-                await Task.Delay(10000);
-                WorkStatus = false;
+                
 
             }
             catch (Exception ex)
@@ -154,6 +158,95 @@ namespace ChatBot_Sharky.Model.VoiceFolder
                 Service.AddCrashlog(ex);
                 Service.SendMessage($"ошибка: {ex.Message}. В методе TextToVoice");
             }
+        }
+
+        public static async Task<bool> ChatGptTtsAsync(VoiceHelper voice)
+        {
+            //alloy echo fable onyx nova shimmer
+            _voiceName = "nova";
+
+            var audioContent = TextToSpeech(voice.Message, _voiceName).Result;
+
+            if (audioContent != null)
+            {
+                WorkStatus = true;
+                string fileName = $"./Tts/output_{DateTime.Now:yyyyMMddHHmmssffff}.mp3";
+                System.IO.File.WriteAllBytes(fileName, audioContent);
+                await SoundQueue.RunBasicSound(fileName); 
+                WorkStatus = false;
+                voice.Voiced = true;
+                return true;
+            }
+            else
+            {
+                Console.WriteLine("Не удалось преобразовать текст в речь.");
+                Service.SendMessage("ChatGptTtsAsync: Не удалось преобразовать текст в речь.");
+                return false;
+            }
+        }
+
+        static async Task<byte[]> TextToSpeech(string inputText, string voice)
+        {
+            byte[] restul = null;
+            try
+            {
+                using (var client = Service.CreateHttpClientWithProxy())
+                {
+                    client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", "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");
+
+                    var requestData = new
+                    {
+                        model = "tts-1",
+                        input = inputText,
+                        voice = voice
+                    };
+
+                    var content = new StringContent(JsonConvert.SerializeObject(requestData), Encoding.UTF8, "application/json");
+
+                    var response = await client.PostAsync("https://api.openai.com/v1/audio/speech", content);
+                    if (response.StatusCode == HttpStatusCode.OK)
+                    {
+                        restul = await response.Content.ReadAsByteArrayAsync();
+
+                    }
+                    else
+                    {
+                        var responseBody = await response.Content.ReadAsStringAsync();
+                        Console.WriteLine(responseBody);
+                        return restul;
+
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Service.SendMessage($"Произошла ошибка: {ex.Message}. Voice.TextToSpeech");
+                Service.AddCrashlog(ex);
+                return null;
+            }
+            return restul;
+        }
+
+        public static void DefaultTTS(VoiceHelper voice)
+        {
+            WorkStatus = true;
+            SpeechSynthesizer synthesizer = new SpeechSynthesizer();
+            synthesizer.Volume = 100;  // 0...100
+            synthesizer.Rate = 1;     // -10...10
+
+            synthesizer.SpeakAsync($"{voice.Message}");
+
+            synthesizer.SpeakCompleted += async (s, args) =>
+            {
+                WorkStatus = false;
+                voice.Voiced = true;
+
+            };
+        }
+
+        private static void Synthesizer_SpeakCompleted(object? sender, SpeakCompletedEventArgs e)
+        {
+            throw new NotImplementedException();
         }
     }
 

@@ -1,0 +1,7 @@
+System.IO.IOException: The process cannot access the file 'C:\Users\Дамир\Documents\Project\в разработке\ChatBot_Sharky\bin\Debug\net6.0-windows\output.mp3' because it is being used by another process.
+   at Microsoft.Win32.SafeHandles.SafeFileHandle.CreateFile(String fullPath, FileMode mode, FileAccess access, FileShare share, FileOptions options)
+   at Microsoft.Win32.SafeHandles.SafeFileHandle.Open(String fullPath, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize)
+   at System.IO.File.OpenHandle(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize)
+   at System.IO.File.WriteAllBytes(String path, Byte[] bytes)
+   at ChatBot_Sharky.Model.VoiceFolder.Voice.ChatGptTtsAsync(VoiceHelper voice)
+   at ChatBot_Sharky.Model.VoiceFolder.Voice.TextToVoice(VoiceHelper voice)

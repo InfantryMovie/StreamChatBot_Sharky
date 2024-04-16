@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Net;
 using System.Net.Http;
 using System.Text;
 using System.Threading;
@@ -163,6 +164,23 @@ namespace ChatBot_Sharky.Model
             });
         }
 
-       
+        public static HttpClient CreateHttpClientWithProxy()
+        {
+            var proxy = new WebProxy("http://185.49.124.204:1431", false)
+            {
+                Credentials = new NetworkCredential("user173254", "afcvj4") // если прокси требует аутентификации
+            };
+
+            var httpClientHandler = new HttpClientHandler
+            {
+                Proxy = proxy,
+                PreAuthenticate = true,
+                UseDefaultCredentials = false,
+            };
+
+            return new HttpClient(handler: httpClientHandler, disposeHandler: true);
+        }
+
+
     }
 }

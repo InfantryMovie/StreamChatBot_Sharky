@@ -104,6 +104,9 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                     BoostyCommand boostyCommand = new BoostyCommand();
                     await boostyCommand.AddCommandAsync();
 
+                    BoostyStatCommand boostyStatCommand = new BoostyStatCommand();
+                    await boostyStatCommand.AddCommandAsync();
+
                     VkPlayLiveCommand vkPlayLiveCommand = new VkPlayLiveCommand();
                     await vkPlayLiveCommand.AddCommandAsync();
 

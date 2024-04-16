@@ -81,10 +81,7 @@ namespace ChatBot_Sharky.Model.UserFolder
             await Semaphore.WaitAsync();
             try
             {
-                if(user.Name == "Damir Live")
-                {
-                    Console.WriteLine("hello damir");
-                }
+                
                 Users.Add(user);
                 BoostyUserViewModel userView = new BoostyUserViewModel();
                 userView.Name = user.Name;
@@ -202,7 +199,7 @@ namespace ChatBot_Sharky.Model.UserFolder
             else if (price == (double)BoostySubLvl.Босс)
                 return BoostySubLvl.Босс;
             else
-                return BoostySubLvl.None;
+                return BoostySubLvl.Бесплатная_Подписка;
         }
 
         public static DateTime? ConvertUnixTimeSecondsToDateTime(long? secondsSinceEpoch)
@@ -225,7 +222,7 @@ namespace ChatBot_Sharky.Model.UserFolder
     public enum BoostySubLvl
     {
         [Description("Бесплатная подписка")]
-        None = 0,
+        Бесплатная_Подписка = 0,
         [Description("Соратник")]
         Соратник = 49,
         [Description("Боец")]

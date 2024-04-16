@@ -21,50 +21,108 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <Border
-            Grid.Row="0"
-            Margin="15"
-            Padding="5"
-            CornerRadius="15">
-            <WrapPanel HorizontalAlignment="Center" VerticalAlignment="Top">
-
-                <TextBlock
-                    Margin="5"
-                    HorizontalAlignment="Center"
-                    VerticalAlignment="Center"
-                    FontSize="32"
-                    FontWeight="Bold"
-                    Foreground="White"
-                    Text="{Binding TopStreams.Name}">
-                    <TextBlock.Effect>
+        <StackPanel Margin="55">
+            <Grid>
+                <Border
+                    Width="520"
+                    Height="30"
+                    VerticalAlignment="Bottom"
+                    Background="Black"
+                    CornerRadius="15"
+                    Opacity="0.7"
+                    PreviewMouseLeftButtonDown="Border_PreviewMouseLeftButtonDown">
+                    <Border.Effect>
                         <DropShadowEffect
                             BlurRadius="5"
                             Direction="320"
                             ShadowDepth="2"
                             Color="Black" />
-                    </TextBlock.Effect>
-                </TextBlock>
+                    </Border.Effect>
+                </Border>
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock
+                        Margin="6,-30,0,-5"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        FontSize="72"
+                        FontWeight="Black"
+                        Foreground="White"
+                        Text="Top Стрима">
+                        <TextBlock.Effect>
+                            <DropShadowEffect
+                                BlurRadius="5"
+                                Direction="320"
+                                ShadowDepth="2"
+                                Color="Black" />
+                        </TextBlock.Effect>
+                    </TextBlock>
+
+                    <Image
+                        Width="60"
+                        Height="60"
+                        Margin="10,-30,0,-5"
+                        RenderOptions.BitmapScalingMode="HighQuality"
+                        Source="/TopStream.png">
+                        <Image.Effect>
+                            <DropShadowEffect
+                                BlurRadius="5"
+                                Direction="320"
+                                ShadowDepth="2"
+                                Color="Black" />
+                        </Image.Effect>
+                    </Image>
+
+                </StackPanel>
+            </Grid>
+
+            <Border
+                Grid.Row="0"
+                Margin="15,-15,15,15"
+                Padding="5"
+                CornerRadius="15">
+                <WrapPanel HorizontalAlignment="Center" VerticalAlignment="Top">
+
+                    <TextBlock
+                        Margin="5"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        FontSize="32"
+                        FontWeight="Black"
+                        Foreground="White"
+                        Text="{Binding TopStreams.Name}">
+                        <TextBlock.Effect>
+                            <DropShadowEffect
+                                BlurRadius="5"
+                                Direction="320"
+                                ShadowDepth="2"
+                                Color="Black" />
+                        </TextBlock.Effect>
+                    </TextBlock>
 
 
 
-                <TextBlock
-                    Margin="5"
-                    HorizontalAlignment="Center"
-                    VerticalAlignment="Center"
-                    FontSize="32"
-                    FontWeight="Bold"
-                    Foreground="White"
-                    Text="{Binding TopStreams.Amount}">
-                    <TextBlock.Effect>
-                        <DropShadowEffect
-                            BlurRadius="5"
-                            Direction="320"
-                            ShadowDepth="2"
-                            Color="Black" />
-                    </TextBlock.Effect>
-                </TextBlock>
+                    <TextBlock
+                        Margin="-5 5 5 5 "
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        FontSize="32"
+                        FontWeight="Bold"
+                        Foreground="White"
+                        Text="{Binding TopStreams.Amount}">
+                        <TextBlock.Effect>
+                            <DropShadowEffect
+                                BlurRadius="5"
+                                Direction="320"
+                                ShadowDepth="2"
+                                Color="Black" />
+                        </TextBlock.Effect>
+                    </TextBlock>
 
-            </WrapPanel>
-        </Border>
+                </WrapPanel>
+            </Border>
+
+
+        </StackPanel>
+
     </Grid>
 </Window>

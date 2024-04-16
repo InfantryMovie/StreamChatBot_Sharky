@@ -196,8 +196,8 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                                                     continue;
 
                                                 //исходя из разныцы старых и новых данных о Payments получаем сумму на котороую пользователь нас поддержал!
-                                                double _amount = user.Payments - mainUser.Payments; 
-
+                                                double _amount = user.Payments - mainUser.Payments;
+                                                int _correctedAmount = (int)Math.Round(_amount / 0.9);
                                                 if (_amount <= 0)
                                                 {
                                                     Service.SendMessage($"Boosty: на проверке amount <= 0, amount был == {_amount}");
@@ -210,19 +210,14 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                                                 //Добавляем сумму поддержки к балансу привязанных аккаунтов
 
                                                 await mainUser.UpdateBoostyUserAsync(user);
-                                                linkedAccaunt.Score += Convert.ToInt32(_amount);
+                                                linkedAccaunt.Score += _correctedAmount;
                                                 await DbSqlite.UpdateUserLinkedAccountAsync(linkedAccaunt);
                                                 User.AddUserScoreForLinkedAccount(linkedAccaunt);
-                                                Service.SendMessage($"Boosty: получена поддержка от {mainUser.Name} на сумму {_amount / 0.9}");
-                                                await Voice.VoiceRunAsync($"Бусти Пользователь {user.Name} поддержал на {_amount / 0.9} рублей");
+                                                Service.SendMessage($"Boosty: получена поддержка от {mainUser.Name} на сумму {_correctedAmount}");
+                                                await Voice.VoiceRunAsync($"Бусти Пользователь {user.Name} поддержал на {_correctedAmount} рублей");
                                                 continue;
                                             }
 
-
-                                            //нет привязки, просто делаем оповещение
-
-                                            await mainUser.UpdateBoostyUserAsync(user);
-                                            //проверяем это действие "поддержка" это переподписка или что то другое?
                                             double amount = user.Payments - mainUser.Payments; 
                                             if (amount <= 0)
                                             {
@@ -231,26 +226,28 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
 
                                             }
 
-                                            
 
 
-                                            if (Enum.IsDefined(typeof(BoostySubLvl), amount / 0.9))
+                                            //нет привязки, просто делаем оповещение
+                                            //проверяем это действие "поддержка" это переподписка или что то другое?
+                                            int correctedAmount = (int)Math.Round(amount / 0.9);
+
+                                            if (Enum.IsDefined(typeof(BoostySubLvl), correctedAmount))
                                             {
-                                                BoostySubLvl boostySubLvl = (BoostySubLvl)amount;
-                                                string description = BoostyUser.GetEnumDescription(boostySubLvl);
-                                                Service.SendMessage($"Boosty: Пользователь {user.Name} переподписался на канал! уровень подписки {boostySubLvl} стоимостью {(int)boostySubLvl} RUB");
-                                                await Voice.VoiceRunAsync($"Пользователь {user.Name} переподписался на бусти, уровень подписки {BoostyUser.GetEnumDescription(user.SubLvl)} за {user.Price} рублей");
 
+                                                BoostySubLvl level = (BoostySubLvl)correctedAmount;
+                                                string description = BoostyUser.GetEnumDescription(level);
+
+                                                Service.SendMessage($"Boosty: Пользователь {user.Name} переподписался на канал! уровень подписки {description} стоимостью {correctedAmount} RUB");
+                                                await Voice.VoiceRunAsync($"Пользователь {user.Name} переподписался на бусти, уровень подписки {description} за {correctedAmount} рублей");
+                                                return;
                                             }
-                                            else
-                                            {
-                                                //это не переподписка
-                                                Service.SendMessage($"Boosty: Пользователь {user.Name} сделал поддержку на сумму {amount} через Бусти");
-                                            }
+                                           
 
                                             
+                                            await mainUser.UpdateBoostyUserAsync(user);
 
-                                            await Voice.VoiceRunAsync($"Бусти Пользователь {user.Name} поддержал на {amount} рублей");
+                                            await Voice.VoiceRunAsync($"Бусти Пользователь {user.Name} поддержал на {correctedAmount} рублей");
 
                                             Service.SendMessage($"Boosty: У Пользователя {user.Name} изменился Payments с {mainUser.Payments} на {user.Payments}, разница {user.Payments - mainUser.Payments}");
                                             

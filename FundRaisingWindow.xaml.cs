@@ -28,6 +28,20 @@ namespace ChatBot_Sharky
            
         }
 
-       
+        private void ProgressBar_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            if (!e.Handled)
+            {
+                // Пытаемся переместить окно
+                try
+                {
+                    this.DragMove();
+                }
+                catch (InvalidOperationException)
+                {
+                    // Обработка возможного исключения, если DragMove не может быть выполнен
+                }
+            }
+        }
     }
 }

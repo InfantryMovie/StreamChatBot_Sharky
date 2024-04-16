@@ -473,15 +473,19 @@ namespace ChatBot_Sharky
             TopStreamWindow window = new TopStreamWindow();
             window.Show();
         }
+        private void btn_openTopStreamMonthWindow_Click(object sender, RoutedEventArgs e)
+        {
+            TopStreamMonthWindow window = new TopStreamMonthWindow();
+            window.Show();
+        }
 
         private void tb_boostyChangeAccessToken_KeyDown(object sender, KeyEventArgs e)
         {
             if (e.Key == Key.Enter)
             {
                 var textBox = sender as TextBox;
-                if (textBox != null)
+                if (textBox == null)
                 {
-                    textBox.Focus();
                     Keyboard.ClearFocus();
                     return;
                 }
@@ -493,8 +497,11 @@ namespace ChatBot_Sharky
                 {
                     // Перезаписываем содержимое файла с новым токеном
                     System.IO.File.WriteAllText(filePath, Boosty.AccessToken);
-
+                    tb_boostyChangeAccessToken.Text = Boosty.AccessToken;
                     Service.SendMessage("Boosty: Токен успешно обновлен.");
+
+                    textBox.Focus();
+                    Keyboard.ClearFocus();
                 }
                 catch (Exception ex)
                 {
@@ -508,5 +515,6 @@ namespace ChatBot_Sharky
         {
             Boosty.Start();
         }
+
     }
 }

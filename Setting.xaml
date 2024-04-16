@@ -835,7 +835,7 @@
                             VerticalAlignment="Center"
                             Background="#282828"
                             CornerRadius="15">
-                            <Grid Margin="15">
+                            <StackPanel Margin="15">
                                 <Border
                                     Width="auto"
                                     Margin="5"
@@ -854,7 +854,26 @@
                                     </Button>
                                 </Border>
 
-                            </Grid>
+                                <Border
+                                    Width="auto"
+                                    Margin="5"
+                                    Padding="5"
+                                    HorizontalAlignment="Left"
+                                    VerticalAlignment="Top"
+                                    Background="#FF313131"
+                                    CornerRadius="10">
+                                    <Button
+                                        x:Name="btn_openTopStreamMonthWindow"
+                                        Background="{x:Null}"
+                                        BorderBrush="{x:Null}"
+                                        Click="btn_openTopStreamMonthWindow_Click"
+                                        Foreground="White">
+                                        <TextBlock Text="Топ Месяца" />
+                                    </Button>
+                                </Border>
+
+                            </StackPanel>
+
                         </Border>
                     </StackPanel>
                 </Border>

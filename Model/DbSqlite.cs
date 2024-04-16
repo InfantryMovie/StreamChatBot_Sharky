@@ -1343,10 +1343,15 @@ namespace ChatBot_Sharky.Model
 
                 if (count > 0)
                 {
+                    var currentMonthYear = DateTime.Now.ToString("MM.yyyy");
                     SqliteCommand command = new SqliteCommand();
                     command.Connection = sqliteConnection;
                     //command.CommandText = "SELECT * FROM Donation ORDER BY Date DESC LIMIT 20"; 
-                    command.CommandText = "SELECT * FROM Donation ORDER BY substr(Date, 7, 4) || '-' || substr(Date, 4, 2) || '-' || substr(Date, 1, 2) || ' ' || substr(Date, 12) DESC LIMIT 50;;";
+                    //command.CommandText = "SELECT * FROM Donation ORDER BY substr(Date, 7, 4) || '-' || substr(Date, 4, 2) || '-' || substr(Date, 1, 2) || ' ' || substr(Date, 12) DESC LIMIT 50;;";
+                    command.CommandText = $@"
+                        SELECT * FROM Donation 
+                        WHERE substr(Date, 4, 2) || '.' || substr(Date, 7, 4) = '{currentMonthYear}' 
+                        ORDER BY substr(Date, 7, 4) || '-' || substr(Date, 4, 2) || '-' || substr(Date, 1, 2) || ' ' || substr(Date, 12) DESC";
                     command.Transaction = transaction;
                     SqliteDataReader reader = await command.ExecuteReaderAsync();
                     List<StreamSupport> streamSupport = new List<StreamSupport>();
@@ -1923,7 +1928,7 @@ namespace ChatBot_Sharky.Model
                     user.Email = reader.IsDBNull(2) ? null : reader.GetString(2);
                     user.Avatar = reader.IsDBNull(3) ? null : reader.GetString(3);
                     user.Price = reader.GetInt32(4);
-                    user.Payments = reader.GetInt32(5);
+                    user.Payments = reader.GetDouble(5);
                     user.OnTime = reader.GetInt64(6);
                     user.SubLvl = BoostyUser.GetSubLevelFromPrice(Convert.ToDouble(user.Price));
                     user.LinkedAccountsId = reader.IsDBNull(8) ? null : reader.GetString(8);
@@ -2027,7 +2032,67 @@ namespace ChatBot_Sharky.Model
             }
         }
 
-        
+        public static async Task<BoostyUser> GetBoostyUserAsync(string linkedAccountsId)
+        {
+            BoostyUser resultUser = null;
+            
+            using var sqliteConnection = new SqliteConnection(DbName);
+            await sqliteConnection.OpenAsync();
+            using var transaction = sqliteConnection.BeginTransaction();
+            try
+            {
+                using var command = new SqliteCommand();
+                command.Connection = sqliteConnection;
+                command.CommandText = @"SELECT Id, Name, Email, Avatar, Price, Payments, OnTime, SubLvl, LinkedAccountsId, OffTime, NextPayTime FROM BoostyUsers WHERE LinkedAccountsId = @LinkedAccountsId";
+                command.Parameters.AddWithValue("@LinkedAccountsId", linkedAccountsId);
+                command.Transaction = transaction;
+
+                using (var reader = await command.ExecuteReaderAsync())
+                {
+                    if (await reader.ReadAsync())
+                    {
+                        BoostyUser user = new BoostyUser();
+                        user.Id = reader.GetInt32(0);
+                        user.UserId = user.Id.ToString();
+                        user.Name = reader.GetString(1);
+                        user.Email = reader.IsDBNull(2) ? null : reader.GetString(2);
+                        user.Avatar = reader.IsDBNull(3) ? null : reader.GetString(3);
+                        user.Price = reader.GetInt32(4);
+                        user.Payments = reader.GetInt32(5);
+                        user.OnTime = reader.GetInt64(6);
+                        user.SubLvl = BoostyUser.GetSubLevelFromPrice(Convert.ToDouble(user.Price));
+                        user.LinkedAccountsId = reader.IsDBNull(8) ? null : reader.GetString(8);
+                        user.OffTime = reader.IsDBNull(9) ? null : reader.GetInt64(9);
+                        user.NextPayTime = reader.IsDBNull(10) ? null : reader.GetInt64(10);
+
+                        if (user.OffTime != null)
+                        {
+                            user.OffSubTime = BoostyUser.ConvertUnixTimeSecondsToDateTime((long)user.OffTime);
+                        }
+
+                        if (user.NextPayTime != null)
+                        {
+                            user.NextSubPayTim = BoostyUser.ConvertUnixTimeSecondsToDateTime((long)user.OffTime);
+                        }
+                        resultUser = user;
+                    }
+                }
+
+                
+
+                await transaction.CommitAsync();
+                
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync();
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"Ошибка {ex.Message} в методе DbSqlite.GetBoostyUserAsync");
+            }
+
+            return resultUser;
+
+        }
     }
 }
 

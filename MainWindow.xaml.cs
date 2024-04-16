@@ -85,6 +85,7 @@ namespace ChatBot_Sharky
             DateTime now = DateTime.Now;
             StreamPlatform.StreamUpTime = now;
             await StreamSupport.UpdateTopStreamAsync();
+            await StreamSupport.UpdateTopStreamMonthAsync();
             Service.SendMessage($"Готов к работе!");
             await Service.ChekCourseRubleToDollar();
 

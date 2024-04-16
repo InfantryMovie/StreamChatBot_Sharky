@@ -90,7 +90,7 @@ namespace ChatBot_Sharky.Model
                     var weapon = _mainWeapon.FirstOrDefault(w => w.WeaponName == selectedWeapon);
                     selectedWeaponObject = weapon;
                     SettingMainContext.AddSelectedWeapon(selectedWeaponObject);
-                    _mainWeapon.Remove(weapon);
+                    //_mainWeapon.Remove(weapon);
                 }
 
 
@@ -133,7 +133,7 @@ namespace ChatBot_Sharky.Model
                     var weapon = _fishWeapon.FirstOrDefault(w => w.WeaponName == selectedWeapon);
                     selectedWeaponObject = weapon;
                     SettingMainContext.AddSelectedWeapon(selectedWeaponObject);
-                    _fishWeapon.Remove(weapon);
+                    //_fishWeapon.Remove(weapon);
                 }
 
 

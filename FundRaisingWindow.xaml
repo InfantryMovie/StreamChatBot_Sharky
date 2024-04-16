@@ -58,7 +58,8 @@
                 <Border
                     Height="40"
                     Background="#474747"
-                    CornerRadius="9">
+                    CornerRadius="9"
+                    PreviewMouseLeftButtonDown="ProgressBar_PreviewMouseLeftButtonDown">
                     <Grid>
                         <ProgressBar
                             Width="auto"

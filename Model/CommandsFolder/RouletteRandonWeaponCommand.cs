@@ -1,5 +1,6 @@
 ﻿using ChatBot_Sharky.Model.StreamPlatformFolder;
 using ChatBot_Sharky.Model.UserFolder;
+using ChatBot_Sharky.Model.VoiceFolder;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -30,6 +31,7 @@ namespace ChatBot_Sharky.Model.CommandsFolder
 
             await user.SubtractUserScoreAsync(Amount);
             await StreamPlatform.SendMessageHandler($"@{user.Name} крутим рулетку для тебя! Осталось баллов: {user.Score}", message.PlatformName);
+            await Voice.VoiceRunAsync($"Шельмец с ником {user.Name} хочет извращений! Крутим рулетку, Дамир - извини!");
             await System.Windows.Application.Current.Dispatcher.BeginInvoke(() => { RouletteRandowWeaponWindow.Start(); });
         }
 

@@ -17,7 +17,8 @@
             x:Name="grid_roulette"
             Width="800"
             Height="250"
-            Opacity="1">
+            Opacity="1"
+            PreviewMouseLeftButtonDown="grid_roulette_PreviewMouseLeftButtonDown">
             <Grid.Effect>
                 <DropShadowEffect
                     BlurRadius="25"

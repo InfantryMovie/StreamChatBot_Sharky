@@ -84,10 +84,60 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
             finally { Semaphore.Release(); }
 
             await UpdateTopStreamAsync();
+            await UpdateTopStreamMonthAsync();
 
             await MainContextViewModel.AddStreamSupportViewModel(support);
         }
 
+        public static async Task UpdateTopStreamMonthAsync()
+        {
+            //обновляем топ 5 донатеров за месяц
+            await Semaphore.WaitAsync();
+            try
+            {
+                var currentDate = DateTime.Today;
+                var startOfMonth = new DateTime(currentDate.Year, currentDate.Month, 1);
+
+                var topSupportersToMonth = Supports
+                    .Where(s => s.Create_At.Date >= startOfMonth && s.Create_At.Date <= currentDate) // Фильтруем донаты за текущий месяц
+                    .GroupBy(s => s.Name) // Группируем донаты по имени донатера
+                    .Select(g => new
+                    {
+                        Name = g.Key, // Имя донатера
+                        TotalAmount = g.Sum(s => s.Amount_in_user_currency) // Сумма донатов от данного донатера
+                    })
+                    .OrderByDescending(g => g.TotalAmount) // Сортируем по убыванию суммы донатов
+                    .Take(5) // Возьмем топ 5
+                    .ToList(); // Преобразуем результат в список
+
+                // Проверка на null, в случае если донатов за сегодня не было
+                if (!topSupportersToMonth.Any())
+                {
+                    return;
+                }
+                var topList = new List<StreamSupport>();
+                foreach (var supporter in topSupportersToMonth)
+                {
+                    Console.WriteLine($"Имя: {supporter.Name}, Сумма: {supporter.TotalAmount}");
+                    
+                    topList.Add(new StreamSupport() 
+                    {
+                        Name = supporter.Name, 
+                        Amount_in_user_currency = supporter.TotalAmount 
+                    });
+                }
+
+                if(topList.Count > 0) { await SettingMainContext.UpdateTopStreamMonths(topList); }
+
+            }
+            catch (Exception ex)
+            {
+
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"Ошибка: {ex.Message}. В StreamSupport.UpdateTopStreamMonthAsync");
+            }
+            finally { Semaphore.Release(); }
+        }
         public static async Task UpdateTopStreamAsync()
         {
             //обновляем топ донатера за сегодня
@@ -108,7 +158,7 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                 if (topSupporterToday != null)
                 {
                     Console.WriteLine($"Топ донатер сегодня: {topSupporterToday.Name} с суммой донатов {topSupporterToday.TotalAmount}");
-                    await SettingMainContext.UpdateTopStreams(topSupporterToday.Name + "- ", topSupporterToday.TotalAmount.ToString() + " RUB");
+                    await SettingMainContext.UpdateTopStreams(topSupporterToday.Name + " - ", topSupporterToday.TotalAmount.ToString() + " RUB");
                 }
                 else
                 {
@@ -160,11 +210,26 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                         //крутим рулетку 5 раз
                         await Task.Delay(5000);
                         await Voice.VoiceRunAsync($"Извращенец с ником {support.Name} хочет видеть боль и страдания! Хорошо, уговорил, кручу рулетку 5 раз, Дамир - извини!");
-                        await System.Windows.Application.Current.Dispatcher.BeginInvoke(() => { RouletteRandowWeaponWindow.Start(); });
-                        await System.Windows.Application.Current.Dispatcher.BeginInvoke(() => { RouletteRandowWeaponWindow.Start(); });
-                        await System.Windows.Application.Current.Dispatcher.BeginInvoke(() => { RouletteRandowWeaponWindow.Start(); });
-                        await System.Windows.Application.Current.Dispatcher.BeginInvoke(() => { RouletteRandowWeaponWindow.Start(); });
-                        await System.Windows.Application.Current.Dispatcher.BeginInvoke(() => { RouletteRandowWeaponWindow.Start(); });
+                        await System.Windows.Application.Current.Dispatcher.BeginInvoke(async () => 
+                        {
+                            RouletteRandowWeaponWindow.Start();
+                            await Task.Delay(300);
+
+                            RouletteRandowWeaponWindow.Start();
+                            await Task.Delay(300);
+
+                            RouletteRandowWeaponWindow.Start();
+                            await Task.Delay(300);
+
+                            RouletteRandowWeaponWindow.Start();
+                            await Task.Delay(300);
+
+                            RouletteRandowWeaponWindow.Start();
+                            await Task.Delay(300);
+
+
+                        });
+                       
                     }
 
                     if (support.Name != "test")
@@ -200,6 +265,7 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
 
             await MainContextViewModel.AddStreamSupportViewModel(support);
             await UpdateTopStreamAsync();
+            await UpdateTopStreamMonthAsync();
         }
 
         public static async Task<bool> Contains(string id)
