@@ -29,8 +29,7 @@
                     VerticalAlignment="Bottom"
                     Background="Black"
                     CornerRadius="15"
-                    Opacity="0.7"
-                    PreviewMouseLeftButtonDown="Border_PreviewMouseLeftButtonDown">
+                    Opacity="0.7">
                     <Border.Effect>
                         <DropShadowEffect
                             BlurRadius="5"
@@ -62,7 +61,8 @@
                         Height="60"
                         Margin="10,-30,0,-5"
                         RenderOptions.BitmapScalingMode="HighQuality"
-                        Source="/TopStream.png">
+                        Source="/TopStream.png"
+                        PreviewMouseLeftButtonDown="Border_PreviewMouseLeftButtonDown">
                         <Image.Effect>
                             <DropShadowEffect
                                 BlurRadius="5"

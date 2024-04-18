@@ -143,12 +143,22 @@ namespace ChatBot_Sharky.Model.VoiceFolder
         {
             try
             {
-                bool status =  await ChatGptTtsAsync(voice);
-                if (!status)
+                bool jarviceStatus =  await IIElevenLabsTTS(voice);
+                if(jarviceStatus) 
                 {
-                    DefaultTTS(voice);
                     return;
                 }
+                else
+                {
+                    bool status =  await ChatGptTtsAsync(voice);
+                    if (!status)
+                    {
+                        DefaultTTS(voice);
+                        return;
+                    }
+
+                }
+
 
                 
 
@@ -158,6 +168,65 @@ namespace ChatBot_Sharky.Model.VoiceFolder
                 Service.AddCrashlog(ex);
                 Service.SendMessage($"ошибка: {ex.Message}. В методе TextToVoice");
             }
+        }
+
+        static async Task<bool> IIElevenLabsTTS(VoiceHelper voice)
+        {
+            WorkStatus = true;
+            bool result = false;
+            string apiKey = "7e2427b488cd6015875955d19c6d485a";
+            string voice_id = "aVqqjcXzMu2DiDfVYkNQ";
+            string url = $"https://api.elevenlabs.io/v1/text-to-speech/{voice_id}";
+            var data = new
+            {
+                text = "Сэр, " + voice.Message,
+                model_id = "eleven_multilingual_v2",
+                voice_settings = new
+                {
+                    stability = 0.5,
+                    similarity_boost = 0.8
+                }
+            };
+            using (var client = new HttpClient())
+            {
+                client.DefaultRequestHeaders.Accept.Add(new System.Net.Http.Headers.MediaTypeWithQualityHeaderValue("audio/mpeg"));
+                client.DefaultRequestHeaders.Add("xi-api-key", apiKey);
+                var content = new StringContent(System.Text.Json.JsonSerializer.Serialize(data), Encoding.UTF8, "application/json");
+                try
+                {
+                    var respons = await client.PostAsync(url, content);
+                    if (respons.StatusCode == System.Net.HttpStatusCode.OK)
+                    {
+                        Console.WriteLine("Получен ответ от ElevenLabs");
+                        var audioContent = await respons.Content.ReadAsByteArrayAsync();
+                        string fileName = $"./Tts//output_jarvise_{DateTime.Now:yyyyMMddHHmmssffff}.mp3";
+                        await File.WriteAllBytesAsync(fileName, audioContent);
+                        Console.WriteLine("Создан файл озвучки");
+                        Console.WriteLine("Запускаю файл озвучки");
+                        Console.WriteLine();
+
+                        await SoundQueue.RunBasicSound(fileName);
+                        WorkStatus = false;
+                        voice.Voiced = true;
+                        result = true;
+
+                    }
+                    else
+                    {
+                        WorkStatus = false;
+                        Console.WriteLine($"{respons.StatusCode} {respons.Content.ToString()}");
+                        result = false;
+                    }
+
+                }
+                catch (Exception ex)
+                {
+                    WorkStatus = false;
+                    Service.AddCrashlog(ex);
+                    Service.SendMessage("IIElevenLabsTTS: Не удалось преобразовать текст в речь.");
+                }
+            }
+            return result;
         }
 
         public static async Task<bool> ChatGptTtsAsync(VoiceHelper voice)
