@@ -8,6 +8,7 @@ using System.IO;
 using System.Windows.Media;
 using Typography.OpenFont;
 using System.Windows;
+using ChatBot_Sharky.Model.VoiceFolder;
 
 namespace ChatBot_Sharky.Model.SoundFolder
 {
@@ -120,13 +121,15 @@ namespace ChatBot_Sharky.Model.SoundFolder
             {
                 // Настройка MediaPlayer
 
-                Application.Current.Dispatcher.Invoke(() => 
+                await Application.Current.Dispatcher.InvokeAsync(() => 
                 {
                     mediaPlayerBasicSound = new MediaPlayer();
                     mediaPlayerBasicSound.MediaFailed += Player_MediaFailed;
                     mediaPlayerBasicSound.MediaEnded += (sender, e) => {
                         MediaPlayer player = (MediaPlayer)sender;
                         player.Close();
+                        Voice.WorkStatus = false;
+
                     };
                     mediaPlayerBasicSound.Open(new Uri(Path.GetFullPath(fullPath), UriKind.RelativeOrAbsolute));
                     mediaPlayerBasicSound.Volume = 2;

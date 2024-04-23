@@ -11,11 +11,11 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:viewModels="clr-namespace:ChatBot_Sharky.ViewModel"
     Title="Профиль Пользователя"
-    Width="1150"
+    Width="1450"
     Height="480"
-    MinWidth="1150"
+    MinWidth="1450"
     MinHeight="480"
-    MaxWidth="1150"
+    MaxWidth="1450"
     MaxHeight="480"
     Background="#212121"
     WindowStartupLocation="CenterOwner"
@@ -321,21 +321,6 @@
                                 Text="{Binding User.ElexirAllTime}" />
                         </Grid>
 
-                        <Grid>
-                            <TextBlock
-                                HorizontalAlignment="Left"
-                                FontSize="14"
-                                FontWeight="Bold"
-                                Foreground="Gray"
-                                Text="Списание Boosty: " />
-
-                            <TextBlock
-                                HorizontalAlignment="Right"
-                                FontSize="14"
-                                FontWeight="Bold"
-                                Foreground="White"
-                                Text="{Binding User.NextSubPayTime}" />
-                        </Grid>
 
 
 
@@ -432,6 +417,84 @@
                                 Text="{Binding User.LastLogin}" />
                         </Grid>
 
+
+                    </StackPanel>
+                </Grid>
+
+                <Grid
+                    Height="110"
+                    Margin="25,15,25,15"
+                    VerticalAlignment="Center">
+                    <StackPanel
+                        Width="250"
+                        Margin="0"
+                        VerticalAlignment="Top"
+                        Orientation="Vertical">
+
+                        <Grid>
+                            <TextBlock
+                                HorizontalAlignment="Left"
+                                FontSize="14"
+                                FontWeight="Bold"
+                                Foreground="Gray"
+                                Text="Boosty Price: " />
+
+                            <TextBlock
+                                HorizontalAlignment="Right"
+                                FontSize="14"
+                                FontWeight="Bold"
+                                Foreground="White"
+                                Text="{Binding User.Price}" />
+                        </Grid>
+
+                        <Grid>
+                            <TextBlock
+                                HorizontalAlignment="Left"
+                                FontSize="14"
+                                FontWeight="Bold"
+                                Foreground="Gray"
+                                Text="Boosty Payments: " />
+
+                            <TextBlock
+                                HorizontalAlignment="Right"
+                                FontSize="14"
+                                FontWeight="Bold"
+                                Foreground="White"
+                                Text="{Binding User.Payments}" />
+                        </Grid>
+
+                        <Grid>
+                            <TextBlock
+                                HorizontalAlignment="Left"
+                                FontSize="14"
+                                FontWeight="Bold"
+                                Foreground="Gray"
+                                Text="Boosty Lvl: " />
+
+                            <TextBlock
+                                HorizontalAlignment="Right"
+                                FontSize="14"
+                                FontWeight="Bold"
+                                Foreground="White"
+                                Text="{Binding User.SubLvl}" />
+                        </Grid>
+
+                        <Grid>
+                            <TextBlock
+                                HorizontalAlignment="Left"
+                                FontSize="14"
+                                FontWeight="Bold"
+                                Foreground="Gray"
+                                Text="Списание Boosty: " />
+
+                            <TextBlock
+                                HorizontalAlignment="Right"
+                                FontSize="14"
+                                FontWeight="Bold"
+                                Foreground="White"
+                                Text="{Binding User.NextSubPayTime}" />
+                        </Grid>
+
                         <Grid>
                             <TextBlock
                                 HorizontalAlignment="Left"
@@ -449,6 +512,7 @@
                         </Grid>
 
                     </StackPanel>
+
                 </Grid>
 
             </StackPanel>

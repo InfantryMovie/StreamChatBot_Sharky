@@ -143,7 +143,7 @@ namespace ChatBot_Sharky.Model
             }
 
             await webSocket.CloseAsync(WebSocketCloseStatus.NormalClosure, "Connection closed by client", CancellationToken.None);
-            Service.SendMessage($"Server chat: Connection closed by client");
+            
         }
 
         public static async Task SendMessage(object message, string type)

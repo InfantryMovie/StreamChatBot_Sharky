@@ -32,7 +32,7 @@ namespace ChatBot_Sharky.Model.CommandsFolder
             try
             {
                 string[] messages = message.MessageText.ToLower().Split(" ");
-                string key = messages[0];
+                string key = messages[0].Trim();
                 if (Commands.ContainsKey(key)) // проверка команд
                 {
                     BaseCommand command = Commands[key];

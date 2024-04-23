@@ -26,6 +26,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
+using System.Diagnostics;
 
 namespace ChatBot_Sharky
 {
@@ -54,31 +55,28 @@ namespace ChatBot_Sharky
             listChat = listMessage;
             listChat.ItemsSource = MainContextViewModel.Messages;
             MainContextViewModel.GetRealTimeToView();
-            await Task.Run(async () => 
-            {
-                await DbSqlite.LoadAllUsersAsync("Users");
-                await DbSqlite.LoadAllVipUserAsync("Vips");
-                await DbSqlite.LoadAllUsersMessagesAsync();
-                await DbSqlite.LoadBoostyUserAsync();
-                await DbSqlite.LoadRepeatMessages();
-                await DbSqlite.LoadGameRequestsAsync();
-                RandomChallenge.LoadFishWeapon();
-                await BaseCommand.LoadAllCommands();
-                await BaseSound.LoadAllCommands();
-                await VkPlayLive.LoadKey();
-                await Trovo.LoadTrovoKey();
-                await Boosty.LoadKey();
-                await DbSqlite.LoadAllTeammatesAsync();
-                await DonateAllOnline.LoadKey();
-                await RouletteRandomWeapon.LoadAllWeapon();
-                await YouTube.LoadYouTubeEmojiAsync();
-                await DbSqlite.LoadMainFundRaisingAsync();
-                await DbSqlite.LoadFundRaisingToRandomChallengeAsync();
-                await DbSqlite.LoadAllDonationAsync();
-                await Model.UserFolder.User.ChekBoostySubAsync();
-                
-                
-            });
+
+            await DbSqlite.LoadAllUsersAsync("Users");
+            await DbSqlite.LoadAllVipUserAsync("Vips");
+            await DbSqlite.LoadAllUsersMessagesAsync();
+            await DbSqlite.LoadBoostyUserAsync();
+            await DbSqlite.LoadRepeatMessages();
+            await DbSqlite.LoadGameRequestsAsync();
+            RandomChallenge.LoadFishWeapon();
+            await BaseCommand.LoadAllCommands();
+            await BaseSound.LoadAllCommands();
+            await VkPlayLive.LoadKey();
+            await Trovo.LoadTrovoKey();
+            await Boosty.LoadKey();
+            await DbSqlite.LoadAllTeammatesAsync();
+            await DonateAllOnline.LoadKey();
+            await RouletteRandomWeapon.LoadAllWeapon();
+            await YouTube.LoadYouTubeEmojiAsync();
+            await DbSqlite.LoadMainFundRaisingAsync();
+            await DbSqlite.LoadFundRaisingToRandomChallengeAsync();
+            await DbSqlite.LoadAllDonationAsync();
+            await Model.UserFolder.User.ChekBoostySubAsync();
+
 
             Server server = new Server();
             server.Start();
@@ -153,7 +151,8 @@ namespace ChatBot_Sharky
 
         private void btn_Exit_Click(object sender, RoutedEventArgs e)
         {
-            Environment.Exit(0);
+            Application.Current.Shutdown();
+            
         }
 
         private void CheckBox_VkPlayConnect_Checked(object sender, RoutedEventArgs e)

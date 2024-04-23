@@ -13,6 +13,8 @@ using System.Threading.Tasks;
 using System.Windows.Interop;
 using ChatBot_Sharky.Model.SoundFolder;
 using System.IO;
+using NAudio.Wave;
+using System.Threading;
 
 namespace ChatBot_Sharky.Model.VoiceFolder
 {
@@ -29,8 +31,9 @@ namespace ChatBot_Sharky.Model.VoiceFolder
          */
 
         static object Block = new object();
-        protected static bool WorkStatus { get; set; }
+        public static bool WorkStatus { get; set; }
         protected static List<VoiceHelper> VoiceQueue = new List<VoiceHelper>();
+        static SemaphoreSlim Semaphore { get; set; } = new SemaphoreSlim(1,1);
         public static string _voiceName { get; set; } = string.Empty;
 
 
@@ -91,22 +94,40 @@ namespace ChatBot_Sharky.Model.VoiceFolder
 
         public async static Task VoiceRunAsync(string msg)
         {
+            await Semaphore.WaitAsync();
             try
             {
                 msg = ReplaceNonAlphanumeric(msg);
                 await Task.Run(async () =>
                 {
-                    lock (Block)
+                    VoiceQueue.Add(new VoiceHelper()
                     {
-                        VoiceQueue.Add(new VoiceHelper()
+                        Message = msg.Trim(),
+                        Voiced = false
+                    });
+
+                    if (WorkStatus)
+                    {
+                        
+                        while(WorkStatus)
                         {
-                            Message = msg.Trim(),
-                            Voiced = false
-                        });
+                            await Task.Delay(1000);
+                        }
+                    }
+                    else
+                    {
+                        WorkStatus = true;
+                        foreach (var v in VoiceQueue)
+                        {
+                            if (v.Voiced == true) continue;
+
+                            await TextToVoice(v);
+                        }
+                        
                     }
 
 
-                    if (!await ChekVoiceNeded())
+                    /*if (!await ChekVoiceNeded())
                         return;
 
 
@@ -126,8 +147,8 @@ namespace ChatBot_Sharky.Model.VoiceFolder
                         {
                             TextToVoice(voice);
                         }
-                        await Task.Delay(100);
-                    }
+                        await Task.Delay(7000);
+                    }*/
 
                 });
 
@@ -137,20 +158,19 @@ namespace ChatBot_Sharky.Model.VoiceFolder
                 Service.AddCrashlog(ex);
                 Service.SendMessage($"ошибка: {ex.Message}. В методе VoiceRunAsync");
             }
+            finally { Semaphore.Release(); }
         }
 
-        public static async void TextToVoice(VoiceHelper voice)
+        public static async Task TextToVoice(VoiceHelper voice)
         {
             try
             {
                 bool jarviceStatus =  await IIElevenLabsTTS(voice);
-                if(jarviceStatus) 
+                if (jarviceStatus) return;
+
+                if(!jarviceStatus)
                 {
-                    return;
-                }
-                else
-                {
-                    bool status =  await ChatGptTtsAsync(voice);
+                    bool status = await ChatGptTtsAsync(voice);
                     if (!status)
                     {
                         DefaultTTS(voice);
@@ -167,6 +187,26 @@ namespace ChatBot_Sharky.Model.VoiceFolder
             {
                 Service.AddCrashlog(ex);
                 Service.SendMessage($"ошибка: {ex.Message}. В методе TextToVoice");
+            }
+        }
+
+        public static void AdjustVolume(string inputFilePath, string outputFilePath, float volume) // volume is a float value between 0.0 and 1.0
+        {
+            using (var reader = new AudioFileReader(inputFilePath))
+            {
+                using (var writer = new WaveFileWriter(outputFilePath, reader.WaveFormat))
+                {
+                    var buffer = new float[reader.WaveFormat.SampleRate];
+                    int samplesRead;
+                    while ((samplesRead = reader.Read(buffer, 0, buffer.Length)) > 0)
+                    {
+                        for (int n = 0; n < samplesRead; n++)
+                        {
+                            buffer[n] *= volume;
+                        }
+                        writer.WriteSamples(buffer, 0, samplesRead);
+                    }
+                }
             }
         }
 
@@ -200,21 +240,25 @@ namespace ChatBot_Sharky.Model.VoiceFolder
                         Console.WriteLine("Получен ответ от ElevenLabs");
                         var audioContent = await respons.Content.ReadAsByteArrayAsync();
                         string fileName = $"./Tts//output_jarvise_{DateTime.Now:yyyyMMddHHmmssffff}.mp3";
+                        string outputFilePath = $"./Tts//output_jarvise_{DateTime.Now:yyyyMMddHHmmssffff}_volumePlus.mp3";
                         await File.WriteAllBytesAsync(fileName, audioContent);
+                        await Task.Run(() => { AdjustVolume(fileName, outputFilePath, 2); });
                         Console.WriteLine("Создан файл озвучки");
                         Console.WriteLine("Запускаю файл озвучки");
                         Console.WriteLine();
 
-                        await SoundQueue.RunBasicSound(fileName);
-                        WorkStatus = false;
+                        await SoundQueue.RunBasicSound(outputFilePath);
+                        
                         voice.Voiced = true;
                         result = true;
 
                     }
                     else
                     {
-                        WorkStatus = false;
-                        Console.WriteLine($"{respons.StatusCode} {respons.Content.ToString()}");
+                       
+                        //Console.WriteLine($"{respons.StatusCode} {respons.Content.ToString()}");
+                        Service.SendMessage("IIElevenLabsTTS: Не удалось преобразовать текст в речь.");
+                        //Service.SendMessage($"IIElevenLabsTTS: в ответ получен статус: {respons.StatusCode}, контент: {respons.Content.ToString()}");
                         result = false;
                     }
 
@@ -222,6 +266,7 @@ namespace ChatBot_Sharky.Model.VoiceFolder
                 catch (Exception ex)
                 {
                     WorkStatus = false;
+                    result = false;
                     Service.AddCrashlog(ex);
                     Service.SendMessage("IIElevenLabsTTS: Не удалось преобразовать текст в речь.");
                 }
@@ -232,17 +277,17 @@ namespace ChatBot_Sharky.Model.VoiceFolder
         public static async Task<bool> ChatGptTtsAsync(VoiceHelper voice)
         {
             //alloy echo fable onyx nova shimmer
-            _voiceName = "nova";
+            _voiceName = "onyx";
 
             var audioContent = TextToSpeech(voice.Message, _voiceName).Result;
 
             if (audioContent != null)
             {
-                WorkStatus = true;
+                
                 string fileName = $"./Tts/output_{DateTime.Now:yyyyMMddHHmmssffff}.mp3";
                 System.IO.File.WriteAllBytes(fileName, audioContent);
                 await SoundQueue.RunBasicSound(fileName); 
-                WorkStatus = false;
+                
                 voice.Voiced = true;
                 return true;
             }

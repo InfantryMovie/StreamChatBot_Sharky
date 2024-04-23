@@ -21,7 +21,11 @@
                 <Setter.Value>
                     <ControlTemplate TargetType="ProgressBar">
                         <Grid x:Name="TemplateRoot" SnapsToDevicePixels="true">
-
+                            <Rectangle
+                                x:Name="PART_Track"
+                                RadiusX="15"
+                                RadiusY="15"
+                                Stroke="#B2FFFFFF" />
                             <Rectangle
                                 x:Name="PART_Indicator"
                                 Margin="0"
@@ -37,7 +41,7 @@
                                                 <DoubleAnimation
                                                     Storyboard.TargetProperty="Width"
                                                     To="{Binding Value, RelativeSource={RelativeSource AncestorType=ProgressBar}}"
-                                                    Duration="0:0:30" />
+                                                    Duration="0:0:2" />
                                             </Storyboard>
                                         </BeginStoryboard>
                                     </EventTrigger>
@@ -73,7 +77,7 @@
                                 BlurRadius="5"
                                 Direction="260"
                                 ShadowDepth="2"
-                                Color="Black"/>
+                                Color="Black" />
                         </Border.Effect>
                         <Grid>
                             <ProgressBar

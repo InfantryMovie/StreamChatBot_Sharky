@@ -319,9 +319,15 @@ namespace ChatBot_Sharky.Model
             {
                 SqliteCommand command = new SqliteCommand();
                 command.Connection = sqliteConnection;
-                command.CommandText = $"UPDATE RepeatMessages SET Message ='{message}', Delay ='{delay}', IsRun ='{isRun.ToString()}', MessageCount ='{messageCount}' WHERE Id LIKE '{id}'";
+                command.CommandText = $"UPDATE RepeatMessages SET Message = @Message, Delay = @Delay, IsRun = @IsRun, MessageCount = @MessageCount WHERE Id = @Id";
+                command.Parameters.AddWithValue("@Id", id);
+                command.Parameters.AddWithValue("@Message", message);
+                command.Parameters.AddWithValue("@Delay", delay);
+                command.Parameters.AddWithValue("@IsRun", isRun.ToString());
+                command.Parameters.AddWithValue("@MessageCount", messageCount);
                 command.Transaction = transaction;
                 command.ExecuteNonQuery();
+                await transaction.CommitAsync();
             }
             catch (Exception ex)
             {
@@ -348,6 +354,7 @@ namespace ChatBot_Sharky.Model
                 command.Parameters.AddWithValue("@MessageCount", messageCount);
                 command.Transaction = transaction;
                 command.ExecuteNonQuery();
+                await transaction.CommitAsync();
 
                 Service.SendMessage($"Sqlite: добавлено новое повторяющиеся сообщение \"{message}\"");
             }

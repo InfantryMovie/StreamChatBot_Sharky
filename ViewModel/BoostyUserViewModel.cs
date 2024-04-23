@@ -447,6 +447,8 @@ namespace ChatBot_Sharky.ViewModel
             IsSub = user.Price ==  0 ? false : true;
             IsVip = user.Price == 0 ? false : true;
             Karma = 100;
+            Price = user.Price;
+            Payments = user.Payments;
             User = this;
             PlatformName = user.PlatformName;
             PlatformUrl = user.PlatformUrl;

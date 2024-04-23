@@ -240,7 +240,8 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
 
                                                 Service.SendMessage($"Boosty: Пользователь {user.Name} переподписался на канал! уровень подписки {description} стоимостью {correctedAmount} RUB");
                                                 await Voice.VoiceRunAsync($"Пользователь {user.Name} переподписался на бусти, уровень подписки {description} за {correctedAmount} рублей");
-                                                return;
+                                                await mainUser.UpdateBoostyUserAsync(user);
+                                                continue;
                                             }
                                            
 

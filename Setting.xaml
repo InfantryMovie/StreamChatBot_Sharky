@@ -1118,8 +1118,11 @@
                                     FontSize="16"
                                     FontWeight="Bold"
                                     KeyDown="tb_boostyChangeAccessToken_KeyDown"
+                                   
                                     TextAlignment="Left"
-                                    TextWrapping="Wrap" />
+                                    TextWrapping="Wrap">
+
+                                </TextBox>
                                 <Button
                                     Name="btn_boostyRun"
                                     VerticalAlignment="Center"
