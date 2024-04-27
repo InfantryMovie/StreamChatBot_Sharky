@@ -516,6 +516,12 @@ namespace ChatBot_Sharky
             Boosty.Start();
         }
 
-        
+        private void btn_openTopBoostyFoundWindow_Click(object sender, RoutedEventArgs e)
+        {
+            BoostySubFundWindow window = new BoostySubFundWindow();
+            window.Show();
+
+
+        }
     }
 }

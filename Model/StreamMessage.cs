@@ -182,6 +182,7 @@ namespace ChatBot_Sharky.Model
                 {
                     await BaseCommand.HandleMEssage(streamMessage);
                     await Server.SendMessage(htmlNewMsg, "new_message");
+                    MinecraftCommand.ChekerMinecraftCommand(streamMessage.MessageText.Trim(), streamMessage.ChannelId, streamMessage.PlatformName);
                 }
             }
             catch (Exception ex)

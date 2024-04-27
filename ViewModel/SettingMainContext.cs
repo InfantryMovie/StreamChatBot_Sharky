@@ -19,6 +19,7 @@ namespace ChatBot_Sharky.ViewModel
         public static ObservableCollection<WarFaceWeaponViewModel> SelectedWeapons { get; set; } = new ObservableCollection<WarFaceWeaponViewModel> ();
         public static TopStreamViewModel TopStreams { get; set; } = new TopStreamViewModel();
         public static TopStreamMonthViewModel TopStreamsMonths { get; set; } = new TopStreamMonthViewModel();
+        public static BoostySubFundViewModel BoostySubFund { get; set; } = new BoostySubFundViewModel();
         public static async Task AddFundRaisingViewModelAsync(BaseFundRaising fundRaising)
         {
             await System.Windows.Application.Current.Dispatcher.BeginInvoke(() =>

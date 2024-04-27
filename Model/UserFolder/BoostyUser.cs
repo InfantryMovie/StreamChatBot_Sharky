@@ -1,4 +1,5 @@
 ﻿using ChatBot_Sharky.ViewModel;
+using Microsoft.VisualBasic.ApplicationServices;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -7,6 +8,7 @@ using System.Reflection;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using System.Windows.Forms;
 
 namespace ChatBot_Sharky.Model.UserFolder
 {
@@ -36,6 +38,37 @@ namespace ChatBot_Sharky.Model.UserFolder
             PlatformUrl = "https://i.ibb.co/kJQpvHM/Color.png";
             
         }
+
+        public static async void GetSubCountInfo()
+        {
+            await Task.Run(async () => 
+            {
+                while(true)
+                {
+                    int count = 0;
+                    await Semaphore.WaitAsync();
+                    try
+                    {
+                        count = Users.Where(u => u.Price > 0).Count();
+                        await System.Windows.Application.Current.Dispatcher.BeginInvoke(() => { SettingMainContext.BoostySubFund.Info = $"{count} / 200"; });
+                   
+
+                    }
+                    catch (Exception ex)
+                    {
+
+                        Service.AddCrashlog(ex);
+                        Service.SendMessage($"Ошибка: {ex.Message}. В методе BoostyUser.GetSubCountInfo");
+                    }
+                    finally { Semaphore.Release(); }
+
+
+                    await Task.Delay(60000);
+                }
+
+            });
+        }
+
 
         public static async Task AddBoostyUserAsync(BoostyUser user)
         {

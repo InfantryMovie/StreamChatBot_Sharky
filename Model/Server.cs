@@ -1,4 +1,5 @@
-﻿using Newtonsoft.Json;
+﻿using ChatBot_Sharky.Model.CommandsFolder;
+using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -103,7 +104,7 @@ namespace ChatBot_Sharky.Model
                             string jsonResponse = JsonConvert.SerializeObject(response);
                             var responseBytes = Encoding.UTF8.GetBytes(jsonResponse);
                             await webSocket.SendAsync(new ArraySegment<byte>(responseBytes), WebSocketMessageType.Text, true, CancellationToken.None);
-                            //SendMessageMinecraftCommandList(MinecraftCommand.minecraftCommands, "minecraft_command");
+                            SendMessageMinecraftCommandList(MinecraftCommand.minecraftCommands, "minecraft_command", MinecraftCommand.DeadCountChangeIndex);
                         }
                         if (request == "stream_viewers")
                         {
@@ -183,7 +184,7 @@ namespace ChatBot_Sharky.Model
             }
         }
 
-        /*public static async Task SendMessageMinecraftCommandList(List<MinecraftCommand> commands, string type)
+        public static async Task SendMessageMinecraftCommandList(List<MinecraftCommand> commands, string type, int neededDeadForNewCommand)
         {
             try
             {
@@ -218,7 +219,7 @@ namespace ChatBot_Sharky.Model
                 Service.SendMessage($"Server chat: ошибка в методе SendMessageMinecraftCommandList {ex.Message}");
 
             }
-        }*/
+        }
 
     }
 }

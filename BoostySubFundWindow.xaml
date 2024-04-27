@@ -1,0 +1,77 @@
+﻿<Window
+    x:Class="ChatBot_Sharky.BoostySubFundWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:local="clr-namespace:ChatBot_Sharky"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:viewModels="clr-namespace:ChatBot_Sharky.ViewModel"
+    Title="Sharky: Boosty Sub Fund"
+    Width="800"
+    Height="300"
+    AllowsTransparency="True"
+    Background="Transparent"
+    WindowStyle="None"
+    mc:Ignorable="d">
+    <Window.DataContext>
+        <viewModels:SettingMainContext />
+    </Window.DataContext>
+    <Grid HorizontalAlignment="Center" VerticalAlignment="Center">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <StackPanel>
+            <Grid>
+                <Grid.Effect>
+                    <DropShadowEffect
+                        BlurRadius="5"
+                        Direction="320"
+                        ShadowDepth="2"
+                        Color="Black" />
+                </Grid.Effect>
+                <Border
+                    Width="190"
+                    Height="60"
+                    Margin="5"
+                    VerticalAlignment="Bottom"
+                    Background="Black"
+                    ClipToBounds="True"
+                    CornerRadius="25"
+                    Opacity="0.5" />
+
+                <TextBlock
+                    Margin="40,5,5,5"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Foreground="White"
+                    FontWeight="Black"
+                    FontSize="27"
+                    Text="{Binding BoostySubFund.Info}" />
+
+                <Image
+                    Width="45"
+                    Height="45"
+                    Margin="15,5,5,5"
+                    HorizontalAlignment="Left"
+                    VerticalAlignment="Center"
+                    
+                    RenderOptions.BitmapScalingMode="HighQuality"
+                    Source="/Color.png">
+                    <Image.Effect>
+                        <DropShadowEffect
+                            BlurRadius="5"
+                            Direction="320"
+                            ShadowDepth="2"
+                            Color="Black" />
+                    </Image.Effect>
+                </Image>
+
+            </Grid>
+
+
+
+        </StackPanel>
+
+    </Grid>
+</Window>

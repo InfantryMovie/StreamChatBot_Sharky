@@ -1118,11 +1118,8 @@
                                     FontSize="16"
                                     FontWeight="Bold"
                                     KeyDown="tb_boostyChangeAccessToken_KeyDown"
-                                   
                                     TextAlignment="Left"
-                                    TextWrapping="Wrap">
-
-                                </TextBox>
+                                    TextWrapping="Wrap" />
                                 <Button
                                     Name="btn_boostyRun"
                                     VerticalAlignment="Center"
@@ -1134,6 +1131,24 @@
                                 </Button>
 
                             </StackPanel>
+                        </Border>
+
+                        <Border
+                            Width="auto"
+                            Margin="5"
+                            Padding="5"
+                            HorizontalAlignment="Left"
+                            VerticalAlignment="Center"
+                            Background="#FF313131"
+                            CornerRadius="10">
+                            <Button
+                                x:Name="btn_openTopBoostyFoundWindow"
+                                Background="{x:Null}"
+                                BorderBrush="{x:Null}"
+                                Click="btn_openTopBoostyFoundWindow_Click"
+                                Foreground="White">
+                                <TextBlock Text="Boosty Info" />
+                            </Button>
                         </Border>
 
 

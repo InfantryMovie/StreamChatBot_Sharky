@@ -15,6 +15,11 @@ using ChatBot_Sharky.Model.SoundFolder;
 using System.IO;
 using NAudio.Wave;
 using System.Threading;
+using Newtonsoft.Json.Linq;
+using Google.Apis.Auth.OAuth2.Responses;
+using System.Security.Cryptography;
+using Jose;
+
 
 namespace ChatBot_Sharky.Model.VoiceFolder
 {
@@ -29,7 +34,7 @@ namespace ChatBot_Sharky.Model.VoiceFolder
          *  Чтобы бот озвучил текст нужно использовать метод VoiceRunAsync(string msg) который в параметре ожидает ваше сообщение для озвучки.
          * 
          */
-
+        static string IAMToken { get; set; }
         static object Block = new object();
         public static bool WorkStatus { get; set; }
         protected static List<VoiceHelper> VoiceQueue = new List<VoiceHelper>();
@@ -91,6 +96,51 @@ namespace ChatBot_Sharky.Model.VoiceFolder
             return await Task.FromResult(voice);
         }
 
+
+        public static async Task<bool> YandexTtsAsync(string msg)
+        {
+            // "ermil_with_tuning", "sasha", "tanya", "levitan", "smoky", "oksana", "zhenya", "tatyana_abramova", "nastya", "omazh", "ermilov", "alyss", "zombie"
+            bool result = false;
+            HttpClient http = new HttpClient();
+            string Url = "http://tts.voicetech.yandex.net/tts";
+            FormUrlEncodedContent formFields = new FormUrlEncodedContent(
+                new Dictionary<string, string>()
+                {
+                { "format", "mp3" },
+                { "lang", "ru_RU" },
+                { "speed", "1.0" },
+                { "emotion", "neutral" },
+                { "robot", "1" },
+                { "speaker", "ermil_with_tuning" },
+                { "text", msg }
+                }
+                );
+            Stopwatch stopwatch = Stopwatch.StartNew();
+            var response = http.PostAsync(Url, formFields).Result;
+            if (response.StatusCode == System.Net.HttpStatusCode.OK)
+            {
+                stopwatch.Stop();
+                Console.WriteLine($"Получен ответ от YandexTTS, за {stopwatch.Elapsed.TotalSeconds} секунд");
+                var audioContent = await response.Content.ReadAsByteArrayAsync();
+
+                string fileName = $"./Tts/output_{DateTime.Now:yyyyMMddHHmmssffff}.mp3";
+                System.IO.File.WriteAllBytes(fileName, audioContent);
+                await SoundQueue.RunBasicSound(fileName);
+
+                result = true;
+                Console.WriteLine("_______________________________________________________________________________");
+            }
+            else
+            {
+                result = false;
+                Console.WriteLine("Получен ответ от YandexTTS, что то пошло не так:\n " + await response.Content.ReadAsStringAsync());
+            }
+
+            return result;
+        }
+
+        
+        
 
         public async static Task VoiceRunAsync(string msg)
         {
@@ -165,10 +215,21 @@ namespace ChatBot_Sharky.Model.VoiceFolder
         {
             try
             {
-                bool jarviceStatus =  await IIElevenLabsTTS(voice);
+                /*bool jarviceStatus =  await IIElevenLabsTTS(voice);
                 if (jarviceStatus) return;
 
-                if(!jarviceStatus)
+                if(jarviceStatus)
+                {
+                    return;
+
+                }*/
+
+                bool yandexTtsStatus = await YandexTtsAsync(voice.Message);
+                if(yandexTtsStatus)
+                {
+                    voice.Voiced = true;
+                }
+                else
                 {
                     bool status = await ChatGptTtsAsync(voice);
                     if (!status)
@@ -180,7 +241,8 @@ namespace ChatBot_Sharky.Model.VoiceFolder
                 }
 
 
-                
+
+
 
             }
             catch (Exception ex)
@@ -358,10 +420,66 @@ namespace ChatBot_Sharky.Model.VoiceFolder
             };
         }
 
+        static async Task<string> GetIamToken(string jwt)
+        {
+            using var client = new HttpClient();
+            var requestContent = new StringContent(JsonConvert.SerializeObject(new { jwt = jwt }), Encoding.UTF8, "application/json");
+
+            HttpResponseMessage response = await client.PostAsync("https://iam.api.cloud.yandex.net/iam/v1/tokens", requestContent);
+
+            if (response.IsSuccessStatusCode)
+            {
+                string responseContent = await response.Content.ReadAsStringAsync();
+                var tokenResponse = JsonConvert.DeserializeObject<TokenResponse>(responseContent);
+                return tokenResponse?.IamToken;
+            }
+            else
+            {
+                // Обработка ошибок, если запрос не успешен
+                Console.WriteLine($"Ошибка при запросе IAM-токена: {response.StatusCode}");
+                return null;
+            }
+        }
+
+        static async Task<string> GetJWT()
+        {
+            var serviceAccountId = "ajet8u4aqfra7oe3ooa8";
+            var keyId = "ajeroas81u3uv233r2c0";
+            var now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+
+            var headers = new Dictionary<string, object>()
+            {
+                { "kid", keyId }
+            };
+
+            var payload = new Dictionary<string, object>()
+            {
+                { "aud", "https://iam.api.cloud.yandex.net/iam/v1/tokens" },
+                { "iss", serviceAccountId },
+                { "iat", now },
+                { "exp", now + 3600 }
+            };
+
+            using (var rsa = RSA.Create())
+            {
+                rsa.ImportFromPem(System.IO.File.ReadAllText(Path.Combine("./closeKey.TXT")).ToCharArray());
+                return Jose.JWT.Encode(payload, rsa, JwsAlgorithm.PS256, headers);
+            }
+        }
+
         private static void Synthesizer_SpeakCompleted(object? sender, SpeakCompletedEventArgs e)
         {
             throw new NotImplementedException();
         }
+    }
+
+    class TokenResponse
+    {
+        [JsonProperty("iamToken")]
+        public string IamToken { get; set; }
+
+        [JsonProperty("expiresAt")]
+        public string ExpiresAt { get; set; }
     }
 
     public class VoiceHelper : Voice

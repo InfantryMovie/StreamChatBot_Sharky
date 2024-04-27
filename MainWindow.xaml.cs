@@ -56,6 +56,7 @@ namespace ChatBot_Sharky
             listChat.ItemsSource = MainContextViewModel.Messages;
             MainContextViewModel.GetRealTimeToView();
 
+            await MinecraftCommand.LoadCommands();
             await DbSqlite.LoadAllUsersAsync("Users");
             await DbSqlite.LoadAllVipUserAsync("Vips");
             await DbSqlite.LoadAllUsersMessagesAsync();

@@ -24,9 +24,13 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
         public static string AccessToken { get; set; }
         public static CancellationTokenSource _cancellationTokenSource { get; set; } = null;
 
+        
+
         public static async void Start()
         {
-            if(_cancellationTokenSource == null)
+            BoostyUser.GetSubCountInfo();
+
+            if (_cancellationTokenSource == null)
             {
                 _cancellationTokenSource = new CancellationTokenSource();
                 await Task.Run(async () => 

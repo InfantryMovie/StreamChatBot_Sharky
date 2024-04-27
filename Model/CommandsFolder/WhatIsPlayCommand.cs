@@ -12,7 +12,7 @@ namespace ChatBot_Sharky.Model.CommandsFolder
     {
         public WhatIsPlayCommand()
         {
-            Name = new string[] { "!чтоиграет", "#чтоиграет", "!whatisplay", "#whatisplay", "!чтоиграет?", "#чтоиграет?", "#что играет", "!что играет", "!что играет?", "#что играет?" };
+            Name = new string[] { "!чтоиграет", "#чтоиграет", "!whatisplay", "#whatisplay", "!чтоиграет?", "#чтоиграет?", "#что играет", "!что играет", "!что играет?", "#что играет?", "!трек", "#трек", "!track", "#track" };
             Delay = 30;
             IsRun = false;
             Amount = 0;

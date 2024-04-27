@@ -10,6 +10,7 @@
 
   <ItemGroup>
     <None Remove="botIcon.png" />
+    <None Remove="Color.png" />
     <None Remove="TopStream.png" />
     <None Remove="TopStreamMonth.png" />
   </ItemGroup>
@@ -22,6 +23,7 @@
     <PackageReference Include="Emoji.Wpf" Version="0.3.4" />
     <PackageReference Include="Google.Apis.YouTube.v3" Version="1.62.0.3169" />
     <PackageReference Include="Hardcodet.NotifyIcon.Wpf" Version="1.1.0" />
+    <PackageReference Include="jose-jwt" Version="5.0.0" />
     <PackageReference Include="MaterialDesignThemes" Version="4.9.0" />
     <PackageReference Include="Microsoft.Data.Sqlite.Core" Version="7.0.11" />
     <PackageReference Include="NAudio" Version="2.2.1" />
@@ -39,6 +41,7 @@
 
   <ItemGroup>
     <Resource Include="botIcon.png" />
+    <Resource Include="Color.png" />
     <Resource Include="TopStream.png" />
     <Resource Include="TopStreamMonth.png" />
   </ItemGroup>
