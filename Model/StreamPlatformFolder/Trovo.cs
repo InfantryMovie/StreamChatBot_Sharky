@@ -462,6 +462,8 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                         await Voice.VoiceRunAsync($"{gifterName} подарил одну подарочную подписку {subTier} уровня рандомному зрителю!");
 
                         await GetScoreForSub(userId, subTier);
+
+                        
                     }
                 }
             }
@@ -515,7 +517,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                     await GetScoreForSub(userId, subTier);
 
 
-                    await StreamSupport.AddSupport(messageId, gifterName, "TrovoGirfSub", $"{gifterName} подарил сабку {giftForName}-у {subTier}уровня", amount, amount, "USD", DateTime.Now);
+                    await StreamSupport.AddSupport(messageId, gifterName, "TrovoGirfSub", $"{gifterName} подарил сабку {giftForName}-у {subTier}уровня", amount, amount * Service.CurseDollarToRuble, "USD", DateTime.Now);
 
                 }
             }
@@ -747,10 +749,10 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                     JObject contentObject = JObject.Parse(content);
                     string sendTime = dateTimeOffset.TimeOfDay.ToString(@"hh\:mm");
                     int giftId = (int)contentObject["gift_id"];
-                    string giftName = (string)contentObject["gift"];
-                    int giftCount = (int)contentObject["num"];
-                    int giftValue = (int)contentObject["gift_value"];
-                    string valueType = (string)contentObject["value_type"];
+                    string giftName = (string)contentObject["gift"]; //название спелла
+                    int giftCount = (int)contentObject["num"]; // кол-во спелов
+                    int giftValue = (int)contentObject["gift_value"]; //сумма эликов или маны в спелле
+                    string valueType = (string)contentObject["value_type"]; //тип спелла мана или элики
                     string nickName = (string)chat["nick_name"];
                     string avatar = (string)chat["avatar"];
                     string messageId = (string)chat["message_id"];
@@ -765,7 +767,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                         if (valueType.ToLower() == "elixir")
                             borderColor = "#fb61cb";
 
-                        await StreamSupport.AddSupport(messageId, nickName, "TrovoSpell", $"{nickName} отправил ${giftValue} {giftValue * giftCount}", giftValue * giftCount, giftValue * giftCount, giftValue.ToString(), DateTime.Now);
+                        await StreamSupport.AddSupport(messageId, nickName, "TrovoSpell", $"{nickName} отправил {giftName} за {giftValue * giftCount} {valueType}", giftValue * giftCount, giftValue * giftCount, valueType, DateTime.Now);
 
                         //myStream.PrintSystemMessage($"{nickName} отрпавил {giftName} за {giftValue} {valueType}");
                         /*var newDonation = new StreamDonations()
@@ -794,7 +796,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                         if (valueType.ToLower() == "elixir")
                             borderColor = "#fb61cb";
 
-                        await StreamSupport.AddSupport(messageId, nickName, "TrovoSpell", $"{nickName} отправил ${giftValue} {giftValue * giftCount}", giftValue * giftCount, giftValue * giftCount, giftValue.ToString(), DateTime.Now);
+                        await StreamSupport.AddSupport(messageId, nickName, "TrovoSpell", $"{nickName} отправил {giftCount}x {giftName} за {giftValue * giftCount} {valueType}", giftValue * giftCount, giftValue * giftCount, valueType, DateTime.Now);
 
                         //myStream.PrintSystemMessage($"{nickName} отрпавил {giftCount} {giftName} за {giftValue * giftCount} {valueType}");
                         /*var newDonation = new StreamDonations()

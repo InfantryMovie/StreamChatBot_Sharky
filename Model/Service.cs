@@ -157,9 +157,9 @@ namespace ChatBot_Sharky.Model
             messages.IsVipUser = false;
             messages.IsChatOwner = false;
 
-            await System.Windows.Application.Current.Dispatcher.BeginInvoke(async () =>
+            System.Windows.Application.Current.Dispatcher.Invoke(() =>
             {
-                await MainContextViewModel.AddStreamMessageViewModelAsync(messages, "#999999", "#999999", false);
+                MainContextViewModel.AddStreamMessageViewModelAsync(messages, "#999999", "#999999", false);
 
             });
         }

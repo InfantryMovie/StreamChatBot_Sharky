@@ -83,7 +83,7 @@
                             <ProgressBar
                                 Width="auto"
                                 Height="40"
-                                MinWidth="500"
+                                MinWidth="450"
                                 Margin="0"
                                 HorizontalAlignment="Center"
                                 VerticalAlignment="Center"
@@ -97,7 +97,7 @@
                                 Margin="5"
                                 HorizontalAlignment="Center"
                                 VerticalAlignment="Center"
-                                FontSize="16"
+                                FontSize="22"
                                 FontWeight="Bold"
                                 Foreground="White"
                                 Text="{Binding FundRaising.Name}"

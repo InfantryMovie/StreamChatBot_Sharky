@@ -71,7 +71,7 @@ namespace ChatBot_Sharky.Model.CommandsFolder
             {
                     //если стрим не по майнкрафту
 
-                    /*  CommandListCommand commandListCommand = new CommandListCommand();
+                      /*CommandListCommand commandListCommand = new CommandListCommand();
                       await commandListCommand.AddCommandAsync();
 
                       HelpCommand helpCommand = new HelpCommand();
@@ -113,8 +113,8 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                       TrovoCommand trovoCommand = new TrovoCommand();
                       await trovoCommand.AddCommandAsync();
 
-                      //RouletteRandonWeaponCommand rouletteRandonWeaponCommand = new RouletteRandonWeaponCommand();
-                      //await rouletteRandonWeaponCommand.AddCommandAsync();
+                      RouletteRandonWeaponCommand rouletteRandonWeaponCommand = new RouletteRandonWeaponCommand();
+                      await rouletteRandonWeaponCommand.AddCommandAsync();
 
                       GameRequestCommand gameRequestCommand = new GameRequestCommand();
                       await gameRequestCommand.AddCommandAsync();
@@ -122,15 +122,15 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                       RandomScreamerCommand randomScreamerCommand = new RandomScreamerCommand();
                       await randomScreamerCommand.AddCommandAsync();
 
-                      //WarFaceTeammateAddCommand warFaceTeammateAddCommand = new WarFaceTeammateAddCommand();
-                      //await warFaceTeammateAddCommand.AddCommandAsync();
+                      WarFaceTeammateAddCommand warFaceTeammateAddCommand = new WarFaceTeammateAddCommand();
+                      await warFaceTeammateAddCommand.AddCommandAsync();
 
                       MailCommand mailCommand = new MailCommand();
-                      await mailCommand.AddCommandAsync();
+                      await mailCommand.AddCommandAsync();*/
 
 
                       //AddScoreCommand addScoreCommand = new AddScoreCommand();
-                      //await addScoreCommand.AddCommandAsync(); */
+                      //await addScoreCommand.AddCommandAsync(); 
 
                     CommandListCommand commandListCommand = new CommandListCommand();
                     await commandListCommand.AddCommandAsync();

@@ -13,7 +13,7 @@ namespace ChatBot_Sharky.Model.CommandsFolder
     {
         public DonateCommand()
         {
-            Name = new string[] { "!донат", "#донат", "!donat", "#donat", "!donate", "#donate" };
+            Name = new string[] { "!донат", "#донат", "!donat", "#donat", "!donate", "#donate", "!пакости", "#пакости" };
             Delay = 30;
             IsRun = false;
             Amount = 0;
@@ -21,7 +21,7 @@ namespace ChatBot_Sharky.Model.CommandsFolder
 
         public override async Task Execute(StreamMessage message)
         {
-            await StreamPlatform.SendMessageHandler(@"Поддержать стримера можно донатом, перейдя по ссылке: https://www.donationalerts.com/r/infantrymovie", message.PlatformName);               
+            await StreamPlatform.SendMessageHandler(@"Поддержать стримера можно перейдя по ссылке: https://www.donationalerts.com/r/infantrymovie", message.PlatformName);               
         }
 
         public async override Task AddCommandAsync()

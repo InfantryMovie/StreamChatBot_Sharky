@@ -62,11 +62,32 @@ namespace ChatBot_Sharky.ViewModel
                 {
                     BorderColor = "#11adff";
                 }
-                else if (Type == "donation")
+
+                if (Type == "donation")
                 {
                     BorderColor = "DarkOrange";
                 }
-                
+
+                if (Type == "TrovoSpell")
+                {
+                    BorderColor = "#03ff77";
+                }
+
+                if (Type == "TrovoGirfSub")
+                {
+                    BorderColor = "#ac2dff";
+                }
+
+                if (Type == "TrovoRaid")
+                {
+                    BorderColor = "#03ff77";
+                }
+
+                if (Type == "TrovoSub")
+                {
+                    BorderColor = "#ac2dff";
+                }
+
 
 
                 PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(this.Type)));

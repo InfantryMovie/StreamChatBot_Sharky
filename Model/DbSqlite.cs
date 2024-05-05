@@ -9,6 +9,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Data;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Threading;
@@ -1364,16 +1365,26 @@ namespace ChatBot_Sharky.Model
                     List<StreamSupport> streamSupport = new List<StreamSupport>();
                     while (await reader.ReadAsync())
                     {
-                        var support = new StreamSupport();
-                        support.Id = reader.IsDBNull(1) ? string.Empty : reader.GetFieldValue<string>(1);
-                        support.Type = reader.IsDBNull(8) ? string.Empty : reader.GetFieldValue<string>(8);
-                        support.Message = reader.IsDBNull(5) ? string.Empty : reader.GetFieldValue<string>(5);
-                        support.Amount = (double)reader.GetDouble(2);
-                        support.Currency = reader.IsDBNull(4) ? string.Empty : reader.GetFieldValue<string>(4);
-                        support.Create_At = DateTime.Parse(reader.IsDBNull(7) ? string.Empty : reader.GetFieldValue<string>(7));
-                        support.Name = reader.IsDBNull(6) ? string.Empty : reader.GetFieldValue<string>(6).Trim();
-                        support.Amount_in_user_currency = (int)(long)reader.GetValue(3);
-                        streamSupport.Add(support);
+                        try
+                        {
+                            
+                            var support = new StreamSupport();
+                            support.Id = reader.IsDBNull(1) ? string.Empty : reader.GetFieldValue<string>(1);
+                            support.Type = reader.IsDBNull(8) ? string.Empty : reader.GetFieldValue<string>(8);
+                            support.Message = reader.IsDBNull(5) ? string.Empty : reader.GetFieldValue<string>(5);
+                            support.Amount = (double)reader.GetDouble(2);
+                            support.Currency = reader.IsDBNull(4) ? string.Empty : reader.GetFieldValue<string>(4);
+                            support.Create_At = DateTime.Parse(reader.IsDBNull(7) ? string.Empty : reader.GetFieldValue<string>(7));
+                            support.Name = reader.IsDBNull(6) ? string.Empty : reader.GetFieldValue<string>(6).Trim();
+                            support.Amount_in_user_currency = Convert.ToDouble(reader.GetValue(3), CultureInfo.InvariantCulture);
+                            streamSupport.Add(support);
+
+                        }
+                        catch (Exception ex)
+                        {
+
+                            Service.AddCrashlog(ex);
+                        }
                         
                     }
 

@@ -241,12 +241,12 @@ namespace ChatBot_Sharky.Model.CommandsFolder
 
                     if (IsDeath && negative)
                     {
-                        await StreamPlatform.SendMessageToAllPlatforms($"Вы уже убили стримера! все негативные команды для minecraft не доступны еще {300 - DeathCoolDown} секунд ", "all");
+                        await StreamPlatform.SendMessageHandler($"Вы уже убили стримера! все негативные команды для minecraft не доступны еще {300 - DeathCoolDown} секунд ", platform);
                         return;
                     }
                     if (IsCoolDown)
                     {
-                        await StreamPlatform.SendMessageToAllPlatforms($"команда {name} в откате, осталось {selectedCommand.CoolDown} секунд", "all");
+                        await StreamPlatform.SendMessageHandler($"команда {name} в откате, осталось {selectedCommand.CoolDown} секунд", platform);
                         return;
                     }
 
@@ -259,7 +259,7 @@ namespace ChatBot_Sharky.Model.CommandsFolder
 
                     if (user.Score < amount)
                     {
-                        await StreamPlatform.SendMessageToAllPlatforms($"{user.Name} у тебя не достаточно баллов, стоимость команды {name} {amount}, твой баланс {user.Score}", "all");
+                        await StreamPlatform.SendMessageHandler($"{user.Name} у тебя не достаточно баллов, стоимость команды {name} {amount}, твой баланс {user.Score}", platform);
                         return;
                     }
 

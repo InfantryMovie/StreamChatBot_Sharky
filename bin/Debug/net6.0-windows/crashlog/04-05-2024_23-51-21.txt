@@ -1,0 +1,3 @@
+System.InvalidOperationException: There is already one outstanding 'SendAsync' call for this WebSocket instance. ReceiveAsync and SendAsync can be called simultaneously, but at most one outstanding operation for each of them is allowed at the same time.
+   at System.Net.WebSockets.WebSocketBase.SendAsyncCore(ArraySegment`1 buffer, WebSocketMessageType messageType, Boolean endOfMessage, CancellationToken cancellationToken)
+   at ChatBot_Sharky.Model.Server.SendMessageMinecraftCommandList(List`1 commands, String type, Int32 neededDeadForNewCommand) in C:\Users\Дамир\Documents\Project\в разработке\ChatBot_Sharky\Model\Server.cs:line 210

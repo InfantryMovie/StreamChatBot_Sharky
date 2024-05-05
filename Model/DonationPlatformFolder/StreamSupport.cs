@@ -53,10 +53,10 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                 if (create_At > MainWindow.StreamUpTime)
                 {
 
-                    if (amount_in_user_currency == 333)
+                    /*if (amount_in_user_currency == 333)
                     {
                         await System.Windows.Application.Current.Dispatcher.BeginInvoke(() => { RouletteRandowWeaponWindow.Start(); });
-                    }
+                    }*/
 
                     if (support.Name != "test")
                     {
@@ -99,7 +99,8 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                 var startOfMonth = new DateTime(currentDate.Year, currentDate.Month, 1);
 
                 var topSupportersToMonth = Supports
-                    .Where(s => s.Create_At.Date >= startOfMonth && s.Create_At.Date <= currentDate) // Фильтруем донаты за текущий месяц
+                    .Where(s => s.Create_At.Date >= startOfMonth && s.Create_At.Date <= currentDate)
+                    .Where(s => s.Type != "TrovoSpell" && s.Type != "TrovoGiftSub" && s.Type != "TrovoRaid" && s.Type != "TrovoSub") // Исключаем объекты с Type "TrovoSpell" и "TrovoGiftSub"// Фильтруем донаты за текущий месяц
                     .GroupBy(s => s.Name) // Группируем донаты по имени донатера
                     .Select(g => new
                     {
@@ -123,7 +124,7 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                     topList.Add(new StreamSupport() 
                     {
                         Name = supporter.Name, 
-                        Amount_in_user_currency = supporter.TotalAmount 
+                        Amount_in_user_currency = Math.Round(supporter.TotalAmount) 
                     });
                 }
 
@@ -145,20 +146,21 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
             try
             {
                 var topSupporterToday = Supports
-                    .Where(s => s.Create_At.Date == DateTime.Today) // Фильтруем донаты только за сегодняшний день
-                    .GroupBy(s => s.Name) // Группируем донаты по имени донатера
-                    .Select(g => new
-                    {
-                        Name = g.Key, // Имя донатера
-                        TotalAmount = g.Sum(s => s.Amount_in_user_currency) // Сумма донатов от данного донатера
-                    })
-                    .MaxBy(g => g.TotalAmount); // Выбираем донатера с максимальной суммой донатов
+                .Where(s => s.Create_At.Date == DateTime.Today) // Фильтруем донаты только за сегодняшний день
+                .Where(s => s.Type != "TrovoSpell" && s.Type != "TrovoGiftSub" && s.Type != "TrovoRaid" && s.Type != "TrovoSub") // Исключаем объекты с Type "TrovoSpell" и "TrovoGiftSub"
+                .GroupBy(s => s.Name) // Группируем донаты по имени донатера
+                .Select(g => new
+                {
+                    Name = g.Key, // Имя донатера
+                    TotalAmount = g.Sum(s => s.Amount_in_user_currency) // Сумма донатов от данного донатера
+                })
+                .MaxBy(g => g.TotalAmount); // Выбираем донатера с максимальной суммой донатов
 
                 // Проверка на null, в случае если донатов за сегодня не было
                 if (topSupporterToday != null)
                 {
                     Console.WriteLine($"Топ донатер сегодня: {topSupporterToday.Name} с суммой донатов {topSupporterToday.TotalAmount}");
-                    await SettingMainContext.UpdateTopStreams(topSupporterToday.Name + " - ", topSupporterToday.TotalAmount.ToString() + " RUB");
+                    await SettingMainContext.UpdateTopStreams(topSupporterToday.Name + " - ", Math.Round(topSupporterToday.TotalAmount).ToString() + " RUB");
                 }
                 else
                 {
@@ -195,9 +197,9 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
 
                 if(create_At > MainWindow.StreamUpTime)
                 {
-                    Service.SendMessage($"Новая поддержка! {type} - {support.Name} {amount_in_user_currency} {currency} {create_At}");
+                    //Service.SendMessage($"Новая поддержка! {type} - {support.Name} {amount_in_user_currency} {currency} {create_At}");
                     
-                    if(amount_in_user_currency == 333)
+                    /*if(amount_in_user_currency == 333)
                     {
                         //крутим рулетку 1 раз
                         await Task.Delay(5000);
@@ -230,23 +232,31 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
 
                         });
                        
-                    }
+                    }*/
 
                     if (support.Name != "test")
                     {
                         if (type != "music_promo")
                         {
-                            await DbSqlite.AddDonationAsync(support);
-                            await BaseFundRaising.GetDonation(support);
-
-                            var user = await User.GetUserInNameAsync(support.Name);
-                            if(user != null)
+                            if(type  != "TrovoSpell" && type != "TrovoGirfSub" && type != "TrovoRaid" && type != "TrovoSub")
                             {
-                                await user.AddUserScoreAsync(Convert.ToInt32(amount_in_user_currency), type);
-                            }
+                                await DbSqlite.AddDonationAsync(support);
+                                await BaseFundRaising.GetDonation(support);
+
+                                var user = await User.GetUserInNameAsync(support.Name);
+                                if(user != null)
+                                {
+                                    await user.AddUserScoreAsync(Convert.ToInt32(amount_in_user_currency), type);
+                                }
+                                else
+                                {
+                                    Service.SendMessage($"Не могу начислить пользователю {support.Name} баллы за {amount_in_user_currency} RUB.");
+                                }
+
+                            }    
                             else
                             {
-                                Service.SendMessage($"Не могу начислить пользователю {support.Name} баллы за {amount_in_user_currency} RUB.");
+                                await DbSqlite.AddDonationAsync(support);
                             }
                         }
                     }
