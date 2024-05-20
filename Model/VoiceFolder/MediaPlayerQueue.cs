@@ -17,12 +17,12 @@ namespace ChatBot_Sharky.Model.VoiceFolder
         SemaphoreSlim Semaphore = new SemaphoreSlim(1,1);
         private void MediaPlayer_MediaOpened(object? sender, EventArgs e)
         {
-            Service.SendMessage("Медиа файл начал воспроизведение");
+            //Service.SendMessage("Медиа файл начал воспроизведение");
         }
 
         private void MediaPlayer_MediaEnded(object sender, EventArgs e)
         {
-            Service.SendMessage("Медиа файл закончил воспроизведение");
+            //Service.SendMessage("Медиа файл закончил воспроизведение");
             PlayNextTrack();
         }
 
@@ -70,11 +70,11 @@ namespace ChatBot_Sharky.Model.VoiceFolder
             {
                 await Application.Current.Dispatcher.InvokeAsync(() =>
                 {
-                    Service.SendMessage("Запускаю воспроизведение звука");
+                    //Service.SendMessage("Запускаю воспроизведение звука");
                     string path = tracks.Dequeue();
                     mediaPlayer = new MediaPlayer();
                     mediaPlayer.MediaEnded += (sender, e) => {
-                        Service.SendMessage("Медиа файл закончил воспроизведение");
+                        //Service.SendMessage("Медиа файл закончил воспроизведение");
                         MediaPlayer player = (MediaPlayer)sender;
                         player.Close();
                         IsWork = false;

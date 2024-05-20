@@ -120,7 +120,7 @@ namespace ChatBot_Sharky.Model.SoundFolder
             try
             {
                 // Настройка MediaPlayer
-                Service.SendMessage("Вошли в метод RunBasicSound");
+               // Service.SendMessage("Вошли в метод RunBasicSound");
                 await Application.Current.Dispatcher.InvokeAsync(() => 
                 {
                     mediaPlayerBasicSound = new MediaPlayer();
@@ -129,7 +129,7 @@ namespace ChatBot_Sharky.Model.SoundFolder
                         MediaPlayer player = (MediaPlayer)sender;
                         player.Close();
                         Voice.WorkStatus = false;
-                        Service.SendMessage("Плеер в RunBasicSound закончил проигрывание, WorkStatus переводим в false");
+                       // Service.SendMessage("Плеер в RunBasicSound закончил проигрывание, WorkStatus переводим в false");
 
                     };
                     mediaPlayerBasicSound.Open(new Uri(Path.GetFullPath(fullPath), UriKind.RelativeOrAbsolute));
@@ -137,7 +137,7 @@ namespace ChatBot_Sharky.Model.SoundFolder
                     mediaPlayerBasicSound.Play();
 
                 });
-                Service.SendMessage("Вышли из метода RunBasicSound");
+               // Service.SendMessage("Вышли из метода RunBasicSound");
             }
             catch (Exception ex)
             {

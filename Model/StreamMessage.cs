@@ -51,7 +51,7 @@ namespace ChatBot_Sharky.Model
         public bool IsVkPlaySUb { get; set; }
 
 
-        public static Dictionary<string, string> Emotes = new Dictionary<string, string>();
+        public static Dictionary<string, string> Emotes { get; set; } = new Dictionary<string, string>();
         private static List<StreamMessage> streamMessages = new List<StreamMessage>();
         private static SemaphoreSlim Semaphore = new SemaphoreSlim(1,1);
 

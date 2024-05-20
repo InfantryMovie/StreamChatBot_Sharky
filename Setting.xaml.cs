@@ -1,4 +1,5 @@
 ﻿using ChatBot_Sharky.Model;
+using ChatBot_Sharky.Model.CommandsFolder;
 using ChatBot_Sharky.Model.DonationPlatformFolder;
 using ChatBot_Sharky.Model.FundRaisingFolder;
 using ChatBot_Sharky.Model.SoundFolder;
@@ -40,10 +41,36 @@ namespace ChatBot_Sharky
         {
             InitializeComponent();
             tb_boostyChangeAccessToken.Text = Boosty.AccessToken == null ? string.Empty : Boosty.AccessToken;
-
+            InitializeYouTubeProfileCheked();
 
         }
 
+        void InitializeYouTubeProfileCheked()
+        {
+            switch (YouTube.ProfileName)
+            {
+                case "InfantryMovie Damir":
+                    border_ProfileInfantryMovieDamir.Background = new SolidColorBrush(Colors.Green);
+                    border_ProfileDamirLive.Background = new SolidColorBrush(Colors.Gray);
+                    border_ProfileInfantryMovieStream.Background = new SolidColorBrush(Colors.Gray);
+                    break;
+
+                case "InfantryMovie Stream":
+                    border_ProfileInfantryMovieStream.Background = new SolidColorBrush(Colors.Green);
+                    border_ProfileInfantryMovieDamir.Background = new SolidColorBrush(Colors.Gray);
+                    border_ProfileDamirLive.Background = new SolidColorBrush(Colors.Gray);
+                    break;
+
+                case "Damir Live":
+                    border_ProfileDamirLive.Background = new SolidColorBrush(Colors.Green);
+                    border_ProfileInfantryMovieDamir.Background = new SolidColorBrush(Colors.Gray);
+                    border_ProfileInfantryMovieStream.Background = new SolidColorBrush(Colors.Gray);
+                    break;
+
+                default:
+                    break;
+            }
+        }
         private async void btn_addFundRaising_Click(object sender, RoutedEventArgs e)
         {
             string name = textBox_nameRindRaising.Text;
@@ -522,6 +549,39 @@ namespace ChatBot_Sharky
             window.Show();
 
 
+        }
+
+        private async void btn_ProfileInfantryMovieDamir_Click(object sender, RoutedEventArgs e)
+        {
+            YouTube.ProfileName = "InfantryMovie Damir";
+            border_ProfileInfantryMovieDamir.Background = new SolidColorBrush(Colors.Green);
+
+            border_ProfileInfantryMovieStream.Background = new SolidColorBrush(Colors.Gray);
+            border_ProfileDamirLive.Background = new SolidColorBrush(Colors.Gray);
+            await DbSqlite.UpdateCheckedYouTubeProfile("InfantryMovie Damir");
+            BaseCommand.LoadWarFaceCommand();
+        }
+
+        private async void btn_ProfileInfantryMovieStream_Click(object sender, RoutedEventArgs e)
+        {
+            YouTube.ProfileName = "InfantryMovie Stream";
+            border_ProfileInfantryMovieStream.Background = new SolidColorBrush(Colors.Green);
+
+            border_ProfileInfantryMovieDamir.Background = new SolidColorBrush(Colors.Gray);
+            border_ProfileDamirLive.Background = new SolidColorBrush(Colors.Gray);
+            await DbSqlite.UpdateCheckedYouTubeProfile("InfantryMovie Stream");
+            BaseCommand.LoadWarFaceCommand();
+        }
+
+        private async void btn_ProfileDamirLive_Click(object sender, RoutedEventArgs e)
+        {
+            YouTube.ProfileName = "Damir Live";
+            border_ProfileDamirLive.Background = new SolidColorBrush(Colors.Green);
+
+            border_ProfileInfantryMovieDamir.Background = new SolidColorBrush(Colors.Gray);
+            border_ProfileInfantryMovieStream.Background = new SolidColorBrush(Colors.Gray);
+            await DbSqlite.UpdateCheckedYouTubeProfile("Damir Live");
+            BaseCommand.LoadMinecraftCommand();
         }
     }
 }

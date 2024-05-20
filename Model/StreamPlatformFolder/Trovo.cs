@@ -942,7 +942,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                     string moderatorImg = "";
 
                     if (moder == true)
-                        moderatorImg = "Images/moderator.png";
+                        moderatorImg = @"https://i.ibb.co/syx3Nd4/wrench.png";
 
 
 
@@ -973,9 +973,6 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
 
                         }
 
-                        
-
-                        
                     }
 
                     MessageCountToRepeat++;
@@ -1001,7 +998,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                     if (item.StartsWith(":"))
                     {
                         string emojiId = item.Substring(1).ToString();
-                        if (emojiId.StartsWith("sub"))
+                        if (emojiId.StartsWith("sub_"))
                         {
                             if (!StreamMessage.Emotes.ContainsKey(emojiId))
                             {

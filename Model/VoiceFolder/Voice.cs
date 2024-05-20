@@ -99,7 +99,7 @@ namespace ChatBot_Sharky.Model.VoiceFolder
 
         public static async Task<bool> YandexTtsAsync(string msg)
         {
-            Service.SendMessage("Отправляю запрос в YandexTTs");
+            //Service.SendMessage("Отправляю запрос в YandexTTs");
             // "ermil_with_tuning", "sasha", "tanya", "levitan", "smoky", "oksana", "zhenya", "tatyana_abramova", "nastya", "omazh", "ermilov", "alyss", "zombie"
             bool result = false;
             HttpClient http = new HttpClient();
@@ -127,7 +127,7 @@ namespace ChatBot_Sharky.Model.VoiceFolder
                 string fileName = $"./Tts/output_{DateTime.Now:yyyyMMddHHmmssffff}.mp3";
 
                 System.IO.File.WriteAllBytes(fileName, audioContent);
-                Service.SendMessage("Создали файл озвучки от ЯндексТТС");
+                //Service.SendMessage("Создали файл озвучки от ЯндексТТС");
                 mediaPlayerQueue.AddTrack(fileName);
                 //await SoundQueue.RunBasicSound(fileName);
 
@@ -176,7 +176,7 @@ namespace ChatBot_Sharky.Model.VoiceFolder
                     return;
 
                 }*/
-                Service.SendMessage("Зашел в метод TextToVoice");
+                //Service.SendMessage("Зашел в метод TextToVoice");
                 bool yandexTtsStatus = await YandexTtsAsync(msg);
                 if (yandexTtsStatus)
                 {
@@ -192,7 +192,7 @@ namespace ChatBot_Sharky.Model.VoiceFolder
                     }
 
                 }
-                Service.SendMessage("Вышел из метода TextToVoice");
+                //Service.SendMessage("Вышел из метода TextToVoice");
             }
             catch (Exception ex)
             {

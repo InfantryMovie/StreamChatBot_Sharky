@@ -64,7 +64,6 @@ namespace ChatBot_Sharky
             await DbSqlite.LoadRepeatMessages();
             await DbSqlite.LoadGameRequestsAsync();
             RandomChallenge.LoadFishWeapon();
-            await BaseCommand.LoadAllCommands();
             await BaseSound.LoadAllCommands();
             await VkPlayLive.LoadKey();
             await Trovo.LoadTrovoKey();
@@ -77,6 +76,8 @@ namespace ChatBot_Sharky
             await DbSqlite.LoadFundRaisingToRandomChallengeAsync();
             await DbSqlite.LoadAllDonationAsync();
             await Model.UserFolder.User.ChekBoostySubAsync();
+            YouTube.ProfileName = await DbSqlite.GetCheckedYouTubeProfileName();
+            
 
 
             Server server = new Server();

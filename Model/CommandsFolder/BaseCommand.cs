@@ -2,6 +2,7 @@
 using ChatBot_Sharky.Model.StreamPlatformFolder;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel.Design;
 using System.Linq;
 using System.Text;
 using System.Threading;
@@ -55,195 +56,123 @@ namespace ChatBot_Sharky.Model.CommandsFolder
             }
            
         }
-
-        public static async Task LoadAllCommands()
+        public async static void LoadMinecraftCommand()
         {
-            await Task.Run(async () =>
-            {
-            var tegs = await MyStream.GetStreamTags();
-            if (tegs.Count < 0)
-            {
-                Service.SendMessage($"Не удалось найти теги стрима. tegs.Count == 0");
-                return;
-            }
+            Commands.Clear();
+            CommandListCommand commandListCommand = new CommandListCommand();
+            await commandListCommand.AddCommandAsync();
 
-            if (!tegs.Contains("minecraft"))
-            {
-                    //если стрим не по майнкрафту
+            HelpCommand helpCommand = new HelpCommand();
+            await helpCommand.AddCommandAsync();
 
-                      /*CommandListCommand commandListCommand = new CommandListCommand();
-                      await commandListCommand.AddCommandAsync();
+            MyScoreCommand scoreCommand = new MyScoreCommand();
+            await scoreCommand.AddCommandAsync();
 
-                      HelpCommand helpCommand = new HelpCommand();
-                      await helpCommand.AddCommandAsync();
+            GetSubscribeYouTubeDateCommand getSubscribeYouTubeDateCommand = new GetSubscribeYouTubeDateCommand();
+            await getSubscribeYouTubeDateCommand.AddCommandAsync();
 
-                      MyScoreCommand scoreCommand = new MyScoreCommand();
-                      await scoreCommand.AddCommandAsync();
+            DonateCommand donateCommand = new DonateCommand();
+            await donateCommand.AddCommandAsync();
 
-                      GetSubscribeYouTubeDateCommand getSubscribeYouTubeDateCommand = new GetSubscribeYouTubeDateCommand();
-                      await getSubscribeYouTubeDateCommand.AddCommandAsync();
+            MusicCommand musicCommand = new MusicCommand();
+            await musicCommand.AddCommandAsync();
 
-                      DonateCommand donateCommand = new DonateCommand();
-                      await donateCommand.AddCommandAsync();
+            WhatIsPlayCommand whatIsPlayCommand = new WhatIsPlayCommand();
+            await whatIsPlayCommand.AddCommandAsync();
 
-                      MusicCommand musicCommand = new MusicCommand();
-                      await musicCommand.AddCommandAsync();
+            LastPlayedSongCommand lastPlayedSong = new LastPlayedSongCommand();
+            await lastPlayedSong.AddCommandAsync();
 
-                      WhatIsPlayCommand whatIsPlayCommand = new WhatIsPlayCommand();
-                      await whatIsPlayCommand.AddCommandAsync();
+            TelegramCommand telegramCommand = new TelegramCommand();
+            await telegramCommand.AddCommandAsync();
 
-                      LastPlayedSongCommand lastPlayedSong = new LastPlayedSongCommand();
-                      await lastPlayedSong.AddCommandAsync();
+            VkCommand vkCommand = new VkCommand();
+            await vkCommand.AddCommandAsync();
 
-                      TelegramCommand telegramCommand = new TelegramCommand();
-                      await telegramCommand.AddCommandAsync();
+            BoostyCommand boostyCommand = new BoostyCommand();
+            await boostyCommand.AddCommandAsync();
 
-                      VkCommand vkCommand = new VkCommand();
-                      await vkCommand.AddCommandAsync();
+            BoostyStatCommand boostyStatCommand = new BoostyStatCommand();
+            await boostyStatCommand.AddCommandAsync();
 
-                      BoostyCommand boostyCommand = new BoostyCommand();
-                      await boostyCommand.AddCommandAsync();
+            VkPlayLiveCommand vkPlayLiveCommand = new VkPlayLiveCommand();
+            await vkPlayLiveCommand.AddCommandAsync();
 
-                      BoostyStatCommand boostyStatCommand = new BoostyStatCommand();
-                      await boostyStatCommand.AddCommandAsync();
+            TrovoCommand trovoCommand = new TrovoCommand();
+            await trovoCommand.AddCommandAsync();
 
-                      VkPlayLiveCommand vkPlayLiveCommand = new VkPlayLiveCommand();
-                      await vkPlayLiveCommand.AddCommandAsync();
+            RandomScreamerCommand randomScreamerCommand = new RandomScreamerCommand();
+            await randomScreamerCommand.AddCommandAsync();
 
-                      TrovoCommand trovoCommand = new TrovoCommand();
-                      await trovoCommand.AddCommandAsync();
+            MailCommand mailCommand = new MailCommand();
+            await mailCommand.AddCommandAsync();
 
-                      RouletteRandonWeaponCommand rouletteRandonWeaponCommand = new RouletteRandonWeaponCommand();
-                      await rouletteRandonWeaponCommand.AddCommandAsync();
+            SborkaCommand sborkaCommand = new SborkaCommand();
+            await sborkaCommand.AddCommandAsync();
 
-                      GameRequestCommand gameRequestCommand = new GameRequestCommand();
-                      await gameRequestCommand.AddCommandAsync();
+            Service.SendMessage("Команды для игры Minecraft загружены.");
+        }
+        public static async void LoadWarFaceCommand()
+        {
+            Commands.Clear();
+            CommandListCommand commandListCommand = new CommandListCommand();
+            await commandListCommand.AddCommandAsync();
 
-                      RandomScreamerCommand randomScreamerCommand = new RandomScreamerCommand();
-                      await randomScreamerCommand.AddCommandAsync();
+            HelpCommand helpCommand = new HelpCommand();
+            await helpCommand.AddCommandAsync();
 
-                      WarFaceTeammateAddCommand warFaceTeammateAddCommand = new WarFaceTeammateAddCommand();
-                      await warFaceTeammateAddCommand.AddCommandAsync();
+            MyScoreCommand scoreCommand = new MyScoreCommand();
+            await scoreCommand.AddCommandAsync();
 
-                      MailCommand mailCommand = new MailCommand();
-                      await mailCommand.AddCommandAsync();*/
+            GetSubscribeYouTubeDateCommand getSubscribeYouTubeDateCommand = new GetSubscribeYouTubeDateCommand();
+            await getSubscribeYouTubeDateCommand.AddCommandAsync();
 
+            DonateCommand donateCommand = new DonateCommand();
+            await donateCommand.AddCommandAsync();
 
-                      //AddScoreCommand addScoreCommand = new AddScoreCommand();
-                      //await addScoreCommand.AddCommandAsync(); 
+            MusicCommand musicCommand = new MusicCommand();
+            await musicCommand.AddCommandAsync();
 
-                    CommandListCommand commandListCommand = new CommandListCommand();
-                    await commandListCommand.AddCommandAsync();
+            WhatIsPlayCommand whatIsPlayCommand = new WhatIsPlayCommand();
+            await whatIsPlayCommand.AddCommandAsync();
 
-                    HelpCommand helpCommand = new HelpCommand();
-                    await helpCommand.AddCommandAsync();
+            LastPlayedSongCommand lastPlayedSong = new LastPlayedSongCommand();
+            await lastPlayedSong.AddCommandAsync();
 
-                    MyScoreCommand scoreCommand = new MyScoreCommand();
-                    await scoreCommand.AddCommandAsync();
+            TelegramCommand telegramCommand = new TelegramCommand();
+            await telegramCommand.AddCommandAsync();
 
-                    GetSubscribeYouTubeDateCommand getSubscribeYouTubeDateCommand = new GetSubscribeYouTubeDateCommand();
-                    await getSubscribeYouTubeDateCommand.AddCommandAsync();
+            VkCommand vkCommand = new VkCommand();
+            await vkCommand.AddCommandAsync();
 
-                    DonateCommand donateCommand = new DonateCommand();
-                    await donateCommand.AddCommandAsync();
+            BoostyCommand boostyCommand = new BoostyCommand();
+            await boostyCommand.AddCommandAsync();
 
-                    MusicCommand musicCommand = new MusicCommand();
-                    await musicCommand.AddCommandAsync();
+            BoostyStatCommand boostyStatCommand = new BoostyStatCommand();
+            await boostyStatCommand.AddCommandAsync();
 
-                    WhatIsPlayCommand whatIsPlayCommand = new WhatIsPlayCommand();
-                    await whatIsPlayCommand.AddCommandAsync();
+            VkPlayLiveCommand vkPlayLiveCommand = new VkPlayLiveCommand();
+            await vkPlayLiveCommand.AddCommandAsync();
 
-                    LastPlayedSongCommand lastPlayedSong = new LastPlayedSongCommand();
-                    await lastPlayedSong.AddCommandAsync();
+            TrovoCommand trovoCommand = new TrovoCommand();
+            await trovoCommand.AddCommandAsync();
 
-                    TelegramCommand telegramCommand = new TelegramCommand();
-                    await telegramCommand.AddCommandAsync();
+            RouletteRandonWeaponCommand rouletteRandonWeaponCommand = new RouletteRandonWeaponCommand();
+            await rouletteRandonWeaponCommand.AddCommandAsync();
 
-                    VkCommand vkCommand = new VkCommand();
-                    await vkCommand.AddCommandAsync();
+            GameRequestCommand gameRequestCommand = new GameRequestCommand();
+            await gameRequestCommand.AddCommandAsync();
 
-                    BoostyCommand boostyCommand = new BoostyCommand();
-                    await boostyCommand.AddCommandAsync();
+            RandomScreamerCommand randomScreamerCommand = new RandomScreamerCommand();
+            await randomScreamerCommand.AddCommandAsync();
 
-                    BoostyStatCommand boostyStatCommand = new BoostyStatCommand();
-                    await boostyStatCommand.AddCommandAsync();
+            WarFaceTeammateAddCommand warFaceTeammateAddCommand = new WarFaceTeammateAddCommand();
+            await warFaceTeammateAddCommand.AddCommandAsync();
 
-                    VkPlayLiveCommand vkPlayLiveCommand = new VkPlayLiveCommand();
-                    await vkPlayLiveCommand.AddCommandAsync();
+            MailCommand mailCommand = new MailCommand();
+            await mailCommand.AddCommandAsync();
 
-                    TrovoCommand trovoCommand = new TrovoCommand();
-                    await trovoCommand.AddCommandAsync();
-
-                    RandomScreamerCommand randomScreamerCommand = new RandomScreamerCommand();
-                    await randomScreamerCommand.AddCommandAsync();
-
-                    MailCommand mailCommand = new MailCommand();
-                    await mailCommand.AddCommandAsync();
-
-                    SborkaCommand sborkaCommand = new SborkaCommand();
-                    await sborkaCommand.AddCommandAsync();
-
-
-                    Service.SendMessage("команды загружены");
-
-                }
-                else
-                {
-                    //если стрим по майнкрафту
-
-                    CommandListCommand commandListCommand = new CommandListCommand();
-                    await commandListCommand.AddCommandAsync();
-
-                    HelpCommand helpCommand = new HelpCommand();
-                    await helpCommand.AddCommandAsync();
-
-                    MyScoreCommand scoreCommand = new MyScoreCommand();
-                    await scoreCommand.AddCommandAsync();
-
-                    GetSubscribeYouTubeDateCommand getSubscribeYouTubeDateCommand = new GetSubscribeYouTubeDateCommand();
-                    await getSubscribeYouTubeDateCommand.AddCommandAsync();
-
-                    DonateCommand donateCommand = new DonateCommand();
-                    await donateCommand.AddCommandAsync();
-
-                    MusicCommand musicCommand = new MusicCommand();
-                    await musicCommand.AddCommandAsync();
-
-                    WhatIsPlayCommand whatIsPlayCommand = new WhatIsPlayCommand();
-                    await whatIsPlayCommand.AddCommandAsync();
-
-                    LastPlayedSongCommand lastPlayedSong = new LastPlayedSongCommand();
-                    await lastPlayedSong.AddCommandAsync();
-
-                    TelegramCommand telegramCommand = new TelegramCommand();
-                    await telegramCommand.AddCommandAsync();
-
-                    VkCommand vkCommand = new VkCommand();
-                    await vkCommand.AddCommandAsync();
-
-                    BoostyCommand boostyCommand = new BoostyCommand();
-                    await boostyCommand.AddCommandAsync();
-
-                    BoostyStatCommand boostyStatCommand = new BoostyStatCommand();
-                    await boostyStatCommand.AddCommandAsync();
-
-                    VkPlayLiveCommand vkPlayLiveCommand = new VkPlayLiveCommand();
-                    await vkPlayLiveCommand.AddCommandAsync();
-
-                    TrovoCommand trovoCommand = new TrovoCommand();
-                    await trovoCommand.AddCommandAsync();
-
-                    RandomScreamerCommand randomScreamerCommand = new RandomScreamerCommand();
-                    await randomScreamerCommand.AddCommandAsync();
-
-                    MailCommand mailCommand = new MailCommand();
-                    await mailCommand.AddCommandAsync();
-
-                    SborkaCommand sborkaCommand = new SborkaCommand();
-                    await sborkaCommand.AddCommandAsync();
-
-                }
-            });
+            Service.SendMessage("Команды для игры WarFace загружены.");
         }
 
         public override bool Equals(object obj)

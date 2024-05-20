@@ -36,7 +36,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
         protected int DislikeCount { get; set; }
         public int MessageToRepeatCount { get; set; }
         public static int MessageCountToRepeat { get; set; }
-
+        public static string ProfileName { get; set; } 
 
 
         public YouTube() : base()
@@ -99,6 +99,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
             {
                 _cancellationTokenSource.Cancel();
                 await Task.Delay(2000); // делаем паузу в 2 секунды перед рестартом, чтобы выйти из циклов с прошлого токена
+                _youTube = null;
                 Service.SendMessage("YouTube: Переподключаюсь к стриму...");
                 await ReStartStream();
             }
@@ -136,7 +137,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                 string clientSecret = File.ReadAllText("C:/Users/Дамир/Documents/Project/в разработке/Keys/clientSecret.TXT");
 
                 // Указываем пользовательское место хранения данных
-                var dataStore = new FileDataStore("C:/custom/directory", true);
+                var dataStore = new FileDataStore($"C:/custom/directory/{ProfileName}", true);
 
                 // Проверяем наличие токена в хранилище
                 TokenResponse token = await dataStore.GetAsync<TokenResponse>("mainToken");
@@ -232,7 +233,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                 string clientSecret = File.ReadAllText("C:/Users/Дамир/Documents/Project/в разработке/Keys/clientSecret.TXT");
 
                 // Указываем пользовательское место хранения данных
-                var dataStore = new FileDataStore("C:/custom/directory", true);
+                var dataStore = new FileDataStore("C:/custom/directory/sharky", true);
 
                 // Проверяем наличие токена в хранилище
                 TokenResponse token = await dataStore.GetAsync<TokenResponse>("sharkyToken");

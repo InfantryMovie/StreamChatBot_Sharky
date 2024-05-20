@@ -39,7 +39,7 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                 minecraftCommands.Add(new MinecraftCommand()
                 {
                     Name = "#spider",
-                    Amount = 15,
+                    Amount = 270,
                     DonationCost = 90,
                     CoolDownTime = 30,
                     CoolDown = 0,
@@ -50,7 +50,7 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                 minecraftCommands.Add(new MinecraftCommand()
                 {
                     Name = "#zombie",
-                    Amount = 40,
+                    Amount = 300,
                     DonationCost = 100,
                     CoolDownTime = 30,
                     CoolDown = 0,
@@ -61,7 +61,7 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                 minecraftCommands.Add(new MinecraftCommand()
                 {
                     Name = "#skeleton",
-                    Amount = 45,
+                    Amount = 330,
                     DonationCost = 110,
                     CoolDownTime = 30,
                     CoolDown = 0,
@@ -69,12 +69,10 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                     Negative = true
                 });
 
-                
-
                 minecraftCommands.Add(new MinecraftCommand()
                 {
                     Name = "#regen",
-                    Amount = 168,
+                    Amount = 1008,
                     DonationCost = 336,
                     CoolDownTime = 30,
                     CoolDown = 0,
@@ -85,7 +83,7 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                 minecraftCommands.Add(new MinecraftCommand()
                 {
                     Name = "#hunger",
-                    Amount = 169,
+                    Amount = 1011,
                     DonationCost = 337,
                     CoolDownTime = 30,
                     CoolDown = 0,
@@ -96,7 +94,7 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                 minecraftCommands.Add(new MinecraftCommand()
                 {
                     Name = "#brute",
-                    Amount = 100,
+                    Amount = 600,
                     DonationCost = 200,
                     CoolDownTime = 30,
                     CoolDown = 0,
@@ -107,7 +105,7 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                 minecraftCommands.Add(new MinecraftCommand()
                 {
                     Name = "#axe",
-                    Amount = 1000,
+                    Amount = 1017,
                     DonationCost = 339,
                     CoolDownTime = 30,
                     CoolDown = 0,
@@ -118,7 +116,7 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                 minecraftCommands.Add(new MinecraftCommand()
                 {
                     Name = "#pickaxe",
-                    Amount = 1000,
+                    Amount = 1020,
                     DonationCost = 340,
                     CoolDownTime = 30,
                     CoolDown = 0,
@@ -129,7 +127,7 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                 minecraftCommands.Add(new MinecraftCommand()
                 {
                     Name = "#bread",
-                    Amount = 500,
+                    Amount = 1023,
                     DonationCost = 341,
                     CoolDownTime = 30,
                     CoolDown = 0,
@@ -139,22 +137,8 @@ namespace ChatBot_Sharky.Model.CommandsFolder
 
                 minecraftCommands.Add(new MinecraftCommand()
                 {
-                    Name = "#block",
-                    Amount = 500,
-                    DonationCost = 344,
-                    CoolDownTime = 30,
-                    CoolDown = 0,
-                    IsCoolDown = false,
-                    Negative = false
-                });
-
-              
-
-
-                minecraftCommands.Add(new MinecraftCommand()
-                {
                     Name = "#brutex5",
-                    Amount = 450,
+                    Amount = 1800,
                     DonationCost = 600,
                     CoolDownTime = 60,
                     CoolDown = 0,
@@ -165,7 +149,7 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                 minecraftCommands.Add(new MinecraftCommand()
                 {
                     Name = "#speed",
-                    Amount = 808,
+                    Amount = 2424,
                     DonationCost = 808,
                     CoolDownTime = 60,
                     CoolDown = 0,
@@ -173,14 +157,11 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                     Negative = true
                 });
                
-
-               
-
                 minecraftCommands.Add(new MinecraftCommand()
                 {
                     Name = "#boat",
-                    Amount = 1000,
-                    DonationCost = 1000,
+                    Amount = 381,
+                    DonationCost = 127,
                     CoolDownTime = 30,
                     CoolDown = 0,
                     IsCoolDown = false,
@@ -190,15 +171,13 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                 minecraftCommands.Add(new MinecraftCommand()
                 {
                     Name = "#chest",
-                    Amount = 1313,
+                    Amount = 3939,
                     DonationCost = 1313,
                     CoolDownTime = 60,
                     CoolDown = 0,
                     IsCoolDown = false,
                     Negative = false
                 });
-
-
 
                 await Server.SendMessageMinecraftCommandList(minecraftCommands, "minecraft_command", DeathCoolDown);
 
@@ -425,14 +404,14 @@ namespace ChatBot_Sharky.Model.CommandsFolder
             {
                 try
                 {
-                    bool fileExist = File.Exists(@"C:\CurseForge\Instances\SteamPunk [LPS]\94.140.246.228_25567_deathcounter.txt");
+                    bool fileExist = File.Exists(@"C:\CurseForge\Instances\Treehouse In a Concrete Jungle\94.140.246.228_25567_deathcounter.txt");
                     if (fileExist == false)
                     {
 
                     }
                     else
                     {
-                        string filepath = @"C:\CurseForge\Instances\SteamPunk [LPS]\94.140.246.228_25567_deathcounter.txt";
+                        string filepath = @"C:\CurseForge\Instances\Treehouse In a Concrete Jungle\94.140.246.228_25567_deathcounter.txt";
                         string stringCount = File.ReadAllText(filepath);
                         deathCount = Convert.ToInt32(stringCount);
                         return await Task.FromResult(deathCount);
@@ -473,14 +452,14 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                 try
                 {
                     
-                        bool fileExist = File.Exists(@"C:\CurseForge\Instances\SteamPunk [LPS]\otomd");
+                        bool fileExist = File.Exists(@"CC:\CurseForge\Instances\Treehouse In a Concrete Jungle\otomd");
                         while (fileExist)
                         {
-                            fileExist = File.Exists(@"C:\CurseForge\Instances\SteamPunk [LPS]\otomd");
+                            fileExist = File.Exists(@"C:\CurseForge\Instances\Treehouse In a Concrete Jungle\otomd");
                         }
                         if (!fileExist)
                         {
-                            File.WriteAllText(@"C:\CurseForge\Instances\SteamPunk [LPS]\otomd", $"{count}\n{name}\n{msg}");
+                            File.WriteAllText(@"C:\CurseForge\Instances\Treehouse In a Concrete Jungle\otomd", $"{count}\n{name}\n{msg}");
                         }
                     
                 }

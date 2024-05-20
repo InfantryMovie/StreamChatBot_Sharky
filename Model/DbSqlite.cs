@@ -2111,6 +2111,83 @@ namespace ChatBot_Sharky.Model
             return resultUser;
 
         }
+
+
+        public static async Task UpdateCheckedYouTubeProfile(string platformName) 
+        {
+            using var sqliteConnection = new SqliteConnection(DbName);
+            await sqliteConnection.OpenAsync();
+            using var transaction = sqliteConnection.BeginTransaction();
+            try
+            {
+                // Обновляем IsChecked для выбранного platformName
+                using (var command = new SqliteCommand())
+                {
+                    command.Connection = sqliteConnection;
+                    command.CommandText = "UPDATE YouTubeProfile SET IsCheked = 1 WHERE Name = @Name";
+                    command.Parameters.AddWithValue("@Name", platformName);
+                    command.Transaction = transaction;
+                    await command.ExecuteNonQueryAsync();
+                }
+
+                // Обновляем IsChecked для всех остальных записей
+                using (var command = new SqliteCommand())
+                {
+                    command.Connection = sqliteConnection;
+                    command.CommandText = "UPDATE YouTubeProfile SET IsCheked = 0 WHERE Name != @Name";
+                    command.Parameters.AddWithValue("@Name", platformName);
+                    command.Transaction = transaction;
+                    await command.ExecuteNonQueryAsync();
+                }
+
+                await transaction.CommitAsync();
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync();
+                Service.SendMessage($"Ошибка {ex.Message} в методе DbSqlite.UpdateCheckedYouTubeProfile");
+                Service.AddCrashlog(ex);
+            }
+        }
+
+        public static async Task<string> GetCheckedYouTubeProfileName()
+        {
+            using var sqliteConnection = new SqliteConnection(DbName);
+            await sqliteConnection.OpenAsync();
+            using var transaction = sqliteConnection.BeginTransaction();
+            try
+            {
+                using (var command = new SqliteCommand())
+                {
+                    command.Connection = sqliteConnection;
+                    command.CommandText = "SELECT Name FROM YouTubeProfile WHERE IsCheked = 1 LIMIT 1";
+                    command.Transaction = transaction;
+
+                    var result = await command.ExecuteScalarAsync();
+
+                    await transaction.CommitAsync(); 
+
+                    if (result != null)
+                    {
+                        Service.SendMessage($"Загружен YouTube профиль канала {result.ToString()}");
+                        return result.ToString();
+                    }
+                    else
+                    {
+                        return null; 
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync(); 
+                Service.SendMessage($"Ошибка {ex.Message} в методе DbSqlite.GetCheckedYouTubeProfileName");
+                Service.AddCrashlog(ex);
+                return null; 
+            }
+        }
+
+
     }
 }
 

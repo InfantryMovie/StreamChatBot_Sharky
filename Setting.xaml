@@ -918,41 +918,86 @@
                     BorderBrush="LightGray"
                     BorderThickness="0">
                     <StackPanel Margin="15" HorizontalAlignment="Left">
-                        <Border
-                            Width="180"
-                            Margin="5"
-                            Padding="5"
-                            HorizontalAlignment="Center"
-                            Background="#FF313131"
-                            CornerRadius="10">
-                            <Button
-                                x:Name="btn_MainYouTubeAuth"
-                                Background="{x:Null}"
-                                BorderBrush="{x:Null}"
-                                Click="btn_MainYouTubeAuth_Click"
-                                Foreground="White">
-                                <TextBlock Text="Авторизация Канала" />
-                            </Button>
-                        </Border>
 
-                        <Border
-                            Width="180"
-                            Margin="5"
-                            Padding="5"
-                            HorizontalAlignment="Center"
-                            Background="#FF313131"
-                            CornerRadius="10">
-                            <Button
-                                x:Name="btn_BotYouTubeAuth"
-                                Background="{x:Null}"
-                                BorderBrush="{x:Null}"
-                                Click="btn_BotYouTubeAuth_Click"
-                                Foreground="White">
-                                <TextBlock Text="Авторизация Бота" />
-                            </Button>
-                        </Border>
+                        <StackPanel Orientation="Horizontal">
+                            <Border
+                                Width="250"
+                                Margin="5"
+                                Padding="5"
+                                HorizontalAlignment="Center"
+                                Background="#FF313131"
+                                CornerRadius="10">
+                                <Button
+                                    x:Name="btn_ProfileInfantryMovieDamir"
+                                    Background="{x:Null}"
+                                    BorderBrush="{x:Null}"
+                                    Click="btn_ProfileInfantryMovieDamir_Click"
+                                    Foreground="White">
+                                    <TextBlock Text="InfantryMovie Damir" />
+                                </Button>
+                            </Border>
 
+                            <Border
+                                x:Name="border_ProfileInfantryMovieDamir"
+                                Width="20"
+                                Height="20"
+                                Background="Gray"
+                                CornerRadius="100" />
+                        </StackPanel>
+
+                        <StackPanel Orientation="Horizontal">
+                            <Border
+                                Width="250"
+                                Margin="5"
+                                Padding="5"
+                                HorizontalAlignment="Center"
+                                Background="#FF313131"
+                                CornerRadius="10">
+                                <Button
+                                    x:Name="btn_ProfileInfantryMovieStream"
+                                    Background="{x:Null}"
+                                    BorderBrush="{x:Null}"
+                                    Click="btn_ProfileInfantryMovieStream_Click"
+                                    Foreground="White">
+                                    <TextBlock Text="InfantryMovie Stream" />
+                                </Button>
+                            </Border>
+
+                            <Border
+                                x:Name="border_ProfileInfantryMovieStream"
+                                Width="20"
+                                Height="20"
+                                Background="Gray"
+                                CornerRadius="100" />
+                        </StackPanel>
+
+                        <StackPanel Orientation="Horizontal">
+                            <Border
+                                Width="250"
+                                Margin="5"
+                                Padding="5"
+                                HorizontalAlignment="Center"
+                                Background="#FF313131"
+                                CornerRadius="10">
+                                <Button
+                                    x:Name="btn_ProfileDamirLive"
+                                    Background="{x:Null}"
+                                    BorderBrush="{x:Null}"
+                                    Click="btn_ProfileDamirLive_Click"
+                                    Foreground="White">
+                                    <TextBlock Text="Damir Live" />
+                                </Button>
+                            </Border>
+
+                            <Border
+                                x:Name="border_ProfileDamirLive"
+                                Width="20"
+                                Height="20"
+                                Background="Gray"
+                                CornerRadius="100" />
+                        </StackPanel>
                     </StackPanel>
+
                 </Border>
             </TabItem>
 

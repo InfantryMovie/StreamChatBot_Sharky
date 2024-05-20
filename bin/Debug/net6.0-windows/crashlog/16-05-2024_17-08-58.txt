@@ -1,0 +1,13 @@
+The service youtube has thrown an exception.
+HttpStatusCode is Forbidden.
+Google.Apis.Requests.RequestError
+The message could not be created because of insufficient permissions. [403]
+Errors [
+	Message[The message could not be created because of insufficient permissions.] Location[ - ] Reason[forbidden] Domain[youtube.liveChat]
+]
+
+Google.GoogleApiException: The service youtube has thrown an exception. HttpStatusCode is Forbidden. The message could not be created because of insufficient permissions.
+   at Google.Apis.Requests.ClientServiceRequest`1.ParseResponse(HttpResponseMessage response)
+   at Google.Apis.Requests.ClientServiceRequest`1.ExecuteAsync(CancellationToken cancellationToken)
+   at Google.Apis.Requests.ClientServiceRequest`1.ExecuteAsync()
+   at ChatBot_Sharky.Model.StreamPlatformFolder.YouTube.SendMessage(String sendMsg) in C:\Users\Дамир\Documents\Project\в разработке\ChatBot_Sharky\Model\StreamPlatformFolder\YouTube.cs:line 818
