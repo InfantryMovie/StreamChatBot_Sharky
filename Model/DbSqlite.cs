@@ -2187,6 +2187,54 @@ namespace ChatBot_Sharky.Model
             }
         }
 
+        public static async Task UpdateAllBoostyUserLinkedId()
+        {
+            /* я случайно затер поле LinkedAccountsId для пользователей в таблице BoostyUsers, но при этом данные есть в таблице UserLinkedAccounts
+             * данный метод подгружается нужные данные и обновляет таблицу BoostyUsers
+             */
+            using (var connection = new SqliteConnection(DbName))
+            {
+                connection.Open();
+
+                var selectCommand = new SqliteCommand("SELECT LinkedAccountsId, LinkedUsersId FROM UserLinkedAccounts", connection);
+                using (var reader = selectCommand.ExecuteReader())
+                {
+                    while (reader.Read())
+                    {
+                        var linkedAccountsId = reader.GetString(0);
+                        var linkedUsersId = reader.GetString(1).Split(',');
+
+                        foreach (var userId in linkedUsersId)
+                        {
+                            int boostyUserId;
+
+                            // Проверяем, является ли userId числом, и он относится к платформе Boosty
+                            if (int.TryParse(userId, out boostyUserId))
+                            {
+                                // Проверяем, существует ли запись в BoostyUsers и нуждается ли она в обновлении
+                                var checkCommand = new SqliteCommand("SELECT LinkedAccountsId FROM BoostyUsers WHERE Id = @Id", connection);
+                                checkCommand.Parameters.AddWithValue("@Id", boostyUserId);
+                                var result = checkCommand.ExecuteScalar();
+
+                                if (result != null && result.ToString() == "")
+                                {
+                                    // Обновляем LinkedAccountsId для соответствующего BoostyUserId
+                                    var updateCommand = new SqliteCommand("UPDATE BoostyUsers SET LinkedAccountsId = @LinkedAccountsId WHERE Id = @Id", connection);
+                                    updateCommand.Parameters.AddWithValue("@LinkedAccountsId", linkedAccountsId);
+                                    updateCommand.Parameters.AddWithValue("@Id", boostyUserId);
+                                    updateCommand.ExecuteNonQuery();
+                                }
+                            }
+                        }
+                    }
+                }
+
+                connection.Close();
+
+                Service.SendMessage("Обновление таблицы BoostyUsers завершено.");
+            }
+        }
+
 
     }
 }

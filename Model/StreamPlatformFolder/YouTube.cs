@@ -817,6 +817,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
 
                     var request = _youtubeServiceSharky.LiveChatMessages.Insert(liveChatMessage, "snippet");
                     var response = await request.ExecuteAsync();
+                   
 
                 }
                 else

@@ -213,6 +213,10 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
 
                                                 //Добавляем сумму поддержки к балансу привязанных аккаунтов
 
+                                                if(!string.IsNullOrEmpty(mainUser.LinkedAccountsId))
+                                                {
+                                                    user.LinkedAccountsId = mainUser.LinkedAccountsId;
+                                                }
                                                 await mainUser.UpdateBoostyUserAsync(user);
                                                 linkedAccaunt.Score += _correctedAmount;
                                                 await DbSqlite.UpdateUserLinkedAccountAsync(linkedAccaunt);

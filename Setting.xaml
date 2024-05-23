@@ -1001,6 +1001,37 @@
                 </Border>
             </TabItem>
 
+            <TabItem Header="Twitch" Style="{StaticResource TabItemStyle}">
+                <Border
+                    Grid.Row="0"
+                    Grid.Column="0"
+                    Margin="5"
+                    Background="#212121"
+                    BorderBrush="LightGray"
+                    BorderThickness="0">
+                    <StackPanel Margin="15" HorizontalAlignment="Left">
+                        <Border
+                            Width="180"
+                            Margin="5"
+                            Padding="5"
+                            HorizontalAlignment="Center"
+                            Background="#FF313131"
+                            CornerRadius="10">
+                            <Button
+                                x:Name="btn_twitchTest"
+                                Background="{x:Null}"
+                                BorderBrush="{x:Null}"
+                                Click="btn_twitchTest_Click"
+                                Foreground="White">
+                                <TextBlock Text="twitch test" />
+                            </Button>
+                        </Border>
+
+                        
+                    </StackPanel>
+                </Border>
+            </TabItem>
+
             <TabItem Header="Trovo" Style="{StaticResource TabItemStyle}">
                 <Border
                     Grid.Row="0"

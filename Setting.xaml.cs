@@ -583,5 +583,11 @@ namespace ChatBot_Sharky
             await DbSqlite.UpdateCheckedYouTubeProfile("Damir Live");
             BaseCommand.LoadMinecraftCommand();
         }
+
+        private async void btn_twitchTest_Click(object sender, RoutedEventArgs e)
+        {
+            Twitch twitch = new Twitch();
+            await twitch.Run();
+        }
     }
 }

@@ -56,28 +56,38 @@ namespace ChatBot_Sharky
             listChat.ItemsSource = MainContextViewModel.Messages;
             MainContextViewModel.GetRealTimeToView();
 
-            await MinecraftCommand.LoadCommands();
-            await DbSqlite.LoadAllUsersAsync("Users");
-            await DbSqlite.LoadAllVipUserAsync("Vips");
-            await DbSqlite.LoadAllUsersMessagesAsync();
-            await DbSqlite.LoadBoostyUserAsync();
-            await DbSqlite.LoadRepeatMessages();
-            await DbSqlite.LoadGameRequestsAsync();
-            RandomChallenge.LoadFishWeapon();
-            await BaseSound.LoadAllCommands();
-            await VkPlayLive.LoadKey();
-            await Trovo.LoadTrovoKey();
-            await Boosty.LoadKey();
-            await DbSqlite.LoadAllTeammatesAsync();
-            await DonateAllOnline.LoadKey();
-            await RouletteRandomWeapon.LoadAllWeapon();
-            await YouTube.LoadYouTubeEmojiAsync();
-            await DbSqlite.LoadMainFundRaisingAsync();
-            await DbSqlite.LoadFundRaisingToRandomChallengeAsync();
-            await DbSqlite.LoadAllDonationAsync();
-            await Model.UserFolder.User.ChekBoostySubAsync();
-            YouTube.ProfileName = await DbSqlite.GetCheckedYouTubeProfileName();
+            await Task.Run(async () => 
+            {
+                await MinecraftCommand.LoadCommands();
+                await DbSqlite.LoadAllUsersAsync("Users");
+                await DbSqlite.LoadAllVipUserAsync("Vips");
+                await DbSqlite.LoadAllUsersMessagesAsync();
+                await DbSqlite.LoadBoostyUserAsync();
+                await DbSqlite.LoadRepeatMessages();
+                await DbSqlite.LoadGameRequestsAsync();
+                RandomChallenge.LoadFishWeapon();
+                await BaseSound.LoadAllCommands();
+                await VkPlayLive.LoadKey();
+                await Trovo.LoadTrovoKey();
+                await Boosty.LoadKey();
+                await DbSqlite.LoadAllTeammatesAsync();
+                await DonateAllOnline.LoadKey();
+                await RouletteRandomWeapon.LoadAllWeapon();
+                await YouTube.LoadYouTubeEmojiAsync();
+                await DbSqlite.LoadMainFundRaisingAsync();
+                await DbSqlite.LoadFundRaisingToRandomChallengeAsync();
+                await DbSqlite.LoadAllDonationAsync();
+                await Model.UserFolder.User.ChekBoostySubAsync();
+                YouTube.ProfileName = await DbSqlite.GetCheckedYouTubeProfileName();
+                if(YouTube.ProfileName != "Damir Live")
+                {
+                    BaseCommand.LoadWarFaceCommand();
+                }
+            });
+
             
+
+
 
 
             Server server = new Server();
@@ -86,8 +96,8 @@ namespace ChatBot_Sharky
             StreamPlatform.StreamUpTime = now;
             await StreamSupport.UpdateTopStreamAsync();
             await StreamSupport.UpdateTopStreamMonthAsync();
-            Service.SendMessage($"Готов к работе!");
             await Service.ChekCourseRubleToDollar();
+            Service.SendMessage($"Готов к работе!");
 
             
         }

@@ -1,0 +1,6 @@
+System.Net.HttpListenerException (87): Параметр задан неверно.
+   at System.Net.HttpListener.AddPrefixCore(String registeredPrefix)
+   at System.Net.HttpListener.AddAllPrefixes()
+   at System.Net.HttpListener.Start()
+   at ChatBot_Sharky.Model.StreamPlatformFolder.Twitch.GetUserAccessTonekAsync() in C:\Users\Дамир\Documents\Project\в разработке\ChatBot_Sharky\Model\StreamPlatformFolder\Twitch.cs:line 253
+   at ChatBot_Sharky.Model.StreamPlatformFolder.Twitch.Run() in C:\Users\Дамир\Documents\Project\в разработке\ChatBot_Sharky\Model\StreamPlatformFolder\Twitch.cs:line 378
