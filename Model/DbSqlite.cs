@@ -1,6 +1,8 @@
 ﻿using ChatBot_Sharky.Model.ChallengeFolder;
+using ChatBot_Sharky.Model.CommandsFolder;
 using ChatBot_Sharky.Model.DonationPlatformFolder;
 using ChatBot_Sharky.Model.FundRaisingFolder;
+using ChatBot_Sharky.Model.StreamPlatformFolder;
 using ChatBot_Sharky.Model.UserFolder;
 using ChatBot_Sharky.ViewModel;
 using Microsoft.Data.Sqlite;
@@ -2170,6 +2172,33 @@ namespace ChatBot_Sharky.Model
                     if (result != null)
                     {
                         Service.SendMessage($"Загружен YouTube профиль канала {result.ToString()}");
+                        string profileName = result.ToString();
+                        YouTube.ProfileName = profileName;
+
+                        switch (profileName)
+                        {
+                            case "Damir Live":
+                                BaseCommand.LoadMinecraftCommand();
+                                break;
+
+                            case "InfantryMovie Damir":
+                                BaseCommand.LoadWarFaceCommand();
+                                break;
+
+                            case "InfantryMovie Stream":
+                                BaseCommand.LoadWarFaceCommand();
+                                break;
+
+
+                            default:
+                                break;
+                        }
+
+
+
+                      
+
+
                         return result.ToString();
                     }
                     else

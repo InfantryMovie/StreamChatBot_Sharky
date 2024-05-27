@@ -94,6 +94,7 @@ namespace ChatBot_Sharky.ViewModel
             });
         }
 
+       
         public static async Task AddRepeatMessageViewModel(RepeatMessage rM)
         {
             if (rM == null)

@@ -9,10 +9,28 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <None Remove="arrowToSword.png" />
+    <None Remove="arrowWf.png" />
+    <None Remove="borodamine.png" />
     <None Remove="botIcon.png" />
     <None Remove="Color.png" />
+    <None Remove="minecraftRouletteFonTexture.png" />
+    <None Remove="minecraftRoulettehorizontalPillar.png" />
+    <None Remove="minecraftRouletteTexture.png" />
+    <None Remove="minecraftRouletteTextureV2.png" />
+    <None Remove="minecraftRouletteTextureV3.png" />
+    <None Remove="minecraftRouletteVerticalPillar.png" />
+    <None Remove="p_left.png" />
+    <None Remove="p_right.png" />
+    <None Remove="texture_spruce.jpg" />
+    <None Remove="texture_spruce_1000_300.jpg" />
     <None Remove="TopStream.png" />
     <None Remove="TopStreamMonth.png" />
+    <None Remove="wfRoulettehorizontalPillar.png" />
+    <None Remove="wfRouletteTextureV2.png" />
+    <None Remove="wfRouletteVerticalPillar.png" />
+    <None Remove="Скелет_прицеливается.png" />
+    <None Remove="Цепь.png" />
   </ItemGroup>
 
   <ItemGroup>
@@ -40,10 +58,28 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Resource Include="arrowToSword.png" />
+    <Resource Include="arrowWf.png" />
+    <Resource Include="borodamine.png" />
     <Resource Include="botIcon.png" />
     <Resource Include="Color.png" />
+    <Resource Include="minecraftRouletteFonTexture.png" />
+    <Resource Include="minecraftRoulettehorizontalPillar.png" />
+    <Resource Include="minecraftRouletteTexture.png" />
+    <Resource Include="minecraftRouletteTextureV2.png" />
+    <Resource Include="minecraftRouletteTextureV3.png" />
+    <Resource Include="minecraftRouletteVerticalPillar.png" />
+    <Resource Include="p_left.png" />
+    <Resource Include="p_right.png" />
+    <Resource Include="texture_spruce.jpg" />
+    <Resource Include="texture_spruce_1000_300.jpg" />
     <Resource Include="TopStream.png" />
     <Resource Include="TopStreamMonth.png" />
+    <Resource Include="wfRoulettehorizontalPillar.png" />
+    <Resource Include="wfRouletteTextureV2.png" />
+    <Resource Include="wfRouletteVerticalPillar.png" />
+    <Resource Include="Скелет_прицеливается.png" />
+    <Resource Include="Цепь.png" />
   </ItemGroup>
 
 </Project>

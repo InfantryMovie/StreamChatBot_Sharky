@@ -376,7 +376,7 @@ namespace ChatBot_Sharky
 
         private void test_start_roulette_window_Click(object sender, RoutedEventArgs e)
         {
-            RouletteRandowWeaponWindow.Start();
+            RouletteRandowWeaponWindow.Start("[Test]");
         }
 
         private void btn_del_weapon_Click(object sender, RoutedEventArgs e)
@@ -406,6 +406,7 @@ namespace ChatBot_Sharky
             RandomChallenge.LoadMainWeapon();
             RouletteRandomWeapon.Profile = "main";
             cb_fishWeapon.IsChecked = false;
+            cb_minecraftSummon.IsChecked = false;
         }
 
         private void cb_mainWeapon_Unchecked(object sender, RoutedEventArgs e)
@@ -418,6 +419,7 @@ namespace ChatBot_Sharky
             RandomChallenge.LoadFishWeapon();
             RouletteRandomWeapon.Profile = "fish";
             cb_mainWeapon.IsChecked = false;
+            cb_minecraftSummon.IsChecked = false;
         }
 
         private void cb_fishWeapon_Unchecked(object sender, RoutedEventArgs e)
@@ -560,6 +562,10 @@ namespace ChatBot_Sharky
             border_ProfileDamirLive.Background = new SolidColorBrush(Colors.Gray);
             await DbSqlite.UpdateCheckedYouTubeProfile("InfantryMovie Damir");
             BaseCommand.LoadWarFaceCommand();
+            if (RouletteRandowWeaponWindow.IsOpen)
+            {
+                RouletteRandowWeaponWindow._rouletteWindow.InitializeRouletteToProfile();
+            }
         }
 
         private async void btn_ProfileInfantryMovieStream_Click(object sender, RoutedEventArgs e)
@@ -571,6 +577,10 @@ namespace ChatBot_Sharky
             border_ProfileDamirLive.Background = new SolidColorBrush(Colors.Gray);
             await DbSqlite.UpdateCheckedYouTubeProfile("InfantryMovie Stream");
             BaseCommand.LoadWarFaceCommand();
+            if (RouletteRandowWeaponWindow.IsOpen)
+            {
+                RouletteRandowWeaponWindow._rouletteWindow.InitializeRouletteToProfile();
+            }
         }
 
         private async void btn_ProfileDamirLive_Click(object sender, RoutedEventArgs e)
@@ -582,12 +592,29 @@ namespace ChatBot_Sharky
             border_ProfileInfantryMovieStream.Background = new SolidColorBrush(Colors.Gray);
             await DbSqlite.UpdateCheckedYouTubeProfile("Damir Live");
             BaseCommand.LoadMinecraftCommand();
+            if(RouletteRandowWeaponWindow.IsOpen)
+            {
+                RouletteRandowWeaponWindow._rouletteWindow.InitializeRouletteToProfile();
+            }
         }
 
         private async void btn_twitchTest_Click(object sender, RoutedEventArgs e)
         {
             Twitch twitch = new Twitch();
             await twitch.Run();
+        }
+
+        private void cb_minecraftSummon_Checked(object sender, RoutedEventArgs e)
+        {
+            RandomChallenge.LoadMinecraftSummon();
+            RouletteRandomWeapon.Profile = "minecraft";
+            cb_mainWeapon.IsChecked = false;
+            cb_fishWeapon.IsChecked = false;
+        }
+
+        private void cb_minecraftSummon_Unchecked(object sender, RoutedEventArgs e)
+        {
+
         }
     }
 }

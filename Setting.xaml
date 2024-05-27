@@ -436,6 +436,13 @@
                                     Checked="cb_fishWeapon_Checked"
                                     Content="Оружие с Рыыыыба"
                                     Unchecked="cb_fishWeapon_Unchecked" />
+
+                                <CheckBox
+                                    x:Name="cb_minecraftSummon"
+                                    Margin="5"
+                                    Checked="cb_minecraftSummon_Checked"
+                                    Content="Майнкрафт"
+                                    Unchecked="cb_minecraftSummon_Unchecked" />
                             </StackPanel>
 
                             <StackPanel Margin="15">
@@ -1027,7 +1034,7 @@
                             </Button>
                         </Border>
 
-                        
+
                     </StackPanel>
                 </Border>
             </TabItem>

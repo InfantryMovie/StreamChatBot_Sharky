@@ -2,6 +2,7 @@
 using ChatBot_Sharky.Model.StreamPlatformFolder;
 using ChatBot_Sharky.Model.UserFolder;
 using ChatBot_Sharky.Model.VoiceFolder;
+using Microsoft.VisualBasic.ApplicationServices;
 using SQLitePCL;
 using System;
 using System.Collections.Generic;
@@ -10,6 +11,7 @@ using System.Linq;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using System.Xml.Linq;
 
 namespace ChatBot_Sharky.Model.CommandsFolder
 {
@@ -71,6 +73,18 @@ namespace ChatBot_Sharky.Model.CommandsFolder
 
                 minecraftCommands.Add(new MinecraftCommand()
                 {
+                    Name = "#brute",
+                    Amount = 600,
+                    DonationCost = 200,
+                    CoolDownTime = 30,
+                    CoolDown = 0,
+                    IsCoolDown = false,
+                    Negative = true
+                });
+
+
+                minecraftCommands.Add(new MinecraftCommand()
+                {
                     Name = "#regen",
                     Amount = 1008,
                     DonationCost = 336,
@@ -91,16 +105,7 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                     Negative = true
                 });
 
-                minecraftCommands.Add(new MinecraftCommand()
-                {
-                    Name = "#brute",
-                    Amount = 600,
-                    DonationCost = 200,
-                    CoolDownTime = 30,
-                    CoolDown = 0,
-                    IsCoolDown = false,
-                    Negative = true
-                });
+               
 
                 minecraftCommands.Add(new MinecraftCommand()
                 {
@@ -137,9 +142,402 @@ namespace ChatBot_Sharky.Model.CommandsFolder
 
                 minecraftCommands.Add(new MinecraftCommand()
                 {
+                    Name = "#boat",
+                    Amount = 1029,
+                    DonationCost = 343,
+                    CoolDownTime = 30,
+                    CoolDown = 0,
+                    IsCoolDown = false,
+                    Negative = false
+                });
+
+                minecraftCommands.Add(new MinecraftCommand()
+                {
+                    Name = "#sheepx5",
+                    Amount = 1032,
+                    DonationCost = 344,
+                    CoolDownTime = 30,
+                    CoolDown = 0,
+                    IsCoolDown = false,
+                    Negative = false
+                });
+
+                minecraftCommands.Add(new MinecraftCommand()
+                {
+                    Name = "#chickenx5",
+                    Amount = 1038,
+                    DonationCost = 346,
+                    CoolDownTime = 30,
+                    CoolDown = 0,
+                    IsCoolDown = false,
+                    Negative = false
+                });
+
+                minecraftCommands.Add(new MinecraftCommand()
+                {
+                    Name = "#deerx5",
+                    Amount = 1041,
+                    DonationCost = 347,
+                    CoolDownTime = 30,
+                    CoolDown = 0,
+                    IsCoolDown = false,
+                    Negative = false
+                });
+
+                minecraftCommands.Add(new MinecraftCommand()
+                {
+                    Name = "#boarx5",
+                    Amount = 1044,
+                    DonationCost = 348,
+                    CoolDownTime = 30,
+                    CoolDown = 0,
+                    IsCoolDown = false,
+                    Negative = false
+                });
+
+                minecraftCommands.Add(new MinecraftCommand()
+                {
+                    Name = "#beex5",
+                    Amount = 1047 ,
+                    DonationCost = 349,
+                    CoolDownTime = 30,
+                    CoolDown = 0,
+                    IsCoolDown = false,
+                    Negative = false
+                });
+
+
+                minecraftCommands.Add(new MinecraftCommand()
+                {
+                    Name = "#weakness",
+                    Amount = 1050,
+                    DonationCost = 350,
+                    CoolDownTime = 30,
+                    CoolDown = 0,
+                    IsCoolDown = false,
+                    Negative = true
+                });
+
+                minecraftCommands.Add(new MinecraftCommand()
+                {
+                    Name = "#wither",
+                    Amount = 1053,
+                    DonationCost = 351,
+                    CoolDownTime = 30,
+                    CoolDown = 0,
+                    IsCoolDown = false,
+                    Negative = true
+                });
+
+                minecraftCommands.Add(new MinecraftCommand()
+                {
+                    Name = "#slowness",
+                    Amount = 1056,
+                    DonationCost = 352,
+                    CoolDownTime = 30,
+                    CoolDown = 0,
+                    IsCoolDown = false,
+                    Negative = true
+                });
+
+                minecraftCommands.Add(new MinecraftCommand()
+                {
+                    Name = "#poison",
+                    Amount = 1059,
+                    DonationCost = 353,
+                    CoolDownTime = 30,
+                    CoolDown = 0,
+                    IsCoolDown = false,
+                    Negative = true
+                });
+
+                minecraftCommands.Add(new MinecraftCommand()
+                {
+                    Name = "#miningfatigue",
+                    Amount = 1062,
+                    DonationCost = 354,
+                    CoolDownTime = 30,
+                    CoolDown = 0,
+                    IsCoolDown = false,
+                    Negative = true
+                });
+
+                minecraftCommands.Add(new MinecraftCommand()
+                {
+                    Name = "#levitation",
+                    Amount = 1065,
+                    DonationCost = 355,
+                    CoolDownTime = 30,
+                    CoolDown = 0,
+                    IsCoolDown = false,
+                    Negative = true
+                });
+
+
+
+
+
+
+                minecraftCommands.Add(new MinecraftCommand()
+                {
+                    Name = "#spiderx5",
+                    Amount = 1290,
+                    DonationCost = 430,
+                    CoolDownTime = 30,
+                    CoolDown = 0,
+                    IsCoolDown = false,
+                    Negative = true
+                });
+
+                minecraftCommands.Add(new MinecraftCommand()
+                {
+                    Name = "#zombiex5",
+                    Amount = 1470,
+                    DonationCost = 490,
+                    CoolDownTime = 30,
+                    CoolDown = 0,
+                    IsCoolDown = false,
+                    Negative = true
+                });
+
+                minecraftCommands.Add(new MinecraftCommand()
+                {
+                    Name = "#drownedx5",
+                    Amount = 1473,
+                    DonationCost = 491,
+                    CoolDownTime = 30,
+                    CoolDown = 0,
+                    IsCoolDown = false,
+                    Negative = true
+                });
+
+                minecraftCommands.Add(new MinecraftCommand()
+                {
+                    Name = "#winterwolfx5",
+                    Amount = 1653,
+                    DonationCost = 551,
+                    CoolDownTime = 30,
+                    CoolDown = 0,
+                    IsCoolDown = false,
+                    Negative = true
+                });
+
+                minecraftCommands.Add(new MinecraftCommand()
+                {
+                    Name = "#goblinknightx5",
+                    Amount = 1656,
+                    DonationCost = 552,
+                    CoolDownTime = 30,
+                    CoolDown = 0,
+                    IsCoolDown = false,
+                    Negative = true
+                });
+
+                minecraftCommands.Add(new MinecraftCommand()
+                {
+                    Name = "#trollx5",
+                    Amount = 1659,
+                    DonationCost = 553,
+                    CoolDownTime = 30,
+                    CoolDown = 0,
+                    IsCoolDown = false,
+                    Negative = true
+                });
+
+                minecraftCommands.Add(new MinecraftCommand()
+                {
+                    Name = "#blockchaingoblinx5",
+                    Amount = 1662,
+                    DonationCost = 554,
+                    CoolDownTime = 30,
+                    CoolDown = 0,
+                    IsCoolDown = false,
+                    Negative = true
+                });
+
+                minecraftCommands.Add(new MinecraftCommand()
+                {
+                    Name = "#carminitegolemx5",
+                    Amount = 1668,
+                    DonationCost = 556,
+                    CoolDownTime = 30,
+                    CoolDown = 0,
+                    IsCoolDown = false,
+                    Negative = true
+                });
+
+                minecraftCommands.Add(new MinecraftCommand()
+                {
+                    Name = "#deathtomex5",
+                    Amount = 1672,
+                    DonationCost = 557,
+                    CoolDownTime = 30,
+                    CoolDown = 0,
+                    IsCoolDown = false,
+                    Negative = true
+                });
+
+                minecraftCommands.Add(new MinecraftCommand()
+                {
+                    Name = "#mistwolfx5",
+                    Amount = 1675,
+                    DonationCost = 558,
+                    CoolDownTime = 30,
+                    CoolDown = 0,
+                    IsCoolDown = false,
+                    Negative = true
+                });
+
+                minecraftCommands.Add(new MinecraftCommand()
+                {
+                    Name = "#pinchbeetlex5",
+                    Amount = 1678,
+                    DonationCost = 559,
+                    CoolDownTime = 30,
+                    CoolDown = 0,
+                    IsCoolDown = false,
+                    Negative = true
+                });
+
+                minecraftCommands.Add(new MinecraftCommand()
+                {
+                    Name = "#rotwalkerx5",
+                    Amount = 1682,
+                    DonationCost = 560,
+                    CoolDownTime = 30,
+                    CoolDown = 0,
+                    IsCoolDown = false,
+                    Negative = true
+                });
+
+                minecraftCommands.Add(new MinecraftCommand()
+                {
+                    Name = "#rotlingx5",
+                    Amount = 1685,
+                    DonationCost = 561,
+                    CoolDownTime = 30,
+                    CoolDown = 0,
+                    IsCoolDown = false,
+                    Negative = true
+                });
+
+                minecraftCommands.Add(new MinecraftCommand()
+                {
+                    Name = "#rotbeastx5",
+                    Amount = 1688,
+                    DonationCost = 562,
+                    CoolDownTime = 30,
+                    CoolDown = 0,
+                    IsCoolDown = false,
+                    Negative = true
+                });
+
+                minecraftCommands.Add(new MinecraftCommand()
+                {
+                    Name = "#hoglinx5",
+                    Amount = 1692,
+                    DonationCost = 563,
+                    CoolDownTime = 30,
+                    CoolDown = 0,
+                    IsCoolDown = false,
+                    Negative = true
+                });
+
+
+                minecraftCommands.Add(new MinecraftCommand()
+                {
+                    Name = "#skeletonx5",
+                    Amount = 2700,
+                    DonationCost = 540,
+                    CoolDownTime = 30,
+                    CoolDown = 0,
+                    IsCoolDown = false,
+                    Negative = true
+                });
+
+                minecraftCommands.Add(new MinecraftCommand()
+                {
+                    Name = "#cowx5",
+                    Amount = 1635,
+                    DonationCost = 545,
+                    CoolDownTime = 30,
+                    CoolDown = 0,
+                    IsCoolDown = false,
+                    Negative = false
+                });
+
+                minecraftCommands.Add(new MinecraftCommand()
+                {
+                    Name = "#catx5",
+                    Amount = 1638,
+                    DonationCost = 546,
+                    CoolDownTime = 30,
+                    CoolDown = 0,
+                    IsCoolDown = false,
+                    Negative = false
+                });
+
+                minecraftCommands.Add(new MinecraftCommand()
+                {
+                    Name = "#camelx5",
+                    Amount = 1638,
+                    DonationCost = 547,
+                    CoolDownTime = 30,
+                    CoolDown = 0,
+                    IsCoolDown = false,
+                    Negative = false
+                });
+
+                minecraftCommands.Add(new MinecraftCommand()
+                {
+                    Name = "#blazex5",
+                    Amount = 9999,
+                    DonationCost = 3333,
+                    CoolDownTime = 60,
+                    CoolDown = 0,
+                    IsCoolDown = false,
+                    Negative = true
+                });
+
+                minecraftCommands.Add(new MinecraftCommand()
+                {
                     Name = "#brutex5",
                     Amount = 1800,
                     DonationCost = 600,
+                    CoolDownTime = 60,
+                    CoolDown = 0,
+                    IsCoolDown = false,
+                    Negative = true
+                });
+
+
+                minecraftCommands.Add(new MinecraftCommand()
+                {
+                    Name = "#blindness",
+                    Amount = 1830,
+                    DonationCost = 610,
+                    CoolDownTime = 60,
+                    CoolDown = 0,
+                    IsCoolDown = false,
+                    Negative = true
+                });
+
+                minecraftCommands.Add(new MinecraftCommand()
+                {
+                    Name = "#vindicatorx5",
+                    Amount = 2160,
+                    DonationCost = 720,
+                    CoolDownTime = 60,
+                    CoolDown = 0,
+                    IsCoolDown = false,
+                    Negative = true
+                });
+
+                minecraftCommands.Add(new MinecraftCommand()
+                {
+                    Name = "#creeperx5",
+                    Amount = 2340,
+                    DonationCost = 780,
                     CoolDownTime = 60,
                     CoolDown = 0,
                     IsCoolDown = false,
@@ -157,16 +555,7 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                     Negative = true
                 });
                
-                minecraftCommands.Add(new MinecraftCommand()
-                {
-                    Name = "#boat",
-                    Amount = 381,
-                    DonationCost = 127,
-                    CoolDownTime = 30,
-                    CoolDown = 0,
-                    IsCoolDown = false,
-                    Negative = false
-                });
+                
 
                 minecraftCommands.Add(new MinecraftCommand()
                 {
@@ -185,6 +574,66 @@ namespace ChatBot_Sharky.Model.CommandsFolder
         }
 
 
+        public static async void RouletteMinecraftCommandRun(string commandName, string userName)
+        {
+            try
+            {
+                await Task.Run(async () =>
+                {
+                    if (minecraftCommands.Count == 0)
+                    {
+                        return;
+                    }
+
+                    commandName = "#" + commandName;
+
+    
+
+                    var selectedCommand = minecraftCommands.FirstOrDefault(c => c.Name == commandName);
+
+                    if (selectedCommand == null)
+                    {
+                        return;
+                    }
+
+                    int amount = selectedCommand.Amount;
+                    int donationCost = selectedCommand.DonationCost;
+                    int coolDownTime = selectedCommand.CoolDownTime;
+                    bool IsCoolDown = selectedCommand.IsCoolDown;
+                    bool negative = selectedCommand.Negative;
+                    int coolDown = selectedCommand.CoolDown;
+                    string comandName = selectedCommand.Name;
+                    int randomChest = 0;
+
+
+                    if (comandName == "#chest")
+                    {
+
+                        randomChest = Random.Shared.Next(1313, 1318);
+                        await CreateLocalFileForOMD(randomChest.ToString(), "[Рулетка]", "text");
+                    }
+                    else
+                    {
+                        await CreateLocalFileForOMD(donationCost.ToString(), userName, "text");
+                    }
+
+                    if (negative)
+                    {
+                        TrevogaSound trevogaSound = new TrevogaSound();
+                        trevogaSound.RunSound();
+                    }
+                    
+                });
+
+
+
+            }
+            catch (Exception ex)
+            {
+                Service.SendMessage($"ошибка {ex.Message} в методе RouletteMinecraftCommandRun");
+                Service.AddCrashlog(ex);
+            }
+        }
 
         public static async void ChekerMinecraftCommand(string name, string userId, string platform)
         {
@@ -229,7 +678,7 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                         return;
                     }
 
-                    var user = await User.GetUserAsync(userId);
+                    var user = await UserFolder.User.GetUserAsync(userId);
 
                     if (user == null)
                     {

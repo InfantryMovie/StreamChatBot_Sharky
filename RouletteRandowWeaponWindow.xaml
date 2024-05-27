@@ -6,17 +6,27 @@
     xmlns:local="clr-namespace:ChatBot_Sharky"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     Title="Рулетка с рандомным оружием"
-    Width="1000"
-    Height="300"
+    Width="1200"
+    Height="500"
     AllowsTransparency="True"
     Background="Transparent"
     WindowStyle="None"
     mc:Ignorable="d">
     <Grid>
+
+        <Grid>
+            <Grid.Effect>
+                <DropShadowEffect
+                    BlurRadius="25"
+                    Direction="320"
+                    ShadowDepth="1"
+                    Color="Black" />
+            </Grid.Effect>
+        </Grid>
         <Grid
             x:Name="grid_roulette"
-            Width="800"
-            Height="250"
+            Width="1000"
+            Height="500"
             Opacity="1"
             PreviewMouseLeftButtonDown="grid_roulette_PreviewMouseLeftButtonDown">
             <Grid.Effect>
@@ -26,34 +36,59 @@
                     ShadowDepth="1"
                     Color="Black" />
             </Grid.Effect>
+
+            <Image
+                x:Name="img_roulette_personajeRight"
+                Margin="635,10,177,361"
+                RenderTransformOrigin="0.5,0.5"
+                >
+                <Image.RenderTransform>
+                    <TransformGroup>
+                        <ScaleTransform />
+                        <SkewTransform AngleX="0" />
+                        <RotateTransform />
+                        <TranslateTransform X="0" />
+                    </TransformGroup>
+                </Image.RenderTransform>
+            </Image>
+
+            <Image
+                x:Name="img_roulette_personajeLeft"
+                Margin="115,10,508,341"
+                RenderTransformOrigin="0.5,0.5"
+                >
+                <Image.RenderTransform>
+                    <TransformGroup>
+                        <ScaleTransform ScaleX="-1" />
+                        <SkewTransform AngleX="0" />
+                        <RotateTransform Angle="-3.078" />
+                        <TranslateTransform X="0" />
+                    </TransformGroup>
+                </Image.RenderTransform>
+            </Image>
+
+            <Image
+                x:Name="img_main_roulette_texture"
+                Margin="0,-122,0,-116"
+                />
+
+
+
             <Border
-                Width="800"
-                Height="200"
+                Width="1000"
+                Height="500"
                 HorizontalAlignment="Center"
                 VerticalAlignment="Center"
-                Background="#FF313131"
-                ClipToBounds="True"
-                CornerRadius="10">
+                Background="Transparent"
+                ClipToBounds="True">
 
-                <Grid Width="800" Height="200">
-                    <Grid>
-                        <Border
-                            Width="800"
-                            Height="2"
-                            Margin="0,32,0,0"
-                            HorizontalAlignment="Center"
-                            VerticalAlignment="Top"
-                            Background="Orange" />
-                        <Border
-                            Width="800"
-                            Height="2"
-                            Margin="0,0,0,32"
-                            HorizontalAlignment="Center"
-                            VerticalAlignment="Bottom"
-                            Background="Orange" />
-                    </Grid>
+                <Grid Width="1000" Height="400">
+                    <Border CornerRadius="10" />
 
-                    <Grid x:Name="grid_canvas_roulette">
+
+
+
+                    <Grid x:Name="grid_canvas_roulette" Margin="46,88,48,92">
                         <Grid.Effect>
                             <DropShadowEffect
                                 BlurRadius="5"
@@ -66,9 +101,35 @@
                             x:Name="rouletteCanvas"
                             HorizontalAlignment="Center"
                             VerticalAlignment="Center" />
+
+
+
+
+                        <Image
+                            x:Name="img_roulette_horizontal_pillar"
+                            Margin="-708,-163,-715,-172"
+                             />
+
+                        <Image
+                            x:Name="img_roulette_arrow"
+                            Margin="-670,-128,-715,-172"
+                             />
+
+                        <Image
+                            x:Name="img_roulette_vertical_pillar"
+                            Margin="-708,-173,-715,-172"
+                            />
+
                     </Grid>
                 </Grid>
             </Border>
+
+
+
+
+
+
+            <!--
             <Path
                 Name="arrow"
                 Width="20"
@@ -77,13 +138,15 @@
                 HorizontalAlignment="Center"
                 VerticalAlignment="Center"
                 Data="M 0,0 L 10,20 L 20,0 Z"
-                Fill="Orange"
+                Fill="Yellow"
                 RenderTransformOrigin="0.5,0.5"
                 Stretch="Fill">
                 <Path.RenderTransform>
                     <RotateTransform Angle="0" />
                 </Path.RenderTransform>
             </Path>
+            -->
         </Grid>
+
     </Grid>
 </Window>

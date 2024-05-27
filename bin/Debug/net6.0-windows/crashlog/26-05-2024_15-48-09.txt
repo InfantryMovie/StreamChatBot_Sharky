@@ -1,0 +1,5 @@
+System.UriFormatException: Invalid URI: The format of the URI could not be determined.
+   at System.Uri.CreateThis(String uri, Boolean dontEscape, UriKind uriKind, UriCreationOptions& creationOptions)
+   at System.Uri..ctor(String uriString)
+   at ChatBot_Sharky.RouletteRandowWeaponWindow.InitializeRoulette()
+   at ChatBot_Sharky.RouletteRandowWeaponWindow.Start(String userName)

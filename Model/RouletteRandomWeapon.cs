@@ -22,7 +22,8 @@ namespace ChatBot_Sharky.Model
         public static List<string> _selectedWeapons = new List<string>();
         public static List<WarFaceWeapon> _mainWeapon = new List<WarFaceWeapon>();
         public static List<WarFaceWeapon> _fishWeapon = new List<WarFaceWeapon>();
-        public static string Profile { get; set; } = "fish"; // main / fish
+        public static List<WarFaceWeapon> _minecraftSummons = new List<WarFaceWeapon>();
+        public static string Profile { get; set; } = "fish"; // main / fish /minecraft
 
         public bool IsStart { get; set; }
 
@@ -41,35 +42,60 @@ namespace ChatBot_Sharky.Model
         {
             await Task.Run(() => 
             {
-                string directoryPathFish = @"C:\Users\Дамир\Documents\Project\в разработке\ChatBot_Sharky\bin\Debug\net6.0-windows\WarFaceWeaponImg\Fish";
-
-                foreach (string filePath in Directory.GetFiles(directoryPathFish, "*.png"))
+                try
                 {
-                    string weaponName;
-                    Uri weaponUri;
-                    using (FileStream fs = new FileStream(filePath, FileMode.Open))
-                    using (Bitmap bmp = new Bitmap(fs))
+                    string directoryPathFish = @"C:\Users\Дамир\Documents\Project\в разработке\ChatBot_Sharky\bin\Debug\net6.0-windows\WarFaceWeaponImg\Fish";
+
+                    foreach (string filePath in Directory.GetFiles(directoryPathFish, "*.png"))
                     {
-                        weaponName = System.IO.Path.GetFileNameWithoutExtension(filePath);
-                        weaponUri = new Uri(filePath);
+                        string weaponName;
+                        Uri weaponUri;
+                        using (FileStream fs = new FileStream(filePath, FileMode.Open))
+                        using (Bitmap bmp = new Bitmap(fs))
+                        {
+                            weaponName = System.IO.Path.GetFileNameWithoutExtension(filePath);
+                            weaponUri = new Uri(filePath);
+                        }
+                        _fishWeapon.Add(new WarFaceWeapon() { WeaponName = weaponName, WeaponUri = weaponUri });
                     }
-                    _fishWeapon.Add(new WarFaceWeapon() { WeaponName = weaponName, WeaponUri = weaponUri});
+
+                    string directoryPathMain = @"C:\Users\Дамир\Documents\Project\в разработке\ChatBot_Sharky\bin\Debug\net6.0-windows\WarFaceWeaponImg\InfantryMovie";
+
+                    foreach (string filePath in Directory.GetFiles(directoryPathMain, "*.png"))
+                    {
+                        string weaponName;
+                        Uri weaponUri;
+                        using (FileStream fs = new FileStream(filePath, FileMode.Open))
+                        using (Bitmap bmp = new Bitmap(fs))
+                        {
+                            weaponName = System.IO.Path.GetFileNameWithoutExtension(filePath);
+                            weaponUri = new Uri(filePath);
+                        }
+                        _mainWeapon.Add(new WarFaceWeapon() { WeaponName = weaponName, WeaponUri = weaponUri });
+                    }
+
+                    string directoryPathMinecraftSummon = @"C:\Users\Дамир\Documents\Project\в разработке\ChatBot_Sharky\bin\Debug\net6.0-windows\MinecraftSummon";
+
+                    foreach (string filePath in Directory.GetFiles(directoryPathMinecraftSummon, "*.png"))
+                    {
+                        string summonName;
+                        Uri summonUri;
+                        using (FileStream fs = new FileStream(filePath, FileMode.Open))
+                        using (Bitmap bmp = new Bitmap(fs))
+                        {
+                            summonName = System.IO.Path.GetFileNameWithoutExtension(filePath);
+                            summonUri = new Uri(filePath);
+                        }
+                        _minecraftSummons.Add(new WarFaceWeapon() { WeaponName = summonName, WeaponUri = summonUri });
+                    }
                 }
-
-                string directoryPathMain = @"C:\Users\Дамир\Documents\Project\в разработке\ChatBot_Sharky\bin\Debug\net6.0-windows\WarFaceWeaponImg\InfantryMovie";
-
-                foreach (string filePath in Directory.GetFiles(directoryPathMain, "*.png"))
+                catch (Exception ex)
                 {
-                    string weaponName;
-                    Uri weaponUri;
-                    using (FileStream fs = new FileStream(filePath, FileMode.Open))
-                    using (Bitmap bmp = new Bitmap(fs))
-                    {
-                        weaponName = System.IO.Path.GetFileNameWithoutExtension(filePath);
-                        weaponUri = new Uri(filePath);
-                    }
-                    _mainWeapon.Add(new WarFaceWeapon() { WeaponName = weaponName, WeaponUri = weaponUri });
+
+                    Service.SendMessage($"Ошибка {ex.Message}\nВ методе RouletteRandomWeapon.LoadAllWeapon");
+                    Service.AddCrashlog(ex);
                 }
+                
 
 
             });
@@ -122,8 +148,8 @@ namespace ChatBot_Sharky.Model
                     shuffledWeapons.Add(selectedWeaponObject); // в списке в итоге только 1 пушка на которой должна остановится рулетка
                 }*/
 
-            }   
-            else
+            }
+            if (RouletteRandomWeapon.Profile == "fish")
             {
                 WarFaceWeapon selectedWeaponObject = null;
 
@@ -164,6 +190,47 @@ namespace ChatBot_Sharky.Model
                     shuffledWeapons.Add(selectedWeaponObject); // в списке в итоге только 1 пушка на которой должна остановится рулетка
                 }*/
             }
+            if (RouletteRandomWeapon.Profile == "minecraft")
+            {
+                WarFaceWeapon selectedSummonObject = null;
+
+                bool exist = _minecraftSummons.Any(w => w.WeaponName == selectedWeapon);
+                if (exist)
+                {
+                    var summon = _minecraftSummons.FirstOrDefault(w => w.WeaponName == selectedWeapon);
+                    selectedSummonObject = summon;
+                    SettingMainContext.AddSelectedWeapon(selectedSummonObject);
+                    //_fishWeapon.Remove(weapon);
+                }
+
+
+                //создаем рандомно отсортированный список оружия, где ровно 40 пушек
+
+
+                while (shuffledWeapons.Count < 40)
+                {
+                    if (shuffledWeapons.Count == 35)
+                    {
+                        if (selectedSummonObject != null)
+                        {
+                            shuffledWeapons.Add(selectedSummonObject); // в списке в итоге только 1 Объект на которой должна остановится рулетка
+                            continue;
+                        }
+                    }
+
+                    int randomIndex = Random.Shared.Next(_minecraftSummons.Count);
+                    var randomSummon = _minecraftSummons[randomIndex];
+                    if (randomSummon != selectedSummonObject)
+                    {
+                        shuffledWeapons.Add(randomSummon);
+                    }
+                }
+
+                /*if (selectedWeaponObject != null)
+                {
+                    shuffledWeapons.Add(selectedWeaponObject); // в списке в итоге только 1 пушка на которой должна остановится рулетка
+                }*/
+            }
 
             return shuffledWeapons;
         }
@@ -184,9 +251,13 @@ namespace ChatBot_Sharky.Model
             {                
                 weapon = _mainWeapon[Random.Shared.Next(_mainWeapon.Count)].WeaponName;
             }
-            else
+            if (Profile == "fish")
             {
                 weapon = _fishWeapon[Random.Shared.Next(_fishWeapon.Count)].WeaponName;
+            }
+            if (Profile == "minecraft")
+            {
+                weapon = _minecraftSummons[Random.Shared.Next(_minecraftSummons.Count)].WeaponName;
             }
 
             return weapon;
@@ -200,4 +271,5 @@ namespace ChatBot_Sharky.Model
         public string WeaponName { get; set; }
         public Uri WeaponUri { get; set; }
     }
+
 }

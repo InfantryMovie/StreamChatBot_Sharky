@@ -90,6 +90,26 @@ namespace ChatBot_Sharky.Model
 
             Service.SendMessage($"Список оружия для рулетки с аккаунта Рыба загружен");
         }
+
+        public static void LoadMinecraftSummon()
+        {
+            //майнкрафт
+
+            RandomChallenges.Clear();
+            string[] summonName =
+            {           
+                "axe", "blindness", "boarx5", "boat", "bread", "brute", "brutex5", "chest", "chickenx5", "cowx5", "deerx5", "hunger", "heal", "pickaxe", "sheepx5", "skeleton", "skeletonx5", "speed", "spider",
+                "spiderx5", "zombie", "zombiex5", "beex5", "drownedx5", "catx5", "camelx5", "vindicatorx5", "creeperx5", "weakness", "wither", "slowness", "poison", "miningfatigue", "levitation", "winterwolfx5",
+                "goblinknightx5", "trollx5", "blockchaingoblinx5", "carminitegolemx5", "deathtomex5", "mistwolfx5", "pinchbeetlex5", "rotwalkerx5", "rotlingx5", "rotbeastx5", "hoglinx5",
+            };
+
+            foreach (var item in summonName)
+            {
+                RandomChallenges.Add(item);
+            }
+
+            Service.SendMessage($"Список пакостей для рулетки по майнкрафт подгружен");
+        }
         public static string GetRandomChallange()
         {
             Random random = new Random();

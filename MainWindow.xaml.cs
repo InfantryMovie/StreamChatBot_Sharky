@@ -79,10 +79,8 @@ namespace ChatBot_Sharky
                 await DbSqlite.LoadAllDonationAsync();
                 await Model.UserFolder.User.ChekBoostySubAsync();
                 YouTube.ProfileName = await DbSqlite.GetCheckedYouTubeProfileName();
-                if(YouTube.ProfileName != "Damir Live")
-                {
-                    BaseCommand.LoadWarFaceCommand();
-                }
+                
+                
             });
 
             
