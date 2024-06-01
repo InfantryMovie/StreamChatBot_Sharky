@@ -423,26 +423,65 @@
                                     </Button>
                                 </Border>
 
+
+
                                 <CheckBox
                                     x:Name="cb_mainWeapon"
-                                    Margin="5"
+                                    Margin="5,15,5,5"
                                     Checked="cb_mainWeapon_Checked"
-                                    Content="Оружие с ИнфантриМен__"
-                                    Unchecked="cb_mainWeapon_Unchecked" />
+                                    Content="Оружие с ИнфантриМен__" />
 
                                 <CheckBox
                                     x:Name="cb_fishWeapon"
                                     Margin="5"
                                     Checked="cb_fishWeapon_Checked"
-                                    Content="Оружие с Рыыыыба"
-                                    Unchecked="cb_fishWeapon_Unchecked" />
+                                    Content="Оружие с Рыыыыба" />
+
+                                <Border
+                                    Height="3"
+                                    Margin="5"
+                                    Background="Gray" />
 
                                 <CheckBox
                                     x:Name="cb_minecraftSummon"
                                     Margin="5"
                                     Checked="cb_minecraftSummon_Checked"
-                                    Content="Майнкрафт"
-                                    Unchecked="cb_minecraftSummon_Unchecked" />
+                                    Content="Майнкрафт" />
+
+                                <StackPanel Orientation="Horizontal">
+                                    <CheckBox
+                                        x:Name="cb_minecraftx1"
+                                        Margin="5"
+                                        Checked="cb_minecraftx1_Checked"
+                                        Content="x1"
+                                        IsChecked="true"
+                                        Unchecked="cb_minecraftx1_Unchecked" />
+
+                                    <CheckBox
+                                        x:Name="cb_minecraftx2"
+                                        Margin="5"
+                                        Checked="cb_minecraftx2_Checked"
+                                        Content="x2"
+                                        Unchecked="cb_minecraftx2_Unchecked" />
+
+                                    <CheckBox
+                                        x:Name="cb_minecraftx4"
+                                        Margin="5"
+                                        Checked="cb_minecraftx4_Checked"
+                                        Content="x4"
+                                        Unchecked="cb_minecraftx4_Unchecked" />
+
+                                    <CheckBox
+                                        x:Name="cb_minecraftx8"
+                                        Margin="5"
+                                        Checked="cb_minecraftx8_Checked"
+                                        Content="x8"
+                                        Unchecked="cb_minecraftx8_Unchecked" />
+                                </StackPanel>
+                                <Border
+                                    Height="3"
+                                    Margin="5"
+                                    Background="Gray" />
                             </StackPanel>
 
                             <StackPanel Margin="15">
@@ -1308,6 +1347,376 @@
                 </Border>
             </TabItem>
 
+            <TabItem Header="Майнкрафт" Style="{StaticResource TabItemStyle}">
+                <Border
+                    Grid.Row="0"
+                    Grid.Column="0"
+                    Margin="5"
+                    Background="#212121"
+                    BorderBrush="LightGray"
+                    BorderThickness="0">
+                    <StackPanel Margin="15" HorizontalAlignment="Left">
+
+                        <Border
+                            Width="900"
+                            Margin="15"
+                            Background="#414141"
+                            CornerRadius="15">
+                            <Border.Effect>
+                                <DropShadowEffect
+                                    BlurRadius="5"
+                                    Direction="280"
+                                    ShadowDepth="1" />
+                            </Border.Effect>
+                            <WrapPanel Margin="0,10,0,10" HorizontalAlignment="Center">
+
+                                <TextBox
+                                    x:Name="tb_mineAddName"
+                                    Width="150"
+                                    Height="auto"
+                                    Margin="5"
+                                    Padding="5"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Top"
+                                    materialDesign:HintAssist.Hint="Name"
+                                    Foreground="White"
+                                    Text="{Binding Name}"
+                                    TextWrapping="Wrap">
+                                    <TextBox.ToolTip>
+                                        <TextBlock Text="Название команы для чата" />
+                                    </TextBox.ToolTip>
+                                </TextBox>
+
+                                <TextBox
+                                    x:Name="tb_mineAddCommand"
+                                    Width="400"
+                                    Height="auto"
+                                    Margin="5"
+                                    Padding="5"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Top"
+                                    materialDesign:HintAssist.Hint="[server]/xc summonnamed minecraft:zombie nick"
+                                    TextWrapping="Wrap">
+                                    <TextBox.ToolTip>
+                                        <StackPanel>
+                                            <TextBlock>Команда для Lcon, вводить через префиксы:</TextBlock>
+                                            <TextBlock>200:[chat] -send message to Minecraft chat.</TextBlock>
+                                            <TextBlock>200:[message] -display message for player only.</TextBlock>
+                                            <TextBlock>200:[client] - execute client - side command.</TextBlock>
+                                            <TextBlock>200:[server] - execute server - side command.</TextBlock>
+                                            <TextBlock>пример команды:</TextBlock>
+                                            <TextBlock>[server]/xc summonnamed minecraft:zombie nick</TextBlock>
+                                        </StackPanel>
+                                    </TextBox.ToolTip>
+                                </TextBox>
+
+                                <TextBox
+                                    x:Name="tb_mineAddCommandCount"
+                                    Width="50"
+                                    Height="auto"
+                                    Margin="5"
+                                    Padding="5"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Top"
+                                    Foreground="White"
+                                    Text="{Binding CommandCount}"
+                                    TextWrapping="Wrap">
+                                    <TextBox.ToolTip>
+                                        <TextBlock Text="Количество повтора команды" />
+                                    </TextBox.ToolTip>
+                                </TextBox>
+
+                                <TextBox
+                                    x:Name="tb_mineAddAmount"
+                                    Width="50"
+                                    Height="auto"
+                                    Margin="5"
+                                    Padding="5"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Top"
+                                    Foreground="White"
+                                    Text="{Binding Amount}"
+                                    TextWrapping="Wrap">
+                                    <TextBox.ToolTip>
+                                        <TextBlock Text="Стоимость в баллах" />
+                                    </TextBox.ToolTip>
+                                </TextBox>
+
+
+                                <TextBox
+                                    x:Name="tb_mineAddDonationcost"
+                                    Width="50"
+                                    Height="auto"
+                                    Margin="5"
+                                    Padding="5"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Top"
+                                    Foreground="White"
+                                    Text="{Binding DonationCost}"
+                                    TextWrapping="Wrap">
+                                    <TextBox.ToolTip>
+                                        <TextBlock Text="Стоимость в донате" />
+                                    </TextBox.ToolTip>
+                                </TextBox>
+
+
+                                <TextBox
+                                    x:Name="tb_mineAddCooldowntime"
+                                    Width="50"
+                                    Height="auto"
+                                    Margin="5"
+                                    Padding="5"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Top"
+                                    Foreground="White"
+                                    Text="{Binding CoolDownTime}"
+                                    TextWrapping="Wrap">
+                                    <TextBox.ToolTip>
+                                        <TextBlock Text="Время отката команды, указывать в секундах" />
+                                    </TextBox.ToolTip>
+                                </TextBox>
+
+
+                                <TextBox
+                                    x:Name="tb_mineAddType"
+                                    Width="50"
+                                    Height="auto"
+                                    Margin="5"
+                                    Padding="5"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Top"
+                                    Foreground="White"
+                                    Text="{Binding Type}"
+                                    TextWrapping="Wrap">
+                                    <TextBox.ToolTip>
+                                        <TextBlock Text="Тип команды roulette/donate/all" />
+                                    </TextBox.ToolTip>
+                                </TextBox>
+
+                                <TextBox
+                                    x:Name="tb_mineAddGroupCommand"
+                                    Width="700"
+                                    Height="auto"
+                                    Margin="5"
+                                    Padding="5"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Bottom"
+                                    materialDesign:HintAssist.Hint="Группа команд, пример: [server]/xc summonnamed minecraft:zombie nick, [server]/xc summonnamed minecraft:zombie nick"
+                                    Foreground="White"
+                                    Text="{Binding GroupCommand}"
+                                    TextWrapping="Wrap">
+                                    <TextBox.ToolTip>
+                                        <TextBlock Text="Группа команд которые нужно выполнить подряд, указывать через запятую" />
+                                    </TextBox.ToolTip>
+                                </TextBox>
+
+                                <Border
+                                    Width="150"
+                                    Margin="5 10 5 5"
+                                    Padding="5"
+                                    Background="#FF313131"
+                                    CornerRadius="10">
+                                    <Button
+                                        x:Name="btn_add_minecraftCommand"
+                                        Background="{x:Null}"
+                                        BorderBrush="{x:Null}"
+                                        Click="btn_add_minecraftCommand_Click"
+                                        Foreground="White">
+                                        <TextBlock Text="Add" />
+                                    </Button>
+                                </Border>
+
+                            </WrapPanel>
+                        </Border>
+
+                        <ListBox
+                            Width="auto"
+                            Height="800"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            HorizontalContentAlignment="Center"
+                            ItemsSource="{Binding MineCraftCommands}"
+                            ScrollViewer.CanContentScroll="True"
+                            ScrollViewer.HorizontalScrollBarVisibility="Hidden"
+                            ScrollViewer.VerticalScrollBarVisibility="Hidden"
+                            VirtualizingStackPanel.VirtualizationMode="Recycling"
+                            VirtualizingStackPanel.IsVirtualizing="True">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <Border
+                                        Width="900"
+                                        Height="100"
+                                        Margin="0"
+                                        Padding="5"
+                                        HorizontalAlignment="Center"
+                                        Background="#282828"
+                                        CornerRadius="15">
+                                        <Border.Effect>
+                                            <DropShadowEffect
+                                                BlurRadius="5"
+                                                Direction="280"
+                                                ShadowDepth="1" />
+                                        </Border.Effect>
+                                        <StackPanel HorizontalAlignment="Center">
+                                            <WrapPanel
+                                                Margin="2"
+                                                HorizontalAlignment="Center"
+                                                VerticalAlignment="Top">
+                                                <TextBox
+                                                    x:Name="textBox_mine_name"
+                                                    Width="150"
+                                                    Height="auto"
+                                                    Margin="5"
+                                                    Padding="5"
+                                                    HorizontalAlignment="Center"
+                                                    VerticalAlignment="Bottom"
+                                                    materialDesign:HintAssist.Hint="Name"
+                                                    Foreground="White"
+                                                    Text="{Binding Name}"
+                                                    TextWrapping="Wrap">
+                                                    <TextBox.ToolTip>
+                                                        <TextBlock Text="Название команы для чата" />
+                                                    </TextBox.ToolTip>
+                                                </TextBox>
+                                                <TextBox
+                                                    x:Name="textBox_mine_command"
+                                                    Width="400"
+                                                    Height="auto"
+                                                    Margin="5"
+                                                    Padding="5"
+                                                    HorizontalAlignment="Center"
+                                                    VerticalAlignment="Bottom"
+                                                    materialDesign:HintAssist.Hint="Command"
+                                                    Foreground="White"
+                                                    PreviewKeyDown="textBox_mine_command_PreviewKeyDown"
+                                                    Text="{Binding Command}"
+                                                    TextWrapping="Wrap">
+                                                    <TextBox.ToolTip>
+                                                        <TextBlock Text="Команда для Lcon" />
+                                                    </TextBox.ToolTip>
+                                                </TextBox>
+
+                                                <TextBox
+                                                    x:Name="textBox_mine_commandCount"
+                                                    Width="50"
+                                                    Height="auto"
+                                                    Margin="5"
+                                                    Padding="5"
+                                                    HorizontalAlignment="Center"
+                                                    VerticalAlignment="Top"
+                                                    materialDesign:HintAssist.Hint="CommandCount"
+                                                    Foreground="White"
+                                                    PreviewKeyDown="textBox_mine_commandCount_PreviewKeyDown"
+                                                    Text="{Binding CommandCount}"
+                                                    TextWrapping="Wrap">
+                                                    <TextBox.ToolTip>
+                                                        <TextBlock Text="Количество повтора команды" />
+                                                    </TextBox.ToolTip>
+                                                </TextBox>
+
+                                                <TextBox
+                                                    x:Name="textBox_mine_amount"
+                                                    Width="50"
+                                                    Height="auto"
+                                                    Margin="5"
+                                                    Padding="5"
+                                                    HorizontalAlignment="Center"
+                                                    VerticalAlignment="Top"
+                                                    materialDesign:HintAssist.Hint="Amount"
+                                                    Foreground="White"
+                                                    PreviewKeyDown="textBox_mine_amount_PreviewKeyDown"
+                                                    Text="{Binding Amount}"
+                                                    TextWrapping="Wrap">
+                                                    <TextBox.ToolTip>
+                                                        <TextBlock Text="Стоимость в баллах" />
+                                                    </TextBox.ToolTip>
+                                                </TextBox>
+
+
+                                                <TextBox
+                                                    x:Name="textBox_mine_donationcost"
+                                                    Width="50"
+                                                    Height="auto"
+                                                    Margin="5"
+                                                    Padding="5"
+                                                    HorizontalAlignment="Center"
+                                                    VerticalAlignment="Top"
+                                                    materialDesign:HintAssist.Hint="DonationCost"
+                                                    Foreground="White"
+                                                    PreviewKeyDown="textBox_mine_donationcost_PreviewKeyDown"
+                                                    Text="{Binding DonationCost}"
+                                                    TextWrapping="Wrap">
+                                                    <TextBox.ToolTip>
+                                                        <TextBlock Text="Стоимость в донате" />
+                                                    </TextBox.ToolTip>
+                                                </TextBox>
+
+
+                                                <TextBox
+                                                    x:Name="textBox_mine_cooldowntime"
+                                                    Width="50"
+                                                    Height="auto"
+                                                    Margin="5"
+                                                    Padding="5"
+                                                    HorizontalAlignment="Center"
+                                                    VerticalAlignment="Top"
+                                                    materialDesign:HintAssist.Hint="CoolDownTime"
+                                                    Foreground="White"
+                                                    PreviewKeyDown="textBox_mine_cooldowntime_PreviewKeyDown"
+                                                    Text="{Binding CoolDownTime}"
+                                                    TextWrapping="Wrap">
+                                                    <TextBox.ToolTip>
+                                                        <TextBlock Text="Время отката команды, указывать в секундах" />
+                                                    </TextBox.ToolTip>
+                                                </TextBox>
+
+
+                                                <TextBox
+                                                    x:Name="textBox_mine_type"
+                                                    Width="50"
+                                                    Height="auto"
+                                                    Margin="5"
+                                                    Padding="5"
+                                                    HorizontalAlignment="Center"
+                                                    VerticalAlignment="Top"
+                                                    materialDesign:HintAssist.Hint="Type"
+                                                    Foreground="White"
+                                                    PreviewKeyDown="textBox_mine_type_PreviewKeyDown"
+                                                    Text="{Binding Type}"
+                                                    TextWrapping="Wrap">
+                                                    <TextBox.ToolTip>
+                                                        <TextBlock Text="Тип команды roulette/donate/all" />
+                                                    </TextBox.ToolTip>
+                                                </TextBox>
+
+                                                <TextBox
+                                                    x:Name="textBox_mine_groupCommand"
+                                                    Width="860"
+                                                    Height="auto"
+                                                    Margin="5"
+                                                    Padding="5"
+                                                    HorizontalAlignment="Center"
+                                                    VerticalAlignment="Bottom"
+                                                    materialDesign:HintAssist.Hint="Группа команд, пример: [server]/xc summonnamed minecraft:zombie nick, [server]/xc summonnamed minecraft:zombie nick"
+                                                    Foreground="White"
+                                                    PreviewKeyDown="textBox_mine_groupCommand_PreviewKeyDown"
+                                                    Text="{Binding GroupCommand}"
+                                                    TextWrapping="Wrap">
+                                                    <TextBox.ToolTip>
+                                                        <TextBlock Text="Группа команд которые нужно выполнить подряд, указывать через запятую" />
+                                                    </TextBox.ToolTip>
+                                                </TextBox>
+
+                                            </WrapPanel>
+
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </StackPanel>
+                </Border>
+            </TabItem>
         </TabControl>
     </Grid>
 </Window>

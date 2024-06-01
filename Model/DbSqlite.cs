@@ -19,6 +19,7 @@ using System.Threading.Tasks;
 using System.Windows.Documents;
 using System.Windows.Forms;
 using System.Xml.Linq;
+using WebSocketSharp;
 using static System.Windows.Forms.VisualStyles.VisualStyleElement.StartPanel;
 
 namespace ChatBot_Sharky.Model
@@ -2179,6 +2180,11 @@ namespace ChatBot_Sharky.Model
                         {
                             case "Damir Live":
                                 BaseCommand.LoadMinecraftCommand();
+                                LconIntegration lconIntegration = new LconIntegration();
+                                lconIntegration.Run();
+
+
+
                                 break;
 
                             case "InfantryMovie Damir":
@@ -2194,9 +2200,6 @@ namespace ChatBot_Sharky.Model
                                 break;
                         }
 
-
-
-                      
 
 
                         return result.ToString();
@@ -2264,7 +2267,115 @@ namespace ChatBot_Sharky.Model
             }
         }
 
+        public static async Task AddMinecraftCommandAsync(MinecraftCommand newCommand)
+        {
+            using var sqliteConnection = new SqliteConnection(DbName);
+            await sqliteConnection.OpenAsync();
+            using var transaction = sqliteConnection.BeginTransaction();
+            try
+            {
+                using var command = new SqliteCommand();
+                command.Connection = sqliteConnection;
+                command.CommandText = "INSERT INTO MinecraftCommand (Name, Amount, DonationCost, CoolDownTime, Negative, Type, CommandCount, GroupCommand, Command) VALUES " +
+                    "(@Name, @Amount, @DonationCost, @CoolDownTime, @Negative, @Type, @CommandCount, @GroupCommand, @Command)";
+                command.Parameters.AddWithValue("@Name", newCommand.Name);
+                command.Parameters.AddWithValue("@Amount", newCommand.Amount);
+                command.Parameters.AddWithValue("@DonationCost", newCommand.DonationCost);
+                command.Parameters.AddWithValue("@CoolDownTime", newCommand.CoolDownTime);
+                command.Parameters.AddWithValue("@Negative", newCommand.Negative ? 1 : 0);
+                command.Parameters.AddWithValue("@Type", newCommand.Type);
+                command.Parameters.AddWithValue("@CommandCount", newCommand.CommandCount);
+                command.Parameters.AddWithValue("@GroupCommand", newCommand.GroupCommand == null ? DBNull.Value : string.Join(",", newCommand.GroupCommand));
+                command.Parameters.AddWithValue("@Command", string.IsNullOrEmpty(newCommand.Command) ? DBNull.Value : newCommand.Command);
+                command.Transaction = transaction;
+                await command.ExecuteNonQueryAsync();
+                await transaction.CommitAsync();
 
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync();
+                Service.SendMessage($"ошибка {ex.Message} в методе DbSqlite.AddMinecraftCommandAsync");
+                Service.AddCrashlog(ex);
+            }
+        }
+
+        public static async Task LoadAllMinecraftCommandAsync()
+        {
+
+            using var sqliteConnection = new SqliteConnection(DbName);
+            await sqliteConnection.OpenAsync();
+            using var transaction = sqliteConnection.BeginTransaction();
+            try
+            {
+                using var command = new SqliteCommand();
+                command.Connection = sqliteConnection;
+                command.CommandText = @"SELECT * From MinecraftCommand";
+                command.Transaction = transaction;
+
+                using (var reader = await command.ExecuteReaderAsync())
+                {
+                    while (reader.Read())
+                    {
+                        MinecraftCommand cd = new MinecraftCommand();
+                        cd.Name = reader.GetString(1);
+                        cd.Amount = reader.GetInt32(2);
+                        cd.DonationCost = reader.GetInt32(3);
+                        cd.CoolDownTime = reader.GetInt32(4);
+                        cd.Negative = reader.GetInt32(5) == 0 ? false : true;
+                        cd.Type = reader.GetString(6);
+                        cd.CommandCount = reader.GetInt32(7);
+                        cd.GroupCommand = reader.IsDBNull(8) ? null : reader.GetString(8).Split(',');
+                        cd.Command = reader.IsDBNull(9) ? string.Empty : reader.GetString(9);
+                        MinecraftCommand.minecraftCommands.Add(cd);
+
+                    }
+                }
+
+                await transaction.CommitAsync();
+
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync();
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"Ошибка {ex.Message} в методе DbSqlite.LoadAllMinecraftCommand");
+            }
+        }
+
+        public static async Task UpdateMinecraftCommand(MinecraftCommand updateCommand)
+        {
+            using var sqliteConnection = new SqliteConnection(DbName);
+            await sqliteConnection.OpenAsync();
+            using var transaction = sqliteConnection.BeginTransaction();
+            try
+            {
+                using var command = new SqliteCommand();
+                command.Connection = sqliteConnection;
+                command.CommandText = $"UPDATE MinecraftCommand SET Name = @Name, Amount = @Amount, DonationCost = @DonationCost," +
+                    $" CoolDownTime = @CoolDownTime, Negative = @Negative, Type =  @Type, CommandCount = @CommandCount, GroupCommand = @GroupCommand, Command = @Command WHERE Name = @Name";
+                command.Parameters.AddWithValue("@Name", updateCommand.Name);
+                command.Parameters.AddWithValue("@Amount", updateCommand.Amount);
+                command.Parameters.AddWithValue("@DonationCost", updateCommand.DonationCost);
+                command.Parameters.AddWithValue("@CoolDownTime", updateCommand.CoolDownTime);
+                command.Parameters.AddWithValue("@Negative", updateCommand.Negative ? 1 : 0);
+                command.Parameters.AddWithValue("@Type", updateCommand.Type);
+                command.Parameters.AddWithValue("@CommandCount", updateCommand.CommandCount);
+                command.Parameters.AddWithValue("@GroupCommand", updateCommand.GroupCommand == null ? DBNull.Value : string.Join(",", updateCommand.GroupCommand));
+                command.Parameters.AddWithValue("@Command", string.IsNullOrEmpty(updateCommand.Command) ? DBNull.Value : updateCommand.Command);
+                command.Transaction = transaction;
+                await command.ExecuteNonQueryAsync();
+                await transaction.CommitAsync();
+
+                Service.SendMessage($"Команда {updateCommand.Name} обновлена.");
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync();
+                Service.SendMessage($"Ошибка {ex.Message} в методе DbSqlite.UpdateMinecraftCommand");
+                Service.AddCrashlog(ex);
+            }
+        }
     }
 }
 

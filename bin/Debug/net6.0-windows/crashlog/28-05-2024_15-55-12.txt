@@ -1,0 +1,5 @@
+System.PlatformNotSupportedException: Operation is not supported on this platform.
+   at System.Action`1.BeginInvoke(T obj, AsyncCallback callback, Object object)
+   at WebSocketSharp.WebSocket.open()
+   at WebSocketSharp.WebSocket.Connect()
+   at ChatBot_Sharky.Model.CommandsFolder.MinecraftCommand.ConnectTolcon() in C:\Users\Дамир\Documents\Project\в разработке\ChatBot_Sharky\Model\CommandsFolder\MinecraftCommand.cs:line 616

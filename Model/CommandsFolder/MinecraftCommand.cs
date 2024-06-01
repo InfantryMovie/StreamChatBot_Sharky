@@ -3,15 +3,20 @@ using ChatBot_Sharky.Model.StreamPlatformFolder;
 using ChatBot_Sharky.Model.UserFolder;
 using ChatBot_Sharky.Model.VoiceFolder;
 using Microsoft.VisualBasic.ApplicationServices;
+using Newtonsoft.Json.Linq;
 using SQLitePCL;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Net.WebSockets;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Xml.Linq;
+using System.Net.WebSockets;
+using WebSocketSharp;
 
 namespace ChatBot_Sharky.Model.CommandsFolder
 {
@@ -27,6 +32,10 @@ namespace ChatBot_Sharky.Model.CommandsFolder
         public int CoolDownTime { get; set; }
         public int CoolDown { get; set; }
         public bool IsCoolDown { get; set; }
+        public string Type { get; set; } // roulette / chat / all
+        public string Command { get; set; }
+        public int CommandCount { get; set; }
+        public string[]? GroupCommand { get; set; }
         public static bool IsDeath { get; set; }
         public static int DeathCoolDown { get; set; }
 
@@ -38,7 +47,7 @@ namespace ChatBot_Sharky.Model.CommandsFolder
         {
             await Task.Factory.StartNew(async () =>
             {
-                minecraftCommands.Add(new MinecraftCommand()
+                /*minecraftCommands.Add(new MinecraftCommand()
                 {
                     Name = "#spider",
                     Amount = 270,
@@ -46,7 +55,10 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                     CoolDownTime = 30,
                     CoolDown = 0,
                     IsCoolDown = false,
-                    Negative = true
+                    Negative = true,
+                    Type = "all",
+                    CommandCount = 1,
+                    Command = "[server]/xc summonnamed minecraft:spider nick"
                 });
 
                 minecraftCommands.Add(new MinecraftCommand()
@@ -57,7 +69,10 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                     CoolDownTime = 30,
                     CoolDown = 0,
                     IsCoolDown = false,
-                    Negative = true
+                    Negative = true,
+                    Type = "all",
+                    CommandCount = 1,
+                    Command = "[server]/xc summonnamed minecraft:zombie nick"
                 });
 
                 minecraftCommands.Add(new MinecraftCommand()
@@ -68,7 +83,10 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                     CoolDownTime = 30,
                     CoolDown = 0,
                     IsCoolDown = false,
-                    Negative = true
+                    Negative = true,
+                    Type = "all",
+                    CommandCount = 1,
+                    Command = "[server]/xc summonnamed minecraft:skeleton nick"
                 });
 
                 minecraftCommands.Add(new MinecraftCommand()
@@ -79,7 +97,10 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                     CoolDownTime = 30,
                     CoolDown = 0,
                     IsCoolDown = false,
-                    Negative = true
+                    Negative = true,
+                    Type = "all",
+                    CommandCount = 1,
+                    Command = "[server]/xc summonnamed minecraft:piglin_brute nick"
                 });
 
 
@@ -91,7 +112,10 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                     CoolDownTime = 30,
                     CoolDown = 0,
                     IsCoolDown = false,
-                    Negative = false
+                    Negative = false,
+                    Type = "all",
+                    CommandCount = 1,
+                    Command = "[server]/effect give lnfantryMan minecraft:regeneration 30 3"
                 });
 
                 minecraftCommands.Add(new MinecraftCommand()
@@ -102,7 +126,10 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                     CoolDownTime = 30,
                     CoolDown = 0,
                     IsCoolDown = false,
-                    Negative = true
+                    Negative = true,
+                    Type = "all",
+                    CommandCount = 1,
+                    Command = "[server]/effect give lnfantryMan minecraft:hunger 180 5"
                 });
 
                
@@ -115,7 +142,10 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                     CoolDownTime = 30,
                     CoolDown = 0,
                     IsCoolDown = false,
-                    Negative = false
+                    Negative = false,
+                    Type = "all",
+                    CommandCount = 1,
+                    Command = "[server]/give lnfantryMan minecraft:diamond_axe 1"
                 });
 
                 minecraftCommands.Add(new MinecraftCommand()
@@ -126,7 +156,10 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                     CoolDownTime = 30,
                     CoolDown = 0,
                     IsCoolDown = false,
-                    Negative = false
+                    Negative = false,
+                    Type = "all",
+                    CommandCount = 1,
+                    Command = "[server]/give lnfantryMan minecraft:diamond_pickaxe 1"
                 });
 
                 minecraftCommands.Add(new MinecraftCommand()
@@ -137,7 +170,10 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                     CoolDownTime = 30,
                     CoolDown = 0,
                     IsCoolDown = false,
-                    Negative = false
+                    Negative = false,
+                    Type = "all",
+                    CommandCount = 1,
+                    Command = "[server]/give lnfantryMan minecraft:bread 16"
                 });
 
                 minecraftCommands.Add(new MinecraftCommand()
@@ -148,7 +184,10 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                     CoolDownTime = 30,
                     CoolDown = 0,
                     IsCoolDown = false,
-                    Negative = false
+                    Negative = false,
+                    Type = "all",
+                    CommandCount = 1,
+                    Command = "[server]/give lnfantryMan minecraft:spruce_boat"
                 });
 
                 minecraftCommands.Add(new MinecraftCommand()
@@ -159,7 +198,10 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                     CoolDownTime = 30,
                     CoolDown = 0,
                     IsCoolDown = false,
-                    Negative = false
+                    Negative = false,
+                    Type = "all",
+                    CommandCount = 5,
+                    Command = "[server]/xc summonnamed minecraft:sheep nick"
                 });
 
                 minecraftCommands.Add(new MinecraftCommand()
@@ -170,7 +212,10 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                     CoolDownTime = 30,
                     CoolDown = 0,
                     IsCoolDown = false,
-                    Negative = false
+                    Negative = false,
+                    Type = "all",
+                    CommandCount = 5,
+                    Command = "[server]/xc summonnamed minecraft:chicken nick"
                 });
 
                 minecraftCommands.Add(new MinecraftCommand()
@@ -181,7 +226,10 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                     CoolDownTime = 30,
                     CoolDown = 0,
                     IsCoolDown = false,
-                    Negative = false
+                    Negative = false,
+                    Type = "all",
+                    CommandCount = 5,
+                    Command = "[server]/xc summonnamed twilightforest:deer nick"
                 });
 
                 minecraftCommands.Add(new MinecraftCommand()
@@ -192,7 +240,10 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                     CoolDownTime = 30,
                     CoolDown = 0,
                     IsCoolDown = false,
-                    Negative = false
+                    Negative = false,
+                    Type = "all",
+                    CommandCount = 5,
+                    Command = "[server]/xc summonnamed twilightforest:boar nick"
                 });
 
                 minecraftCommands.Add(new MinecraftCommand()
@@ -203,7 +254,10 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                     CoolDownTime = 30,
                     CoolDown = 0,
                     IsCoolDown = false,
-                    Negative = false
+                    Negative = false,
+                    Type = "all",
+                    CommandCount = 5,
+                    Command = "[server]/xc summonnamed minecraft:bee nick"
                 });
 
 
@@ -215,7 +269,10 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                     CoolDownTime = 30,
                     CoolDown = 0,
                     IsCoolDown = false,
-                    Negative = true
+                    Negative = true,
+                    Type = "all",
+                    CommandCount = 1,
+                    Command = "[server]/effect give lnfantryMan minecraft:weakness 120 1 false"
                 });
 
                 minecraftCommands.Add(new MinecraftCommand()
@@ -226,7 +283,10 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                     CoolDownTime = 30,
                     CoolDown = 0,
                     IsCoolDown = false,
-                    Negative = true
+                    Negative = true,
+                    Type = "roulette",
+                    CommandCount = 1,
+                    Command = "[server]/effect give lnfantryMan minecraft:wither 600 1 false"
                 });
 
                 minecraftCommands.Add(new MinecraftCommand()
@@ -237,7 +297,10 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                     CoolDownTime = 30,
                     CoolDown = 0,
                     IsCoolDown = false,
-                    Negative = true
+                    Negative = true,
+                    Type = "all",
+                    CommandCount = 1,
+                    Command = "[server]/effect give lnfantryMan minecraft:slowness 120 2 false"
                 });
 
                 minecraftCommands.Add(new MinecraftCommand()
@@ -248,7 +311,10 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                     CoolDownTime = 30,
                     CoolDown = 0,
                     IsCoolDown = false,
-                    Negative = true
+                    Negative = true,
+                    Type = "all",
+                    CommandCount = 1,
+                    Command = "[server]/effect give lnfantryMan minecraft:poison 60 2"
                 });
 
                 minecraftCommands.Add(new MinecraftCommand()
@@ -259,18 +325,24 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                     CoolDownTime = 30,
                     CoolDown = 0,
                     IsCoolDown = false,
-                    Negative = true
+                    Negative = true,
+                    Type = "all",
+                    CommandCount = 1,
+                    Command = "[server]/effect give lnfantryMan minecraft:mining_fatigue 120 1"
                 });
 
                 minecraftCommands.Add(new MinecraftCommand()
                 {
                     Name = "#levitation",
-                    Amount = 1065,
-                    DonationCost = 355,
+                    Amount = 3065,
+                    DonationCost = 1101,
                     CoolDownTime = 30,
                     CoolDown = 0,
                     IsCoolDown = false,
-                    Negative = true
+                    Negative = true,
+                    Type = "all",
+                    CommandCount = 1,
+                    Command = "[server]/effect give lnfantryMan minecraft:levitation 30 3"
                 });
 
 
@@ -286,7 +358,10 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                     CoolDownTime = 30,
                     CoolDown = 0,
                     IsCoolDown = false,
-                    Negative = true
+                    Negative = true,
+                    Type = "all",
+                    CommandCount = 5,
+                    Command = "[server]/xc summonnamed minecraft:spider nick"
                 });
 
                 minecraftCommands.Add(new MinecraftCommand()
@@ -297,7 +372,10 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                     CoolDownTime = 30,
                     CoolDown = 0,
                     IsCoolDown = false,
-                    Negative = true
+                    Negative = true,
+                    Type = "all",
+                    CommandCount = 5,
+                    Command = "[server]/xc summonnamed minecraft:zombie nick"
                 });
 
                 minecraftCommands.Add(new MinecraftCommand()
@@ -308,18 +386,24 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                     CoolDownTime = 30,
                     CoolDown = 0,
                     IsCoolDown = false,
-                    Negative = true
+                    Negative = true,
+                    Type = "all",
+                    CommandCount = 5,
+                    Command = "[server]/xc summonnamed minecraft:drowned nick"
                 });
 
                 minecraftCommands.Add(new MinecraftCommand()
                 {
                     Name = "#winterwolfx5",
-                    Amount = 1653,
+                    Amount = 2653,
                     DonationCost = 551,
                     CoolDownTime = 30,
                     CoolDown = 0,
                     IsCoolDown = false,
-                    Negative = true
+                    Negative = true,
+                    Type = "all",
+                    CommandCount = 5, 
+                    Command = "[server]/xc summonnamed twilightforest:winter_wolf nick"
                 });
 
                 minecraftCommands.Add(new MinecraftCommand()
@@ -330,7 +414,10 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                     CoolDownTime = 30,
                     CoolDown = 0,
                     IsCoolDown = false,
-                    Negative = true
+                    Negative = true,
+                    Type = "all",
+                    CommandCount = 5,
+                    Command = "[server]/xc summonnamed twilightforest:upper_goblin_knight nick"
                 });
 
                 minecraftCommands.Add(new MinecraftCommand()
@@ -341,7 +428,10 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                     CoolDownTime = 30,
                     CoolDown = 0,
                     IsCoolDown = false,
-                    Negative = true
+                    Negative = true,
+                    Type = "all",
+                    CommandCount = 5,
+                    Command = "[server]/xc summonnamed twilightforest:troll nick {DeathLootTable:\"minecraft:empty\"}"
                 });
 
                 minecraftCommands.Add(new MinecraftCommand()
@@ -352,18 +442,24 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                     CoolDownTime = 30,
                     CoolDown = 0,
                     IsCoolDown = false,
-                    Negative = true
+                    Negative = true,
+                    Type = "all",
+                    CommandCount = 5,
+                    Command = "[server]/xc summonnamed twilightforest:blockchain_goblin nick"
                 });
 
                 minecraftCommands.Add(new MinecraftCommand()
                 {
                     Name = "#carminitegolemx5",
-                    Amount = 1668,
+                    Amount = 2668,
                     DonationCost = 556,
                     CoolDownTime = 30,
                     CoolDown = 0,
                     IsCoolDown = false,
-                    Negative = true
+                    Negative = true,
+                    Type = "all",
+                    CommandCount = 5,
+                    Command = "[server]/xc summonnamed twilightforest:carminite_golem nick"
                 });
 
                 minecraftCommands.Add(new MinecraftCommand()
@@ -374,7 +470,10 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                     CoolDownTime = 30,
                     CoolDown = 0,
                     IsCoolDown = false,
-                    Negative = true
+                    Negative = true,
+                    Type = "all",
+                    CommandCount = 5,
+                    Command = "[server]/xc summonnamed twilightforest:death_tome nick"
                 });
 
                 minecraftCommands.Add(new MinecraftCommand()
@@ -385,7 +484,10 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                     CoolDownTime = 30,
                     CoolDown = 0,
                     IsCoolDown = false,
-                    Negative = true
+                    Negative = true,
+                    Type = "all",
+                    CommandCount = 5,
+                    Command = "[server]/xc summonnamed twilightforest:mist_wolf nick"
                 });
 
                 minecraftCommands.Add(new MinecraftCommand()
@@ -396,7 +498,10 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                     CoolDownTime = 30,
                     CoolDown = 0,
                     IsCoolDown = false,
-                    Negative = true
+                    Negative = true,
+                    Type = "all",
+                    CommandCount = 5,
+                    Command = "[server]/xc summonnamed twilightforest:pinch_beetle nick"
                 });
 
                 minecraftCommands.Add(new MinecraftCommand()
@@ -407,7 +512,10 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                     CoolDownTime = 30,
                     CoolDown = 0,
                     IsCoolDown = false,
-                    Negative = true
+                    Negative = true,
+                    Type = "all",
+                    CommandCount = 5,
+                    Command = "[server]/xc summonnamed undergarden:rotwalker nnickame"
                 });
 
                 minecraftCommands.Add(new MinecraftCommand()
@@ -418,18 +526,24 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                     CoolDownTime = 30,
                     CoolDown = 0,
                     IsCoolDown = false,
-                    Negative = true
+                    Negative = true,
+                    Type = "all",
+                    CommandCount = 5,
+                    Command = "[server]/xc summonnamed undergarden:rotling nick"
                 });
 
                 minecraftCommands.Add(new MinecraftCommand()
                 {
                     Name = "#rotbeastx5",
-                    Amount = 1688,
+                    Amount = 2688,
                     DonationCost = 562,
                     CoolDownTime = 30,
                     CoolDown = 0,
                     IsCoolDown = false,
-                    Negative = true
+                    Negative = true,
+                    Type = "all",
+                    CommandCount = 5,
+                    Command = "[server]/xc summonnamed undergarden:rotbeast nick"
                 });
 
                 minecraftCommands.Add(new MinecraftCommand()
@@ -440,19 +554,25 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                     CoolDownTime = 30,
                     CoolDown = 0,
                     IsCoolDown = false,
-                    Negative = true
+                    Negative = true,
+                    Type = "all",
+                    CommandCount = 5,
+                    Command = "[server]/xc summonnamed minecraft:hoglin nick"
                 });
 
 
                 minecraftCommands.Add(new MinecraftCommand()
                 {
                     Name = "#skeletonx5",
-                    Amount = 2700,
+                    Amount = 1600,
                     DonationCost = 540,
                     CoolDownTime = 30,
                     CoolDown = 0,
                     IsCoolDown = false,
-                    Negative = true
+                    Negative = true,
+                    Type = "all",
+                    CommandCount = 5,
+                    Command = "[server]/xc summonnamed minecraft:skeleton nick"
                 });
 
                 minecraftCommands.Add(new MinecraftCommand()
@@ -463,7 +583,10 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                     CoolDownTime = 30,
                     CoolDown = 0,
                     IsCoolDown = false,
-                    Negative = false
+                    Negative = false,
+                    Type = "all",
+                    CommandCount = 5,
+                    Command = "[server]/xc summonnamed minecraft:cow nick"
                 });
 
                 minecraftCommands.Add(new MinecraftCommand()
@@ -474,7 +597,10 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                     CoolDownTime = 30,
                     CoolDown = 0,
                     IsCoolDown = false,
-                    Negative = false
+                    Negative = false,
+                    Type = "all",
+                    CommandCount = 5,
+                    Command = "[server]/xc summonnamed minecraft:cat nick"
                 });
 
                 minecraftCommands.Add(new MinecraftCommand()
@@ -485,29 +611,24 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                     CoolDownTime = 30,
                     CoolDown = 0,
                     IsCoolDown = false,
-                    Negative = false
-                });
-
-                minecraftCommands.Add(new MinecraftCommand()
-                {
-                    Name = "#blazex5",
-                    Amount = 9999,
-                    DonationCost = 3333,
-                    CoolDownTime = 60,
-                    CoolDown = 0,
-                    IsCoolDown = false,
-                    Negative = true
+                    Negative = false,
+                    Type = "all",
+                    CommandCount = 5,
+                    Command = "[server]/xc summonnamed minecraft:camel nick"
                 });
 
                 minecraftCommands.Add(new MinecraftCommand()
                 {
                     Name = "#brutex5",
-                    Amount = 1800,
+                    Amount = 2800,
                     DonationCost = 600,
                     CoolDownTime = 60,
                     CoolDown = 0,
                     IsCoolDown = false,
-                    Negative = true
+                    Negative = true,
+                    Type = "all",
+                    CommandCount = 5,
+                    Command = "[server]/xc summonnamed minecraft:piglin_brute nick"
                 });
 
 
@@ -519,7 +640,10 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                     CoolDownTime = 60,
                     CoolDown = 0,
                     IsCoolDown = false,
-                    Negative = true
+                    Negative = true,
+                    Type = "all",
+                    CommandCount = 1,
+                    Command = "[server]/effect give lnfantryMan minecraft:blindness 180 9 true"
                 });
 
                 minecraftCommands.Add(new MinecraftCommand()
@@ -530,7 +654,10 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                     CoolDownTime = 60,
                     CoolDown = 0,
                     IsCoolDown = false,
-                    Negative = true
+                    Negative = true,
+                    Type = "all",
+                    CommandCount = 5,
+                    Command = "[server]/xc summonnamed minecraft:vindicator nick"
                 });
 
                 minecraftCommands.Add(new MinecraftCommand()
@@ -541,7 +668,10 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                     CoolDownTime = 60,
                     CoolDown = 0,
                     IsCoolDown = false,
-                    Negative = true
+                    Negative = true,
+                    Type = "all",
+                    CommandCount = 5, 
+                    Command = "[server]/xc summonnamed minecraft:creeper nick"
                 });
 
                 minecraftCommands.Add(new MinecraftCommand()
@@ -552,10 +682,248 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                     CoolDownTime = 60,
                     CoolDown = 0,
                     IsCoolDown = false,
-                    Negative = true
+                    Negative = true,
+                    Type = "all",
+                    CommandCount = 1,
+                    Command = "[server]/effect give lnfantryMan minecraft:speed 120 255"
                 });
-               
-                
+
+
+ 
+                minecraftCommands.Add(new MinecraftCommand()
+                {
+                    Name = "#tp5000",
+                    Amount = 100000,
+                    DonationCost = 2500,
+                    CoolDownTime = 60,
+                    CoolDown = 0,
+                    IsCoolDown = false,
+                    Negative = true,
+                    Type = "donate",
+                    CommandCount = 1,
+                    GroupCommand = new string[] { "[server]/xc rtp 9000 10000",
+                        "[server]/setblock ~ ~-1 ~ minecraft:stone replace",
+                        "[server]/setblock ~ ~-1 ~1 minecraft:stone replace",
+                        "[server]/setblock ~1 ~-1 ~1 minecraft:stone replace",
+                        "[server]/setblock ~-1 ~-1 ~1 minecraft:stone replace",
+                        "[server]/setblock ~1 ~-1 ~ minecraft:stone replace",
+                        "[server]/setblock ~-1 ~-1 ~ minecraft:stone replace",
+                        "[server]/setblock ~1 ~-1 ~-1 minecraft:stone replace",
+                        "[server]/setblock ~-1 ~-1 ~-1 minecraft:stone replace",
+                        "[server]/setblock ~0 ~-1 ~-1 minecraft:stone replace",
+                        "[server]/spawnpoint @s ~ ~3 ~" },
+                    Command = ""
+                });
+
+
+                minecraftCommands.Add(new MinecraftCommand()
+                {
+                    Name = "#tp100000",
+                    Amount = 10000000,
+                    DonationCost = 50000,
+                    CoolDownTime = 60,
+                    CoolDown = 0,
+                    IsCoolDown = false,
+                    Negative = true,
+                    Type = "donate",
+                    CommandCount = 1,
+                    GroupCommand = new string[] { "[server]/xc rtp 190000 200000",
+                        "[server]/setblock ~ ~-1 ~ minecraft:stone replace",
+                        "[server]/setblock ~ ~-1 ~1 minecraft:stone replace",
+                        "[server]/setblock ~1 ~-1 ~1 minecraft:stone replace",
+                        "[server]/setblock ~-1 ~-1 ~1 minecraft:stone replace",
+                        "[server]/setblock ~1 ~-1 ~ minecraft:stone replace",
+                        "[server]/setblock ~-1 ~-1 ~ minecraft:stone replace",
+                        "[server]/setblock ~1 ~-1 ~-1 minecraft:stone replace",
+                        "[server]/setblock ~-1 ~-1 ~-1 minecraft:stone replace",
+                        "[server]/setblock ~0 ~-1 ~-1 minecraft:stone replace", 
+                        "[server]/spawnpoint @s ~ ~3 ~",
+                        "[server]/clear",
+                        "[server]/curios clear @s" },
+                    Command = ""
+                });
+
+                minecraftCommands.Add(new MinecraftCommand()
+                {
+                    Name = "#tp1100",
+                    Amount = 3939,
+                    DonationCost = 1100,
+                    CoolDownTime = 60,
+                    CoolDown = 0,
+                    IsCoolDown = false,
+                    Negative = true,
+                    Type = "donate",
+                    CommandCount = 1,
+                    Command = "[server]/tp lnfantryMan ~ 250 ~" 
+                });
+
+                minecraftCommands.Add(new MinecraftCommand()
+                {
+                    Name = "#pit",
+                    Amount = 3939,
+                    DonationCost = 1112,
+                    CoolDownTime = 60,
+                    CoolDown = 0,
+                    IsCoolDown = false,
+                    Negative = true,
+                    Type = "donate",
+                    CommandCount = 1,
+                    Command = "[server]/xc pit"
+                });
+
+                minecraftCommands.Add(new MinecraftCommand()
+                {
+                    Name = "#clear",
+                    Amount = 3939,
+                    DonationCost = 15000,
+                    CoolDownTime = 60,
+                    CoolDown = 0,
+                    IsCoolDown = false,
+                    Negative = true,
+                    Type = "donate",
+                    CommandCount = 1,
+                    Command = "",
+                    GroupCommand = new string[] { "[server]/clear", "[server]/curios clear @s" }
+                });
+
+                minecraftCommands.Add(new MinecraftCommand()
+                {
+                    Name = "#reverse",
+                    Amount = 4998,
+                    DonationCost = 1666,
+                    CoolDownTime = 120,
+                    CoolDown = 0,
+                    IsCoolDown = false,
+                    Negative = true,
+                    Type = "all",
+                    CommandCount = 1,
+                    Command = "[server]/effect give @s xtracommands:reverse 120"
+
+                });
+
+                minecraftCommands.Add(new MinecraftCommand()
+                {
+                    Name = "#roll",
+                    Amount = 5034,
+                    DonationCost = 1678,
+                    CoolDownTime = 120,
+                    CoolDown = 0,
+                    IsCoolDown = false,
+                    Negative = true,
+                    Type = "all",
+                    CommandCount = 1,
+                    Command = "[server]/effect give @s xtracommands:roll 120"
+
+                });
+
+                minecraftCommands.Add(new MinecraftCommand()
+                {
+                    Name = "#quake",
+                    Amount = 6060,
+                    DonationCost = 2020,
+                    CoolDownTime = 60,
+                    CoolDown = 0,
+                    IsCoolDown = false,
+                    Negative = true,
+                    Type = "all",
+                    CommandCount = 1,
+                    Command = "[server]/xc quake"
+
+                });
+
+                minecraftCommands.Add(new MinecraftCommand()
+                {
+                    Name = "#drophelditems",
+                    Amount = 6669,
+                    DonationCost = 2223,
+                    CoolDownTime = 60,
+                    CoolDown = 0,
+                    IsCoolDown = false,
+                    Negative = true,
+                    Type = "all",
+                    CommandCount = 1,
+                    Command = "[server]/xc drophelditems"
+
+                });
+
+                minecraftCommands.Add(new MinecraftCommand()
+                {
+                    Name = "#pitwater",
+                    Amount = 6900,
+                    DonationCost = 2300,
+                    CoolDownTime = 60,
+                    CoolDown = 0,
+                    IsCoolDown = false,
+                    Negative = true,
+                    Type = "all",
+                    CommandCount = 1,
+                    Command = "[server]/xc pit water"
+
+                });
+
+
+                minecraftCommands.Add(new MinecraftCommand()
+                {
+                    Name = "#unequiparmor",
+                    Amount = 9000,
+                    DonationCost = 3000,
+                    CoolDownTime = 60,
+                    CoolDown = 0,
+                    IsCoolDown = false,
+                    Negative = true,
+                    Type = "all",
+                    CommandCount = 1,
+                    Command = "[server]/xc unequiparmor"
+
+                });
+
+                minecraftCommands.Add(new MinecraftCommand()
+                {
+                    Name = "#blazex5",
+                    Amount = 9999,
+                    DonationCost = 3999,
+                    CoolDownTime = 60,
+                    CoolDown = 0,
+                    IsCoolDown = false,
+                    Negative = true,
+                    Type = "donate",
+                    CommandCount = 5,
+                    Command = "[server]/xc summonnamed minecraft:blaze"
+
+                });
+
+                minecraftCommands.Add(new MinecraftCommand()
+                {
+                    Name = "#fillwater",
+                    Amount = 22500,
+                    DonationCost = 7500,
+                    CoolDownTime = 60,
+                    CoolDown = 0,
+                    IsCoolDown = false,
+                    Negative = true,
+                    Type = "donate",
+                    CommandCount = 1,
+                    Command = "",
+                    GroupCommand = new string[] { "[server]/fill ~-1 ~2 ~-1 ~1 ~ ~1 minecraft:lava", "[server]/effect give lnfantryMan minecraft:slowness 120 4" }
+
+                });
+
+                minecraftCommands.Add(new MinecraftCommand()
+                {
+                    Name = "#fillava",
+                    Amount = 15000,
+                    DonationCost = 5000,
+                    CoolDownTime = 60,
+                    CoolDown = 0,
+                    IsCoolDown = false,
+                    Negative = true,
+                    Type = "donate",
+                    CommandCount = 1,
+                    Command = "",
+                    GroupCommand = new string[] { "[server]/fill ~-1 ~2 ~-1 ~1 ~ ~1 minecraft:water", "[server]/effect give lnfantryMan minecraft:slowness 120 4" }
+
+                });
+
 
                 minecraftCommands.Add(new MinecraftCommand()
                 {
@@ -565,16 +933,40 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                     CoolDownTime = 60,
                     CoolDown = 0,
                     IsCoolDown = false,
-                    Negative = false
-                });
+                    Negative = false,
+                    Type = "all",
+                    CommandCount = 1,
+                    Command = "chest" //вызвать метод который выберет рандомный сундук
+                });*/
+
+
+                await DbSqlite.LoadAllMinecraftCommandAsync();
+                Service.SendMessage($"Все команды для пакостей загружены.");
 
                 await Server.SendMessageMinecraftCommandList(minecraftCommands, "minecraft_command", DeathCoolDown);
 
             });
         }
 
+        public static string GetRandomChestCommand()
+        {
 
-        public static async void RouletteMinecraftCommandRun(string commandName, string userName)
+            string[] chestCommands = 
+                {
+                    "{LootTable:'minecraft:chests/stronghold_library'}",
+                    "{LootTable:'minecraft:chests/shipwreck_treasure'}",
+                    "{LootTable:'minecraft:chests/abandoned_mineshaft'}",
+                    "{LootTable:'minecraft:chests/bastion_treasure'}",
+                    "{LootTable:'minecraft:chests/buried_treasure'}",
+                };
+
+            string chest = chestCommands[Random.Shared.Next(0, chestCommands.Length)];
+
+            return $"[server]/setblock ~ ~1 ~ minecraft:chest{chest} destroy";
+        }
+
+        
+        public static async Task RouletteMinecraftCommandRunAsync(string commandName, string userName, int rateLevel)
         {
             try
             {
@@ -596,6 +988,22 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                         return;
                     }
 
+                    var effects = new[]
+                    {
+                        new { Name = "#mining_fatigue", Command = "/effect give lnfantryMan minecraft:mining_fatigue 120 1" },
+                        new { Name = "#levitation", Command = "/effect give lnfantryMan minecraft:levitation 30 3" },
+                        new { Name = "#blindness", Command = "/effect give lnfantryMan minecraft:blindness 180 9" }, //
+                        new { Name = "#speed", Command = "/effect give lnfantryMan minecraft:speed 120 255" },
+                        new { Name = "#regeneration", Command = "/effect give lnfantryMan minecraft:regeneration 30 3" },
+                        new { Name = "#hunger", Command = "/effect give lnfantryMan minecraft:hunger 180 5" },
+                        new { Name = "#weakness", Command = "/effect give lnfantryMan minecraft:weakness 120 1" }, //
+                        new { Name = "#wither", Command = "/effect give lnfantryMan minecraft:wither 600 1" },
+                        new { Name = "#slowness", Command = "/effect give lnfantryMan minecraft:slowness 120 2" },
+                        new { Name = "#poison", Command = "/effect give lnfantryMan minecraft:poison 60 2" }
+                    }.ToList();
+
+
+
                     int amount = selectedCommand.Amount;
                     int donationCost = selectedCommand.DonationCost;
                     int coolDownTime = selectedCommand.CoolDownTime;
@@ -608,20 +1016,56 @@ namespace ChatBot_Sharky.Model.CommandsFolder
 
                     if (comandName == "#chest")
                     {
+                        //тут нужно вызвать метод который выберет рандомный сундук и отправит команду на исполнение
 
-                        randomChest = Random.Shared.Next(1313, 1318);
-                        await CreateLocalFileForOMD(randomChest.ToString(), "[Рулетка]", "text");
+                        //randomChest = Random.Shared.Next(1313, 1318);
+                        //await CreateLocalFileForOMD(randomChest.ToString(), userName, "text");
+                        await LconIntegration.SendCommandAsync(GetRandomChestCommand(), userName);
                     }
                     else
                     {
-                        await CreateLocalFileForOMD(donationCost.ToString(), userName, "text");
+
+                        for (int i = 0; i < rateLevel; i++)
+                        {
+                            
+                            if(rateLevel > 1)
+                            {
+                                //рейт больше х1
+                                bool exist = effects.Any(e => e.Name == comandName);
+                                if (exist) 
+                                {
+                                    //это эффект
+                                    var effect = effects.FirstOrDefault(e => e.Name == comandName);
+                                    MinecraftCommand? boostedCommand = new MinecraftCommand();
+                                    boostedCommand.Command = UpdateEffectDuration(selectedCommand.Command, rateLevel);
+                                    boostedCommand.CommandCount = selectedCommand.CommandCount;
+                                    await LconIntegration.SendCommandAsync(boostedCommand, userName);
+                                }
+                                else
+                                {
+                                    //это не эффект
+                                    await LconIntegration.SendCommandAsync(selectedCommand, userName);
+                                }
+                            }
+                            else
+                            {
+                                //рейт х1
+                                await LconIntegration.SendCommandAsync(selectedCommand, userName);
+                            }
+
+
+                            if (negative)
+                            {
+                                TrevogaSound trevogaSound = new TrevogaSound();
+                                trevogaSound.RunSound();
+                            }
+
+                        }
+
+                        
                     }
 
-                    if (negative)
-                    {
-                        TrevogaSound trevogaSound = new TrevogaSound();
-                        trevogaSound.RunSound();
-                    }
+                   
                     
                 });
 
@@ -635,6 +1079,34 @@ namespace ChatBot_Sharky.Model.CommandsFolder
             }
         }
 
+        static string UpdateEffectDuration(string command, int rateLevel)
+        {
+            // Разделяем команду на части
+            var parts = command.Split(' ');
+
+            // Проверяем, достаточно ли частей для изменения (минимум 5: /effect, give, playerName, effectName, duration, [level])
+            ///effect give lnfantryMan minecraft:blindness 180 9
+            if (parts.Length < 5)
+            {
+                return command; // Возвращаем оригинальную строку, если невозможно изменить
+            }
+
+            // Пробуем получить продолжительность и уровень эффекта
+            if (int.TryParse(parts[4], out int duration))
+            {
+                parts[4] = Convert.ToString(duration * rateLevel);
+                return string.Join(" ", parts); 
+            }
+
+            if (int.TryParse(parts[5], out int level))
+            {
+
+            }
+
+            // Возвращаем оригинальную строку, если не удалось преобразовать продолжительность в число
+            return command;
+        }
+
         public static async void ChekerMinecraftCommand(string name, string userId, string platform)
         {
             try
@@ -646,10 +1118,7 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                         return;
                     }
 
-                    /*if (minecraftCommands.Any(c => c.Name != name))
-                    {
-                        return;
-                    }*/
+
 
                     var selectedCommand = minecraftCommands.FirstOrDefault(c => c.Name == name);
 
@@ -657,6 +1126,8 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                     {
                         return;
                     }
+
+                    if (selectedCommand.Type == "donate") return;
 
                     int amount = selectedCommand.Amount;
                     int donationCost = selectedCommand.DonationCost;
@@ -694,13 +1165,13 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                     selectedCommand.IsCoolDown = true;
                     if (comandName == "#chest")
                     {
-
-                        randomChest = Random.Shared.Next(1313, 1318);
-                        await CreateLocalFileForOMD(randomChest.ToString(), user.Name, "text");
+                        await LconIntegration.SendCommandAsync(GetRandomChestCommand(), user.Name);
                     }
                     else
                     {
-                        await CreateLocalFileForOMD(donationCost.ToString(), user.Name, "text");
+                        
+                        await LconIntegration.SendCommandAsync(selectedCommand, user.Name);
+                        //await CreateLocalFileForOMD(donationCost.ToString(), user.Name, "text");
                     }
 
                     if (negative == true)
@@ -748,6 +1219,77 @@ namespace ChatBot_Sharky.Model.CommandsFolder
             }
         }
 
+        public static async Task ChekerMinecraftCommandInDonation(string name, int donationAmount)
+        {
+            try
+            {
+                await Task.Run(async () =>
+                {
+                    if (minecraftCommands.Count == 0)
+                    {
+                        return;
+                    }
+
+
+
+                    var selectedCommand = minecraftCommands.FirstOrDefault(c => c.DonationCost == donationAmount);
+
+                    if (selectedCommand == null)
+                    {
+                        return;
+                    }
+
+                    int amount = selectedCommand.Amount;
+                    int donationCost = selectedCommand.DonationCost;
+                    int coolDownTime = selectedCommand.CoolDownTime;
+                    bool IsCoolDown = selectedCommand.IsCoolDown;
+                    bool negative = selectedCommand.Negative;
+                    int coolDown = selectedCommand.CoolDown;
+                    string comandName = selectedCommand.Name;
+                    int randomChest = 0;
+
+
+                    if (comandName == "#chest")
+                    {
+                        await LconIntegration.SendCommandAsync(GetRandomChestCommand(), name);
+                    }
+                    else
+                    {
+                        if (selectedCommand.GroupCommand == null)
+                        {
+                            await LconIntegration.SendCommandAsync(selectedCommand, name);
+                        }
+                        else
+                        {
+                            foreach (var item in selectedCommand.GroupCommand)
+                            {
+                                await LconIntegration.SendCommandAsync(item, name);
+                                //await Task.Delay(1500);
+                            }
+                        }
+                        
+                    }
+
+                    if (negative == true)
+                    {
+                        TrevogaSound trevogaSound = new TrevogaSound();
+                        trevogaSound.RunSound();
+                    }
+                    else
+                    {
+                        await Voice.VoiceRunAsync($"{name} отправил нам {comandName.Replace('#', ' ')}");
+                    }
+                });
+
+
+
+            }
+            catch (Exception ex)
+            {
+                Service.SendMessage($"ошибка {ex.Message} в методе ChekerMinecraftCommandInDonation");
+                Service.AddCrashlog(ex);
+            }
+        }
 
         public static async void ChekValidCommand()
         {
@@ -891,7 +1433,7 @@ namespace ChatBot_Sharky.Model.CommandsFolder
             }
         }
 
-
+       
 
         public static async Task CreateLocalFileForOMD(string count, string name, string msg)
         {
@@ -919,6 +1461,18 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                 }
                 finally { Semaphore.Release(); }
             });
+        }
+
+        public async Task UpdateAsync()
+        {
+            var command = minecraftCommands.FirstOrDefault(c => c.Name == this.Name);
+            if (command == null)
+            {
+                return;
+            }
+
+            command = this;
+            await DbSqlite.UpdateMinecraftCommand(command);
         }
     }
 }

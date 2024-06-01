@@ -1,0 +1,231 @@
+﻿using System;
+using System.CodeDom.Compiler;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Linq;
+using System.Net.Sockets;
+using System.Net.WebSockets;
+using System.Numerics;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using System.Threading.Tasks;
+
+namespace ChatBot_Sharky.Model.CommandsFolder
+{
+    public class LconIntegration : IDisposable
+    {
+        ClientWebSocket? Socket;
+        CancellationTokenSource? _cts;
+        static LconIntegration? _LconIntegration = null;
+        bool Disposed { get; set; }
+        bool IsConnect { get; set; }
+
+
+        public LconIntegration() 
+        {
+            Socket = null;
+            IsConnect = false;
+            _cts = new CancellationTokenSource();
+            Disposed = false;
+            _LconIntegration = this;
+        }
+
+        public void Run()
+        {
+            if(!IsConnect)
+            {
+                Thread thread = new Thread(async () => 
+                {
+                    try
+                    {
+                        await WssConnectAsync(_cts.Token);
+                    }
+                    catch (Exception ex)
+                    {
+
+                        Service.SendMessage($"Ошибка {ex.Message}. В методе LconIntegration.Run");
+                        Service.AddCrashlog(ex);
+                    }
+
+                });
+                thread.Start();
+
+            }
+        }
+
+        public async Task ReConnect()
+        {
+            while (!IsConnect)
+            {
+                //Service.SendMessage("попытка переподключения к lcon...");
+                await Task.Delay(5000);
+                await WssConnectAsync(_cts.Token);
+            }
+        }
+        public async Task WssConnectAsync(CancellationToken cancellationToken)
+        {
+            try
+            {
+                if (IsConnect) return;
+
+                using (var ws = new ClientWebSocket())
+                {
+                    Socket = ws;
+                    await ws.ConnectAsync(new Uri("ws://localhost:8115"), cancellationToken);
+                    Service.SendMessage("Соединение c lcon установлено");
+
+                    var buffer = new byte[1024 * 4];
+                    while (ws.State == WebSocketState.Open)
+                    {
+                        var result = await ws.ReceiveAsync(new ArraySegment<byte>(buffer), cancellationToken);
+                        if (result.MessageType == WebSocketMessageType.Close)
+                        {
+                            IsConnect = false;
+                            await ws.CloseAsync(WebSocketCloseStatus.NormalClosure, string.Empty, cancellationToken);
+                            Service.SendMessage("Соединение закрыто");
+                            Socket = null;
+                            await ReConnect();
+                        }
+                        else
+                        {
+                            IsConnect = true;
+
+                            var message = Encoding.UTF8.GetString(buffer, 0, result.Count);
+                            Console.WriteLine("Получено сообщение: " + message);
+
+                            /*
+                            200:Welcome to LCon! Have fun!Don't forget to use prefixes with every message you send to me.
+                            200:Valid prefixes:
+                            200:[chat] -send message to Minecraft chat.
+                            200:[message] -display message for player only.
+                            200:[client] - execute client - side command.
+                            200:[server] - execute server - side command.
+                            201:ready.
+                            */
+
+                            // Проверка на статус 201:ready
+                            if (message.Contains("201:ready"))
+                            {
+                                var sendBuffer = Encoding.UTF8.GetBytes("[system]Sharky Подключился к Lcon!");
+                                await ws.SendAsync(new ArraySegment<byte>(sendBuffer), WebSocketMessageType.Text, true, cancellationToken);
+
+                            }
+
+                           // Service.SendMessage(message);
+                        }
+                    }
+                }
+            }
+            catch (Exception ex) when (!(ex is OperationCanceledException))
+            {
+                IsConnect = false;
+                if(ex.Message != "Unable to connect to the remote server")
+                {
+                    Service.SendMessage($"Ошибка {ex.Message}. В методе LconIntegration.WssConnect");
+                    Service.AddCrashlog(ex);
+                }
+                await ReConnect();
+            }
+        }
+
+        public static async Task SendCommandAsync(MinecraftCommand? command, string name)
+        {
+            if(_LconIntegration != null)
+            {
+                string comand = command.Command.Replace("nick", Regex.Replace(name, @"[/;’""~\[\]]", "_"));
+                await _LconIntegration.SendCommandAsync(comand, command.CommandCount, name, command.Name);
+            }
+        }
+
+        public static async Task SendCommandAsync(string commandChest, string name)
+        {
+            if (_LconIntegration != null)
+            {
+                await _LconIntegration.SendCommandAsync(commandChest, 1, name, "#chest");
+            }
+        }
+
+        public async Task SendCommandAsync(string command, int count, string name, string commandName)
+        {
+            //пример ожидаемой команды "[server]/summon minecraft:zombie"
+            //в count должна быть цифра больше 0, это нужное кол-во вызовов текущей команды
+            
+            try
+            {
+                if(string.IsNullOrEmpty(command))
+                {
+                    Service.SendMessage($"не могу выполнить пустую команду \"{command}\" для wss lcon");
+                    return;
+                }
+
+                if(Socket == null || Socket.State != WebSocketState.Open)
+                {
+                    Service.SendMessage($"wss соединение в lcon отсутствует, не могу отрпавить команду");
+                    return;
+                }
+
+                if(count <= 0) 
+                {
+                    Service.SendMessage($"число вызовов команды в переменной count не может быть меньше 1, установлено значение \"{count}\"");
+                    return;
+                }
+
+                for (int i = 0; i < count; i++)
+                {
+                    var sendBuffer = Encoding.UTF8.GetBytes(command);
+                    await Socket.SendAsync(new ArraySegment<byte>(sendBuffer), WebSocketMessageType.Text, true, _cts.Token);
+
+                    sendBuffer = Encoding.UTF8.GetBytes($"[system]{name} использует {commandName}");
+                    await Socket.SendAsync(new ArraySegment<byte>(sendBuffer), WebSocketMessageType.Text, true, _cts.Token);
+                }
+
+
+            }
+            catch (Exception ex)
+            {
+                Service.SendMessage($"Ошибка {ex.Message}. В методе LconIntegration.SendCommandAsync");
+                Service.AddCrashlog(ex);
+
+            }
+        }
+
+        public void Disconnect()
+        {
+            if (_cts != null)
+            {
+                _cts.Cancel();
+                IsConnect = false;
+                Service.SendMessage("Соединение с lcon было разорвано вручную.");
+                Dispose();
+
+            }
+        }
+
+        protected virtual void Dispose(bool disposing)
+        {
+            if (Disposed || !disposing)
+            {
+                return;
+            }
+
+            _cts?.Dispose();
+            Socket?.Dispose();
+
+            Disposed = true;
+
+        }
+
+        public void Dispose()
+        {
+            Dispose(true);
+            GC.SuppressFinalize(this);
+            _LconIntegration = null;
+        }
+
+        ~LconIntegration()
+        {
+            Dispose(false);
+        }
+    }
+}

@@ -10,6 +10,7 @@ using MaterialDesignThemes.Wpf;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Diagnostics;
 using System.Diagnostics.Metrics;
 using System.IO;
 using System.Linq;
@@ -27,6 +28,7 @@ using System.Windows.Media.Animation;
 using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
 using System.Windows.Threading;
+using System.Xml.Linq;
 using static System.Net.WebRequestMethods;
 
 namespace ChatBot_Sharky
@@ -37,14 +39,21 @@ namespace ChatBot_Sharky
     public partial class Setting : Window
     {
         public static Setting _setting { get; set; } = new Setting();
+        static int _rateLevel = 1;
         public Setting()
         {
             InitializeComponent();
             tb_boostyChangeAccessToken.Text = Boosty.AccessToken == null ? string.Empty : Boosty.AccessToken;
             InitializeYouTubeProfileCheked();
+            InitializeMinecraftCommands();
 
         }
 
+        async void InitializeMinecraftCommands()
+        {
+            await Task.Run(async () => await SettingMainContext.AddMinecraftCommandsViewModelAsync());
+           
+        }
         void InitializeYouTubeProfileCheked()
         {
             switch (YouTube.ProfileName)
@@ -65,6 +74,7 @@ namespace ChatBot_Sharky
                     border_ProfileDamirLive.Background = new SolidColorBrush(Colors.Green);
                     border_ProfileInfantryMovieDamir.Background = new SolidColorBrush(Colors.Gray);
                     border_ProfileInfantryMovieStream.Background = new SolidColorBrush(Colors.Gray);
+                    
                     break;
 
                 default:
@@ -376,7 +386,7 @@ namespace ChatBot_Sharky
 
         private void test_start_roulette_window_Click(object sender, RoutedEventArgs e)
         {
-            RouletteRandowWeaponWindow.Start("[Test]");
+            RouletteRandowWeaponWindow.Start("Test",_rateLevel);
         }
 
         private void btn_del_weapon_Click(object sender, RoutedEventArgs e)
@@ -409,10 +419,7 @@ namespace ChatBot_Sharky
             cb_minecraftSummon.IsChecked = false;
         }
 
-        private void cb_mainWeapon_Unchecked(object sender, RoutedEventArgs e)
-        {
 
-        }
 
         private void cb_fishWeapon_Checked(object sender, RoutedEventArgs e)
         {
@@ -422,10 +429,7 @@ namespace ChatBot_Sharky
             cb_minecraftSummon.IsChecked = false;
         }
 
-        private void cb_fishWeapon_Unchecked(object sender, RoutedEventArgs e)
-        {
 
-        }
 
         private void btn_donationListUpdate_Click(object sender, RoutedEventArgs e)
         {
@@ -592,6 +596,8 @@ namespace ChatBot_Sharky
             border_ProfileInfantryMovieStream.Background = new SolidColorBrush(Colors.Gray);
             await DbSqlite.UpdateCheckedYouTubeProfile("Damir Live");
             BaseCommand.LoadMinecraftCommand();
+            LconIntegration lcon = new LconIntegration();
+            lcon.Run();
             if(RouletteRandowWeaponWindow.IsOpen)
             {
                 RouletteRandowWeaponWindow._rouletteWindow.InitializeRouletteToProfile();
@@ -612,9 +618,481 @@ namespace ChatBot_Sharky
             cb_fishWeapon.IsChecked = false;
         }
 
-        private void cb_minecraftSummon_Unchecked(object sender, RoutedEventArgs e)
-        {
 
+        private async void btn_add_minecraftCommand_Click(object sender, RoutedEventArgs e)
+        {
+            string name = tb_mineAddName.Text;
+            bool negative = true;
+
+            int amount = 0;
+            if(string.IsNullOrEmpty(tb_mineAddAmount.Text))
+            {
+                MessageBox.Show("Поле Amount не может быть пустым.");
+                return;
+            }
+            else
+            {
+                if(int.TryParse(tb_mineAddAmount.Text, out int result))
+                {
+                    amount = result;
+                }
+                else
+                {
+                    MessageBox.Show("Поле Amount должно быть заполнено цифрами.");
+                    return;
+                }
+            }
+
+            int donationCost = 0;
+            if (string.IsNullOrEmpty(tb_mineAddDonationcost.Text))
+            {
+                MessageBox.Show("Поле DonationCost не может быть пустым.");
+                return;
+            }
+            else
+            {
+                if (int.TryParse(tb_mineAddDonationcost.Text, out int result))
+                {
+                    donationCost = result;
+                }
+                else
+                {
+                    MessageBox.Show("Поле DonationCost должно быть заполнено цифрами.");
+                    return;
+                }
+            }
+
+            int coolDownTime = 0;
+            if (string.IsNullOrEmpty(tb_mineAddCooldowntime.Text))
+            {
+                MessageBox.Show("Поле CooldownTime не может быть пустым.");
+                return;
+            }
+            else
+            {
+                if (int.TryParse(tb_mineAddCooldowntime.Text, out int result))
+                {
+                    coolDownTime = result;
+                }
+                else
+                {
+                    MessageBox.Show("Поле CooldownTime должно быть заполнено цифрами.");
+                    return;
+                }
+            }
+
+            string type; 
+            if (string.IsNullOrEmpty(tb_mineAddType.Text))
+            {
+                MessageBox.Show("Поле Type не может быть пустым.");
+                return;
+            }
+            else if (tb_mineAddType.Text.Contains("all") || tb_mineAddType.Text.Contains("donate") || tb_mineAddType.Text.Contains("roulette"))
+            {
+                type = tb_mineAddType.Text;
+            }
+            else
+            {
+                MessageBox.Show("Поле Type не может быть заполнено только следующими типами: \"donate, roulette, al\".");
+                return;
+
+            }
+
+            string? command = string.Empty;
+            if (!string.IsNullOrEmpty(tb_mineAddCommand.Text))
+            {
+                command = tb_mineAddCommand.Text;
+            }
+
+            
+            int commandCount = 0;
+            if (string.IsNullOrEmpty(tb_mineAddCommandCount.Text))
+            {
+                MessageBox.Show("Поле CommandCount не может быть пустым.");
+                return;
+            }
+            else
+            {
+                if (int.TryParse(tb_mineAddCommandCount.Text, out int result))
+                {
+                    commandCount = result;
+                }
+                else
+                {
+                    MessageBox.Show("Поле CommandCount должно быть заполнено цифрами.");
+                    return;
+                }
+            }
+
+            string[]? groupCommand = string.IsNullOrEmpty(tb_mineAddGroupCommand.Text) ? null : tb_mineAddGroupCommand.Text.Split(',');
+
+            var newCommand = new MinecraftCommand()
+            {
+                Name = name,
+                Amount = amount,
+                DonationCost = donationCost,
+                CoolDownTime = coolDownTime,
+                CoolDown = 0,
+                IsCoolDown = false,
+                Negative = negative,
+                Type = type,
+                CommandCount = commandCount,
+                Command = command,
+                GroupCommand = groupCommand
+            };
+
+            MinecraftCommand.minecraftCommands.Add(newCommand);
+            await SettingMainContext.AddMinecraftCommandsViewModelAsync(newCommand);
+
+            await DbSqlite.AddMinecraftCommandAsync(newCommand);
+
+
+
+
+
+        }
+
+        private void cb_minecraftx1_Checked(object sender, RoutedEventArgs e)
+        {
+            _rateLevel = 1;
+            cb_minecraftx1.IsChecked = true;
+
+
+        }
+        private void cb_minecraftx1_Unchecked(object sender, RoutedEventArgs e)
+        {
+            cb_minecraftx1.IsChecked = false;
+        }
+
+        private void cb_minecraftx2_Checked(object sender, RoutedEventArgs e)
+        {
+            _rateLevel = 2;
+            cb_minecraftx2.IsChecked = true;
+
+        }
+        private void cb_minecraftx2_Unchecked(object sender, RoutedEventArgs e)
+        {
+            cb_minecraftx2.IsChecked = false;
+        }
+
+        private void cb_minecraftx4_Checked(object sender, RoutedEventArgs e)
+        {
+            _rateLevel = 4;
+            cb_minecraftx4.IsChecked = true;
+        }
+        private void cb_minecraftx4_Unchecked(object sender, RoutedEventArgs e)
+        {
+            cb_minecraftx4.IsChecked = false;
+        }
+
+        private void cb_minecraftx8_Checked(object sender, RoutedEventArgs e)
+        {
+            _rateLevel = 8;
+            cb_minecraftx8.IsChecked = true;
+        }
+
+
+
+
+        private void cb_minecraftx8_Unchecked(object sender, RoutedEventArgs e)
+        {
+            cb_minecraftx8.IsChecked = false;
+        }
+
+
+
+        private async void textBox_mine_command_PreviewKeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key == Key.Enter)
+            {
+                if (sender is TextBox tCommand)
+                {
+                    try
+                    {
+                        WrapPanel wrapPanel = tCommand.Parent as WrapPanel;
+                        TextBox tName = wrapPanel.FindName("textBox_mine_name") as TextBox;
+                        TextBox tCommandCount = wrapPanel.FindName("textBox_mine_commandCount") as TextBox;
+                        TextBox tAmount = wrapPanel.FindName("textBox_mine_amount") as TextBox;
+                        TextBox tDonationCost = wrapPanel.FindName("textBox_mine_donationcost") as TextBox;
+                        TextBox tCooldowntime = wrapPanel.FindName("textBox_mine_cooldowntime") as TextBox;
+                        TextBox tType = wrapPanel.FindName("textBox_mine_type") as TextBox;
+                        TextBox tGroupCommand = wrapPanel.FindName("textBox_mine_groupCommand") as TextBox;
+
+                        var comand = new MinecraftCommand()
+                        {
+                            Name = tName.Text,
+                            CommandCount = Convert.ToInt32(tCommandCount.Text),
+                            Amount = Convert.ToInt32(tAmount.Text),
+                            DonationCost = Convert.ToInt32(tDonationCost.Text),
+                            CoolDownTime = Convert.ToInt32(tCooldowntime.Text),
+                            Type = tType.Text,
+                            Command = string.IsNullOrEmpty(tCommand.Text) ? string.Empty : tCommand.Text,
+                            GroupCommand = tGroupCommand.Text.Split(',') == null ? null : tGroupCommand.Text.Split(',')
+                        };
+
+                        await comand.UpdateAsync();
+
+                    }
+                    catch (Exception ex)
+                    {
+
+                        Service.SendMessage($"ошибка {ex.Message} в методе textBox_mine_command_PreviewKeyDown");
+                        Service.AddCrashlog(ex);
+                    }
+                }
+            }
+        }
+
+        private async void textBox_mine_commandCount_PreviewKeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key == Key.Enter)
+            {
+                if (sender is TextBox tCommandCount)
+                {
+                    try
+                    {
+                        WrapPanel wrapPanel = tCommandCount.Parent as WrapPanel;
+                        TextBox tName = wrapPanel.FindName("textBox_mine_name") as TextBox;
+                        TextBox tCommand = wrapPanel.FindName("ttextBox_mine_command") as TextBox;
+                        TextBox tAmount = wrapPanel.FindName("textBox_mine_amount") as TextBox;
+                        TextBox tDonationCost = wrapPanel.FindName("textBox_mine_donationcost") as TextBox;
+                        TextBox tCooldowntime = wrapPanel.FindName("textBox_mine_cooldowntime") as TextBox;
+                        TextBox tType = wrapPanel.FindName("textBox_mine_type") as TextBox;
+                        TextBox tGroupCommand = wrapPanel.FindName("textBox_mine_groupCommand") as TextBox;
+
+                        var comand = new MinecraftCommand()
+                        {
+                            Name = tName.Text,
+                            CommandCount = Convert.ToInt32(tCommandCount.Text),
+                            Amount = Convert.ToInt32(tAmount.Text),
+                            DonationCost = Convert.ToInt32(tDonationCost.Text),
+                            CoolDownTime = Convert.ToInt32(tCooldowntime.Text),
+                            Type = tType.Text,
+                            Command = string.IsNullOrEmpty(tCommand.Text) ? string.Empty : tCommand.Text,
+                            GroupCommand = tGroupCommand.Text.Split(',') == null ? null : tGroupCommand.Text.Split(',')
+                        };
+
+                        await comand.UpdateAsync();
+
+                    }
+                    catch (Exception ex)
+                    {
+
+                        Service.SendMessage($"ошибка {ex.Message} в методе textBox_mine_commandCount_PreviewKeyDown");
+                        Service.AddCrashlog(ex);
+                    }
+                }
+            }
+        }
+
+        private async void textBox_mine_amount_PreviewKeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key == Key.Enter)
+            {
+                if (sender is TextBox tAmount)
+                {
+                    try
+                    {
+                        WrapPanel wrapPanel = tAmount.Parent as WrapPanel;
+                        TextBox tName = wrapPanel.FindName("textBox_mine_name") as TextBox;
+                        TextBox tCommand = wrapPanel.FindName("ttextBox_mine_command") as TextBox;
+                        TextBox tCommandCount = wrapPanel.FindName("textBox_mine_commandCount") as TextBox;
+                        TextBox tDonationCost = wrapPanel.FindName("textBox_mine_donationcost") as TextBox;
+                        TextBox tCooldowntime = wrapPanel.FindName("textBox_mine_cooldowntime") as TextBox;
+                        TextBox tType = wrapPanel.FindName("textBox_mine_type") as TextBox;
+                        TextBox tGroupCommand = wrapPanel.FindName("textBox_mine_groupCommand") as TextBox;
+
+                        var comand = new MinecraftCommand()
+                        {
+                            Name = tName.Text,
+                            CommandCount = Convert.ToInt32(tCommandCount.Text),
+                            Amount = Convert.ToInt32(tAmount.Text),
+                            DonationCost = Convert.ToInt32(tDonationCost.Text),
+                            CoolDownTime = Convert.ToInt32(tCooldowntime.Text),
+                            Type = tType.Text,
+                            Command = string.IsNullOrEmpty(tCommand.Text) ? string.Empty : tCommand.Text,
+                            GroupCommand = tGroupCommand.Text.Split(',') == null ? null : tGroupCommand.Text.Split(',')
+                        };
+
+                        await comand.UpdateAsync();
+
+                    }
+                    catch (Exception ex)
+                    {
+
+                        Service.SendMessage($"ошибка {ex.Message} в методе textBox_mine_amount_PreviewKeyDown");
+                        Service.AddCrashlog(ex);
+                    }
+                }
+            }
+        }
+
+        private async void textBox_mine_donationcost_PreviewKeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key == Key.Enter)
+            {
+                if (sender is TextBox tDonationCost)
+                {
+                    try
+                    {
+                        WrapPanel wrapPanel = tDonationCost.Parent as WrapPanel;
+                        TextBox tName = wrapPanel.FindName("textBox_mine_name") as TextBox;
+                        TextBox tCommand = wrapPanel.FindName("ttextBox_mine_command") as TextBox;
+                        TextBox tCommandCount = wrapPanel.FindName("textBox_mine_commandCount") as TextBox;
+                        TextBox tAmount = wrapPanel.FindName("textBox_mine_amount") as TextBox;
+                        TextBox tCooldowntime = wrapPanel.FindName("textBox_mine_cooldowntime") as TextBox;
+                        TextBox tType = wrapPanel.FindName("textBox_mine_type") as TextBox;
+                        TextBox tGroupCommand = wrapPanel.FindName("textBox_mine_groupCommand") as TextBox;
+
+                        var comand = new MinecraftCommand()
+                        {
+                            Name = tName.Text,
+                            CommandCount = Convert.ToInt32(tCommandCount.Text),
+                            Amount = Convert.ToInt32(tAmount.Text),
+                            DonationCost = Convert.ToInt32(tDonationCost.Text),
+                            CoolDownTime = Convert.ToInt32(tCooldowntime.Text),
+                            Type = tType.Text,
+                            Command = string.IsNullOrEmpty(tCommand.Text) ? string.Empty : tCommand.Text,
+                            GroupCommand = tGroupCommand.Text.Split(',') == null ? null : tGroupCommand.Text.Split(',')
+                        };
+
+                        await comand.UpdateAsync();
+
+                    }
+                    catch (Exception ex)
+                    {
+
+                        Service.SendMessage($"ошибка {ex.Message} в методе textBox_mine_donationcost_PreviewKeyDown");
+                        Service.AddCrashlog(ex);
+                    }
+                }
+            }
+        }
+
+        private async void textBox_mine_cooldowntime_PreviewKeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key == Key.Enter)
+            {
+                if (sender is TextBox tCooldowntime)
+                {
+                    try
+                    {
+                        WrapPanel wrapPanel = tCooldowntime.Parent as WrapPanel;
+                        TextBox tName = wrapPanel.FindName("textBox_mine_name") as TextBox;
+                        TextBox tCommand = wrapPanel.FindName("ttextBox_mine_command") as TextBox;
+                        TextBox tCommandCount = wrapPanel.FindName("textBox_mine_commandCount") as TextBox;
+                        TextBox tAmount = wrapPanel.FindName("textBox_mine_amount") as TextBox;
+                        TextBox tDonationCost = wrapPanel.FindName("textBox_mine_donationcost") as TextBox;
+                        TextBox tType = wrapPanel.FindName("textBox_mine_type") as TextBox;
+                        TextBox tGroupCommand = wrapPanel.FindName("textBox_mine_groupCommand") as TextBox;
+
+                        var comand = new MinecraftCommand()
+                        {
+                            Name = tName.Text,
+                            CommandCount = Convert.ToInt32(tCommandCount.Text),
+                            Amount = Convert.ToInt32(tAmount.Text),
+                            DonationCost = Convert.ToInt32(tDonationCost.Text),
+                            CoolDownTime = Convert.ToInt32(tCooldowntime.Text),
+                            Type = tType.Text,
+                            Command = string.IsNullOrEmpty(tCommand.Text) ? string.Empty : tCommand.Text,
+                            GroupCommand = tGroupCommand.Text.Split(',') == null ? null : tGroupCommand.Text.Split(',')
+                        };
+
+                        await comand.UpdateAsync();
+
+                    }
+                    catch (Exception ex)
+                    {
+
+                        Service.SendMessage($"ошибка {ex.Message} в методе textBox_mine_cooldowntime_PreviewKeyDown");
+                        Service.AddCrashlog(ex);
+                    }
+                }
+            }
+        }
+
+        private async void textBox_mine_type_PreviewKeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key == Key.Enter)
+            {
+                if (sender is TextBox tType)
+                {
+                    try
+                    {
+                        WrapPanel wrapPanel = tType.Parent as WrapPanel;
+                        TextBox tName = wrapPanel.FindName("textBox_mine_name") as TextBox;
+                        TextBox tCommand = wrapPanel.FindName("ttextBox_mine_command") as TextBox;
+                        TextBox tCommandCount = wrapPanel.FindName("textBox_mine_commandCount") as TextBox;
+                        TextBox tAmount = wrapPanel.FindName("textBox_mine_amount") as TextBox;
+                        TextBox tDonationCost = wrapPanel.FindName("textBox_mine_donationcost") as TextBox;
+                        TextBox tCooldowntime = wrapPanel.FindName("textBox_mine_cooldowntime") as TextBox;
+                        TextBox tGroupCommand = wrapPanel.FindName("textBox_mine_groupCommand") as TextBox;
+
+                        var comand = new MinecraftCommand()
+                        {
+                            Name = tName.Text,
+                            CommandCount = Convert.ToInt32(tCommandCount.Text),
+                            Amount = Convert.ToInt32(tAmount.Text),
+                            DonationCost = Convert.ToInt32(tDonationCost.Text),
+                            CoolDownTime = Convert.ToInt32(tCooldowntime.Text),
+                            Type = tType.Text,
+                            Command = string.IsNullOrEmpty(tCommand.Text) ? string.Empty : tCommand.Text,
+                            GroupCommand = tGroupCommand.Text.Split(',') == null ? null : tGroupCommand.Text.Split(',')
+                        };
+
+                        await comand.UpdateAsync();
+
+                    }
+                    catch (Exception ex)
+                    {
+
+                        Service.SendMessage($"ошибка {ex.Message} в методе textBox_mine_type_PreviewKeyDown");
+                        Service.AddCrashlog(ex);
+                    }
+                }
+            }
+        }
+
+        private async void textBox_mine_groupCommand_PreviewKeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key == Key.Enter)
+            {
+                if (sender is TextBox tGroupCommand)
+                {
+                    try
+                    {
+                        WrapPanel wrapPanel = tGroupCommand.Parent as WrapPanel;
+                        TextBox tName = wrapPanel.FindName("textBox_mine_name") as TextBox;
+                        TextBox tCommand = wrapPanel.FindName("ttextBox_mine_command") as TextBox;
+                        TextBox tCommandCount = wrapPanel.FindName("textBox_mine_commandCount") as TextBox;
+                        TextBox tAmount = wrapPanel.FindName("textBox_mine_amount") as TextBox;
+                        TextBox tDonationCost = wrapPanel.FindName("textBox_mine_donationcost") as TextBox;
+                        TextBox tCooldowntime = wrapPanel.FindName("textBox_mine_cooldowntime") as TextBox;
+                        TextBox tType = wrapPanel.FindName("textBox_mine_type") as TextBox;
+
+                        var comand = new MinecraftCommand()
+                        {
+                            Name = tName.Text,
+                            CommandCount = Convert.ToInt32(tCommandCount.Text),
+                            Amount = Convert.ToInt32(tAmount.Text),
+                            DonationCost = Convert.ToInt32(tDonationCost.Text),
+                            CoolDownTime = Convert.ToInt32(tCooldowntime.Text),
+                            Type = tType.Text,
+                            Command = string.IsNullOrEmpty(tCommand.Text) ? string.Empty : tCommand.Text,
+                            GroupCommand = tGroupCommand.Text.Split(',') == null ? null : tGroupCommand.Text.Split(',')
+                        };
+
+                        await comand.UpdateAsync();
+
+                    }
+                    catch (Exception ex)
+                    {
+
+                        Service.SendMessage($"ошибка {ex.Message} в методе textBox_mine_groupCommand_PreviewKeyDown");
+                        Service.AddCrashlog(ex);
+                    }
+                }
+            }
         }
     }
 }
