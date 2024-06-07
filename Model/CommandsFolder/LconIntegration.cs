@@ -10,6 +10,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
+using System.Xml.Linq;
 
 namespace ChatBot_Sharky.Model.CommandsFolder
 {
@@ -146,6 +147,14 @@ namespace ChatBot_Sharky.Model.CommandsFolder
             }
         }
 
+        public static async Task SendEffectCommandAsync(string effectCommand)
+        {
+            if (_LconIntegration != null)
+            {
+                await _LconIntegration.SendCommandForEffectAsync(effectCommand);
+            }
+        }
+
         public async Task SendCommandAsync(string command, int count, string name, string commandName)
         {
             //пример ожидаемой команды "[server]/summon minecraft:zombie"
@@ -185,6 +194,37 @@ namespace ChatBot_Sharky.Model.CommandsFolder
             catch (Exception ex)
             {
                 Service.SendMessage($"Ошибка {ex.Message}. В методе LconIntegration.SendCommandAsync");
+                Service.AddCrashlog(ex);
+
+            }
+        }
+
+        public async Task SendCommandForEffectAsync(string command)
+        {
+            //метод который после основного вызова, накидывает эффекты на вызванных существ из рулетки или отрядов
+
+            try
+            {
+                if (string.IsNullOrEmpty(command))
+                {
+                    Service.SendMessage($"не могу выполнить пустую команду \"{command}\" для wss lcon");
+                    return;
+                }
+
+                if (Socket == null || Socket.State != WebSocketState.Open)
+                {
+                    Service.SendMessage($"wss соединение в lcon отсутствует, не могу отрпавить команду");
+                    return;
+                }
+
+                var sendBuffer = Encoding.UTF8.GetBytes(command);
+                await Socket.SendAsync(new ArraySegment<byte>(sendBuffer), WebSocketMessageType.Text, true, _cts.Token);
+
+
+            }
+            catch (Exception ex)
+            {
+                Service.SendMessage($"Ошибка {ex.Message}. В методе LconIntegration.SendCommandForEffectAsync");
                 Service.AddCrashlog(ex);
 
             }

@@ -27,12 +27,26 @@ namespace ChatBot_Sharky.Model
             Message = message;
             Delay = delay;
             IsRun = false;
-            Id = RepeatMessages.Count() + 1;
+            Id = GenerateUniqueId();
             MessageCount = messageCount;
 
         }
 
         public RepeatMessage() { }
+
+        int GenerateUniqueId()
+        {
+           
+            int uniqueId;
+
+            do
+            {
+                uniqueId = Random.Shared.Next(1, 1001); // Генерация числа от 1 до 1000
+            }
+            while (RepeatMessages.Any(msg => msg.Id == uniqueId)); // Проверка на уникальность
+
+            return uniqueId;
+        }
 
         public static async void AddToRepeatMessages(RepeatMessage repeatMessage)
         {
@@ -131,13 +145,13 @@ namespace ChatBot_Sharky.Model
                 else
                 {
                     //если обычных сообщений на стриме меньше 10 с момента последнего сообщения от бота, ждем пока наберутся еще сообщения
-                    if (VkPlayLive.MessageCountToRepeat < 5)
+                    if (VkPlayLive.MessageCountToRepeat < 10)
                     {
 
                         while (true)
                         {
                             await Task.Delay(25000);
-                            if (VkPlayLive.MessageCountToRepeat >= 5)
+                            if (VkPlayLive.MessageCountToRepeat >= 10)
                             {
                                 VkPlayLive.MessageCountToRepeat = 0;
                                 break;
@@ -160,6 +174,7 @@ namespace ChatBot_Sharky.Model
 
 
             }
+            Service.SendMessage($"Повторяемые сообщения для VkPlayLive выключены");
         }
         async Task TrovoRepeatRunAsync()
         {

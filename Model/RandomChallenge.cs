@@ -9,6 +9,9 @@ namespace ChatBot_Sharky.Model
     public class RandomChallenge
     {
         public static List<string> RandomChallenges = new List<string>();
+        public static List<string> Warface333 = new List<string>();
+        public static List<string> Warface555 = new List<string>();
+        public static List<string> Warface777 = new List<string>();
 
         public string Name { get; set; }
         public static bool IsGet { get; set; }

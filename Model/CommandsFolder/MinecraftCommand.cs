@@ -17,6 +17,9 @@ using System.Threading.Tasks;
 using System.Xml.Linq;
 using System.Net.WebSockets;
 using WebSocketSharp;
+using System.Windows.Media.Effects;
+using System.Windows.Input;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement.StartPanel;
 
 namespace ChatBot_Sharky.Model.CommandsFolder
 {
@@ -968,6 +971,8 @@ namespace ChatBot_Sharky.Model.CommandsFolder
         
         public static async Task RouletteMinecraftCommandRunAsync(string commandName, string userName, int rateLevel)
         {
+            // rateLevel Это иксы в рулетке, если rateLevel = 2 это значит х2 от базовой команды
+            // если при базовой команде должно было получится 5 зомби, при х2 будет 10, х4 20, х8 40 соответственно
             try
             {
                 await Task.Run(async () =>
@@ -997,7 +1002,7 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                         new { Name = "#regeneration", Command = "/effect give lnfantryMan minecraft:regeneration 30 3" },
                         new { Name = "#hunger", Command = "/effect give lnfantryMan minecraft:hunger 180 5" },
                         new { Name = "#weakness", Command = "/effect give lnfantryMan minecraft:weakness 120 1" }, //
-                        new { Name = "#wither", Command = "/effect give lnfantryMan minecraft:wither 600 1" },
+                        new { Name = "#wither", Command = "/effect give lnfantryMan minecraft:wither 120 1" },
                         new { Name = "#slowness", Command = "/effect give lnfantryMan minecraft:slowness 120 2" },
                         new { Name = "#poison", Command = "/effect give lnfantryMan minecraft:poison 60 2" }
                     }.ToList();
@@ -1031,6 +1036,8 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                             if(rateLevel > 1)
                             {
                                 //рейт больше х1
+
+                                //проверка не эффект ли это?
                                 bool exist = effects.Any(e => e.Name == comandName);
                                 if (exist) 
                                 {
@@ -1045,12 +1052,14 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                                 {
                                     //это не эффект
                                     await LconIntegration.SendCommandAsync(selectedCommand, userName);
+                                    await GetEffectForSummonAsync(selectedCommand.Command, selectedCommand.CommandCount);
                                 }
                             }
                             else
                             {
                                 //рейт х1
                                 await LconIntegration.SendCommandAsync(selectedCommand, userName);
+                                await GetEffectForSummonAsync(selectedCommand.Command, selectedCommand.CommandCount);
                             }
 
 
@@ -1077,6 +1086,44 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                 Service.SendMessage($"ошибка {ex.Message} в методе RouletteMinecraftCommandRun");
                 Service.AddCrashlog(ex);
             }
+        }
+
+        static async Task GetEffectForSummonAsync(string command, int count)
+        {
+            //получаем базовую команду, проверяем на наличие вызова /xc summonnamed
+            //если это команда вызова, нужно понять кого вызываем, и создаем команду которая на этих сущностей наложит эффекты
+
+            try
+            {
+                if(!command.Contains("/xc summonnamed"))
+                {
+                    return;
+                }
+
+                string[] commandSplit = command.Split(' ');
+
+                //ожидаемые команды:
+                //[server]/xc summonnamed twilightforest:upper_goblin_knight nick
+                //[server]/xc summonnamed minecraft:zombie nick
+
+                string summonName = commandSplit[2]; // тут мы получаем название мода/ванилы и название монстра, пример "minecraft:zombie" / "twilightforest:upper_goblin_knight"
+
+                string speed = $"[server]/effect give @e[type = {summonName},sort = nearest,limit = 40] minecraft:speed 100000 2";
+                string strength = $"[server]/effect give @e[type = {summonName},sort = nearest,limit = 40] minecraft:strength 1000000 1";
+                string resistance = $"[server]/effect give @e[type = {summonName},sort = nearest,limit = 40] minecraft:resistance 1000000 1";
+
+                await LconIntegration.SendEffectCommandAsync(speed);
+                await LconIntegration.SendEffectCommandAsync(strength);
+                await LconIntegration.SendEffectCommandAsync(resistance);
+
+            }
+            catch (Exception ex)
+            {
+                Service.SendMessage($"Ошибка {ex.Message}. В методе MinecraftCommand.GetEffectForSummonAsync");
+                Service.AddCrashlog(ex);
+                
+            }
+
         }
 
         static string UpdateEffectDuration(string command, int rateLevel)

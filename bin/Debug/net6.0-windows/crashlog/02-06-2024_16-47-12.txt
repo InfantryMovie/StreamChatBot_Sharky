@@ -1,0 +1,2 @@
+System.NullReferenceException: Object reference not set to an instance of an object.
+   at ChatBot_Sharky.Setting.textBox_mine_type_PreviewKeyDown(Object sender, KeyEventArgs e) in C:\Users\Дамир\Documents\Project\в разработке\ChatBot_Sharky\Setting.xaml.cs:line 1031

@@ -386,7 +386,7 @@ namespace ChatBot_Sharky
 
         private void test_start_roulette_window_Click(object sender, RoutedEventArgs e)
         {
-            RouletteRandowWeaponWindow.Start("Test",_rateLevel);
+            RouletteRandowWeaponWindow.Start("Test",_rateLevel, 333,5);
         }
 
         private void btn_del_weapon_Click(object sender, RoutedEventArgs e)
@@ -853,7 +853,7 @@ namespace ChatBot_Sharky
                     {
                         WrapPanel wrapPanel = tCommandCount.Parent as WrapPanel;
                         TextBox tName = wrapPanel.FindName("textBox_mine_name") as TextBox;
-                        TextBox tCommand = wrapPanel.FindName("ttextBox_mine_command") as TextBox;
+                        TextBox tCommand = wrapPanel.FindName("textBox_mine_command") as TextBox;
                         TextBox tAmount = wrapPanel.FindName("textBox_mine_amount") as TextBox;
                         TextBox tDonationCost = wrapPanel.FindName("textBox_mine_donationcost") as TextBox;
                         TextBox tCooldowntime = wrapPanel.FindName("textBox_mine_cooldowntime") as TextBox;
@@ -895,7 +895,7 @@ namespace ChatBot_Sharky
                     {
                         WrapPanel wrapPanel = tAmount.Parent as WrapPanel;
                         TextBox tName = wrapPanel.FindName("textBox_mine_name") as TextBox;
-                        TextBox tCommand = wrapPanel.FindName("ttextBox_mine_command") as TextBox;
+                        TextBox tCommand = wrapPanel.FindName("textBox_mine_command") as TextBox;
                         TextBox tCommandCount = wrapPanel.FindName("textBox_mine_commandCount") as TextBox;
                         TextBox tDonationCost = wrapPanel.FindName("textBox_mine_donationcost") as TextBox;
                         TextBox tCooldowntime = wrapPanel.FindName("textBox_mine_cooldowntime") as TextBox;
@@ -937,7 +937,7 @@ namespace ChatBot_Sharky
                     {
                         WrapPanel wrapPanel = tDonationCost.Parent as WrapPanel;
                         TextBox tName = wrapPanel.FindName("textBox_mine_name") as TextBox;
-                        TextBox tCommand = wrapPanel.FindName("ttextBox_mine_command") as TextBox;
+                        TextBox tCommand = wrapPanel.FindName("textBox_mine_command") as TextBox;
                         TextBox tCommandCount = wrapPanel.FindName("textBox_mine_commandCount") as TextBox;
                         TextBox tAmount = wrapPanel.FindName("textBox_mine_amount") as TextBox;
                         TextBox tCooldowntime = wrapPanel.FindName("textBox_mine_cooldowntime") as TextBox;
@@ -979,7 +979,7 @@ namespace ChatBot_Sharky
                     {
                         WrapPanel wrapPanel = tCooldowntime.Parent as WrapPanel;
                         TextBox tName = wrapPanel.FindName("textBox_mine_name") as TextBox;
-                        TextBox tCommand = wrapPanel.FindName("ttextBox_mine_command") as TextBox;
+                        TextBox tCommand = wrapPanel.FindName("textBox_mine_command") as TextBox;
                         TextBox tCommandCount = wrapPanel.FindName("textBox_mine_commandCount") as TextBox;
                         TextBox tAmount = wrapPanel.FindName("textBox_mine_amount") as TextBox;
                         TextBox tDonationCost = wrapPanel.FindName("textBox_mine_donationcost") as TextBox;
@@ -1021,7 +1021,7 @@ namespace ChatBot_Sharky
                     {
                         WrapPanel wrapPanel = tType.Parent as WrapPanel;
                         TextBox tName = wrapPanel.FindName("textBox_mine_name") as TextBox;
-                        TextBox tCommand = wrapPanel.FindName("ttextBox_mine_command") as TextBox;
+                        TextBox tCommand = wrapPanel.FindName("textBox_mine_command") as TextBox;
                         TextBox tCommandCount = wrapPanel.FindName("textBox_mine_commandCount") as TextBox;
                         TextBox tAmount = wrapPanel.FindName("textBox_mine_amount") as TextBox;
                         TextBox tDonationCost = wrapPanel.FindName("textBox_mine_donationcost") as TextBox;
@@ -1063,7 +1063,7 @@ namespace ChatBot_Sharky
                     {
                         WrapPanel wrapPanel = tGroupCommand.Parent as WrapPanel;
                         TextBox tName = wrapPanel.FindName("textBox_mine_name") as TextBox;
-                        TextBox tCommand = wrapPanel.FindName("ttextBox_mine_command") as TextBox;
+                        TextBox tCommand = wrapPanel.FindName("textBox_mine_command") as TextBox;
                         TextBox tCommandCount = wrapPanel.FindName("textBox_mine_commandCount") as TextBox;
                         TextBox tAmount = wrapPanel.FindName("textBox_mine_amount") as TextBox;
                         TextBox tDonationCost = wrapPanel.FindName("textBox_mine_donationcost") as TextBox;

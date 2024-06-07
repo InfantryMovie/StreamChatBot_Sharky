@@ -36,6 +36,8 @@ namespace ChatBot_Sharky
         public static RouletteRandowWeaponWindow _rouletteWindow { get; set; } = null;
         private double currentPosition { get; set; } = 0;
         static bool IsRun { get; set; }
+
+        static List<GroupCommand>? GroupCommands { get; set; } = null;
         public RouletteRandowWeaponWindow()
         {
             InitializeComponent();
@@ -43,6 +45,7 @@ namespace ChatBot_Sharky
             InitializeRouletteToProfile();
             grid_roulette.Opacity = 0;
             _rouletteWindow = this;
+            
         }
 
         public void InitializeRouletteToProfile()
@@ -106,8 +109,14 @@ namespace ChatBot_Sharky
 
         
 
-        public static async void Start(string userName, int ratelevel)
+        public static async void Start(string userName, int ratelevel, int donationAmount, int rollRate) 
         {
+            //rollRate это сколько мы крутим рулетку, за 333р 1 раз, за 1499 5 раз
+            //если 5 раз то, нужно собрать это  в "отряд" и отправить на спавн в майнкрафте одновременно
+            //так же нужно отображать процесс заполнения отряда в UI
+
+            //ratelevel это иксы рулетки, для майна
+
             await Semaphore.WaitAsync();
             try
             {
@@ -126,7 +135,7 @@ namespace ChatBot_Sharky
                 if (_rouletteWindow != null)
                 {
                     IsRun = true;
-                    await _rouletteWindow.RunRoulette(_rouletteWindow.InitializeRoulette(ratelevel), userName, ratelevel);
+                    await _rouletteWindow.RunRoulette(_rouletteWindow.InitializeRoulette(ratelevel, donationAmount, rollRate), userName, ratelevel, rollRate);
                 }
 
 
@@ -157,13 +166,13 @@ namespace ChatBot_Sharky
             IsRun = false;
 
         }
-        public async Task RunRoulette(string selectedWeapon, string userName, int rateLevel)
+        public async Task RunRoulette(WarFaceWeapon selectedWeapon, string userName, int rateLevel, int rollRate)
         {
             
             try
             {
                 rouletteCanvas.Opacity = 1;
-                double desiredPosition = GetDesiredPosition(selectedWeapon);
+                double desiredPosition = GetDesiredPosition(selectedWeapon.WeaponName);
 
                 DoubleAnimation animation = new DoubleAnimation();
                 animation.From = 300;
@@ -174,7 +183,7 @@ namespace ChatBot_Sharky
                 QuadraticEase easingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut };
                 animation.EasingFunction = easingFunction;
                 animation.Completed += async (s, args) => {
-                    StopAtDesiredItem(selectedWeapon);
+                    StopAtDesiredItem(selectedWeapon.WeaponName);
                     await Voice.VoiceRunAsync($"выпала {selectedWeapon}");
                     
 
@@ -182,8 +191,47 @@ namespace ChatBot_Sharky
                     {
                         //если профиль майнкрафта, отрпавить на выполнение команды на вызов пакости
 
-                        await MinecraftCommand.RouletteMinecraftCommandRunAsync(selectedWeapon, userName, rateLevel);
+                        if(rollRate == 1)
+                        {
+                            await MinecraftCommand.RouletteMinecraftCommandRunAsync(selectedWeapon.WeaponName, userName, rateLevel);
+                        }
+
+                        if(rollRate == 5)
+                        {
+                            if (GroupCommands == null)
+                            {
+                                Service.SendMessage($"Формируется Отряд");
+                                GroupCommands = new List<GroupCommand>() { new GroupCommand() 
+                                { WeaponName = selectedWeapon.WeaponName, UserName = userName, RateLevel = rateLevel } };
+                                Service.SendMessage($"{selectedWeapon.WeaponName} добавлен в отряд");
+                            }
+                            else
+                            {
+                                
+                                GroupCommands.Add(new GroupCommand()
+                                { WeaponName = selectedWeapon.WeaponName, UserName = userName, RateLevel = rateLevel });
+                                Service.SendMessage($"{selectedWeapon.WeaponName} добавлен в отряд");
+
+                                if (GroupCommands.Count == 5)
+                                {
+                                    Service.SendMessage($"Отряд Собран, начинаю вызов.");
+                                    foreach (var item in GroupCommands)
+                                    {
+                                        await MinecraftCommand.RouletteMinecraftCommandRunAsync(item.WeaponName, item.UserName, item.RateLevel);
+                                    }
+
+
+                                    GroupCommands.Clear();
+                                    GroupCommands = null;
+
+                                    Service.SendMessage($"Отряд вызван, список очищен.");
+                                }
+                            }
+                        }
+
+                        
                     }
+                 
                    
 
                     //время которое рулетка ждет после анимации
@@ -194,6 +242,11 @@ namespace ChatBot_Sharky
 
                     //убираем рулетку
                     rouletteCanvas.Opacity = 0;
+                    if (YouTube.ProfileName != "Damir Live")
+                    {
+
+                       // WarFaceRouletteWeaponWindow.window.ShowWeapon(selectedWeapon);
+                    }
                     ClearRoulette(); 
 
                 };
@@ -214,7 +267,7 @@ namespace ChatBot_Sharky
             }
            
         }
-        public  string InitializeRoulette(int rateLevel)
+        public  WarFaceWeapon InitializeRoulette(int rateLevel, int donationAmount, int rollRate)
         {
             currentPosition = 0;
             DoubleAnimation animation = new DoubleAnimation
@@ -224,84 +277,14 @@ namespace ChatBot_Sharky
                 Duration = new Duration(TimeSpan.FromSeconds(0.5))
             };
             grid_roulette.BeginAnimation(Grid.OpacityProperty, animation);
-            string selectedWeapon = "";
-            if (RouletteRandomWeapon.Profile == "main")
+            WarFaceWeapon selectedWeapon = null;
+            if(RouletteRandomWeapon.Profile != "minecraft")
             {
-                selectedWeapon = RouletteRandomWeapon.GetRandomChallange().ToString();
+                selectedWeapon = RouletteRandomWeapon.GetRandomChallange(donationAmount);
                 if (selectedWeapon == null)
                     return selectedWeapon;
 
-                List<WarFaceWeapon> weaponList = RouletteRandomWeapon.GetRandomListWeapon(selectedWeapon);
-
-                foreach (var item in weaponList)
-                {
-                    Grid grid = new Grid();
-                    DropShadowEffect dropShadowEffect = new DropShadowEffect();
-                    dropShadowEffect.BlurRadius = 5;
-                    dropShadowEffect.Direction = 320;
-                    dropShadowEffect.ShadowDepth = 1;
-                    dropShadowEffect.Color = Colors.Black;
-                    grid.Effect = dropShadowEffect;
-
-                    //border для варфейс цвет white
-                    Border border = new Border();
-                    border.Background = Brushes.White;
-                    border.BorderBrush = Brushes.Black;
-                    border.CornerRadius = new CornerRadius(20);
-                    border.Width = 120;
-                    border.Height = 120;
-
-                    
-
-                    StackPanel stackPanel = new StackPanel();
-                    stackPanel.Orientation = Orientation.Vertical;
-                    stackPanel.HorizontalAlignment = HorizontalAlignment.Center;
-
-                    TextBlock textBlock = new TextBlock();
-                    textBlock.TextAlignment = TextAlignment.Center;
-                    textBlock.Foreground = Brushes.Black;
-                    textBlock.FontWeight = FontWeights.Bold;
-                    textBlock.FontSize = 12;
-                    textBlock.TextWrapping = TextWrapping.Wrap;
-                    textBlock.Text = item.WeaponName;
-
-                    BitmapImage bitmap = new BitmapImage();
-                    bitmap.BeginInit();
-                    bitmap.UriSource = item.WeaponUri;
-                    bitmap.DecodePixelWidth = 300;
-                    bitmap.EndInit();
-                    RenderOptions.SetBitmapScalingMode(bitmap, BitmapScalingMode.HighQuality);
-
-                    Image image = new Image();
-                    image.Source = bitmap;
-                    image.VerticalAlignment = VerticalAlignment.Center;
-                    image.Width = 100;
-                    image.Height = 100;
-                    image.SnapsToDevicePixels = true;
-                    image.Stretch = Stretch.Uniform;
-                    
-
-                    grid.Children.Add(image);
-                    stackPanel.Children.Add(grid);
-                    stackPanel.Children.Add(textBlock);
-                    border.Child = stackPanel;
-
-                    rouletteCanvas.Children.Add(border);
-
-                    Canvas.SetTop(border, -60);
-                    Canvas.SetLeft(border, currentPosition);
-                    currentPosition += 140; // добавляем нужно расстояние для след. элемента, чтобы было не в упор ставим чуть больше ширины объекта
-                }
-
-                
-            }
-            if (RouletteRandomWeapon.Profile == "fish")
-            {
-                selectedWeapon = RouletteRandomWeapon.GetRandomChallange();
-                if (selectedWeapon == null)
-                    return selectedWeapon;
-
-                List<WarFaceWeapon> weaponList = RouletteRandomWeapon.GetRandomListWeapon(selectedWeapon);
+                List<WarFaceWeapon> weaponList = RouletteRandomWeapon.GetRandomListWeapon(selectedWeapon.WeaponName, donationAmount);
 
                 foreach (var item in weaponList)
                 {
@@ -362,16 +345,16 @@ namespace ChatBot_Sharky
                     Canvas.SetLeft(border, currentPosition);
                     currentPosition += 200; // добавляем нужно расстояние для след. элемента, чтобы было не в упор ставим чуть больше ширины объекта
 
-                    
+
                 }
             }
             if (RouletteRandomWeapon.Profile == "minecraft")
             {
-                selectedWeapon = RouletteRandomWeapon.GetRandomChallange();
+                selectedWeapon = RouletteRandomWeapon.GetRandomChallange(donationAmount);
                 if (selectedWeapon == null)
                     return selectedWeapon;
 
-                List<WarFaceWeapon> weaponList = RouletteRandomWeapon.GetRandomListWeapon(selectedWeapon);
+                List<WarFaceWeapon> weaponList = RouletteRandomWeapon.GetRandomListWeapon(selectedWeapon.WeaponName, donationAmount);
 
                 foreach (var item in weaponList)
                 {
@@ -591,5 +574,12 @@ namespace ChatBot_Sharky
                 }
             }
         }
+    }
+
+    public class GroupCommand
+    {
+        public string WeaponName { get; set; }
+        public string UserName { get; set; }
+        public int RateLevel { get; set; }
     }
 }

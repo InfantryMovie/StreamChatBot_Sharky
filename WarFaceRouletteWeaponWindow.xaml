@@ -1,0 +1,49 @@
+﻿<Window
+    x:Class="ChatBot_Sharky.WarFaceRouletteWeaponWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:local="clr-namespace:ChatBot_Sharky"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    Width="500"
+    Height="300"
+    MinHeight="300"
+    MaxWidth="500"
+    MaxHeight="1280"
+    AllowsTransparency="True"
+    Background="Transparent"
+    SizeToContent="WidthAndHeight"
+    Topmost="True"
+    WindowStyle="None"
+    mc:Ignorable="d">
+    <Grid x:Name="main_grid" Opacity="0">
+        <Border
+            Width="120"
+            Height="120"
+            Background="Black"
+            CornerRadius="100"
+            Opacity="0.5">
+            <Border.Effect>
+                <DropShadowEffect
+                    BlurRadius="6"
+                    Direction="290"
+                    ShadowDepth="2" />
+            </Border.Effect>
+        </Border>
+
+        <Image
+            x:Name="img_wf"
+            Width="150"
+            Height="150"
+            PreviewMouseLeftButtonDown="img_wf_PreviewMouseLeftButtonDown"
+            RenderOptions.BitmapScalingMode="HighQuality">
+            <Image.Effect>
+                <DropShadowEffect
+                    BlurRadius="6"
+                    Direction="320"
+                    ShadowDepth="2"
+                    Color="Black" />
+            </Image.Effect>
+        </Image>
+    </Grid>
+</Window>

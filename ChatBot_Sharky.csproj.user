@@ -31,6 +31,9 @@
     <Compile Update="UserProfile.xaml.cs">
       <SubType>Code</SubType>
     </Compile>
+    <Compile Update="WarFaceRouletteWeaponWindow.xaml.cs">
+      <SubType>Code</SubType>
+    </Compile>
   </ItemGroup>
   <ItemGroup>
     <Page Update="BoostySubFundWindow.xaml">
@@ -61,6 +64,9 @@
       <SubType>Designer</SubType>
     </Page>
     <Page Update="UserProfile.xaml">
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Update="WarFaceRouletteWeaponWindow.xaml">
       <SubType>Designer</SubType>
     </Page>
   </ItemGroup>

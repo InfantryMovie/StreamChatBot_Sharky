@@ -65,7 +65,6 @@ namespace ChatBot_Sharky
                 await DbSqlite.LoadBoostyUserAsync();
                 await DbSqlite.LoadRepeatMessages();
                 await DbSqlite.LoadGameRequestsAsync();
-                RandomChallenge.LoadFishWeapon();
                 await BaseSound.LoadAllCommands();
                 await VkPlayLive.LoadKey();
                 await Trovo.LoadTrovoKey();
@@ -79,9 +78,10 @@ namespace ChatBot_Sharky
                 await DbSqlite.LoadAllDonationAsync();
                 await Model.UserFolder.User.ChekBoostySubAsync();
                 YouTube.ProfileName = await DbSqlite.GetCheckedYouTubeProfileName();
-                
-                
             });
+
+            //WarFaceRouletteWeaponWindow warfaceWeaponWindow = new WarFaceRouletteWeaponWindow();
+            //warfaceWeaponWindow.Show(); 
 
 
             
