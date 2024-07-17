@@ -14,6 +14,8 @@
     <None Remove="borodamine.png" />
     <None Remove="botIcon.png" />
     <None Remove="Color.png" />
+    <None Remove="groupMinecraftFon.png" />
+    <None Remove="groupMinecraftFonv2.png" />
     <None Remove="minecraftRouletteFonTexture.png" />
     <None Remove="minecraftRoulettehorizontalPillar.png" />
     <None Remove="minecraftRouletteTexture.png" />
@@ -63,6 +65,8 @@
     <Resource Include="borodamine.png" />
     <Resource Include="botIcon.png" />
     <Resource Include="Color.png" />
+    <Resource Include="groupMinecraftFon.png" />
+    <Resource Include="groupMinecraftFonv2.png" />
     <Resource Include="minecraftRouletteFonTexture.png" />
     <Resource Include="minecraftRoulettehorizontalPillar.png" />
     <Resource Include="minecraftRouletteTexture.png" />

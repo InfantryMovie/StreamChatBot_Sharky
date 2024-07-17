@@ -184,7 +184,7 @@ namespace ChatBot_Sharky
                 animation.EasingFunction = easingFunction;
                 animation.Completed += async (s, args) => {
                     StopAtDesiredItem(selectedWeapon.WeaponName);
-                    await Voice.VoiceRunAsync($"выпала {selectedWeapon}");
+                    await Voice.VoiceRunAsync($"выпала {selectedWeapon.WeaponName}");
                     
 
                     if(YouTube.ProfileName == "Damir Live")
@@ -201,20 +201,22 @@ namespace ChatBot_Sharky
                             if (GroupCommands == null)
                             {
                                 Service.SendMessage($"Формируется Отряд");
+                                WarFaceRouletteWeaponWindow.window.AddWeapon(selectedWeapon);
                                 GroupCommands = new List<GroupCommand>() { new GroupCommand() 
                                 { WeaponName = selectedWeapon.WeaponName, UserName = userName, RateLevel = rateLevel } };
                                 Service.SendMessage($"{selectedWeapon.WeaponName} добавлен в отряд");
                             }
                             else
                             {
-                                
                                 GroupCommands.Add(new GroupCommand()
                                 { WeaponName = selectedWeapon.WeaponName, UserName = userName, RateLevel = rateLevel });
+                                WarFaceRouletteWeaponWindow.window.AddWeapon(selectedWeapon);
                                 Service.SendMessage($"{selectedWeapon.WeaponName} добавлен в отряд");
 
                                 if (GroupCommands.Count == 5)
                                 {
                                     Service.SendMessage($"Отряд Собран, начинаю вызов.");
+                                    await Task.Delay(3000);
                                     foreach (var item in GroupCommands)
                                     {
                                         await MinecraftCommand.RouletteMinecraftCommandRunAsync(item.WeaponName, item.UserName, item.RateLevel);
@@ -223,6 +225,8 @@ namespace ChatBot_Sharky
 
                                     GroupCommands.Clear();
                                     GroupCommands = null;
+
+                                    SettingMainContext.DelWarFaceWeapon();
 
                                     Service.SendMessage($"Отряд вызван, список очищен.");
                                 }
@@ -238,7 +242,7 @@ namespace ChatBot_Sharky
                     await Task.Delay(6000);
 
                     //дублируем инфу о том что выпало в рулетке в чатик
-                    await StreamPlatform.SendMessageToAllPlatforms($"[Рулетка]: {selectedWeapon}", "all");
+                    await StreamPlatform.SendMessageToAllPlatforms($"[Рулетка]: {selectedWeapon.WeaponName}", "all");
 
                     //убираем рулетку
                     rouletteCanvas.Opacity = 0;

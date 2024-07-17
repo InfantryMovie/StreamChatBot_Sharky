@@ -35,8 +35,8 @@ namespace ChatBot_Sharky
     /// </summary>
     public partial class MainWindow : Window
     {
-        public static CancellationTokenSource CancellationTokenSource = new CancellationTokenSource();
-
+        Setting SettingsWindow { get; set; } = null;
+        public static CancellationTokenSource CancellationTokenSource { get; set; } = new CancellationTokenSource();
         public static DateTime StreamUpTime = DateTime.Now;
         MainContextViewModel mainContext;
         public static ListBox listChat = new ListBox();
@@ -58,7 +58,7 @@ namespace ChatBot_Sharky
 
             await Task.Run(async () => 
             {
-                await MinecraftCommand.LoadCommands();
+                
                 await DbSqlite.LoadAllUsersAsync("Users");
                 await DbSqlite.LoadAllVipUserAsync("Vips");
                 await DbSqlite.LoadAllUsersMessagesAsync();
@@ -80,13 +80,8 @@ namespace ChatBot_Sharky
                 YouTube.ProfileName = await DbSqlite.GetCheckedYouTubeProfileName();
             });
 
-            //WarFaceRouletteWeaponWindow warfaceWeaponWindow = new WarFaceRouletteWeaponWindow();
-            //warfaceWeaponWindow.Show(); 
-
-
-            
-
-
+            WarFaceRouletteWeaponWindow warfaceWeaponWindow = new WarFaceRouletteWeaponWindow();
+            warfaceWeaponWindow.Show(); 
 
 
             Server server = new Server();
@@ -97,8 +92,6 @@ namespace ChatBot_Sharky
             await StreamSupport.UpdateTopStreamMonthAsync();
             await Service.ChekCourseRubleToDollar();
             Service.SendMessage($"Готов к работе!");
-
-            
         }
 
 
@@ -154,9 +147,17 @@ namespace ChatBot_Sharky
 
         private void btn_Setting_Click(object sender, RoutedEventArgs e)
         {
-            Setting setting = new Setting();
-            //setting.Owner = this;
-            setting.Show();
+            if (SettingsWindow == null || !SettingsWindow.IsLoaded)
+            {
+                SettingsWindow = new Setting();
+                SettingsWindow.Closed += (s, args) => SettingsWindow = null; // Обнуляем ссылку, когда окно закрывается
+                SettingsWindow.Show();
+            }
+            else
+            {
+                SettingsWindow.Focus(); // Делаем окно настроек активным
+                SettingsWindow.WindowStartupLocation = WindowStartupLocation.CenterScreen; // Перемещаем в центр экрана
+            }
 
         }
 

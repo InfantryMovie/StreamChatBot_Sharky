@@ -40,7 +40,9 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                 {
                     try
                     {
+                        MinecraftCommand.ChekValidCommand(_cts.Token);
                         await WssConnectAsync(_cts.Token);
+
                     }
                     catch (Exception ex)
                     {
@@ -130,12 +132,32 @@ namespace ChatBot_Sharky.Model.CommandsFolder
             }
         }
 
-        public static async Task SendCommandAsync(MinecraftCommand? command, string name)
+        public static async Task SendCommandAsync(MinecraftCommand? command, string name, string type)
         {
             if(_LconIntegration != null)
             {
-                string comand = command.Command.Replace("nick", Regex.Replace(name, @"[/;’""~\[\]]", "_"));
-                await _LconIntegration.SendCommandAsync(comand, command.CommandCount, name, command.Name);
+                string resultCommand = "";
+                if(command.Command.Contains("[server]/xc summonnamed"))
+                {
+                    string noDespawnAtribute = " {PersistenceRequired:1b}";
+                    resultCommand = command.Command + noDespawnAtribute;
+                    resultCommand = resultCommand.Replace("nick", Regex.Replace(name, @"[/;’""~\[\]]", "_")).Replace($"{name}",$"\"{name}\"");
+
+                    if(type == "roulette")
+                    {
+                        string buffAtribute = " \"tough2\" \"60,60,8,20,8,0.5\"";
+                        resultCommand += buffAtribute;
+
+                    }
+
+                }
+                else
+                {
+                    string comand = command.Command.Replace("nick", Regex.Replace(name, @"[/;’""~\[\]]", "_")).Replace($"{name}", $"\"{name}\"");
+
+                    resultCommand = comand;
+                }
+                await _LconIntegration.SendCommandAsync(resultCommand, command.CommandCount, name, command.Name);
             }
         }
 

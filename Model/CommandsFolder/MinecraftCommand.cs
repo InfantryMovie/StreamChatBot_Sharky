@@ -1007,7 +1007,7 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                         new { Name = "#poison", Command = "/effect give lnfantryMan minecraft:poison 60 2" }
                     }.ToList();
 
-
+                    string armorIron = "{ArmorItems:[{id:\\\"minecraft:iron_boots\\\",Count:1b},{id:\\\"minecraft:iron_leggings\\\",Count:1b},{id:\\\"minecraft:iron_chestplate\\\",Count:1b},{id:\\\"minecraft:iron_helmet\\\",Count:1b}]}";
 
                     int amount = selectedCommand.Amount;
                     int donationCost = selectedCommand.DonationCost;
@@ -1046,20 +1046,20 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                                     MinecraftCommand? boostedCommand = new MinecraftCommand();
                                     boostedCommand.Command = UpdateEffectDuration(selectedCommand.Command, rateLevel);
                                     boostedCommand.CommandCount = selectedCommand.CommandCount;
-                                    await LconIntegration.SendCommandAsync(boostedCommand, userName);
+                                    await LconIntegration.SendCommandAsync(boostedCommand, userName, "roulette");
                                 }
                                 else
                                 {
                                     //это не эффект
-                                    await LconIntegration.SendCommandAsync(selectedCommand, userName);
-                                    await GetEffectForSummonAsync(selectedCommand.Command, selectedCommand.CommandCount);
+                                    await LconIntegration.SendCommandAsync(selectedCommand, userName, "roulette");
+                                   // await GetEffectForSummonAsync(selectedCommand.Command, selectedCommand.CommandCount);
                                 }
                             }
                             else
                             {
                                 //рейт х1
-                                await LconIntegration.SendCommandAsync(selectedCommand, userName);
-                                await GetEffectForSummonAsync(selectedCommand.Command, selectedCommand.CommandCount);
+                                await LconIntegration.SendCommandAsync(selectedCommand, userName, "roulette");
+                               // await GetEffectForSummonAsync(selectedCommand.Command, selectedCommand.CommandCount);
                             }
 
 
@@ -1217,7 +1217,7 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                     else
                     {
                         
-                        await LconIntegration.SendCommandAsync(selectedCommand, user.Name);
+                        await LconIntegration.SendCommandAsync(selectedCommand, user.Name, "base");
                         //await CreateLocalFileForOMD(donationCost.ToString(), user.Name, "text");
                     }
 
@@ -1304,7 +1304,7 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                     {
                         if (selectedCommand.GroupCommand == null)
                         {
-                            await LconIntegration.SendCommandAsync(selectedCommand, name);
+                            await LconIntegration.SendCommandAsync(selectedCommand, name, "chat");
                         }
                         else
                         {
@@ -1338,7 +1338,7 @@ namespace ChatBot_Sharky.Model.CommandsFolder
             }
         }
 
-        public static async void ChekValidCommand()
+        public static async void ChekValidCommand(CancellationToken cancellationToken)
         {
             //данный метод должен проверять убили меня в майнкрафте или нет, если убили то на 5 минут запретить комманды для майна
             //чтобы у меня была передышка
@@ -1346,9 +1346,10 @@ namespace ChatBot_Sharky.Model.CommandsFolder
             {
                 try
                 {
+                    Service.SendMessage("Запуск отслеживание смертей в майнкрафт.");
                     int deathCount = await ChekDeathCount();
 
-                    while (true)
+                    while (!cancellationToken.IsCancellationRequested)
                     {
                         int dc = await ChekDeathCount();
                         if (deathCount == dc)
@@ -1370,8 +1371,13 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                             deathCount = dc;
 
                         }
-                        await Task.Delay(1000);
+                        await Task.Delay(1000, cancellationToken).ConfigureAwait(false);
                     }
+                }
+                catch (OperationCanceledException)
+                {
+                    // Обработка случая отмены задачи
+                    
                 }
                 catch (Exception ex)
                 {

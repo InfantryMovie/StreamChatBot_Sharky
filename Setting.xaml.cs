@@ -38,7 +38,7 @@ namespace ChatBot_Sharky
     /// </summary>
     public partial class Setting : Window
     {
-        public static Setting _setting { get; set; } = new Setting();
+        public static Setting _setting { get; set; } = null;
         static int _rateLevel = 1;
         public Setting()
         {
@@ -46,12 +46,13 @@ namespace ChatBot_Sharky
             tb_boostyChangeAccessToken.Text = Boosty.AccessToken == null ? string.Empty : Boosty.AccessToken;
             InitializeYouTubeProfileCheked();
             InitializeMinecraftCommands();
+            
 
         }
 
         async void InitializeMinecraftCommands()
         {
-            await Task.Run(async () => await SettingMainContext.AddMinecraftCommandsViewModelAsync());
+            await SettingMainContext.AddMinecraftCommandsViewModelAsync();
            
         }
         void InitializeYouTubeProfileCheked()
@@ -386,7 +387,7 @@ namespace ChatBot_Sharky
 
         private void test_start_roulette_window_Click(object sender, RoutedEventArgs e)
         {
-            RouletteRandowWeaponWindow.Start("Test",_rateLevel, 333,5);
+            RouletteRandowWeaponWindow.Start("Test",_rateLevel, 333,1);
         }
 
         private void btn_del_weapon_Click(object sender, RoutedEventArgs e)
@@ -596,6 +597,10 @@ namespace ChatBot_Sharky
             border_ProfileInfantryMovieStream.Background = new SolidColorBrush(Colors.Gray);
             await DbSqlite.UpdateCheckedYouTubeProfile("Damir Live");
             BaseCommand.LoadMinecraftCommand();
+            if(MinecraftCommand.minecraftCommands.Count == 0 || MinecraftCommand.minecraftCommands == null)
+            {
+                await MinecraftCommand.LoadCommands();
+            }
             LconIntegration lcon = new LconIntegration();
             lcon.Run();
             if(RouletteRandowWeaponWindow.IsOpen)

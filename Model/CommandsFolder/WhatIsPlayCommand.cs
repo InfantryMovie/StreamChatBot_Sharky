@@ -22,7 +22,11 @@ namespace ChatBot_Sharky.Model.CommandsFolder
             DonateAllOnline donateAllOnline = new DonateAllOnline();
             string result = await donateAllOnline.GetSongsCurrent();
             if (result == "ошибка")
+            {
+                Service.SendMessage($"Не получилось использовать команду Execute в WhatIsPlayCommand");
                 return;
+
+            }
 
             await StreamPlatform.SendMessageHandler($"@{message.DisplayName}, {result}", message.PlatformName);
                

@@ -1,0 +1,2 @@
+System.NullReferenceException: Object reference not set to an instance of an object.
+   at ChatBot_Sharky.RouletteRandowWeaponWindow.RunRoulette(WarFaceWeapon selectedWeapon, String userName, Int32 rateLevel, Int32 rollRate) in C:\Users\Дамир\Documents\Project\в разработке\ChatBot_Sharky\RouletteRandowWeaponWindow.xaml.cs:line 175

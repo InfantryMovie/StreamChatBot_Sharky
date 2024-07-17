@@ -232,6 +232,14 @@ namespace ChatBot_Sharky.ViewModel
             });
         }
 
+        public async static void DelWarFaceWeapon()
+        {
+            await System.Windows.Application.Current.Dispatcher.BeginInvoke(() =>
+            {
+                SelectedWeapons.Clear();
+            });
+        }
+
         public async static void SubtractDonateFundRaising(int id, int amount)
         {
             await System.Windows.Application.Current.Dispatcher.BeginInvoke(() =>

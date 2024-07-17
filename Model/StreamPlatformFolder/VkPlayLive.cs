@@ -281,10 +281,10 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                                 }
 
 
-
+                                // if (newMessage.MessageText.Contains("получает награду: !upscore за 1000") && newMessage.DisplayName == "ChatBot")
                                 if (newMessage.MessageText.Contains("получает награду: !upscore за 1000") && newMessage.DisplayName == "ChatBot")
                                 {
-                                    string[] msg = newMessage.MessageText.Trim().Split(' ');
+                                    string[] msg = newMessage.MessageText.Split(' ');
 
                                     string userName = "";
                                     foreach (var word in msg)
@@ -296,7 +296,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
 
                                     }
 
-                                    var user = await User.GetUserAsync(userId);
+                                    var user = await User.GetUserInNameAsync(userName.Trim());
                                     if (user != null)
                                     {
                                         await user.AddUserScoreAsync(1000,"vk_trade");

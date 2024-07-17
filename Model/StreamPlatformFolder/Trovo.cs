@@ -769,20 +769,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
 
                         await StreamSupport.AddSupport(messageId, nickName, "TrovoSpell", $"{nickName} отправил {giftName} за {giftValue * giftCount} {valueType}", giftValue * giftCount, giftValue * giftCount, valueType, DateTime.Now);
 
-                        //myStream.PrintSystemMessage($"{nickName} отрпавил {giftName} за {giftValue} {valueType}");
-                        /*var newDonation = new StreamDonations()
-                        {
-                            Id = giftId,
-                            Username = nickName,
-                            Amount = giftValue * giftCount,
-                            Created_at = DateTime.Now,
-                            Currency = valueType,
-                            Message = $"{giftCount} {giftName} за {giftValue * giftCount} {valueType}",
-                            Amount_in_user_currency = giftValue * giftCount,
-                            BorderColor = borderColor
-                        };
-
-                        myStream.PrintNewDonationAsync(newDonation);*/
+  
                     }
 
 
@@ -798,24 +785,11 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
 
                         await StreamSupport.AddSupport(messageId, nickName, "TrovoSpell", $"{nickName} отправил {giftCount}x {giftName} за {giftValue * giftCount} {valueType}", giftValue * giftCount, giftValue * giftCount, valueType, DateTime.Now);
 
-                        //myStream.PrintSystemMessage($"{nickName} отрпавил {giftCount} {giftName} за {giftValue * giftCount} {valueType}");
-                        /*var newDonation = new StreamDonations()
-                        {
-                            Id = giftId,
-                            Username = nickName,
-                            Amount = giftValue * giftCount,
-                            Created_at = DateTime.Parse(sendTime),
-                            Currency = valueType,
-                            Message = $"{giftCount} {giftName} за {giftValue * giftCount} {valueType}",
-                            Amount_in_user_currency = giftValue * giftCount,
-                            BorderColor = borderColor
-                        };
-
-                        myStream.PrintNewDonationAsync(newDonation);*/
+                        
                     }
 
 
-                    if (valueType.ToLower() == "mana")
+                    if (valueType.ToLower() == "mana" && giftValue >= 500)
                     {
                         ManaSound manaSound = new ManaSound();
                         await manaSound.RunSound();
@@ -1304,10 +1278,16 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                                     //TrovoRandomGiftSubHandler(chat);
                                 }
 
+
                                 if (_messageType == "5006")
                                 {
                                     //giftSub
                                     TrovoGiftSubHandler(chat);
+                                }
+
+                                if (_messageType == "5007")
+                                {
+                                    TrovoSystemHandler(chat);
                                 }
 
                                 if (_messageType == "5008")
@@ -1352,6 +1332,36 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                 Service.SendMessage($"ошибка {ex.Message} в методе ConnectTrovoChat");
                 Service.AddCrashlog(ex);
 
+            }
+        }
+
+        public static void TrovoSystemHandler(JToken chat)
+        {
+            if (chat == null) return;
+
+            try
+            {
+                long send_time = Convert.ToInt64((string)chat["send_time"]);
+                DateTimeOffset dateTimeOffset = DateTimeOffset.FromUnixTimeSeconds(send_time);
+                if (dateTimeOffset < StreamUpTime)
+                {
+                    return;
+                }
+
+                string content = (string)chat["content"];
+                if (content == null) return;
+
+                Service.AddJsonLog(chat, content);
+                Service.SendMessage("Новое системное сообщение от Трово.");
+
+
+
+            }
+            catch (Exception ex)
+            {
+
+                Service.SendMessage($"ошибка {ex.Message} в методе TrovoSystemHandler");
+                Service.AddCrashlog(ex);
             }
         }
 

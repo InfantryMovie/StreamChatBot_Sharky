@@ -2182,6 +2182,8 @@ namespace ChatBot_Sharky.Model
                                 BaseCommand.LoadMinecraftCommand();
                                 LconIntegration lconIntegration = new LconIntegration();
                                 lconIntegration.Run();
+                                await MinecraftCommand.LoadCommands();
+
 
 
 
