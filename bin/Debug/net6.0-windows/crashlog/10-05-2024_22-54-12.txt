@@ -1,5 +1,0 @@
-System.ArgumentException: "img_UCCsx4ebZuGPCzIHC5H0-x9A" не является допустимым значением для свойства "Name".
-   at System.Windows.DependencyObject.SetValueCommon(DependencyProperty dp, Object value, PropertyMetadata metadata, Boolean coerceWithDeferredReference, Boolean coerceWithCurrentValue, OperationType operationType, Boolean isInternal)
-   at System.Windows.DependencyObject.SetValue(DependencyProperty dp, Object value)
-   at ChatBot_Sharky.UserProfile.AddImageToStackPanel(String platformUrl, String userId) in C:\Users\Дамир\Documents\Project\в разработке\ChatBot_Sharky\UserProfile.xaml.cs:line 177
-   at ChatBot_Sharky.UserProfile.InitializeOtherPlatform() in C:\Users\Дамир\Documents\Project\в разработке\ChatBot_Sharky\UserProfile.xaml.cs:line 108

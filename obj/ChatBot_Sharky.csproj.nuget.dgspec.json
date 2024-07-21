@@ -81,6 +81,10 @@
               "target": "Package",
               "version": "[7.0.0, )"
             },
+            "TwitchLib": {
+              "target": "Package",
+              "version": "[3.5.3, )"
+            },
             "WebSocketSharp-netstandard": {
               "target": "Package",
               "version": "[1.0.1, )"

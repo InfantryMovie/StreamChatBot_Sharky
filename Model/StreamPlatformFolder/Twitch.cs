@@ -14,12 +14,16 @@ using System.Text.Json.Serialization;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Shapes;
+using TwitchLib.Client.Models;
+using TwitchLib.Client;
 using static Google.Apis.Requests.BatchRequest;
+using TwitchLib.Client.Events;
 
 namespace ChatBot_Sharky.Model.StreamPlatformFolder
 {
     public class Twitch : StreamPlatform
     {
+        TwitchClient _twiClient { get; set; }
         Twitch _twitch { get; set; }
         string ClientId { get; set; }
         string ClientSecret { get; set; }
@@ -370,28 +374,84 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
 
         public async Task Run()
         {
-            var twitchChatClient = new TwitchChatClient();
-            if(string.IsNullOrEmpty(UserAccessToken))
+            await Task.Run(async () => 
             {
-                try
+                var twitchChatClient = new TwitchChatClient();
+                if(string.IsNullOrEmpty(UserAccessToken))
                 {
-                    await GetUserAccessTonekAsync();
-                    await twitchChatClient.ConnectAsync(UserAccessToken, "InfantryMovie", "infantrymovie");
-                }
-                catch (Exception ex)
-                {
+                    try
+                    {
+                        await GetUserAccessTonekAsync();
 
-                    Service.SendMessage($"Ошибка в Twitch.Run: {ex.Message}");
-                    Service.AddCrashlog(ex);
+                        //await twitchChatClient.ConnectAsync(UserAccessToken, "InfantryMovie", "infantrymovie");
+
+
+
+                        //тест либы:
+
+                        // Создаём объект ConnectionCredentials для аутентификации в Twitch Chat
+                        var credentials = new ConnectionCredentials("infantrymovie", $"oauth:{UserAccessToken}");
+
+                        // Инициализируем клиента чата
+                        var client = new TwitchClient();
+                        _twiClient = client;
+                        _twiClient.Initialize(credentials, "infantrymovie"); // Укажите здесь имя канала, к чату которого вы хотите подключиться
+
+                        // Подписываемся на события
+                        _twiClient.OnConnected += Client_OnConnected;
+                        _twiClient.OnMessageReceived += Client_OnMessageReceived;
+
+                        // Подключаемся к чату
+                        client.Connect();
+
+                    }
+                    catch (Exception ex)
+                    {
+
+                        Service.SendMessage($"Ошибка в Twitch.Run: {ex.Message}");
+                        Service.AddCrashlog(ex);
+                    }
                 }
-            }
-            else
-            {
-                await twitchChatClient.ConnectAsync(UserAccessToken, "InfantryMovie", "infantrymovie");
-            }
+                else
+                {
+                    //await twitchChatClient.ConnectAsync(UserAccessToken, "InfantryMovie", "infantrymovie");
+
+                    //тест либы:
+
+                    // Создаём объект ConnectionCredentials для аутентификации в Twitch Chat
+                    var credentials = new ConnectionCredentials("infantrymovie", $"oauth:{UserAccessToken}");
+
+                    // Инициализируем клиента чата
+                    var client = new TwitchClient();
+                    _twiClient = client;
+                    _twiClient.Initialize(credentials, "infantrymovie"); // Укажите здесь имя канала, к чату которого вы хотите подключиться
+
+                    // Подписываемся на события
+                    _twiClient.OnConnected += Client_OnConnected;
+                    _twiClient.OnMessageReceived += Client_OnMessageReceived;
+
+                    // Подключаемся к чату
+                    client.Connect();
+                }
+
+            });
+
+            Service.SendMessage($"поток твича закрыт");
+                 
         }
 
-        
+        // Обработчик события успешного подключения к чату
+        private static void Client_OnConnected(object sender, OnConnectedArgs e)
+        {
+            Service.SendMessage("Подключено к чату Twitch!");
+        }
+
+        // Обработчик события получения сообщения в чате
+        private static void Client_OnMessageReceived(object sender, OnMessageReceivedArgs e)
+        {
+            // Выводим в консоль имя пользователя и его сообщение
+            Service.SendMessage($"{e.ChatMessage.Username}: {e.ChatMessage.Message}");
+        }
 
         public override Task SendMessage(string msg)
         {

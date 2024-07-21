@@ -1,2 +1,0 @@
-System.InvalidCastException: Unable to cast object of type 'ChatBot_Sharky.ViewModel.BoostyUserViewModel' to type 'ChatBot_Sharky.ViewModel.UserViewModel'.
-   at ChatBot_Sharky.UserProfile.btn_linked_Click(Object sender, RoutedEventArgs e) in C:\Users\Дамир\Documents\Project\в разработке\ChatBot_Sharky\UserProfile.xaml.cs:line 418

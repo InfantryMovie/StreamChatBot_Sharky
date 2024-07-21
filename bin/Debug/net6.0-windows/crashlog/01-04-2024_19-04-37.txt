@@ -1,4 +1,0 @@
-System.InvalidOperationException: Sequence contains no elements
-   at System.Linq.ThrowHelper.ThrowNoElementsException()
-   at System.Linq.Enumerable.First[TSource](IEnumerable`1 source)
-   at ChatBot_Sharky.Model.UserFolder.User.GetUserInNameAsync(String name) in C:\Users\Дамир\Documents\Project\в разработке\ChatBot_Sharky\Model\UserFolder\User.cs:line 551

@@ -1,6 +1,0 @@
-System.InvalidOperationException: Execute requires the command to have a transaction object when the connection assigned to the command is in a pending local transaction.  The Transaction property of the command has not been initialized.
-   at Microsoft.Data.Sqlite.SqliteCommand.ExecuteReader(CommandBehavior behavior)
-   at Microsoft.Data.Sqlite.SqliteCommand.ExecuteNonQuery()
-   at System.Data.Common.DbCommand.ExecuteNonQueryAsync(CancellationToken cancellationToken)
---- End of stack trace from previous location ---
-   at ChatBot_Sharky.Model.DbSqlite.MainFundRaisingUpdateAsync(MainFundRaising fundRaising) in C:\Users\Дамир\Documents\Project\в разработке\ChatBot_Sharky\Model\DbSqlite.cs:line 183

@@ -1,4 +1,0 @@
-System.ArgumentException: Parameter is not valid.
-   at System.Drawing.Bitmap..ctor(Stream stream, Boolean useIcm)
-   at System.Drawing.Bitmap..ctor(Stream stream)
-   at ChatBot_Sharky.Model.RouletteRandomWeapon.<>c.<LoadAllWeapon>b__21_0() in C:\Users\Дамир\Documents\Project\в разработке\ChatBot_Sharky\Model\RouletteRandomWeapon.cs:line 84

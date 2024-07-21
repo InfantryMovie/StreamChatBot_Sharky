@@ -3,6 +3,7 @@ using ChatBot_Sharky.Model.SoundFolder;
 using ChatBot_Sharky.Model.UserFolder;
 using ChatBot_Sharky.Model.VoiceFolder;
 using ChatBot_Sharky.ViewModel;
+using Microsoft.Xaml.Behaviors.Media;
 using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Generic;
@@ -1335,7 +1336,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
             }
         }
 
-        public static void TrovoSystemHandler(JToken chat)
+        public static async void TrovoSystemHandler(JToken chat)
         {
             if (chat == null) return;
 
@@ -1350,10 +1351,171 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
 
                 string content = (string)chat["content"];
                 if (content == null) return;
+                
 
+                //ожидаемые активности/ивенты
+                string[] events = 
+                {
+                    "has just created a Treasure Box", //создал коробку
+                    "Treasure Box has been unleashed! The winners is", //коробка завершена, победитель 1
+                    "Treasure Box has been unleashed! The winners are", //коробка завершена победителей несколько
+                    "just defeated the Space Boss", //победил босса пространства
+                    "has cast a space booster", //использовал буст пространства
+                    "just completed Star Level", //повысили Star Level
+                };
+
+
+                if (content.Contains("has just created a Treasure Box"))
+                {
+                    string boxCreaterName = (string)chat["content_data"]["activity_ext"]["title"]["content"];
+                    Service.SendMessage($"Пользователь {boxCreaterName} создал коробку на Трово");
+
+
+                    return;
+                }
+
+                if (content.Contains("Treasure Box has been unleashed! The winner is"))
+                {
+                    string winnerName = (string)chat["content_data"]["activity_ext"]["0"]["content"];
+                    Service.SendMessage($"Пользователь {winnerName} победил в коробке!");
+                    await Voice.VoiceRunAsync($"Пользователь {winnerName} победил в коробке!");
+                    return;
+                }
+
+                if (content.Contains("Treasure Box has been unleashed! The winners are"))
+                {
+                    string winners = string.Empty;
+                    var activityExt = chat["content_data"]["activity_ext"];
+                    if (activityExt == null) return;
+
+                    int winnersCount = 0;
+
+                    while (activityExt[$"{winnersCount}"] != null)
+                    {
+                        string winner = (string)activityExt[$"{winnersCount}"]["content"];
+                        if (!string.IsNullOrEmpty(winner))
+                        {
+                            winners += winner + " ";
+                        }
+                        winnersCount++;
+                    }
+
+                    Service.SendMessage($"Пользователи {winners.Trim()} победили в коробке!");
+                    await Voice.VoiceRunAsync($"Пользователи {winners.Trim()} победили в коробке!");
+                    return;
+                }
+
+                if (content.Contains("just defeated the Space Boss"))
+                {
+                    string nickName = (string)chat["nick_name"];
+                    if (!string.IsNullOrEmpty(nickName))
+                    {
+                        Service.SendMessage($"Пользователь {nickName} победил спейс босса!");
+                        await Voice.VoiceRunAsync($"Пользователь {nickName} победил спейс босса!");
+                    }
+                    return;
+                }
+
+                if (content.Contains("has cast a space booster"))
+                {
+                    var activityExt = chat["content_data"]["activity_ext"];
+                    if (activityExt == null) return;
+
+                    string name = (string)activityExt["user_name"]["content"];
+                    string pts = (string)activityExt["pts"]["content"];
+                    Service.SendMessage($"Пользователь {name} использует бустер на {pts} очков.");
+                    return;
+                }
+
+                if (content.Contains("just completed Star Level"))
+                {
+                    var activityExt = chat["content_data"]["activity_ext"];
+                    if (activityExt == null) return;
+
+                    string name = (string)activityExt["name"]["content"];
+                    string starLevel = (string)activityExt["level"]["content"];
+
+                    Service.SendMessage($"{name} повысил свой звездный уровень до {starLevel}");
+
+                    return;
+                }
+
+
+                //-----------------------------------------------------------------------
+                //далее проверяем собития арены
+
+                var activity_Ext = chat["content_data"]["activity_ext"];
+                if (activity_Ext == null) return;
+
+                string botName = (string)activity_Ext["nickname"]["content"];
+                if(string.IsNullOrEmpty(botName))
+                {
+                    if(botName == "Arena Bot")
+                    {
+                        string avatar = (string)activity_Ext["avatar"];
+                        var check = activity_Ext["check"];
+                        var pkWinners = activity_Ext["check"]["i18nParams"];
+
+                        if (string.IsNullOrEmpty(avatar))
+                        {
+                            return;
+                        }
+
+                        if (avatar == "PK_Win")
+                        {
+                            Service.SendMessage($"Арена завершилась нашей победой! Отличились {string.Join(' ', pkWinners)}");
+                            await Voice.VoiceRunAsync($"Арена завершилась нашей победой! Отличились {string.Join(' ', pkWinners)}");
+                            return;
+                        }
+
+                        if (avatar == "PK_Lose")
+                        {
+                            Service.SendMessage($"Арена завершилась поражением! Отличились {string.Join(' ', pkWinners)}");
+                            await Voice.VoiceRunAsync($"Арена завершилась поражением! Отличились {string.Join(' ', pkWinners)}");
+                            return;
+                        }
+
+                        if (avatar == "LiveArena")
+                        {
+                            string titleContent = (string)activity_Ext["title"]["content"];
+                            if (!string.IsNullOrEmpty(titleContent))
+                            {
+                                if (titleContent == "First Blood from")
+                                {
+                                    Service.SendMessage($"Первую кровь на арене пустил {(string)activity_Ext["username"]["content"]}");
+                                    await Voice.VoiceRunAsync($"Первую кровь на арене пустил {(string)activity_Ext["username"]["content"]}");
+                                    return;
+                                }
+
+                                if (titleContent == "Live Arena end in 60 sec")
+                                {
+                                    Service.SendMessage("Арена закончится через 60 секунд!");
+                                    await Voice.VoiceRunAsync("Арена закончится через 60 секунд, держим напругу!");
+                                    return;
+                                }
+                            }
+
+                            var titleA = activity_Ext["titleA"];
+                            if (titleA != null)
+                            {
+                                if ((string)titleA["content"] == "Matched rival")
+                                {
+
+                                    Service.SendMessage($"Противник {(string)activity_Ext["username"]["content"]} прибыл на арену!");
+                                    await Voice.VoiceRunAsync($"Противник {(string)activity_Ext["username"]["content"]}  прибыл на арену! Поднять щиты");
+                                    return;
+                                }
+                            }
+
+                            return;
+                        }
+                    }  
+                }
+
+                //получили новую активность которой нет в списке
                 Service.AddJsonLog(chat, content);
                 Service.SendMessage("Новое системное сообщение от Трово.");
-
+                return;
 
 
             }

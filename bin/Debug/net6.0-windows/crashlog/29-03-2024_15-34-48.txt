@@ -1,3 +1,0 @@
-System.InvalidOperationException: The data is NULL at ordinal 23. This method can't be called on NULL values. Check using IsDBNull before calling.
-   at Microsoft.Data.Sqlite.SqliteDataRecord.GetNull[T](Int32 ordinal)
-   at ChatBot_Sharky.Model.DbSqlite.LoadAllUsersAsync(String tableName) in C:\Users\Дамир\Documents\Project\в разработке\ChatBot_Sharky\Model\DbSqlite.cs:line 1189

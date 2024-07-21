@@ -1,4 +1,0 @@
-System.InvalidOperationException: The data is NULL at ordinal 7. This method can't be called on NULL values. Check using IsDBNull before calling.
-   at Microsoft.Data.Sqlite.SqliteValueReader.GetInt64(Int32 ordinal)
-   at Microsoft.Data.Sqlite.SqliteValueReader.GetInt32(Int32 ordinal)
-   at ChatBot_Sharky.Model.DbSqlite.LoadAllMinecraftCommandAsync() in C:\Users\Дамир\Documents\Project\в разработке\ChatBot_Sharky\Model\DbSqlite.cs:line 2330

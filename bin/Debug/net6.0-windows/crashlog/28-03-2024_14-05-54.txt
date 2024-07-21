@@ -1,3 +1,0 @@
-System.InvalidOperationException: The current state of the connection is not Open.
-   at WebSocketSharp.WebSocket.Send(String data)
-   at ChatBot_Sharky.Model.StreamPlatformFolder.Trovo.<>c__DisplayClass73_0.<<RunPingPongMessage>b__0>d.MoveNext()

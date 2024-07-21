@@ -1,3 +1,0 @@
-System.NullReferenceException: Object reference not set to an instance of an object.
-   at ChatBot_Sharky.Model.DonationPlatformFolder.DonatePay.GetWssIdAsync() in C:\Users\Дамир\Documents\Project\в разработке\ChatBot_Sharky\Model\DonationPlatformFolder\DonatePay.cs:line 179
-   at ChatBot_Sharky.Model.DonationPlatformFolder.DonatePay.CentrifugoConnectionAsync() in C:\Users\Дамир\Documents\Project\в разработке\ChatBot_Sharky\Model\DonationPlatformFolder\DonatePay.cs:line 116

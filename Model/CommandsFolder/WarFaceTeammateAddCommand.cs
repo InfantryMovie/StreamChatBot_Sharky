@@ -41,11 +41,11 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                     return;
                 }    
 
-                if (DateTime.Parse(DateTime.Now.ToString("t")) >= DateTime.Parse("21:00"))
+                /*if (DateTime.Parse(DateTime.Now.ToString("t")) >= DateTime.Parse("21:00"))
                 {
                     await StreamPlatform.SendMessageHandler($"@{message.DisplayName} Запись на игру доступна с 18:00 до 21:00 по мск, сейчас {DateTime.Now.ToString("t")}", message.PlatformName);
                     return;
-                }
+                }*/
 
                 if (nick == "" || nick == null)
                 {

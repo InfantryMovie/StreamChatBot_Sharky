@@ -1,2 +1,0 @@
-System.InvalidCastException: Unable to cast object of type 'System.Double' to type 'System.Int64'.
-   at ChatBot_Sharky.Model.DbSqlite.LoadAllDonationAsync() in C:\Users\Дамир\Documents\Project\в разработке\ChatBot_Sharky\Model\DbSqlite.cs:line 1250
