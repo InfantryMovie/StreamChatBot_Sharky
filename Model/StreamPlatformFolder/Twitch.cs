@@ -18,6 +18,12 @@ using TwitchLib.Client.Models;
 using TwitchLib.Client;
 using static Google.Apis.Requests.BatchRequest;
 using TwitchLib.Client.Events;
+using TwitchLib.Api.Core.Enums;
+using TwitchLib.Api;
+using ChatBot_Sharky.Model.UserFolder;
+using TwitchLib.PubSub.Models.Responses.Messages.AutomodCaughtMessage;
+using System.Windows.Documents;
+using System.Windows.Interop;
 
 namespace ChatBot_Sharky.Model.StreamPlatformFolder
 {
@@ -33,6 +39,9 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
         string UserAccessToken { get; set; }
         int UserExpiresIn { get; set; }
         string UserRefreshToken { get; set; }
+        int MessageToRepeatCount { get; set; }
+        int MessageCountToRepeat { get; set; }
+        public static Dictionary<string, string> Emotes { get; set; } = new Dictionary<string, string>();
 
         HttpListener listener;
         public  Twitch() : base()
@@ -237,7 +246,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
 
         public async Task GetUserAccessTonekAsync()
         {
-            string url = $"https://id.twitch.tv/oauth2/authorize?" +
+                string url = $"https://id.twitch.tv/oauth2/authorize?" +
                 $"response_type=code&" +
                 $"client_id={ClientId}&" +
                 $"redirect_uri=https://127.0.0.1:8094/login/&" +
@@ -307,7 +316,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
 
             }
 
-            
+
         }
         public async Task  GetAppAccessTokenAsync()
         {
@@ -376,10 +385,15 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
         {
             await Task.Run(async () => 
             {
-                var twitchChatClient = new TwitchChatClient();
-                if(string.IsNullOrEmpty(UserAccessToken))
+                try
                 {
-                    try
+                    if(!StreamPlatform.StreamPlatforms.Contains(this))
+                    {
+                        StreamPlatform.StreamPlatforms.Add(this);
+
+                    }
+                    var twitchChatClient = new TwitchChatClient();
+                    if (string.IsNullOrEmpty(UserAccessToken))
                     {
                         await GetUserAccessTonekAsync();
 
@@ -400,39 +414,49 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                         // Подписываемся на события
                         _twiClient.OnConnected += Client_OnConnected;
                         _twiClient.OnMessageReceived += Client_OnMessageReceived;
+                        _twiClient.OnDisconnected += _twiClient_OnDisconnected;
+                        _twiClient.OnError += _twiClient_OnError;
 
                         // Подключаемся к чату
                         client.Connect();
-
                     }
-                    catch (Exception ex)
+                    else
                     {
+                        //await twitchChatClient.ConnectAsync(UserAccessToken, "InfantryMovie", "infantrymovie");
 
-                        Service.SendMessage($"Ошибка в Twitch.Run: {ex.Message}");
-                        Service.AddCrashlog(ex);
+                        //тест либы:
+
+                        // Создаём объект ConnectionCredentials для аутентификации в Twitch Chat
+                        var credentials = new ConnectionCredentials("infantrymovie", $"oauth:{UserAccessToken}");
+
+                        // Инициализируем клиента чата
+                        var client = new TwitchClient();
+                        _twiClient = client;
+                        _twiClient.Initialize(credentials, "infantrymovie"); // Укажите здесь имя канала, к чату которого вы хотите подключиться
+
+                        // Подписываемся на события
+                        _twiClient.OnConnected += Client_OnConnected;
+                        _twiClient.OnMessageReceived += Client_OnMessageReceived;
+                        _twiClient.OnDisconnected += _twiClient_OnDisconnected;
+
+                        _twiClient.OnError += _twiClient_OnError;
+                        // Подключаемся к чату
+                        client.Connect();
                     }
                 }
-                else
+                catch (Exception ex)
                 {
-                    //await twitchChatClient.ConnectAsync(UserAccessToken, "InfantryMovie", "infantrymovie");
 
-                    //тест либы:
+                    Service.SendMessage($"Ошибка в Twitch.Run: {ex.Message}");
+                    Service.AddCrashlog(ex);
 
-                    // Создаём объект ConnectionCredentials для аутентификации в Twitch Chat
-                    var credentials = new ConnectionCredentials("infantrymovie", $"oauth:{UserAccessToken}");
+                    if (ex.Message.Contains("401") || ex.Message.Contains("Unauthorized"))
+                    {
+                        await RefreshUserAccessTokenAsync();
+                    }
 
-                    // Инициализируем клиента чата
-                    var client = new TwitchClient();
-                    _twiClient = client;
-                    _twiClient.Initialize(credentials, "infantrymovie"); // Укажите здесь имя канала, к чату которого вы хотите подключиться
-
-                    // Подписываемся на события
-                    _twiClient.OnConnected += Client_OnConnected;
-                    _twiClient.OnMessageReceived += Client_OnMessageReceived;
-
-                    // Подключаемся к чату
-                    client.Connect();
                 }
+                
 
             });
 
@@ -440,27 +464,206 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                  
         }
 
+        private void _twiClient_OnError(object? sender, TwitchLib.Communication.Events.OnErrorEventArgs e)
+        {
+            Service.SendMessage($"Twitch: Ошибка {e.Exception.Message}");
+        }
+
+
+
+        private void _twiClient_OnDisconnected(object? sender, TwitchLib.Communication.Events.OnDisconnectedEventArgs e)
+        {
+            Service.SendMessage("Twitch: отключен от чата...");
+            Service.SendMessage("Twitch: переподключаюсь...");
+            IsOnline = false;
+            Run();
+        }
+
         // Обработчик события успешного подключения к чату
-        private static void Client_OnConnected(object sender, OnConnectedArgs e)
+        private  void Client_OnConnected(object sender, OnConnectedArgs e)
         {
             Service.SendMessage("Подключено к чату Twitch!");
+            IsOnline = true;
         }
 
         // Обработчик события получения сообщения в чате
-        private static void Client_OnMessageReceived(object sender, OnMessageReceivedArgs e)
+        private  async void Client_OnMessageReceived(object sender, OnMessageReceivedArgs e)
         {
             // Выводим в консоль имя пользователя и его сообщение
-            Service.SendMessage($"{e.ChatMessage.Username}: {e.ChatMessage.Message}");
+            var (userId, userAvatar) = await GetUserAvatarAsync(e.ChatMessage.Username);
+
+            bool vipUser = false;
+            vipUser = await VipUser.ChekContainsUser(userId);
+
+            bool dedicated = false;
+            if (e.ChatMessage.Message.ToLower().Contains($"дамир") || (e.ChatMessage.Message.ToLower().Contains($"борода")))
+                dedicated = true;
+
+            var timestamp = long.Parse(e.ChatMessage.TmiSentTs);
+            var dateTimeOffset = DateTimeOffset.FromUnixTimeMilliseconds(timestamp);
+            var messageDateTimeUtc = dateTimeOffset.UtcDateTime;
+            var moscowTimeZone = TimeZoneInfo.FindSystemTimeZoneById("Russian Standard Time");
+            var messageDateTimeMoscow = TimeZoneInfo.ConvertTimeFromUtc(messageDateTimeUtc, moscowTimeZone);
+            string msg = e.ChatMessage.Message;
+
+            if (e.ChatMessage.EmoteSet.Emotes.Count > 0)
+            {
+                await ChekEmotesAsync(e.ChatMessage.EmoteSet.Emotes);
+                msg = ProcessMessageWithEmotes(msg, e.ChatMessage.EmoteSet.Emotes);
+            }
+
+
+
+            MessageCountToRepeat++;
+            MessageToRepeatCount++;
+
+
+            await StreamMessage.AddStreamMessageAsync(e.ChatMessage.Id, e.ChatMessage.Username, userAvatar, userId, e.ChatMessage.IsModerator, e.ChatMessage.IsBroadcaster, msg,
+                false, messageDateTimeMoscow, vipUser, @"https://i.ibb.co/bLMhsXy/32-OAq-R1a-M4-I.jpg", "", dedicated, @"https://i.ibb.co/YRP31Hs/twitch-logo-png-1858.png", "twitch"); 
         }
 
-        public override Task SendMessage(string msg)
+        private string ProcessMessageWithEmotes(string msg, List<Emote> emotes)
         {
-            throw new NotImplementedException();
+            //метод добавляет к названию смайлов знак : в начале для более удобной интеграции в нашу систему.
+            var words = msg.Split(' ');
+
+            for (int i = 0; i < words.Length; i++)
+            {
+                // Проверяем, есть ли текущее слово в списке эмоций
+                if (emotes.Any(emote => words[i].Equals(emote.Name, StringComparison.OrdinalIgnoreCase)))
+                {
+                    // Если да, добавляем ':' к слову
+                    words[i] = ":" + words[i];
+                }
+            }
+
+            // Собираем обратно строку
+            var message = string.Join(" ", words);
+
+            return message;
+
+
         }
 
-        public override Task SendMessageToReapetMessage(string sendMessage)
+        async Task ChekEmotesAsync(List<Emote> emotes)
         {
-            throw new NotImplementedException();
+            foreach (var item in emotes)
+            {
+                if(!Emotes.ContainsKey(":" + item.Name))
+                {
+                    Emotes.Add(":" + item.Name, item.ImageUrl);
+                }
+            }
+        }
+
+        async Task<(string UserId, string UserAvatar)> GetUserAvatarAsync(string userName)
+        {
+            string userAvatar = string.Empty;
+            try
+            {
+                var api = new TwitchAPI();
+                api.Settings.ClientId = ClientId;
+                api.Settings.AccessToken = UserAccessToken;
+
+                var users = await api.Helix.Users.GetUsersAsync(logins: new List<string> { userName });
+                var user = users.Users.FirstOrDefault();
+                if (user != null)
+                {
+                    return (user.Id, user.ProfileImageUrl);
+                }
+
+                
+
+
+            }
+            catch (Exception ex)
+            {
+                Service.SendMessage($"Ошибка в {ex.Message} в GetUserAvatarAsync");
+                throw;
+            }
+
+            return (string.Empty, string.Empty);
+        }
+
+        public override async Task SendMessage(string msg)
+        {
+            try
+            {
+                // Проверяем, подключен ли клиент к чату
+                if (_twiClient.IsConnected)
+                {
+                    // Получаем имя канала, к чату которого мы подключены
+                    // Это нужно, потому что для отправки сообщения в чат требуется знать, в какой чат отправлять
+                    string channelName = _twiClient.JoinedChannels.FirstOrDefault()?.Channel;
+
+                    // Проверяем, что имя канала не пустое
+                    if (!string.IsNullOrEmpty(channelName))
+                    {
+                        // Отправляем сообщение в чат
+                        _twiClient.SendMessage(channelName, msg);
+                    }
+                    else
+                    {
+                        // Если имя канала не установлено, выводим ошибку
+                        Service.SendMessage("Twitch Error: Не удалось отправить сообщение, так как бот не подключен к каналу.");
+                    }
+                }
+                else
+                {
+                    // Если клиент не подключен к чату, выводим ошибку
+                    Service.SendMessage("Twitch Error: Не удалось отправить сообщение, так как бот не подключен к Twitch Chat.");
+                }
+
+            }
+            catch (Exception ex)
+            {
+
+
+                Service.SendMessage($"Ошибка {ex.Message} в методе Twitch.SendMessage");
+                Service.AddCrashlog(ex);
+            }
+        }
+
+        public override async Task SendMessageToReapetMessage(string sendMessage)
+        {
+            try
+            {
+                if (!IsOnline) return;
+
+                // Проверяем, подключен ли клиент к чату
+                if (_twiClient.IsConnected)
+                {
+                    // Получаем имя канала, к чату которого мы подключены
+                    // Это нужно, потому что для отправки сообщения в чат требуется знать, в какой чат отправлять
+                    string channelName = _twiClient.JoinedChannels.FirstOrDefault()?.Channel;
+
+                    // Проверяем, что имя канала не пустое
+                    if (!string.IsNullOrEmpty(channelName))
+                    {
+                        // Отправляем сообщение в чат
+                        _twiClient.SendMessage(channelName, sendMessage);
+                    }
+                    else
+                    {
+                        // Если имя канала не установлено, выводим ошибку
+                        Service.SendMessage("Twitch Error: Не удалось отправить сообщение, так как бот не подключен к каналу.");
+                    }
+                }
+                else
+                {
+                    // Если клиент не подключен к чату, выводим ошибку
+                    Service.SendMessage("Twitch Error: Не удалось отправить сообщение, так как бот не подключен к Twitch Chat.");
+                }
+
+                MessageToRepeatCount = 0;
+
+            }
+            catch (Exception ex)
+            {
+
+                Service.SendMessage($"Ошибка {ex.Message} в методе Twitch.SendMessageToReapetMessage");
+                Service.AddCrashlog(ex);
+            }
         }
     }
 

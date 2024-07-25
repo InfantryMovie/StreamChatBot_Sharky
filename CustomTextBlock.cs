@@ -89,6 +89,16 @@ namespace ChatBot_Sharky
                                 };
                                 block.Inlines.Add(new InlineUIContainer(emojiImage));
                             }
+                            else if (Twitch.Emotes.TryGetValue(item, out string emotePathTwitch))
+                            {
+                                var emojiImage = new Image
+                                {
+                                    Source = new BitmapImage(new System.Uri(emotePathTwitch)),
+                                    Width = 26,
+                                    Height = 26
+                                };
+                                block.Inlines.Add(new InlineUIContainer(emojiImage));
+                            }
                             else
                             {
                                 block.Inlines.Add(new Run(item));

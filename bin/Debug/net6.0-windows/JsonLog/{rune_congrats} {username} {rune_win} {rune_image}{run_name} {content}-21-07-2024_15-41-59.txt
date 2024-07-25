@@ -1,0 +1,55 @@
+{
+  "type": 5007,
+  "content": "{rune_congrats} {username} {rune_win} {rune_image}{run_name} {content}",
+  "nick_name": "",
+  "sub_tier": "0",
+  "message_id": "1721565720184534956_108135578_0_2887060892_1",
+  "send_time": 1721565720,
+  "content_data": {
+    "B_B": 1,
+    "activity_ext": {
+      "avatar": "LiveArena",
+      "content": {
+        "content": "and under the blessing of the rune, {{.p0}} will get {{.p1}}% EP bonus for the next {{.p2}} minutes",
+        "i18nKey": "pk.runegetspeeduprune",
+        "i18nParams": [
+          "InfantryMovie",
+          10,
+          2
+        ],
+        "textColor": "#ABB3AE"
+      },
+      "nickname": {
+        "content": "Arena Bot",
+        "i18nKey": "pk.botname"
+      },
+      "run_name": {
+        "content": "Speed-up rune",
+        "i18nKey": "pk.runespeedup",
+        "textColor": "#21B36C"
+      },
+      "rune_congrats": {
+        "content": "Congrats to",
+        "i18nKey": "pk.runecongrats",
+        "textColor": "#FFFFFF"
+      },
+      "rune_image": {
+        "content": " ",
+        "imageUrl": "https://img.trovo.live/imgupload/application/20230606_1i4tyf1y7mw.png"
+      },
+      "rune_win": {
+        "content": "win a",
+        "i18nKey": "pk.runewin",
+        "textColor": "#FFFFFF"
+      },
+      "username": {
+        "content": "InfantryMovie",
+        "textColor": "#21B36C"
+      }
+    },
+    "activity_topic": "mana_rocket",
+    "auth": "",
+    "disable_background": true
+  },
+  "custom_role": "null"
+}

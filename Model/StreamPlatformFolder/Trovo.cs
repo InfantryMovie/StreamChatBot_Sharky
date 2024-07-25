@@ -1448,7 +1448,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                 if (activity_Ext == null) return;
 
                 string botName = (string)activity_Ext["nickname"]["content"];
-                if(string.IsNullOrEmpty(botName))
+                if(!string.IsNullOrEmpty(botName))
                 {
                     if(botName == "Arena Bot")
                     {
