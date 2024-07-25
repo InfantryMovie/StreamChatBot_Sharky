@@ -27,8 +27,10 @@ using System.Windows.Interop;
 
 namespace ChatBot_Sharky.Model.StreamPlatformFolder
 {
+    //new_chat_logic
     public class Twitch : StreamPlatform
     {
+        //new_chat_logic
         TwitchClient _twiClient { get; set; }
         Twitch _twitch { get; set; }
         string ClientId { get; set; }
