@@ -192,7 +192,7 @@ namespace ChatBot_Sharky.Model
 
             System.Windows.Application.Current.Dispatcher.Invoke(() =>
             {
-                MainContextViewModel.AddStreamMessageViewModelAsync(messages, "#999999", "#999999", false);
+                MainContextViewModel.AddStreamMessageViewModelAsync(messages, "#999999", "#999999", false, new string[0]);
 
             });
         }

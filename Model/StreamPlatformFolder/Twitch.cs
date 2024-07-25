@@ -24,6 +24,7 @@ using ChatBot_Sharky.Model.UserFolder;
 using TwitchLib.PubSub.Models.Responses.Messages.AutomodCaughtMessage;
 using System.Windows.Documents;
 using System.Windows.Interop;
+using System.Net.Http.Headers;
 
 namespace ChatBot_Sharky.Model.StreamPlatformFolder
 {
@@ -44,6 +45,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
         int MessageToRepeatCount { get; set; }
         int MessageCountToRepeat { get; set; }
         public static Dictionary<string, string> Emotes { get; set; } = new Dictionary<string, string>();
+        public static List<TwitchGlobalBadgesResponse> GlobalBadges { get; set; } = new List<TwitchGlobalBadgesResponse>();
 
         HttpListener listener;
         public  Twitch() : base()
@@ -398,6 +400,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                     if (string.IsNullOrEmpty(UserAccessToken))
                     {
                         await GetUserAccessTonekAsync();
+                        await LoadAllBadges();
 
                         //await twitchChatClient.ConnectAsync(UserAccessToken, "InfantryMovie", "infantrymovie");
 
@@ -429,6 +432,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                         //тест либы:
 
                         // Создаём объект ConnectionCredentials для аутентификации в Twitch Chat
+                        await LoadAllBadges();
                         var credentials = new ConnectionCredentials("infantrymovie", $"oauth:{UserAccessToken}");
 
                         // Инициализируем клиента чата
@@ -519,9 +523,169 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
             MessageCountToRepeat++;
             MessageToRepeatCount++;
 
+            string[] badges = await GetBadges(e.ChatMessage.Badges, @"https://i.ibb.co/YRP31Hs/twitch-logo-png-1858.png");
 
-            await StreamMessage.AddStreamMessageAsync(e.ChatMessage.Id, e.ChatMessage.Username, userAvatar, userId, e.ChatMessage.IsModerator, e.ChatMessage.IsBroadcaster, msg,
-                false, messageDateTimeMoscow, vipUser, @"https://i.ibb.co/bLMhsXy/32-OAq-R1a-M4-I.jpg", "", dedicated, @"https://i.ibb.co/YRP31Hs/twitch-logo-png-1858.png", "twitch"); 
+
+            await StreamMessage.AddStreamMessageAsync(e.ChatMessage.Id, e.ChatMessage.DisplayName, userAvatar, userId, e.ChatMessage.IsModerator, e.ChatMessage.IsBroadcaster, msg,
+                false, messageDateTimeMoscow, vipUser, @"https://i.ibb.co/bLMhsXy/32-OAq-R1a-M4-I.jpg", "", dedicated, @"https://i.ibb.co/YRP31Hs/twitch-logo-png-1858.png", "twitch", badges); 
+        }
+
+        async Task LoadAllBadges()
+        {
+            string badgesApiUrl = "https://api.twitch.tv/helix/chat/badges/global";
+
+            using (var client = new HttpClient())
+            {
+                client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", UserAccessToken);
+                client.DefaultRequestHeaders.Add("Client-ID", ClientId);
+
+                var response = await client.GetAsync(badgesApiUrl);
+                if (response.IsSuccessStatusCode)
+                {
+                    string content = await response.Content.ReadAsStringAsync();
+                    // Обрабатываем JSON-ответ, чтобы извлечь URL изображений бейджей
+                    var badgesData = JsonConvert.DeserializeObject<TwitchGlobalBadgesResponse>(content);
+
+                    if (badgesData == null)
+                    {
+                        return;
+                    }
+
+                    foreach (var item in badgesData.Data)
+                    {
+                        var badgeSet = new BadgeSet()
+                        {
+                            SetId = item.SetId,
+                            Versions = new List<BadgeVersion>()
+                        };
+
+                        foreach (var vers in item.Versions)
+                        {
+                            var badgeVersion = new BadgeVersion()
+                            {
+                                Id = vers.Id,
+                                ImageUrl = vers.ImageUrl
+                            };
+
+                            badgeSet.Versions.Add(badgeVersion);
+                        }
+
+                        var twitchGlobalBadgesResponse = new TwitchGlobalBadgesResponse()
+                        {
+                            Data = new List<BadgeSet>() { badgeSet }
+                        };
+
+                        GlobalBadges.Add(twitchGlobalBadgesResponse);
+                    }
+                }
+            }
+
+            var (userId, userAvatar) = await GetUserAvatarAsync("infantrymovie");
+
+            using (var client = new HttpClient())
+            {
+                client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", UserAccessToken);
+                client.DefaultRequestHeaders.Add("Client-ID", ClientId);
+
+                var response = await client.GetAsync($"https://api.twitch.tv/helix/chat/badges?broadcaster_id={userId}");
+                if (response.IsSuccessStatusCode)
+                {
+                    string content = await response.Content.ReadAsStringAsync();
+                    // Обрабатываем JSON-ответ, чтобы извлечь URL изображений бейджей
+                    var badgesData = JsonConvert.DeserializeObject<TwitchGlobalBadgesResponse>(content);
+                    foreach (var item in badgesData.Data)
+                    {
+                        var badgeSet = new BadgeSet()
+                        {
+                            SetId = item.SetId,
+                            Versions = new List<BadgeVersion>()
+                        };
+
+                        foreach (var vers in item.Versions)
+                        {
+                            var badgeVersion = new BadgeVersion()
+                            {
+                                Id = vers.Id,
+                                ImageUrl = vers.ImageUrl
+                            };
+
+                            badgeSet.Versions.Add(badgeVersion);
+                        }
+
+                        var twitchGlobalBadgesResponse = new TwitchGlobalBadgesResponse()
+                        {
+                            Data = new List<BadgeSet>() { badgeSet }
+                        };
+
+                        GlobalBadges.Add(twitchGlobalBadgesResponse);
+                    }
+                }
+            }
+        }
+
+        private async Task<string[]> GetBadges(List<KeyValuePair<string, string>> badges, string Platformlogo)
+        {
+            List<string> result = new List<string>();
+            result.Add(Platformlogo);
+            try
+            {
+                if(badges.Count == 0)
+                {
+                    return new string[0];
+                }
+
+
+                foreach (var userBadges in badges)
+                {
+                    bool exist = GlobalBadges.Any(g => g.Data.Any(d => d.SetId == userBadges.Key));
+                    if (!exist)
+                    {
+                        break;
+                    }
+
+
+                    foreach (var gb in GlobalBadges)
+                    {
+                        foreach(var data in gb.Data)
+                        {
+                            string id = data.SetId;
+
+                            if(userBadges.Key == id)
+                            {
+                                foreach (var version in data.Versions)
+                                {
+                                    if(version.Id == userBadges.Value)
+                                    {
+                                        result.Add(version.ImageUrl.Replace("300x300","600x600"));
+
+                                    }
+
+                                }
+
+                            }
+                        }
+                    }
+
+
+                   /* string badgesUrl = GlobalBadges
+                    .SelectMany(g => g.Data) // Преобразование списка Data в одну последовательность
+                    .SelectMany(d => d.Versions) // Преобразование всех Versions в одну последовательность
+                    .FirstOrDefault(v => v.ImageUrl == userBadges.Key)?.ImageUrl; // Поиск первой версии, соответствующей условию
+
+                    result.Add(badgesUrl);*/
+                }
+
+            }
+            catch (Exception ex)
+            {
+
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"Ошибка в {ex.Message} в GetUserAvatarAsync");
+            }
+
+            return result.ToArray();
+
+
         }
 
         private string ProcessMessageWithEmotes(string msg, List<Emote> emotes)
@@ -571,7 +735,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                 var user = users.Users.FirstOrDefault();
                 if (user != null)
                 {
-                    return (user.Id, user.ProfileImageUrl);
+                    return (user.Id, user.ProfileImageUrl.Replace("300x300", "600x600"));
                 }
 
                 
@@ -828,6 +992,30 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
 
         [JsonPropertyName("userExpiresIn")]
         public int UserExpiresIn { get; set; }
+    }
+
+    public class TwitchGlobalBadgesResponse
+    {
+        [JsonProperty("data")]
+        public List<BadgeSet> Data { get; set; }
+    }
+
+    public class BadgeSet
+    {
+        [JsonProperty("set_id")]
+        public string SetId { get; set; }
+
+        [JsonProperty("versions")]
+        public List<BadgeVersion> Versions { get; set; }
+    }
+
+    public class BadgeVersion
+    {
+        [JsonProperty("id")]
+        public string Id { get; set; }
+
+        [JsonProperty("image_url_1x")]
+        public string ImageUrl { get; set; }
     }
 
 }

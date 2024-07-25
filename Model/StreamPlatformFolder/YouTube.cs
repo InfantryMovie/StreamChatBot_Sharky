@@ -524,7 +524,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
 
                     await StreamMessage.AddStreamMessageAsync(item.Id, item.AuthorDetails.DisplayName, avatar, item.AuthorDetails.ChannelId, (bool)item.AuthorDetails.IsChatModerator,
                         (bool)item.AuthorDetails.IsChatOwner, msg, false, item.Snippet.PublishedAt,
-                        vipUser, moderatorImg, vipImg, dedicated, _youTube.PlatformUrl, "youtube");
+                        vipUser, moderatorImg, vipImg, dedicated, _youTube.PlatformUrl, "youtube", new string[0]);
 
                     MessageCountToRepeat++;
                     _youTube.MessageToRepeatCount++;

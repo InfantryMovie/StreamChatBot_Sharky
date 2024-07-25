@@ -276,7 +276,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                                 if (newMessage != null && nick != "")
                                 {
                                     await StreamMessage.AddStreamMessageAsync(messageId.ToString(), nick, newMessage.ProfileImageUrl, userId, isModer, isOwner, message,
-                                        false, dateTimeMoscow, vipUser, moderatorImg, vipImg, dedicated, _vkPlayLiveIcon, "VkPlayLive");
+                                        false, dateTimeMoscow, vipUser, moderatorImg, vipImg, dedicated, _vkPlayLiveIcon, "VkPlayLive", new string[0]);
 
                                 }
 

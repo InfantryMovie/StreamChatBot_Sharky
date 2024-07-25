@@ -934,7 +934,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                             MessageCountToRepeat++;
                             _trovo.MessageToRepeatCount++;
                             await StreamMessage.AddStreamMessageAsync(messageId, nickName, avatar, userId, moder, owner, content,
-                                false, dateTime, vipUser, moderatorImg, vipImg, dedicated, @"https://i.ibb.co/QHhcPm2/trovologo.png", "trovo");
+                                false, dateTime, vipUser, moderatorImg, vipImg, dedicated, @"https://i.ibb.co/QHhcPm2/trovologo.png", "trovo", new string[0]);
 
                             return;
                         }
@@ -944,7 +944,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                             var parts = content.Split();
                             await Task.Run(() => { AddSmileInMessage(parts, normalEmoteEnabled); });
                             await StreamMessage.AddStreamMessageAsync(messageId, nickName, avatar, userId, moder, owner, content,
-                                false, dateTime, vipUser, moderatorImg, vipImg, dedicated, @"https://i.ibb.co/QHhcPm2/trovologo.png", "trovo");
+                                false, dateTime, vipUser, moderatorImg, vipImg, dedicated, @"https://i.ibb.co/QHhcPm2/trovologo.png", "trovo", new string[0]);
 
                         }
 

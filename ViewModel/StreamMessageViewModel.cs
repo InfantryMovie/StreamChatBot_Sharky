@@ -15,23 +15,24 @@ namespace ChatBot_Sharky.ViewModel
     {
         public event PropertyChangedEventHandler? PropertyChanged;
 
-        private string userMessage;
-        private string userName;
-        private string id;
-        private string createdAt;
-        private string userAvatar;
-        private string platformAvatar;
-        private string messageColor;
-        private string nickNameColor;
-        private bool isModerator;
-        private bool isAdmin;
-        private bool isBoostySub;
-        private bool isVipUser;
-        private string messageDate;
-        private bool messageDedicated;
-        private string moderatorAvatar;
-        private string vipAvatar;
-        private string platformName;
+        string userMessage;
+        string userName;
+        string id;
+        string createdAt;
+        string userAvatar;
+        string platformAvatar;
+        string messageColor;
+        string nickNameColor;
+        bool isModerator;
+        bool isAdmin;
+        bool isBoostySub;
+        bool isVipUser;
+        string messageDate;
+        bool messageDedicated;
+        string moderatorAvatar;
+        string vipAvatar;
+        string platformName;
+        string[] badges;
         public string UserId { get; set; }
 
         public string PlatformName
@@ -41,6 +42,16 @@ namespace ChatBot_Sharky.ViewModel
             {
                 platformName = value;
                 PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(this.PlatformName)));
+            }
+        }
+
+        public string[] Badges
+        {
+            get { return badges; }
+            set
+            {
+                badges = value;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(this.Badges)));
             }
         }
         public string NickNameColor
@@ -221,7 +232,7 @@ namespace ChatBot_Sharky.ViewModel
         }
 
         public StreamMessageViewModel(string id, string userMessage, string userName, string createdAt, string userAvatar, string platformAvatar,string platformName, string messageColor,
-            string nickNameColor, bool isModerator, bool isAdmin, bool isVipUser, string messageDate, bool messageDedicated, string moderatorAvatar, string vipAvatar, string userId)
+            string nickNameColor, bool isModerator, bool isAdmin, bool isVipUser, string messageDate, bool messageDedicated, string moderatorAvatar, string vipAvatar, string userId, string[] badges)
         {
             this.Id = id;
             this.UserMessage = userMessage;
@@ -240,6 +251,7 @@ namespace ChatBot_Sharky.ViewModel
             this.ModeratorAvatar = moderatorAvatar;
             this.VipAvatar = vipAvatar;
             this.UserId = userId;
+            this.Badges = badges;
 
         }
 

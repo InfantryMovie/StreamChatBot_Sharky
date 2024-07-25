@@ -48,14 +48,14 @@ namespace ChatBot_Sharky.ViewModel
             });
             //MainWindow.Threads.Add(thread);
         }
-        public  static async Task AddStreamMessageViewModelAsync(StreamMessage message, string nickColor, string msgColor, bool dedicated)
+        public  static async Task AddStreamMessageViewModelAsync(StreamMessage message, string nickColor, string msgColor, bool dedicated, string[] badges)
         {
             await System.Windows.Application.Current.Dispatcher.BeginInvoke(() =>
             {
                 try
                 {
                     Messages.Add(new StreamMessageViewModel(message.Id, message.MessageText, message.DisplayName, message.PublishedAt, message.ProfileImageUrl, message.PlatformUrl, message.PlatformName, msgColor, nickColor, message.IsChatModerator,
-                    message.IsChatOwner, message.IsVipUser, message.PublishedAt, dedicated, message.ImageModerator, message.ImageVip, message.ChannelId));
+                    message.IsChatOwner, message.IsVipUser, message.PublishedAt, dedicated, message.ImageModerator, message.ImageVip, message.ChannelId, badges));
 
                 }
                 catch (Exception ex)
