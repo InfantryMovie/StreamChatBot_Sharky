@@ -101,20 +101,18 @@
                                                         <Border
                                                             Width="92"
                                                             Height="92"
-                                                            CornerRadius="100" 
-                                                            >
+                                                            CornerRadius="100">
                                                             <Border.Background>
-                                                                <SolidColorBrush Color="Black" Opacity="0.5"/>
+                                                                <SolidColorBrush Opacity="0.9" Color="#272727" />
                                                             </Border.Background>
                                                         </Border>
-                                                        
+
 
                                                         <Image
                                                             Width="82"
                                                             Height="82"
                                                             RenderOptions.BitmapScalingMode="HighQuality"
-                                                            Source="{Binding UserAvatar}"
-                                                            >
+                                                            Source="{Binding UserAvatar}">
                                                             <Image.Clip>
                                                                 <EllipseGeometry
                                                                     Center="41,41"
@@ -127,23 +125,22 @@
 
 
                                                     <Border
-                                                        Panel.ZIndex="1"
                                                         Width="auto"
                                                         Height="auto"
-                                                        Margin="-28 5 5 5"
+                                                        Margin="-28,5,5,5"
+                                                        Padding="20,0,10,0"
                                                         HorizontalAlignment="Left"
                                                         VerticalAlignment="Top"
+                                                        Panel.ZIndex="1"
                                                         CornerRadius="15"
-                                                        Padding="10 0 10 0" 
-                                                        Opacity="1"
-                                                        >
+                                                        Opacity="1">
                                                         <Border.Background>
-                                                            <SolidColorBrush Color="Black" Opacity="0.5"/>
+                                                            <SolidColorBrush Opacity="0.9" Color="#272727" />
                                                         </Border.Background>
 
                                                         <Grid>
                                                             <!--  ItemsControl для динамического отображения бейджей  -->
-                                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                            <StackPanel VerticalAlignment="Center" Orientation="Horizontal">
                                                                 <ItemsControl
                                                                     x:Name="badges_block"
                                                                     Margin="6,0,0,0"
@@ -186,18 +183,24 @@
                                                 </WrapPanel>
 
                                             </Grid>
-                                            <local:CustomTextBlock
-                                                Width="{Binding ElementName=borderListChat, Path=ActualWidth, Converter={StaticResource WidthConverter}}"
-                                                Margin="165,-65,0,0"
-                                                HorizontalAlignment="Left"
-                                                VerticalAlignment="Top"
-                                                FontFamily="Segoe UI Emoji"
-                                                FontSize="16"
-                                                FontWeight="Bold"
-                                                Foreground="LightGray"
-                                                RenderOptions.BitmapScalingMode="HighQuality"
-                                                Text="{Binding UserMessage}"
-                                                TextWrapping="Wrap" />
+                                            <Grid>
+                                                <Grid.Effect>
+                                                    <DropShadowEffect />
+                                                </Grid.Effect>
+                                                <local:CustomTextBlock
+                                                    Width="{Binding ElementName=borderListChat, Path=ActualWidth, Converter={StaticResource WidthConverter}}"
+                                                    Margin="165,-65,0,0"
+                                                    HorizontalAlignment="Left"
+                                                    VerticalAlignment="Top"
+                                                    FontFamily="Segoe UI Emoji"
+                                                    FontSize="16"
+                                                    FontWeight="Bold"
+                                                    Foreground="LightGray"
+                                                    RenderOptions.BitmapScalingMode="HighQuality"
+                                                    Text="{Binding UserMessage}"
+                                                    TextWrapping="Wrap" />
+
+                                            </Grid>
                                         </StackPanel>
                                     </Border>
                                 </Grid>

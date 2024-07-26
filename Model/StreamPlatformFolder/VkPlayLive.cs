@@ -202,6 +202,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                                 string vipImg = "";
                                 bool vipUser = false;
                                 var avatar_url = item["author"]["avatar_url"];
+                                List<string> _badges = new List<string>();
                                 try
                                 {
                                     var badges = item["author"]["badges"];
@@ -209,18 +210,10 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                                     {
                                         foreach (var badge in badges)
                                         {
-                                            string achievementName = (string)badge["achievement_name"];
-                                            if (achievementName.Contains("subscription"))
-                                            {
-                                                isVkPlaySub = true;
-                                                vipUser = true;
-                                                vkplaySubAvatar = (string)badge["large_url"];
-                                                subLvlName = (string)badge["name"];
-                                            }
-                                            else if ((string)badge["achievement_name"] == "owner")
-                                            {
-                                                ownerUrl = (string)badge["large_url"];
-                                            }
+                                            if(badge == null) continue;
+
+                                            _badges.Add((string)badge["large_url"]);
+                                           
                                         }
                                     }
                                 }
@@ -276,7 +269,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                                 if (newMessage != null && nick != "")
                                 {
                                     await StreamMessage.AddStreamMessageAsync(messageId.ToString(), nick, newMessage.ProfileImageUrl, userId, isModer, isOwner, message,
-                                        false, dateTimeMoscow, vipUser, moderatorImg, vipImg, dedicated, _vkPlayLiveIcon, "VkPlayLive", new string[0]);
+                                        false, dateTimeMoscow, vipUser, moderatorImg, vipImg, dedicated, _vkPlayLiveIcon, "VkPlayLive", _badges.ToArray());
 
                                 }
 
