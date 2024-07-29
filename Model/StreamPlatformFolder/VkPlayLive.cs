@@ -203,6 +203,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                                 bool vipUser = false;
                                 var avatar_url = item["author"]["avatar_url"];
                                 List<string> _badges = new List<string>();
+                                _badges.Add(_vkPlayLiveIcon);
                                 try
                                 {
                                     var badges = item["author"]["badges"];

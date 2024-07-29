@@ -880,68 +880,71 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                     int subTier = Convert.ToInt32((string)chat["sub_tier"]);
                     string[] role = chat["roles"].ToObject<string[]>();
 
-                    string[] medals = chat["medals"].ToObject<string[]>();
                     List<string> badges = new List<string>();
-
-                    if(medals != null && medals.Length > 0)
+                    badges.Add("https://i.ibb.co/QHhcPm2/trovologo.png");
+                    if(chat["medals"] != null)
                     {
-                        foreach (var item in medals)
+                        string[] medals = chat["medals"].ToObject<string[]>();
+
+                        if(medals != null && medals.Length > 0)
                         {
-                            string badgesName = item.ToString();
+                            foreach (var item in medals)
+                            {
+                                string badgesName = item.ToString();
 
-                            if (badgesName == "ace_adventurer")
-                            {
-                                badges.Add("https://img.trovo.live/imgupload/application/20220906_x5gzbj3ozr.webp");
-                            }
-                            else if (badgesName == "ace_knight")
-                            {
-                                badges.Add("https://img.trovo.live/imgupload/application/20220907_p4jw3wqa6wp.webp");
-                            }
-                            else if (badgesName == "ace_duke")
-                            {
-                                badges.Add("https://img.trovo.live/imgupload/application/20221010_ozmkpbxeqds.webp");
-                            }
-                            else if (badgesName == "ace_king")
-                            {
-                                badges.Add("https://img.trovo.live/imgupload/application/20220908_e3cnd5u8yyb.gif");
-                            }
-                            else if (badgesName == "ace_emperor")
-                            {
-                                badges.Add("https://img.trovo.live/imgupload/application/20220908_unx49rqnum.gif");
-                            }
-                            else if (badgesName == "creator")
-                            {
-                                badges.Add("https://static.trovo.live/imgupload/application/20200423_yp9vmkduxdBroadcaster.png");
-                            }
-                            else if (badgesName == "moderator")
-                            {
-                                badges.Add("https://static.trovo.live/imgupload/application/20200421_iz479k1142n2x.png");
-                            }
-                            else if (badgesName == "supermod")
-                            {
-                                badges.Add("https://img.trovo.live/imgupload/application/20210513_pdfg0v26ef,20210513_pdfg0v26ef.png");
+                                if (badgesName == "ace_adventurer")
+                                {
+                                    badges.Add("https://img.trovo.live/imgupload/application/20220906_x5gzbj3ozr.webp");
+                                }
+                                else if (badgesName == "ace_knight")
+                                {
+                                    badges.Add("https://img.trovo.live/imgupload/application/20220907_p4jw3wqa6wp.webp");
+                                }
+                                else if (badgesName == "ace_duke")
+                                {
+                                    badges.Add("https://img.trovo.live/imgupload/application/20221010_ozmkpbxeqds.webp");
+                                }
+                                else if (badgesName == "ace_king")
+                                {
+                                    badges.Add("https://img.trovo.live/imgupload/application/20220908_e3cnd5u8yyb.gif");
+                                }
+                                else if (badgesName == "ace_emperor")
+                                {
+                                    badges.Add("https://img.trovo.live/imgupload/application/20220908_unx49rqnum.gif");
+                                }
+                                else if (badgesName == "creator")
+                                {
+                                    badges.Add("https://static.trovo.live/imgupload/application/20200423_yp9vmkduxdBroadcaster.png");
+                                }
+                                else if (badgesName == "moderator")
+                                {
+                                    badges.Add("https://static.trovo.live/imgupload/application/20200421_iz479k1142n2x.png");
+                                }
+                                else if (badgesName == "supermod")
+                                {
+                                    badges.Add("https://img.trovo.live/imgupload/application/20210513_pdfg0v26ef,20210513_pdfg0v26ef.png");
+                                }
+
+                                else if (badgesName == "ace2-2badge")
+                                {
+                                    badges.Add("https://img.trovo.live/imgupload/application/20231020_pd27z7tx5u.png");
+                                }
+
+                                else if (badgesName == "wealth16badge")
+                                {
+                                    badges.Add("https://img.trovo.live/imgupload/application/20240126_wedrfdqbvgg.png");
+                                }
                             }
 
-                            else if (badgesName == "ace2-2badge")
-                            {
-                                badges.Add("https://img.trovo.live/imgupload/application/20231020_pd27z7tx5u.png");
-                            }
-
-                            else if (badgesName == "wealth16badge")
-                            {
-                                badges.Add("https://img.trovo.live/imgupload/application/20240126_wedrfdqbvgg.png");
-                            }
                         }
 
                     }
-
 
                     bool moder = false;
                     bool owner = false;
                     bool vipUser = false;
                     string vipImg = "";
                     bool exist;
-
 
                     //проверка новое ли это сообщение
                     if (await StreamMessage.ChekNewMessageAsync(messageId.ToString()))
@@ -971,20 +974,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
 
                     string moderatorImg = "";
 
-                    if (moder == true)
-                    {
-                        moderatorImg = "https://static.trovo.live/imgupload/application/20200421_iz479k1142n2x.png";
-                        if(medals.Contains("supermod"))
-                        {
-                            moderatorImg = "https://img.trovo.live/imgupload/application/20210513_pdfg0v26ef,20210513_pdfg0v26ef.png";
-                        }
-
-                      
-                    }
-
-
-
-
+                    
 
                     //проверка на смайлики, + сборка ссылки на смайлы
                     if ((JObject)chat["content_data"] != null)
@@ -1512,36 +1502,49 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                 var activity_Ext = chat["content_data"]["activity_ext"];
                 if (activity_Ext == null) return;
 
-                string botName = (string)activity_Ext["nickname"]["content"];
-                if(!string.IsNullOrEmpty(botName))
+                var botName = (string)activity_Ext["nickname"]["content"];
+                if(botName != null)
                 {
                     if(botName == "Arena Bot")
                     {
-                        string avatar = (string)activity_Ext["avatar"];
+                        var avatar = (string)activity_Ext["avatar"];
                         var check = activity_Ext["check"];
-                        var pkWinners = activity_Ext["check"]["i18nParams"];
 
-                        if (string.IsNullOrEmpty(avatar))
+                        if (avatar == null)
                         {
                             return;
                         }
 
-                        if (avatar == "PK_Win")
+                        if (check != null)
                         {
-                            Service.SendMessage($"Арена завершилась нашей победой! Отличились {string.Join(' ', pkWinners)}");
-                            await Voice.VoiceRunAsync($"Арена завершилась нашей победой! Отличились {string.Join(' ', pkWinners)}");
-                            return;
+                            var pkWinners = activity_Ext["check"]["i18nParams"];
+                            
+                            if (pkWinners != null)
+                            {
+                                if (avatar == "PK_Win")
+                                {
+                                    Service.SendMessage($"Арена завершилась нашей победой! Отличились {string.Join(' ', pkWinners)}");
+                                    await Voice.VoiceRunAsync($"Арена завершилась нашей победой! Отличились {string.Join(' ', pkWinners)}");
+                                    return;
+                                }
+
+                                if (avatar == "PK_Lose")
+                                {
+                                    Service.SendMessage($"Арена завершилась поражением! Отличились {string.Join(' ', pkWinners)}");
+                                    await Voice.VoiceRunAsync($"Арена завершилась поражением! Отличились {string.Join(' ', pkWinners)}");
+                                    return;
+                                }
+
+                            }
                         }
 
-                        if (avatar == "PK_Lose")
-                        {
-                            Service.SendMessage($"Арена завершилась поражением! Отличились {string.Join(' ', pkWinners)}");
-                            await Voice.VoiceRunAsync($"Арена завершилась поражением! Отличились {string.Join(' ', pkWinners)}");
-                            return;
-                        }
 
                         if (avatar == "LiveArena")
                         {
+                            if (activity_Ext["title"] == null) return;
+
+                            if (activity_Ext["title"]["content"] == null) return;
+
                             string titleContent = (string)activity_Ext["title"]["content"];
                             if (!string.IsNullOrEmpty(titleContent))
                             {
@@ -1563,7 +1566,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                             var titleA = activity_Ext["titleA"];
                             if (titleA != null)
                             {
-                                if ((string)titleA["content"] == "Matched rival")
+                                if ((string)titleA["content"] != null && (string)titleA["content"] == "Matched rival")
                                 {
 
                                     Service.SendMessage($"Противник {(string)activity_Ext["username"]["content"]} прибыл на арену!");

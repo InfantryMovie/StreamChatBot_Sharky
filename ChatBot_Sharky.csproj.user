@@ -16,6 +16,9 @@
     <Compile Update="HistoryMainFundRaisingWindow.xaml.cs">
       <SubType>Code</SubType>
     </Compile>
+    <Compile Update="OnScreenChatWindow.xaml.cs">
+      <SubType>Code</SubType>
+    </Compile>
     <Compile Update="RouletteRandowWeaponWindow.xaml.cs">
       <SubType>Code</SubType>
     </Compile>
@@ -49,6 +52,9 @@
       <SubType>Designer</SubType>
     </Page>
     <Page Update="CustomStyle.xaml">
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Update="OnScreenChatWindow.xaml">
       <SubType>Designer</SubType>
     </Page>
     <Page Update="RouletteRandowWeaponWindow.xaml">

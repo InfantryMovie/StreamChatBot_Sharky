@@ -25,6 +25,7 @@ using TwitchLib.PubSub.Models.Responses.Messages.AutomodCaughtMessage;
 using System.Windows.Documents;
 using System.Windows.Interop;
 using System.Net.Http.Headers;
+using System.Windows.Forms;
 
 namespace ChatBot_Sharky.Model.StreamPlatformFolder
 {
@@ -238,7 +239,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                     UserRefreshToken = tokenResponse.RefreshToken;
                     Service.SendMessage("Twitch: User Access Token получен.");
                     UpdateUserTwitchConfig(UserAccessToken, UserExpiresIn, UserRefreshToken);
-
+                    await Run();
                 }
                 else
                 {
@@ -402,12 +403,6 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                         await GetUserAccessTonekAsync();
                         await LoadAllBadges();
 
-                        //await twitchChatClient.ConnectAsync(UserAccessToken, "InfantryMovie", "infantrymovie");
-
-
-
-                        //тест либы:
-
                         // Создаём объект ConnectionCredentials для аутентификации в Twitch Chat
                         var credentials = new ConnectionCredentials("infantrymovie", $"oauth:{UserAccessToken}");
 
@@ -421,15 +416,16 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                         _twiClient.OnMessageReceived += Client_OnMessageReceived;
                         _twiClient.OnDisconnected += _twiClient_OnDisconnected;
                         _twiClient.OnError += _twiClient_OnError;
-
-                        // Подключаемся к чату
+                        _twiClient.OnNewSubscriber += _twiClient_OnNewSubscriber;
+                        _twiClient.OnReSubscriber += _twiClient_OnReSubscriber;
+                        _twiClient.OnGiftedSubscription += _twiClient_OnGiftedSubscription;
+                        _twiClient.OnCommunitySubscription += _twiClient_OnCommunitySubscription;
+                        _twiClient.OnRaidNotification += _twiClient_OnRaidNotification;
                         client.Connect();
                     }
                     else
                     {
-                        //await twitchChatClient.ConnectAsync(UserAccessToken, "InfantryMovie", "infantrymovie");
 
-                        //тест либы:
 
                         // Создаём объект ConnectionCredentials для аутентификации в Twitch Chat
                         await LoadAllBadges();
@@ -440,34 +436,151 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                         _twiClient = client;
                         _twiClient.Initialize(credentials, "infantrymovie"); // Укажите здесь имя канала, к чату которого вы хотите подключиться
 
-                        // Подписываемся на события
                         _twiClient.OnConnected += Client_OnConnected;
                         _twiClient.OnMessageReceived += Client_OnMessageReceived;
                         _twiClient.OnDisconnected += _twiClient_OnDisconnected;
-
                         _twiClient.OnError += _twiClient_OnError;
-                        // Подключаемся к чату
+                        _twiClient.OnNewSubscriber += _twiClient_OnNewSubscriber;
+                        _twiClient.OnReSubscriber += _twiClient_OnReSubscriber;
+                        _twiClient.OnGiftedSubscription += _twiClient_OnGiftedSubscription;
+                        _twiClient.OnCommunitySubscription += _twiClient_OnCommunitySubscription;
+                        _twiClient.OnRaidNotification += _twiClient_OnRaidNotification;
                         client.Connect();
                     }
                 }
                 catch (Exception ex)
                 {
-
-                    Service.SendMessage($"Ошибка в Twitch.Run: {ex.Message}");
-                    Service.AddCrashlog(ex);
-
-                    if (ex.Message.Contains("401") || ex.Message.Contains("Unauthorized"))
+                    if(ex.Message == "Your request was blocked due to bad credentials (Do you have the right scope for your access token?)." || ex.Message.Contains("401") || ex.Message.Contains("Unauthorized"))
                     {
                         await RefreshUserAccessTokenAsync();
+                        return;
                     }
+                    Service.SendMessage($"Ошибка в Twitch.Run: {ex.Message}");
+                    Service.AddCrashlog(ex);
 
                 }
                 
 
             });
 
-            Service.SendMessage($"поток твича закрыт");
+           
                  
+        }
+
+        private async void _twiClient_OnCommunitySubscription(object? sender, OnCommunitySubscriptionArgs e)
+        {
+            var subAmount = 0;
+            var multiplier = e.GiftedSubscription.MsgParamMassGiftCount; // Получаем количество подаренных подписок
+
+            if (e.GiftedSubscription.MsgParamSubPlan == TwitchLib.Client.Enums.SubscriptionPlan.Tier1)
+            {
+                subAmount = 130 * multiplier;
+            }
+            else if (e.GiftedSubscription.MsgParamSubPlan == TwitchLib.Client.Enums.SubscriptionPlan.Tier2)
+            {
+                subAmount = 260 * multiplier;
+            }
+            else if (e.GiftedSubscription.MsgParamSubPlan == TwitchLib.Client.Enums.SubscriptionPlan.Tier3)
+            {
+                subAmount = 650 * multiplier;
+            }
+
+            Service.SendMessage($"{e.GiftedSubscription.DisplayName} подарил {multiplier} подписок! Уровень: {e.GiftedSubscription.MsgParamSubPlan}");
+
+            if (subAmount > 0)
+            {
+                var user = await User.GetUserAsync(e.GiftedSubscription.UserId);
+                if (user == null) return;
+                await user.AddUserScoreAsync(subAmount, "donation");
+
+                Service.SendMessage($"{e.GiftedSubscription.DisplayName} получает {subAmount} Баллов.");
+            }
+        }
+
+        private void _twiClient_OnRaidNotification(object? sender, OnRaidNotificationArgs e)
+        {
+            Service.SendMessage($"{e.RaidNotification.DisplayName} рейдит канал с {e.RaidNotification.MsgParamViewerCount} зрителями!");
+        }
+
+        private async void _twiClient_OnGiftedSubscription(object? sender, OnGiftedSubscriptionArgs e)
+        {
+            Service.SendMessage($"{e.GiftedSubscription.DisplayName} подарил подписку {e.GiftedSubscription.MsgParamRecipientDisplayName}! Уровень: {e.GiftedSubscription.MsgParamSubPlanName}");
+
+            int subAmount = 0;
+            if (e.GiftedSubscription.MsgParamSubPlan == TwitchLib.Client.Enums.SubscriptionPlan.Tier1)
+            {
+                subAmount = 130;
+            }
+            else if (e.GiftedSubscription.MsgParamSubPlan == TwitchLib.Client.Enums.SubscriptionPlan.Tier2)
+            {
+                subAmount = 260;
+            }
+            else if (e.GiftedSubscription.MsgParamSubPlan == TwitchLib.Client.Enums.SubscriptionPlan.Tier3)
+            {
+                subAmount = 650;
+            }
+
+            if (subAmount > 0)
+            {
+                var user = await User.GetUserAsync(e.GiftedSubscription.UserId);
+                if (user == null) return;
+                await user.AddUserScoreAsync(subAmount, "donation");
+
+                Service.SendMessage($"{e.GiftedSubscription.DisplayName} получает {subAmount} Баллов.");
+            }
+        }
+
+        private async void _twiClient_OnReSubscriber(object? sender, OnReSubscriberArgs e)
+        {
+            Service.SendMessage($"{e.ReSubscriber.DisplayName} продлил подписку! Месяцев подряд: {e.ReSubscriber.Months} Уровень: {e.ReSubscriber.SubscriptionPlanName}");
+            int subAmount = 0;
+            if (e.ReSubscriber.SubscriptionPlan == TwitchLib.Client.Enums.SubscriptionPlan.Tier1)
+            {
+                subAmount = 130;
+            }
+            else if (e.ReSubscriber.SubscriptionPlan == TwitchLib.Client.Enums.SubscriptionPlan.Tier2)
+            {
+                subAmount = 260;
+            }
+            else if (e.ReSubscriber.SubscriptionPlan == TwitchLib.Client.Enums.SubscriptionPlan.Tier3)
+            {
+                subAmount = 650;
+            }
+
+            if (subAmount > 0)
+            {
+                var user = await User.GetUserAsync(e.ReSubscriber.UserId);
+                if (user == null) return;
+                await user.AddUserScoreAsync(subAmount, "donation");
+            }
+        }
+
+        private async void _twiClient_OnNewSubscriber(object? sender, OnNewSubscriberArgs e)
+        {
+            //tir 1 130p / tir2 260p / tir3 650p
+            Service.SendMessage($"Новая подписка от {e.Subscriber.DisplayName}! Уровень: {e.Subscriber.SubscriptionPlanName}");
+            
+            int subAmount = 0;
+            if(e.Subscriber.SubscriptionPlan == TwitchLib.Client.Enums.SubscriptionPlan.Tier1)
+            {
+                subAmount = 130;
+            }
+            else if (e.Subscriber.SubscriptionPlan == TwitchLib.Client.Enums.SubscriptionPlan.Tier2)
+            {
+                subAmount = 260;
+            }
+            else if (e.Subscriber.SubscriptionPlan == TwitchLib.Client.Enums.SubscriptionPlan.Tier3)
+            {
+                subAmount = 650;
+            }
+
+            if(subAmount > 0)
+            {
+                var user = await User.GetUserAsync(e.Subscriber.UserId);
+                if (user == null) return;
+                await user.AddUserScoreAsync(subAmount, "donation");
+            }
+
         }
 
         private void _twiClient_OnError(object? sender, TwitchLib.Communication.Events.OnErrorEventArgs e)
@@ -500,6 +613,11 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
 
             bool vipUser = false;
             vipUser = await VipUser.ChekContainsUser(userId);
+
+            if(e.ChatMessage.IsSubscriber)
+            {
+                vipUser = true;
+            }
 
             bool dedicated = false;
             if (e.ChatMessage.Message.ToLower().Contains($"дамир") || (e.ChatMessage.Message.ToLower().Contains($"борода")))

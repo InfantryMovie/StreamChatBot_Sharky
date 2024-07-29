@@ -464,6 +464,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                     string moderatorImg = "";
                     string vipImg = "";
                     List<string> badges = new List<string>();
+                    badges.Add(_youTube.PlatformUrl);
 
                     var msg = item.Snippet.TextMessageDetails.MessageText;
                     msg = SmileHandler(msg);
