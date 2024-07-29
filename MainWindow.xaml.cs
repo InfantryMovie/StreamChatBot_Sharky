@@ -39,7 +39,7 @@ namespace ChatBot_Sharky
         public static CancellationTokenSource CancellationTokenSource { get; set; } = new CancellationTokenSource();
         public static DateTime StreamUpTime = DateTime.Now;
         MainContextViewModel mainContext;
-        public static ListBox listChat = new ListBox();
+        public static ListBox listChat { get; set; } = new ListBox();
         //public static List<Thread> Threads = new List<Thread>();
         public MainWindow()
         {

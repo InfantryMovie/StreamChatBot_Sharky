@@ -463,7 +463,8 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                     bool vipUser = false;
                     string moderatorImg = "";
                     string vipImg = "";
-
+                    List<string> badges = new List<string>();
+                    badges.Add(_youTube.PlatformUrl);
 
                     var msg = item.Snippet.TextMessageDetails.MessageText;
                     msg = SmileHandler(msg);
@@ -479,7 +480,11 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                         dedicated = true;
 
                     if (item.AuthorDetails.IsChatModerator == true)
-                        moderatorImg = @"https://i.ibb.co/syx3Nd4/wrench.png";
+                    {
+                        moderatorImg = @"https://i.ibb.co/YjD6dKP/yt-moderator.png";
+                        badges.Add(moderatorImg);
+
+                    }
 
                     if (item.AuthorDetails.DisplayName == "Bot Sharky")
                     {
@@ -524,7 +529,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
 
                     await StreamMessage.AddStreamMessageAsync(item.Id, item.AuthorDetails.DisplayName, avatar, item.AuthorDetails.ChannelId, (bool)item.AuthorDetails.IsChatModerator,
                         (bool)item.AuthorDetails.IsChatOwner, msg, false, item.Snippet.PublishedAt,
-                        vipUser, moderatorImg, vipImg, dedicated, _youTube.PlatformUrl, "youtube");
+                        vipUser, moderatorImg, vipImg, dedicated, _youTube.PlatformUrl, "youtube", badges.ToArray());
 
                     MessageCountToRepeat++;
                     _youTube.MessageToRepeatCount++;

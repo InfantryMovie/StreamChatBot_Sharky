@@ -164,7 +164,7 @@ namespace ChatBot_Sharky.ViewModel
 
 
 
-                Service.SendMessage("Команды загружены в окно настройки");
+                //Service.SendMessage("Команды загружены в окно настройки");
 
             }
             catch (Exception ex)

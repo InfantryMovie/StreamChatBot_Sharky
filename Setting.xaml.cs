@@ -1099,5 +1099,11 @@ namespace ChatBot_Sharky
                 }
             }
         }
+
+        private void btn_open_chat_Click(object sender, RoutedEventArgs e)
+        {
+             OnScreenChatWindow onScreenChatWindow = new OnScreenChatWindow();
+            onScreenChatWindow.Show();
+        }
     }
 }

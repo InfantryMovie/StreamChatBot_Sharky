@@ -124,7 +124,7 @@ namespace ChatBot_Sharky.Model
         }
 
         public static async Task AddStreamMessageAsync(string id, string displayName, string profileImageUrl, string channelId, bool IsChatModerator, bool isChatOwner, string messageText,
-            bool showTihsMessage, DateTime? time, bool isVipUser, string imageModerator, string imageVip, bool dedicated, string platformUrl, string platformName)
+            bool showTihsMessage, DateTime? time, bool isVipUser, string imageModerator, string imageVip, bool dedicated, string platformUrl, string platformName, string[] badges)
         {
             await Semaphore.WaitAsync();
             try
@@ -152,10 +152,13 @@ namespace ChatBot_Sharky.Model
                     nickColor = "#ffc300";
                 }
 
+                
+
+
                
                 await User.ChekNewUserAsync(streamMessage);
 
-                await MainContextViewModel.AddStreamMessageViewModelAsync(streamMessage,  nickColor,  msgColor, dedicated);
+                await MainContextViewModel.AddStreamMessageViewModelAsync(streamMessage, nickColor, msgColor, dedicated, badges);
 
                 HtmlStreamMessage htmlNewMsg = new HtmlStreamMessage
                 {

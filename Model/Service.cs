@@ -180,7 +180,7 @@ namespace ChatBot_Sharky.Model
         public static async void SendMessage(string msg)
         {
             var messages = new StreamMessage();
-            messages.Id = "bot_id";
+            messages.Id = "bot_id" + " " + Random.Shared.Next(1,100000).ToString();
             messages.MessageText = msg;
             messages.DisplayName = "Bot Sharky";
             messages.PlatformUrl = "";
@@ -192,7 +192,7 @@ namespace ChatBot_Sharky.Model
 
             System.Windows.Application.Current.Dispatcher.Invoke(() =>
             {
-                MainContextViewModel.AddStreamMessageViewModelAsync(messages, "#999999", "#999999", false);
+                MainContextViewModel.AddStreamMessageViewModelAsync(messages, "#999999", "#999999", false, new string[0]);
 
             });
         }

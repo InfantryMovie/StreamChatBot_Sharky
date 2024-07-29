@@ -21,6 +21,7 @@ namespace ChatBot_Sharky.ViewModel
         public event PropertyChangedEventHandler? PropertyChanged;
         public static ObservableCollection<WarFaceUserTeammateViewModel> warFaceUserTeammates { get; set; } = new ObservableCollection<WarFaceUserTeammateViewModel>();
         public static ObservableCollection<StreamMessageViewModel> Messages { get; set; } = new ObservableCollection<StreamMessageViewModel>();
+        public static ObservableCollection<StreamMessageViewModel> MessagesOnScreen { get; set; } = new ObservableCollection<StreamMessageViewModel>();
         public static bool IsBusy { get; set; }
         public static ObservableCollection<UserThisStreamViewModel> ListUsersThisStream { get; set; } = new ObservableCollection<UserThisStreamViewModel>();
         public static ObservableCollection<GameRequestViewModel> GameRequests { get; set; } = new ObservableCollection<GameRequestViewModel>();
@@ -48,14 +49,17 @@ namespace ChatBot_Sharky.ViewModel
             });
             //MainWindow.Threads.Add(thread);
         }
-        public  static async Task AddStreamMessageViewModelAsync(StreamMessage message, string nickColor, string msgColor, bool dedicated)
+        public  static async Task AddStreamMessageViewModelAsync(StreamMessage message, string nickColor, string msgColor, bool dedicated, string[] badges)
         {
-            await System.Windows.Application.Current.Dispatcher.BeginInvoke(() =>
+            await System.Windows.Application.Current.Dispatcher.BeginInvoke(async () =>
             {
                 try
                 {
                     Messages.Add(new StreamMessageViewModel(message.Id, message.MessageText, message.DisplayName, message.PublishedAt, message.ProfileImageUrl, message.PlatformUrl, message.PlatformName, msgColor, nickColor, message.IsChatModerator,
-                    message.IsChatOwner, message.IsVipUser, message.PublishedAt, dedicated, message.ImageModerator, message.ImageVip, message.ChannelId));
+                    message.IsChatOwner, message.IsVipUser, message.PublishedAt, dedicated, message.ImageModerator, message.ImageVip, message.ChannelId, badges));
+
+                    MessagesOnScreen.Add(new StreamMessageViewModel(message.Id, message.MessageText, message.DisplayName, message.PublishedAt, message.ProfileImageUrl, message.PlatformUrl, message.PlatformName, msgColor, nickColor, message.IsChatModerator,
+                    message.IsChatOwner, message.IsVipUser, message.PublishedAt, dedicated, message.ImageModerator, message.ImageVip, message.ChannelId, badges));
 
                 }
                 catch (Exception ex)
@@ -70,6 +74,18 @@ namespace ChatBot_Sharky.ViewModel
                     ScrollViewer scrollViewer = border.Child as ScrollViewer;
                     scrollViewer.ScrollToEnd();
                 }
+
+                //if (message.Id == "bot_id") return;
+
+                if(OnScreenChatWindow._window != null)
+                {
+                    await OnScreenChatWindow._window.MessageAndScrollToBottom(MessagesOnScreen);
+                }
+
+
+                
+
+               
             });
         }
 

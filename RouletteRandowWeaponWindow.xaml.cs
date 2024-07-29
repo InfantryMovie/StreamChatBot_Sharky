@@ -204,14 +204,14 @@ namespace ChatBot_Sharky
                                 WarFaceRouletteWeaponWindow.window.AddWeapon(selectedWeapon);
                                 GroupCommands = new List<GroupCommand>() { new GroupCommand() 
                                 { WeaponName = selectedWeapon.WeaponName, UserName = userName, RateLevel = rateLevel } };
-                                Service.SendMessage($"{selectedWeapon.WeaponName} добавлен в отряд");
+                               // Service.SendMessage($"{selectedWeapon.WeaponName} добавлен в отряд");
                             }
                             else
                             {
                                 GroupCommands.Add(new GroupCommand()
                                 { WeaponName = selectedWeapon.WeaponName, UserName = userName, RateLevel = rateLevel });
                                 WarFaceRouletteWeaponWindow.window.AddWeapon(selectedWeapon);
-                                Service.SendMessage($"{selectedWeapon.WeaponName} добавлен в отряд");
+                                //Service.SendMessage($"{selectedWeapon.WeaponName} добавлен в отряд");
 
                                 if (GroupCommands.Count == 5)
                                 {
@@ -228,7 +228,7 @@ namespace ChatBot_Sharky
 
                                     SettingMainContext.DelWarFaceWeapon();
 
-                                    Service.SendMessage($"Отряд вызван, список очищен.");
+                                    //Service.SendMessage($"Отряд вызван, список очищен.");
                                 }
                             }
                         }

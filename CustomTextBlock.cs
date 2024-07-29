@@ -17,6 +17,11 @@ using System.Net.Http;
 using System.Threading;
 using ChatBot_Sharky.Model;
 using ChatBot_Sharky.Model.StreamPlatformFolder;
+using ImageMagick;
+using System.Drawing;
+using System.Drawing.Imaging;
+using System.Windows.Media;
+using System.Windows.Media.Animation;
 
 namespace ChatBot_Sharky
 {
@@ -60,13 +65,58 @@ namespace ChatBot_Sharky
                             // Image
                             if (StreamMessage.Emotes.TryGetValue(item.Substring(1), out string emoteUri))
                             {
-                                var emojiImage = new Image
+                                if(emoteUri.Contains(".png") || emoteUri.Contains(".jpg"))
                                 {
-                                    Source = new BitmapImage(new Uri(emoteUri)),
-                                    Width = 26,
-                                    Height = 26
-                                };
-                                block.Inlines.Add(new InlineUIContainer(emojiImage));
+                                    var emojiImage = new Image
+                                    {
+                                        Source = new BitmapImage(new Uri(emoteUri)),
+                                        Width = 26,
+                                        Height = 26
+                                    };
+                                    block.Inlines.Add(new InlineUIContainer(emojiImage));
+
+                                }
+                                else if(!emoteUri.Contains(".png") || !emoteUri.Contains(".jpg"))
+                                {
+                                    // Загрузка кадров GIF
+                                    var gifFrames = LoadGifFrames(emoteUri);
+
+                                    // Создание анимации
+                                    if (gifFrames.Count > 0)
+                                    {
+                                        var animation = new ObjectAnimationUsingKeyFrames();
+                                        var totalDuration = TimeSpan.Zero;
+                                        foreach (var frame in gifFrames)
+                                        {
+                                            var keyFrame = new DiscreteObjectKeyFrame(frame, totalDuration);
+                                            animation.KeyFrames.Add(keyFrame);
+                                            // Задержка между кадрами, можно настроить
+                                            totalDuration += TimeSpan.FromMilliseconds(50);
+                                        }
+
+                                        var image = new Image { Width = 26, Height = 26 };
+                                        Storyboard.SetTarget(animation, image);
+                                        Storyboard.SetTargetProperty(animation, new PropertyPath("Source"));
+
+                                        var storyboard = new Storyboard();
+                                        storyboard.Children.Add(animation);
+                                        storyboard.RepeatBehavior = RepeatBehavior.Forever;
+                                        storyboard.Begin();
+
+                                        block.Inlines.Add(new InlineUIContainer(image));
+                                    }
+                                    else
+                                    {
+                                        var emojiImage = new Image
+                                        {
+                                            Source = new BitmapImage(new System.Uri(emoteUri)),
+                                            Width = 26,
+                                            Height = 26
+                                        };
+                                        block.Inlines.Add(new InlineUIContainer(emojiImage));
+                                    }
+                                }
+
                             }
                             else if (YouTube.youtubeEmojis.TryGetValue(item, out string emotePathYouTube))
                             {
@@ -125,6 +175,70 @@ namespace ChatBot_Sharky
 
 
         }
+
+        private static BitmapSource MagickImageToBitmapSource(MagickImage magickImage)
+        {
+            BitmapSource bitmapSource = null;
+
+            // Создаем bitmap из потока памяти, сохраняя изображение в формате Bmp
+            using (var memoryStream = new MemoryStream())
+            {
+                // Сохраняем magickImage как BMP, потому что для него не нужно указывать PixelFormat при создании BitmapSource
+                magickImage.Format = MagickFormat.Bmp;
+                magickImage.Write(memoryStream);
+                memoryStream.Position = 0;
+
+                bitmapSource = BitmapFrame.Create(memoryStream, BitmapCreateOptions.PreservePixelFormat, BitmapCacheOption.OnLoad);
+                bitmapSource.Freeze(); // Делаем изображение "замороженным", чтобы его можно было использовать в UI потоке
+            }
+
+            return bitmapSource;
+        }
+
+
+        private static BitmapSource BitmapToBitmapSource(System.Drawing.Bitmap bitmap)
+        {
+            var bitmapData = bitmap.LockBits(
+                new Rectangle(0, 0, bitmap.Width, bitmap.Height),
+                ImageLockMode.ReadOnly, bitmap.PixelFormat);
+
+            var bitmapSource = BitmapSource.Create(
+                bitmapData.Width, bitmapData.Height,
+                bitmap.HorizontalResolution, bitmap.VerticalResolution,
+                PixelFormats.Bgra32, null,
+                bitmapData.Scan0, bitmapData.Stride * bitmapData.Height, bitmapData.Stride);
+
+            bitmap.UnlockBits(bitmapData);
+            bitmapSource.Freeze(); // Делаем изображение "замороженным", чтобы его можно было использовать в UI потоке
+
+            return bitmapSource;
+        }
+
+        private static List<BitmapSource> LoadGifFrames(string gifPath)
+        {
+            var frames = new List<BitmapSource>();
+            try
+            {
+                using (var collection = new MagickImageCollection(gifPath))
+                {
+                    foreach (MagickImage frame in collection)
+                    {
+                        frame.Resize(26, 26); // Адаптируйте размер при необходимости
+                        var bitmapSource = MagickImageToBitmapSource(frame);
+                        frames.Add(bitmapSource);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                // Обработка ошибок загрузки файла
+                Console.WriteLine($"Ошибка при загрузке GIF: {ex.Message}");
+            }
+            return frames;
+        }
+
+
+
         private static void OnTextChangedOld(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
             var block = (CustomTextBlock)d;
