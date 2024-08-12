@@ -1,0 +1,63 @@
+{
+  "type": 5007,
+  "content": "{title} {wins}\n {content}\n {check}",
+  "nick_name": "",
+  "sub_tier": "0",
+  "message_id": "1722685806776677167_108135578_0_2887058717_1",
+  "send_time": 1722685806,
+  "content_data": {
+    "activity_ext": {
+      "avatar": "PK_Win",
+      "check": {
+        "content": "The top supporters are: @MadamFox @sam7--_--400 @JeyZVS ",
+        "i18nKey": "pk.topsupporters",
+        "i18nParams": [
+          "@MadamFox @sam7--_--400 @JeyZVS "
+        ],
+        "textColor": "#21B36C"
+      },
+      "content": {
+        "content": "Congrats! You won the battle. Let’s cheer this moment!",
+        "i18nKey": "pk.winlevelnolevelcontent",
+        "textColor": "#979797"
+      },
+      "link": "pk.html?sid=108135578&situation=2",
+      "nickname": {
+        "content": "Arena Bot",
+        "i18nKey": "pk.botname"
+      },
+      "title": {
+        "content": "Victory!",
+        "i18nKey": "pk.wintitle",
+        "textColor": "#FFFFFF"
+      },
+      "type": "activity_redirect",
+      "wins": {
+        "content": "x{{.p0}}",
+        "i18nKey": "pk.wintimes",
+        "i18nParams": [
+          "5"
+        ],
+        "textColor": "#CCFF00"
+      }
+    },
+    "activity_topic": "mana_rocket",
+    "at": [
+      {
+        "name": "MadamFox",
+        "uid": 108725579
+      },
+      {
+        "name": "sam7--_--400",
+        "uid": 115984281
+      },
+      {
+        "name": "JeyZVS",
+        "uid": 111045731
+      }
+    ],
+    "auth": "",
+    "disable_background": true
+  },
+  "custom_role": "null"
+}

@@ -231,23 +231,20 @@ namespace ChatBot_Sharky
                                     //Service.SendMessage($"Отряд вызван, список очищен.");
                                 }
                             }
-                        }
-
-                        
+                        }  
                     }
-                 
-                   
 
-                    //время которое рулетка ждет после анимации
-                    await Task.Delay(6000);
+                    //время которое рулетка ждет после анимации 
+                    //изменил с 6000 на 3000
+                    await Task.Delay(3000);
 
-                    //дублируем инфу о том что выпало в рулетке в чатик
-                    await StreamPlatform.SendMessageToAllPlatforms($"[Рулетка]: {selectedWeapon.WeaponName}", "all");
 
                     //убираем рулетку
                     rouletteCanvas.Opacity = 0;
                     if (YouTube.ProfileName != "Damir Live")
                     {
+                        //дублируем инфу о том что выпало в рулетке в чатик
+                        await StreamPlatform.SendMessageToAllPlatforms($"[Рулетка]: {selectedWeapon.WeaponName}", "all");
 
                        // WarFaceRouletteWeaponWindow.window.ShowWeapon(selectedWeapon);
                     }

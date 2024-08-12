@@ -1,0 +1,59 @@
+{
+  "type": 5007,
+  "content": "{title} {wins}\n {content}\n {check}",
+  "nick_name": "",
+  "sub_tier": "0",
+  "message_id": "1723290606603069337_108135578_0_2887060892_1",
+  "send_time": 1723290606,
+  "content_data": {
+    "activity_ext": {
+      "avatar": "PK_Win",
+      "check": {
+        "content": "The top supporters are: @IceFaer @JeyZVS ",
+        "i18nKey": "pk.topsupporters",
+        "i18nParams": [
+          "@IceFaer @JeyZVS "
+        ],
+        "textColor": "#21B36C"
+      },
+      "content": {
+        "content": "Congrats! You won the battle. Let’s cheer this moment!",
+        "i18nKey": "pk.winlevelnolevelcontent",
+        "textColor": "#979797"
+      },
+      "link": "pk.html?sid=108135578&situation=2",
+      "nickname": {
+        "content": "Arena Bot",
+        "i18nKey": "pk.botname"
+      },
+      "title": {
+        "content": "Victory!",
+        "i18nKey": "pk.wintitle",
+        "textColor": "#FFFFFF"
+      },
+      "type": "activity_redirect",
+      "wins": {
+        "content": "x{{.p0}}",
+        "i18nKey": "pk.wintimes",
+        "i18nParams": [
+          "5"
+        ],
+        "textColor": "#CCFF00"
+      }
+    },
+    "activity_topic": "mana_rocket",
+    "at": [
+      {
+        "name": "IceFaer",
+        "uid": 114635438
+      },
+      {
+        "name": "JeyZVS",
+        "uid": 111045731
+      }
+    ],
+    "auth": "",
+    "disable_background": true
+  },
+  "custom_role": "null"
+}

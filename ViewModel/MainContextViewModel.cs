@@ -28,13 +28,17 @@ namespace ChatBot_Sharky.ViewModel
         public static YouTubeStatViewModel YoutubeStat { get; set; } = new YouTubeStatViewModel();
         public static VkPlayLiveViewModel VkPlayLiveStat { get; set; } = new VkPlayLiveViewModel();
         public static TrovoStatViewModel TrovoStat { get; set; } = new TrovoStatViewModel();
+        public static TwitchStatViewModel TwitchStat { get; set; } = new TwitchStatViewModel();
         public static StreamChatInfo Info { get; set; } = new StreamChatInfo();
         public static ObservableCollection<StreamSupportViewModel> StreamSupports { get ; set; } = new ObservableCollection<StreamSupportViewModel>();
         public static ObservableCollection<UserViewModel> Users { get; set; } = new ObservableCollection<UserViewModel>();
         public static ObservableCollection<BoostyUserViewModel> BoostyUsers { get; set; } = new ObservableCollection<BoostyUserViewModel>();
         public static FilteredUsersViewModel FiltredUser { get; set; } = new FilteredUsersViewModel();
         public static FilteredBoostyUsersViewModel BoostyFiltredUser { get; set; } = new FilteredBoostyUsersViewModel();
-
+        public static FundRaisingViewModel FundRaising { get; set; } = new FundRaisingViewModel();
+        public static TopStreamViewModel TopStreams { get; set; } = new TopStreamViewModel();
+        public static TopStreamViewModel TopStreamsMonths { get; set; } = new TopStreamViewModel();
+        public static ObservableCollection<StreamStatViewersVM> StreamStats { get; set; } = new ObservableCollection<StreamStatViewersVM>();
 
 
         public static async void GetRealTimeToView()
@@ -58,8 +62,12 @@ namespace ChatBot_Sharky.ViewModel
                     Messages.Add(new StreamMessageViewModel(message.Id, message.MessageText, message.DisplayName, message.PublishedAt, message.ProfileImageUrl, message.PlatformUrl, message.PlatformName, msgColor, nickColor, message.IsChatModerator,
                     message.IsChatOwner, message.IsVipUser, message.PublishedAt, dedicated, message.ImageModerator, message.ImageVip, message.ChannelId, badges));
 
-                    MessagesOnScreen.Add(new StreamMessageViewModel(message.Id, message.MessageText, message.DisplayName, message.PublishedAt, message.ProfileImageUrl, message.PlatformUrl, message.PlatformName, msgColor, nickColor, message.IsChatModerator,
-                    message.IsChatOwner, message.IsVipUser, message.PublishedAt, dedicated, message.ImageModerator, message.ImageVip, message.ChannelId, badges));
+                    if(!message.Id.StartsWith("bot_id"))
+                    {
+                        MessagesOnScreen.Add(new StreamMessageViewModel(message.Id, message.MessageText, message.DisplayName, message.PublishedAt, message.ProfileImageUrl, message.PlatformUrl, message.PlatformName, msgColor, nickColor, message.IsChatModerator,
+                        message.IsChatOwner, message.IsVipUser, message.PublishedAt, dedicated, message.ImageModerator, message.ImageVip, message.ChannelId, badges));
+
+                    }
 
                 }
                 catch (Exception ex)
@@ -75,7 +83,8 @@ namespace ChatBot_Sharky.ViewModel
                     scrollViewer.ScrollToEnd();
                 }
 
-                //if (message.Id == "bot_id") return;
+                if (message.Id == "bot_id") return;
+
 
                 if(OnScreenChatWindow._window != null)
                 {

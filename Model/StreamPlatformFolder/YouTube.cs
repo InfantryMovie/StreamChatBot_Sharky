@@ -18,6 +18,7 @@ using Google;
 using System.Windows.Documents;
 using System.Text;
 using System.Text.RegularExpressions;
+using System.Windows.Threading;
 
 namespace ChatBot_Sharky.Model.StreamPlatformFolder
 {
@@ -43,7 +44,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
         {
             StreamTags = new List<string>();
             PlatformName = "youtube";
-            PlatformUrl = "https://i.ibb.co/mXmDXQN/youtube.png";
+            PlatformUrl = "https://i.postimg.cc/MK7cSq9P/youtube-New-Logo.png";
         }
 
         public static YouTube GetYouTube()
@@ -709,8 +710,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
             {
                 while (!_cancellationTokenSource.IsCancellationRequested)
                 {
-                    await Task.Delay(60000, _cancellationTokenSource.Token);
-
+                    
                     //отслеживаем лайки
                     var requestLike = _youtubeService.Videos.List("statistics");
                     requestLike.Id = VideoId;
@@ -733,17 +733,45 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                     var viewersRequest = await requestViewers.ExecuteAsync();
 
                     if (viewersRequest == null)
-                        return;
+                        continue;
 
                     foreach (var item in viewersRequest.Items)
                     {
                         if (item.Id == VideoId)
                         {
                             MainContextViewModel.YoutubeStat.Viewers = item.Statistics.ConcurrentViewers.ToString();
+
+                            await System.Windows.Application.Current.Dispatcher.BeginInvoke(() =>
+                            {
+                                if (MainContextViewModel.StreamStats.Any(y => y.LogoUrl == PlatformUrl))
+                                {
+                                    //уже добавлен
+                                    var youtubeStat = MainContextViewModel.StreamStats.FirstOrDefault(y => y.LogoUrl == PlatformUrl);
+                                    if (youtubeStat != null)
+                                    {
+                                        youtubeStat.Viewers = item.Statistics.ConcurrentViewers.ToString();
+                                        
+                                    }
+                                }
+                                else
+                                {
+                                    //еще не добавлен
+                                    MainContextViewModel.StreamStats.Add(new StreamStatViewersVM() { LogoUrl = PlatformUrl, Viewers = item.Statistics.ConcurrentViewers.ToString() });
+                                    
+                                }
+
+                            });
+
+
+
+
+
                             await Server.SendMessage(item.Statistics.ConcurrentViewers.ToString(), "youtube_viewers");
                             break;
                         }
                     }
+
+                    await Task.Delay(60000, _cancellationTokenSource.Token);
                 }
                 Service.SendMessage("YouTube: вышел из цикла проверки статистики стрима");
             }

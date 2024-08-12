@@ -48,8 +48,13 @@ namespace ChatBot_Sharky.Model.UserFolder
                 });
 
                 await WarFaceUserTeammateViewModel.AddTeammate(user.UserId, user.Name, nick, vip, _userVipStatus, "ожидает", userAvatar);
-                await StreamPlatform.SendMessageHandler($"{user.Name} добавлен в очередь на игру", platformName);
                 await DbSqlite.SqlAddTeammateAsync(user.UserId, user.Name, nick, userAvatar);
+                string msg = $"{user.Name} добавлен в очередь на игру";
+                if(user.Gender == "Ж")
+                {
+                    msg = $"{user.Name} добавлена в очередь на игру";
+                }
+                await StreamPlatform.SendMessageHandler($"{user.Name} добавлен в очередь на игру", platformName);
                 await Voice.VoiceRunAsync($"{user.Name} добавлен в очередь на игру");
 
                 

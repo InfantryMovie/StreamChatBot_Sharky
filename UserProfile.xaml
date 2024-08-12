@@ -11,12 +11,12 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:viewModels="clr-namespace:ChatBot_Sharky.ViewModel"
     Title="Профиль Пользователя"
-    Width="1450"
-    Height="480"
-    MinWidth="1450"
-    MinHeight="480"
-    MaxWidth="1450"
-    MaxHeight="480"
+    Width="1550"
+    Height="520"
+    MinWidth="1550"
+    MinHeight="520"
+    MaxWidth="1550"
+    MaxHeight="520"
     Background="#212121"
     WindowStartupLocation="CenterOwner"
     WindowStyle="ToolWindow"
@@ -61,7 +61,7 @@
             Grid.ColumnSpan="3">
 
             <StackPanel
-                Margin="15"
+                Margin="0,-20,0,0"
                 HorizontalAlignment="Center"
                 VerticalAlignment="Center"
                 Orientation="Horizontal">
@@ -129,7 +129,7 @@
                 </Grid>
 
                 <Grid
-                    Height="110"
+                    Height="auto"
                     Margin="25,15,25,15"
                     VerticalAlignment="Center">
                     <StackPanel
@@ -228,9 +228,33 @@
                                 Text="{Binding User.AlternativeName}" />
                         </Grid>
 
+                        <Grid>
+                            <TextBlock
+                                HorizontalAlignment="Left"
+                                FontSize="14"
+                                FontWeight="Bold"
+                                Foreground="Gray"
+                                Text="Пол: " />
+                            <TextBox
+                                x:Name="tb_changeGender"
+                                Width="125"
+                                MaxWidth="125"
+                                Margin="0,-4,0,0"
+                                HorizontalAlignment="Right"
+                                HorizontalContentAlignment="Right"
+                                FontSize="14"
+                                FontWeight="Bold"
+                                Foreground="White"
+                                KeyDown="tb_changeGender_KeyDown"
+                                Text="{Binding User.Gender}" />
+                        </Grid>
+
+
                     </StackPanel>
 
                 </Grid>
+
+
 
                 <Grid
                     Height="110"
@@ -585,6 +609,30 @@
                         Checked="сB_addModerator_Checked"
                         IsThreeState="True"
                         Unchecked="сB_addModerator_Unchecked" />
+                </Grid>
+
+                <Grid Margin="0,0,0,5">
+                    <Grid>
+                        <TextBlock
+                            HorizontalAlignment="Left"
+                            FontSize="14"
+                            FontWeight="Bold"
+                            Foreground="Gray"
+                            Text="Доп инфа: " />
+                        <TextBox
+                            x:Name="tb_changeAdditionalInfo"
+                            Width="370"
+                            Height="auto"
+                            Margin="0,-4,0,0"
+                            HorizontalAlignment="Right"
+                            HorizontalContentAlignment="Left"
+                            FontSize="14"
+                            FontWeight="Bold"
+                            Foreground="White"
+                            KeyDown="tb_changeAdditionalInfo_KeyDown"
+                            Text="{Binding User.AdditionalInformation}"
+                            TextWrapping="Wrap" />
+                    </Grid>
                 </Grid>
 
             </StackPanel>

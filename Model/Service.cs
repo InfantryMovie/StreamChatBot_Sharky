@@ -16,7 +16,7 @@ namespace ChatBot_Sharky.Model
 {
     public static class Service
     {
-        public static string BotAvatar { get; set; } = @"https://i.ibb.co/Ybb2htf/botIcon.png";
+        public static string BotAvatar { get; set; } = @"https://i.postimg.cc/5tNQgTqP/botIcon.png";
         public static double CurseDollarToRuble { get; set; }
 
         public static void RunSound(string path)

@@ -658,6 +658,20 @@
                         FontWeight="Bold"
                         Foreground="Green"
                         Text="{Binding VkPlayLiveStat.Viewers}" />
+                    <TextBlock
+                        Margin="0,5,0,0"
+                        Background="LightGray"
+                        FontSize="16"
+                        Foreground="Black"
+                        Text="Twitch: " />
+                    <TextBlock
+                        Width="auto"
+                        Margin="0,5,10,0"
+                        Background="LightGray"
+                        FontSize="16"
+                        FontWeight="Bold"
+                        Foreground="Green"
+                        Text="{Binding TwitchStat.Viewers}" />
                 </WrapPanel>
             </Border>
         </Grid>
@@ -668,18 +682,19 @@
             Grid.Column="0"
             Grid.ColumnSpan="2"
             Width="auto"
-            Height="45"
+            Height="auto"
             Margin="11,5,5,5"
             HorizontalAlignment="Left"
             VerticalAlignment="Center">
             <Border
-                Padding="5"
+                Padding="2"
                 Background="LightGray"
                 CornerRadius="10">
-                <WrapPanel VerticalAlignment="Center" Orientation="Horizontal">
+                <StackPanel VerticalAlignment="Center" Orientation="Horizontal">
                     <CheckBox
                         x:Name="CheckBox_youtubeConnect"
                         Margin="2"
+                        Padding="0"
                         BorderBrush="Red"
                         Checked="CheckBox_youtubeConnect_Checked"
                         Indeterminate="CheckBox_youtubeConnect_Indeterminate"
@@ -692,7 +707,6 @@
                     </CheckBox>
 
                     <TextBlock
-                        Margin="5,0,5,0"
                         VerticalAlignment="Center"
                         FontSize="16"
                         Text="|" />
@@ -700,6 +714,7 @@
                     <CheckBox
                         x:Name="CheckBox_donationAlertsConnect"
                         Margin="2"
+                        Padding="0"
                         BorderBrush="#FFD8B305"
                         Checked="CheckBox_donationAlertsConnect_Checked"
                         Indeterminate="CheckBox_donationAlertsConnect_Indeterminate"
@@ -712,7 +727,6 @@
                     </CheckBox>
 
                     <TextBlock
-                        Margin="5,0,5,0"
                         VerticalAlignment="Center"
                         FontSize="16"
                         Text="|" />
@@ -720,6 +734,7 @@
                     <CheckBox
                         x:Name="CheckBox_donationPayConnect"
                         Margin="2,2,2,2"
+                        Padding="0"
                         BorderBrush="GreenYellow"
                         Checked="CheckBox_donationPayConnect_Checked"
                         Indeterminate="CheckBox_donationPayConnect_Indeterminate"
@@ -732,7 +747,6 @@
                     </CheckBox>
 
                     <TextBlock
-                        Margin="5,0,5,0"
                         VerticalAlignment="Center"
                         FontSize="16"
                         Text="|" />
@@ -740,6 +754,7 @@
                     <CheckBox
                         x:Name="CheckBox_TrovoConnect"
                         Margin="2"
+                        Padding="0"
                         BorderBrush="LightGreen"
                         Checked="CheckBox_TrovoConnect_Checked"
                         Indeterminate="CheckBox_TrovoConnect_Indeterminate"
@@ -753,7 +768,6 @@
                     </CheckBox>
 
                     <TextBlock
-                        Margin="5,0,5,0"
                         VerticalAlignment="Center"
                         FontSize="16"
                         Text="|" />
@@ -761,6 +775,7 @@
                     <CheckBox
                         x:Name="CheckBox_VkPlayConnect"
                         Margin="2"
+                        Padding="0"
                         BorderBrush="#4fa1fb"
                         Checked="CheckBox_VkPlayConnect_Checked"
                         Indeterminate="CheckBox_VkPlayConnect_Indeterminate"
@@ -774,14 +789,36 @@
                     </CheckBox>
 
                     <TextBlock
-                        Margin="5,0,5,0"
                         VerticalAlignment="Center"
                         FontSize="16"
                         Text="|" />
+
+                    <CheckBox
+                        x:Name="CheckBox_TwitchConnect"
+                        Margin="2"
+                        Padding="0"
+                        BorderBrush="#d200d9"
+                        Checked="CheckBox_TwitchConnect_Checked"
+                        Indeterminate="CheckBox_TwitchConnect_Indeterminate"
+                        IsThreeState="True"
+                        Unchecked="CheckBox_TwitchConnect_Unchecked">
+
+                        <TextBlock
+                            FontSize="16"
+                            Foreground="Black"
+                            Text="Twitch" />
+                    </CheckBox>
+
+                    <TextBlock
+                        VerticalAlignment="Center"
+                        FontSize="16"
+                        Text="|" />
+
                     <Button
                         x:Name="btn_Setting"
                         Width="auto"
                         Margin="0"
+                        Padding="2"
                         Background="{x:Null}"
                         BorderBrush="{x:Null}"
                         Click="btn_Setting_Click"
@@ -791,7 +828,6 @@
                         Foreground="Gray" />
 
                     <TextBlock
-                        Margin="5,0,5,0"
                         VerticalAlignment="Center"
                         FontSize="16"
                         Text="|" />
@@ -799,7 +835,7 @@
                     <Button
                         x:Name="btn_Exit"
                         Width="auto"
-                        Margin="0,0,5,0"
+                        Padding="2"
                         Background="{x:Null}"
                         BorderBrush="{x:Null}"
                         Click="btn_Exit_Click"
@@ -808,7 +844,7 @@
                         FontWeight="DemiBold"
                         Foreground="Gray" />
 
-                </WrapPanel>
+                </StackPanel>
             </Border>
         </Grid>
 

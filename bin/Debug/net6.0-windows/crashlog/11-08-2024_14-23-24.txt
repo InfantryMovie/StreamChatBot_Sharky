@@ -1,0 +1,3 @@
+System.InvalidOperationException: Collection was modified; enumeration operation may not execute.
+   at System.Collections.Generic.List`1.Enumerator.MoveNext()
+   at ChatBot_Sharky.Model.Server.SendMessage(Object message, String type) in C:\Users\Дамир\Documents\Project\в разработке\ChatBot_Sharky\Model\Server.cs:line 157

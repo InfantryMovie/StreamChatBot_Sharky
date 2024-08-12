@@ -132,23 +132,69 @@ namespace ChatBot_Sharky.Model.CommandsFolder
             }
         }
 
-        public static async Task SendCommandAsync(MinecraftCommand? command, string name, string type)
+        public static async Task SendCommandAsync(MinecraftCommand? command, string name, string type, int rateLevel)
         {
             if(_LconIntegration != null)
             {
+                string _name = string.Empty;
+                if (string.IsNullOrEmpty(name.Trim()))
+                {
+                    _name = "Анноним";
+                }
+                else
+                {
+                    _name = name.Trim();
+                }
+
                 string resultCommand = "";
                 if(command.Command.Contains("[server]/xc summonnamed"))
                 {
                     string noDespawnAtribute = " {PersistenceRequired:1b}";
-                    resultCommand = command.Command + noDespawnAtribute;
-                    resultCommand = resultCommand.Replace("nick", Regex.Replace(name, @"[/;’""~\[\]]", "_")).Replace($"{name}",$"\"{name}\"");
-
-                    if(type == "roulette")
+                    if(rateLevel > 1)
                     {
-                        string buffAtribute = " \"tough2\" \"60,60,8,20,8,0.5\"";
-                        resultCommand += buffAtribute;
+                        resultCommand = command.Command + noDespawnAtribute;
+                    }
+                    else
+                    {
+                        resultCommand = command.Command;
 
                     }
+
+                    resultCommand = resultCommand.Replace("nick", Regex.Replace(_name, @"[/;’""~\[\]]", "_")).Replace($"{_name}", $"\"{_name}\"");
+
+
+                    if (rateLevel > 1)
+                    {
+                        if (type == "roulette")
+                        {
+                            /* 60 - здоровье,
+                               60 - максимум здоровья,
+                               8 - скорость атаки,
+                               20 - броня,
+                               8 - сила атаки,
+                               0.5 - модификатор скорости */
+                            string buffAtribute = " \"tough2\" \"80,80,8,15,6,0.5\"";
+                            resultCommand += buffAtribute;
+
+                        }
+                    }
+                    else
+                    {
+                        if (type == "roulette")
+                        {
+                            /* 60 - здоровье,
+                               60 - максимум здоровья,
+                               8 - скорость атаки,
+                               20 - броня,
+                               8 - сила атаки,
+                               0.5 - модификатор скорости */
+                            string buffAtribute = " {} \"tough2\" \"80,80,8,15,6,0.5\"";
+                            resultCommand += buffAtribute;
+
+                        }
+                    }
+
+                    
 
                 }
                 else

@@ -1308,6 +1308,8 @@ namespace ChatBot_Sharky.Model
                             DateSub = reader.IsDBNull(22) ? string.Empty : reader.GetFieldValue<string>(22),
                             LinkedAccountsId = reader.IsDBNull(23) ? string.Empty : reader.GetFieldValue<string>(23),
                             Avatar = reader.IsDBNull(24) ? string.Empty : reader.GetFieldValue<string>(24),
+                            Gender = reader.IsDBNull(25) ? string.Empty : reader.GetFieldValue<string>(25),
+                            AdditionalInformation = reader.IsDBNull(26) ? string.Empty : reader.GetFieldValue<string>(26)
                         };
 
                         if(platformName == "VkPlayLive")
@@ -2376,6 +2378,56 @@ namespace ChatBot_Sharky.Model
                 await transaction.RollbackAsync();
                 Service.SendMessage($"Ошибка {ex.Message} в методе DbSqlite.UpdateMinecraftCommand");
                 Service.AddCrashlog(ex);
+            }
+        }
+
+        public async static Task EditUserGenderAsync(UserFolder.User user)
+        {
+            using var sqliteConnection = new SqliteConnection(DbName);
+            await sqliteConnection.OpenAsync();
+            using var transaction = sqliteConnection.BeginTransaction();
+            try
+            {
+                SqliteCommand command = new SqliteCommand();
+                command.Connection = sqliteConnection;
+                command.CommandText = $"UPDATE Users SET Gender = @Gender WHERE UserId = @UserId";
+                command.Parameters.AddWithValue("@Gender", user.Gender);
+                command.Parameters.AddWithValue("@UserId", user.UserId);
+                command.Transaction = transaction;
+                await command.ExecuteNonQueryAsync();
+
+                await transaction.CommitAsync();
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync();
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"ошибка {ex.Message} в методе DbSqlite.EditUserGenderAsync");
+            }
+        }
+
+        public async static Task EditUserAdditionalInformationAsync(UserFolder.User user)
+        {
+            using var sqliteConnection = new SqliteConnection(DbName);
+            await sqliteConnection.OpenAsync();
+            using var transaction = sqliteConnection.BeginTransaction();
+            try
+            {
+                SqliteCommand command = new SqliteCommand();
+                command.Connection = sqliteConnection;
+                command.CommandText = $"UPDATE Users SET AdditionalInformation = @AdditionalInformation WHERE UserId = @UserId";
+                command.Parameters.AddWithValue("@AdditionalInformation", user.AdditionalInformation);
+                command.Parameters.AddWithValue("@UserId", user.UserId);
+                command.Transaction = transaction;
+                await command.ExecuteNonQueryAsync();
+
+                await transaction.CommitAsync();
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync();
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"ошибка {ex.Message} в методе DbSqlite.EditUserAdditionalInformationAsync");
             }
         }
     }

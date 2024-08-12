@@ -17,6 +17,8 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Input;
+using System.Windows.Threading;
+using TwitchLib.PubSub.Models.Responses.Messages.AutomodCaughtMessage;
 using WebSocketSharp;
 using static System.Net.WebRequestMethods;
 
@@ -26,7 +28,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
     {
         private static HttpListener listener;
         public static WebSocket _socket;
-        public static string _trovoIcon = @"https://i.ibb.co/QHhcPm2/trovologo.png";
+        public static string _trovoIcon = @"https://i.postimg.cc/NGr9d1mw/trovonew-Logo.png";
         public static string ClientId { get; set; }
         public static string ClientSecret { get; set; }
         public static string PublicKeyd { get; set; }
@@ -55,6 +57,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
         {
             StreamTags = new List<string>();
             PlatformName = "trovo";
+            PlatformUrl = "https://i.postimg.cc/NGr9d1mw/trovonew-Logo.png";
         }
 
         public static void Start()
@@ -1404,9 +1407,10 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                     return;
                 }
 
-                string content = (string)chat["content"];
+                var content = (string)chat["content"];
                 if (content == null) return;
-                
+
+                Service.AddJsonLog(chat, content);
 
                 //ожидаемые активности/ивенты
                 string[] events = 
@@ -1498,6 +1502,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
 
                 //-----------------------------------------------------------------------
                 //далее проверяем собития арены
+                if (chat["content_data"] == null) return;
 
                 var activity_Ext = chat["content_data"]["activity_ext"];
                 if (activity_Ext == null) return;
@@ -1524,6 +1529,23 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                                 if (avatar == "PK_Win")
                                 {
                                     Service.SendMessage($"Арена завершилась нашей победой! Отличились {string.Join(' ', pkWinners)}");
+
+                                    var at = chat["content_data"]["at"];
+                                    if(at != null)
+                                    {
+                                        foreach (var item in at)
+                                        {
+                                            string uid = item["uid"].ToString().Trim(); 
+                                            var user = await User.GetUserAsync(uid);
+                                            if(user != null)
+                                            {
+                                                await user.AddUserScoreAsync(1000, "arena");
+                                                await StreamPlatform.SendMessageToAllPlatforms($"{user.Name} получает 1000 баллов за активность на арене", "all");
+                                            }
+                                        }
+                                    }
+
+
                                     await Voice.VoiceRunAsync($"Арена завершилась нашей победой! Отличились {string.Join(' ', pkWinners)}");
                                     return;
                                 }
@@ -1531,6 +1553,20 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                                 if (avatar == "PK_Lose")
                                 {
                                     Service.SendMessage($"Арена завершилась поражением! Отличились {string.Join(' ', pkWinners)}");
+                                    var at = chat["content_data"]["at"];
+                                    if (at != null)
+                                    {
+                                        foreach (var item in at)
+                                        {
+                                            string uid = item["uid"].ToString(); // Используйте тип long, предполагая, что uid - это большое число
+                                            var user = await User.GetUserAsync(uid);
+                                            if (user != null)
+                                            {
+                                                await user.AddUserScoreAsync(300, "arena");
+                                                await StreamPlatform.SendMessageToAllPlatforms($"{user.Name} получает 300 баллов за активность на арене", "all");
+                                            }
+                                        }
+                                    }
                                     await Voice.VoiceRunAsync($"Арена завершилась поражением! Отличились {string.Join(' ', pkWinners)}");
                                     return;
                                 }
@@ -1579,17 +1615,9 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                         }
                     }  
                 }
-
-                //получили новую активность которой нет в списке
-                Service.AddJsonLog(chat, content);
-                Service.SendMessage("Новое системное сообщение от Трово.");
-                return;
-
-
             }
             catch (Exception ex)
             {
-
                 Service.SendMessage($"ошибка {ex.Message} в методе TrovoSystemHandler");
                 Service.AddCrashlog(ex);
             }
@@ -1631,6 +1659,24 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                                 StreamTags.Add(category);
 
                             MainContextViewModel.TrovoStat.Viewers = viewers.ToString();
+                            await System.Windows.Application.Current.Dispatcher.BeginInvoke(() =>
+                            {
+                                if (MainContextViewModel.StreamStats.Any(y => y.LogoUrl == _trovoIcon))
+                                {
+                                    //уже добавлен
+                                    var streamStat = MainContextViewModel.StreamStats.FirstOrDefault(y => y.LogoUrl == _trovoIcon);
+                                    if (streamStat != null)
+                                    {
+                                        streamStat.Viewers = viewers.ToString();
+                                    }
+                                }
+                                else
+                                {
+                                    //еще не добавлен
+                                    MainContextViewModel.StreamStats.Add(new StreamStatViewersVM() { LogoUrl = _trovoIcon, Viewers = viewers.ToString() });
+                                }
+
+                            });
                             await Server.SendMessage(viewers.ToString(), "trovo_viewers");
 
                         }

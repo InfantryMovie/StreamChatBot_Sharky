@@ -47,6 +47,8 @@ namespace ChatBot_Sharky.Model.UserFolder
         public string AlternativeName { get; set; }
         public string? DateSub { get; set; }
         public string? LinkedAccountsId { get; set; }
+        public string? Gender { get; set; }
+        public string? AdditionalInformation { get; set; }
 
         public User() : base() 
         {
@@ -219,6 +221,7 @@ namespace ChatBot_Sharky.Model.UserFolder
                         LastLogin = DateTime.Parse(message.PublishedAt).ToString("g"),
                         Messages = new List<string> { DateTime.Parse(message.PublishedAt).ToString("g") + " " + message.MessageText.Trim() },
                         LinkedAccountsId = "",
+                        Gender = "М"
                     };
 
                     if (message.IsChatModerator)
@@ -877,5 +880,41 @@ namespace ChatBot_Sharky.Model.UserFolder
             }
             finally { Semaphore.Release(); }
         }
+
+        public async Task EditGenderAsync(string text)
+        {
+            await Semaphore.WaitAsync();
+            try
+            {
+                Gender = text;
+                await DbSqlite.EditUserGenderAsync(this);
+
+            }
+            catch (Exception ex)
+            {
+
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"Ошибка: {ex.Message} в методе User.EditGenderAsync");
+            }
+            finally { Semaphore.Release(); }
+        }
+
+        public async Task EditAdditionalInformationAsync(string text)
+        {
+            await Semaphore.WaitAsync();
+            try
+            {
+                AdditionalInformation = text;
+                await DbSqlite.EditUserAdditionalInformationAsync(this);
+            }
+            catch (Exception ex)
+            {
+
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"Ошибка: {ex.Message} в методе User.EditAdditionalInformationAsync");
+            }
+            finally { Semaphore.Release(); }
+        }
+
     }
 }

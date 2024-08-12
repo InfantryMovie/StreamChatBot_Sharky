@@ -57,12 +57,21 @@ namespace ChatBot_Sharky.ViewModel
             {
                 TopStreams.Name = name;
                 TopStreams.Amount = amount;
+
+                MainContextViewModel.TopStreams.Name = $"{name} {amount}";
+                MainContextViewModel.TopStreams.Amount = amount;
             });
+
+            
         }
 
         public static async Task UpdateTopStreamMonths(List<StreamSupport?> topList)
         {
-            await System.Windows.Application.Current.Dispatcher.BeginInvoke(() => { TopStreamsMonths.TopStreamMonths.Clear(); });
+            await System.Windows.Application.Current.Dispatcher.BeginInvoke(() => { 
+                TopStreamsMonths.TopStreamMonths.Clear();
+            });
+
+            MainContextViewModel.TopStreamsMonths.Name = "";
 
             foreach (var top in topList) 
             {
@@ -73,6 +82,13 @@ namespace ChatBot_Sharky.ViewModel
                         Name = top.Name,
                         Amount = top.Amount_in_user_currency.ToString(),
                     });
+
+                   
+
+                    MainContextViewModel.TopStreamsMonths.Name += top.Name == string.Empty ? $"Анноним - {top.Amount_in_user_currency.ToString()} RUB         " : top.Name + " - " + top.Amount_in_user_currency.ToString() + " RUB         ";
+                    //MainContextViewModel.TopStreamsMonths.Amount = top.Amount_in_user_currency.ToString() + " RUB";
+
+
                 });
 
             }

@@ -1,0 +1,291 @@
+﻿<Window
+    x:Class="ChatBot_Sharky.StreamInterfaceWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:local="clr-namespace:ChatBot_Sharky"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:viewModels="clr-namespace:ChatBot_Sharky.ViewModel"
+    Title="Shakry: Интерфейс Стрима"
+    Width="1920"
+    Height="1080"
+    AllowsTransparency="True"
+    Background="Transparent"
+    WindowStyle="None"
+    mc:Ignorable="d">
+
+    <Window.Resources>
+        <viewModels:MainContextViewModel x:Key="MainViewModel" />
+        <local:ClipConverter x:Key="ClipConverter" />
+        <!--  Определение стиля для ProgressBar  -->
+        <Style x:Key="RoundedProgressBar" TargetType="ProgressBar">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ProgressBar">
+                        <Grid x:Name="TemplateRoot" SnapsToDevicePixels="true">
+                            <Rectangle
+                                x:Name="PART_Track"
+                                RadiusX="0"
+                                RadiusY="0"
+                                Stroke="#B2FFFFFF" />
+                            <Rectangle
+                                x:Name="PART_Indicator"
+                                Margin="0"
+                                HorizontalAlignment="Left"
+                                Fill="#b87126"
+                                RadiusX="0"
+                                RadiusY="0">
+                                <Rectangle.Triggers>
+                                    <EventTrigger RoutedEvent="ProgressBar.ValueChanged">
+                                        <BeginStoryboard>
+                                            <Storyboard>
+                                                <!--  Анимация изменения Width в зависимости от значения Value  -->
+                                                <DoubleAnimation
+                                                    Storyboard.TargetProperty="Width"
+                                                    To="{Binding Value, RelativeSource={RelativeSource AncestorType=ProgressBar}}"
+                                                    Duration="0:0:2" />
+                                            </Storyboard>
+                                        </BeginStoryboard>
+                                    </EventTrigger>
+                                </Rectangle.Triggers>
+                            </Rectangle>
+                            <Grid.Clip>
+                                <MultiBinding Converter="{StaticResource ClipConverter}">
+                                    <Binding ElementName="PART_Track" Path="ActualWidth" />
+                                    <Binding ElementName="PART_Track" Path="ActualHeight" />
+                                </MultiBinding>
+                            </Grid.Clip>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+    <Grid>
+        <Grid x:Name="grid_webCam">
+            <Grid.Effect>
+                <DropShadowEffect BlurRadius="20" />
+            </Grid.Effect>
+
+
+            <Border
+                Width="1100"
+                Height="200"
+                Margin="0,0,0,650"
+                Background="#272727"
+                CornerRadius="65">
+                <Grid>
+                    <Grid.Clip>
+                        <RectangleGeometry
+                            RadiusX="65"
+                            RadiusY="65"
+                            Rect="0,0,1100,200" />
+                    </Grid.Clip>
+
+                    <ProgressBar
+                        Width="1105"
+                        Height="200"
+                        Margin="-3,-3,0,0"
+                        Background="Transparent"
+                        Foreground="#b87126"
+                        Maximum="{Binding FundRaising.TargetAmount}"
+                        Minimum="0"
+                        Style="{StaticResource RoundedProgressBar}"
+                        Value="{Binding FundRaising.CurrentAmount}" />
+
+                    <TextBlock
+                        Margin="25,10,25,25"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Top"
+                        FontSize="38"
+                        FontWeight="Bold"
+                        Foreground="White"
+                        Text="{Binding FundRaising.TargetAmount}"
+                        TextWrapping="Wrap">
+                        <TextBlock.Effect>
+                            <DropShadowEffect BlurRadius="7" />
+                        </TextBlock.Effect>
+                    </TextBlock>
+
+                    <TextBlock
+                        Margin="25,10,25,25"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Top"
+                        FontSize="38"
+                        FontWeight="Bold"
+                        Foreground="White"
+                        Text="{Binding FundRaising.Name}"
+                        TextWrapping="Wrap">
+                        <TextBlock.Effect>
+                            <DropShadowEffect BlurRadius="7" />
+                        </TextBlock.Effect>
+                    </TextBlock>
+
+                    <TextBlock
+                        Margin="25,10,25,25"
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Top"
+                        FontSize="38"
+                        FontWeight="Bold"
+                        Foreground="White"
+                        Text="{Binding FundRaising.CurrentAmount}"
+                        TextWrapping="Wrap">
+                        <TextBlock.Effect>
+                            <DropShadowEffect BlurRadius="7" />
+                        </TextBlock.Effect>
+                    </TextBlock>
+                </Grid>
+            </Border>
+
+
+            <Border
+                Width="200"
+                Height="auto"
+                Margin="0,200,235,0"
+                HorizontalAlignment="Right"
+                VerticalAlignment="Top"
+                Background="Transparent"
+                CornerRadius="20">
+
+                <Grid Margin="5,5,-15,5" HorizontalAlignment="Right">
+
+                    <ListBox ItemsSource="{Binding Source={StaticResource MainViewModel}, Path=StreamStats}">
+                        <ListBox.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Vertical" />
+                            </ItemsPanelTemplate>
+                        </ListBox.ItemsPanel>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal">
+                                    <Image
+                                        Width="40"
+                                        Height="40"
+                                        Margin="2"
+                                        Source="{Binding LogoUrl}" />
+                                    <TextBlock
+                                        Margin="2"
+                                        FontSize="38"
+                                        FontWeight="Black"
+                                        Foreground="DarkGray"
+                                        Text="{Binding Viewers}" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+
+
+                </Grid>
+
+            </Border>
+
+            <Border
+                Width="1280"
+                Height="720"
+                Margin="0,120,0,0"
+                Background="#161616"
+                CornerRadius="25">
+                <Grid VerticalAlignment="Bottom">
+                    <Grid
+                        Width="660"
+                        Height="50"
+                        Margin="15,15,0,5"
+                        HorizontalAlignment="Left">
+                        <StackPanel Orientation="Horizontal">
+                            <Image
+                                Width="40"
+                                Height="40"
+                                Margin="0,0,5,0"
+                                Source="/Game_money_icon.png" />
+
+
+                            <Border
+                                Width="520"
+                                Height="50"
+                                Margin="-5,0,0,0"
+                                VerticalAlignment="Center"
+                                Background="Transparent"
+                                ClipToBounds="True"
+                                CornerRadius="15">
+                                <TextBlock
+                                    x:Name="tb_topStream"
+                                    FontSize="38"
+                                    FontWeight="Black"
+                                    Foreground="DarkGray"
+                                    Text="{Binding Source={StaticResource MainViewModel}, Path=TopStreams.Name}">
+                                    <TextBlock.RenderTransform>
+                                        <TranslateTransform x:Name="TextBlockTranslateTransformTopStream" X="0" />
+                                    </TextBlock.RenderTransform>
+                                </TextBlock>
+                            </Border>
+
+
+
+                        </StackPanel>
+                    </Grid>
+
+
+
+                    <Grid Margin="0,15,15,5" HorizontalAlignment="Right">
+                        <StackPanel Orientation="Horizontal">
+                            <Border
+                                Width="520"
+                                Height="50"
+                                Margin="0,0,-5,0"
+                                Background="Transparent"
+                                ClipToBounds="True"
+                                CornerRadius="15">
+                                <Canvas>
+                                    <TextBlock
+                                        x:Name="tb_topMonth"
+                                        Width="auto"
+                                        FontSize="38"
+                                        FontWeight="Black"
+                                        Foreground="DarkGray"
+                                        Text="{Binding Source={StaticResource MainViewModel}, Path=TopStreamsMonths.Name}">
+                                        <TextBlock.RenderTransform>
+                                            <TranslateTransform x:Name="TextBlockTranslateTransformTopMonth" X="0" />
+                                        </TextBlock.RenderTransform>
+                                    </TextBlock>
+                                </Canvas>
+                            </Border>
+
+                            <Image
+                                Width="40"
+                                Height="40"
+                                Margin="5,0,0,0"
+                                Source="/Crown_money_icon.png" />
+
+                        </StackPanel>
+                    </Grid>
+                </Grid>
+            </Border>
+
+            <Border
+                Width="1280"
+                Height="720"
+                Background="#272727"
+                CornerRadius="25">
+                <Grid>
+                    <Grid.Effect>
+                        <DropShadowEffect />
+                    </Grid.Effect>
+                    <Grid.Clip>
+                        <RectangleGeometry
+                            RadiusX="25"
+                            RadiusY="25"
+                            Rect="0,0,1280,720" />
+                    </Grid.Clip>
+                    <Image
+                        Width="1280"
+                        Height="720"
+                        Margin="0"
+                        Source="/wffon2.png" />
+
+                </Grid>
+            </Border>
+
+            <Image Margin="0,798,0,38" Source="/Акула (4).png" />
+        </Grid>
+    </Grid>
+</Window>

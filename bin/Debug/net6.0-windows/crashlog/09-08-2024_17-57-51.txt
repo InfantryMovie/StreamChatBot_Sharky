@@ -1,0 +1,4 @@
+System.NotSupportedException: Данный тип CollectionView не поддерживает изменения в своем SourceCollection из потока, отличного от потока Dispatcher.
+   at System.Windows.Data.CollectionView.OnCollectionChanged(Object sender, NotifyCollectionChangedEventArgs args)
+   at System.Collections.ObjectModel.ObservableCollection`1.OnCollectionChanged(NotifyCollectionChangedEventArgs e)
+   at ChatBot_Sharky.Model.StreamPlatformFolder.Twitch.<GetStreamInfo>b__79_0() in C:\Users\Дамир\Documents\Project\в разработке\ChatBot_Sharky\Model\StreamPlatformFolder\Twitch.cs:line 571

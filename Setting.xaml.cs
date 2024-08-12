@@ -173,9 +173,14 @@ namespace ChatBot_Sharky
         {
             Button button = sender as Button;
             FundRaisingViewModel fundRaising = (FundRaisingViewModel)button.DataContext;
-            FundRaisingWindow window = new FundRaisingWindow(fundRaising);
-            window.Title = fundRaising.Name + "_" + fundRaising.Id.ToString();
-            window.Show();
+            MainContextViewModel.FundRaising = fundRaising;
+
+            //FundRaisingWindow window = new FundRaisingWindow(fundRaising);
+            //window.Title = fundRaising.Name + "_" + fundRaising.Id.ToString();
+            //window.Show();
+
+            StreamInterfaceWindow streamInterfaceWindow = new StreamInterfaceWindow(fundRaising);
+            streamInterfaceWindow.Show();
 
         }
 
@@ -611,8 +616,19 @@ namespace ChatBot_Sharky
 
         private async void btn_twitchTest_Click(object sender, RoutedEventArgs e)
         {
-            Twitch twitch = new Twitch();
-            await twitch.Run();
+            var twitch = Twitch.GetTwitch();
+            if(twitch == null)
+            {
+                Twitch tw = new Twitch();
+                await tw.Run();
+            }
+            else
+            {
+                twitch.TaskCansel();
+
+                Twitch tw = new Twitch();
+                await tw.Run();
+            }
         }
 
         private void cb_minecraftSummon_Checked(object sender, RoutedEventArgs e)

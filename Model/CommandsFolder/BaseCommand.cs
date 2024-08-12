@@ -110,6 +110,9 @@ namespace ChatBot_Sharky.Model.CommandsFolder
             SborkaCommand sborkaCommand = new SborkaCommand();
             await sborkaCommand.AddCommandAsync();
 
+            TwitchCommand twitchCommand = new TwitchCommand();
+            await twitchCommand.AddCommandAsync();
+
             Service.SendMessage("Команды для игры Minecraft загружены.");
         }
         public static async void LoadWarFaceCommand()
@@ -171,6 +174,9 @@ namespace ChatBot_Sharky.Model.CommandsFolder
 
             MailCommand mailCommand = new MailCommand();
             await mailCommand.AddCommandAsync();
+
+            TwitchCommand twitchCommand = new TwitchCommand();
+            await twitchCommand.AddCommandAsync();
 
             Service.SendMessage("Команды для игры WarFace загружены.");
         }

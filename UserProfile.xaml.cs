@@ -460,8 +460,8 @@ namespace ChatBot_Sharky
         void FilterUsers(string filter)
         {
             //filter = filter.ToLower();
-            var filtered = MainContextViewModel.Users.Where(user => user.Name == filter).ToList();
-            var boostyUserFiltered = MainContextViewModel.BoostyUsers.Where(user => user.Name == filter).ToList();
+            var filtered = MainContextViewModel.Users.Where(user => user.Name.ToLower() == filter.ToLower()).ToList();
+            var boostyUserFiltered = MainContextViewModel.BoostyUsers.Where(user => user.Name.ToLower() == filter.ToLower()).ToList();
             MainContextViewModel.FiltredUser.FilteredUsers.Clear();
             if (filtered.Count > 0)
             {
@@ -792,7 +792,79 @@ namespace ChatBot_Sharky
             }
         }
 
-        
+        private async void tb_changeGender_KeyDown(object sender, KeyEventArgs e)
+        {
+            try
+            {
+                if (e.Key == Key.Enter)
+                {
+
+                    TextBox textBox = sender as TextBox;
+                    UserViewModel userView = (UserViewModel)textBox.DataContext;
+
+                    if (userView == null)
+                        return;
+
+                    userView.Gender = textBox.Text;
+                    var user = await User.GetUserAsync(userView.UserId);
+                    if (user == null) return;
+                    await user.EditGenderAsync(textBox.Text);
+                    textBox.Focus();
+                    Keyboard.ClearFocus();
+                    Service.SendMessage($"Пользователю {user.Name} установлен новый гендер: {textBox.Text}");
+
+                }
+                if (e.Key == Key.Escape)
+                {
+                    TextBox textBox = sender as TextBox;
+                    textBox.Focus();
+                    Keyboard.ClearFocus();
+                }
+
+            }
+            catch (Exception ex)
+            {
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"Ошибка: {ex.Message} В методе UserProfile.tb_changeGender_KeyDown");
+            }
+        }
+
+        private async void tb_changeAdditionalInfo_KeyDown(object sender, KeyEventArgs e)
+        {
+            try
+            {
+                if (e.Key == Key.Enter)
+                {
+
+                    TextBox textBox = sender as TextBox;
+                    UserViewModel userView = (UserViewModel)textBox.DataContext;
+
+                    if (userView == null)
+                        return;
+
+                    userView.AdditionalInformation = textBox.Text;
+                    var user = await User.GetUserAsync(userView.UserId);
+                    if (user == null) return;
+                    await user.EditAdditionalInformationAsync(textBox.Text);
+                    textBox.Focus();
+                    Keyboard.ClearFocus();
+                    Service.SendMessage($"Обновлена доп. информация о пользователе {user.Name}");
+
+                }
+                if (e.Key == Key.Escape)
+                {
+                    TextBox textBox = sender as TextBox;
+                    textBox.Focus();
+                    Keyboard.ClearFocus();
+                }
+
+            }
+            catch (Exception ex)
+            {
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"Ошибка: {ex.Message} В методе UserProfile.tb_changeGender_KeyDown");
+            }
+        }
     }
 
 }

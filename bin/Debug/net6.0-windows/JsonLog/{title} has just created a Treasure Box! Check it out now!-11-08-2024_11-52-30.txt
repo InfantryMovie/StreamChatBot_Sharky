@@ -1,0 +1,35 @@
+{
+  "type": 5007,
+  "content": "{title} has just created a Treasure Box! Check it out now!",
+  "nick_name": "",
+  "sub_tier": "0",
+  "message_id": "1723366350676504771_108135578_0_2887060892_1",
+  "send_time": 1723366350,
+  "content_data": {
+    "activity_ext": {
+      "activity_id": "105090221",
+      "avatar": "DefaultTrovo",
+      "nickname": {
+        "backgroundColor": "",
+        "content": "TrovoBot",
+        "id": 0,
+        "lightBackgroundColor": "",
+        "lightTextColor": "",
+        "textColor": ""
+      },
+      "title": {
+        "backgroundColor": "",
+        "content": "InfantryMovie",
+        "id": 108135578,
+        "lightBackgroundColor": "",
+        "lightTextColor": "",
+        "textColor": ""
+      },
+      "type": "tb_redirect"
+    },
+    "activity_topic": "mana_rocket",
+    "auth": "",
+    "i18n": "activity.createtreasurebox"
+  },
+  "custom_role": "null"
+}

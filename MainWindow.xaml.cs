@@ -278,6 +278,33 @@ namespace ChatBot_Sharky
 
             await request.Delete();
         }
+
+        private async void CheckBox_TwitchConnect_Checked(object sender, RoutedEventArgs e)
+        {
+            var twitch = Twitch.GetTwitch();
+            if (twitch == null)
+            {
+                Twitch tw = new Twitch();
+                await tw.Run();
+            }
+            else
+            {
+                twitch.TaskCansel();
+
+                Twitch tw = new Twitch();
+                await tw.Run();
+            }
+        }
+
+        private async void CheckBox_TwitchConnect_Indeterminate(object sender, RoutedEventArgs e)
+        {
+
+        }
+
+        private async void CheckBox_TwitchConnect_Unchecked(object sender, RoutedEventArgs e)
+        {
+
+        }
     }
 
     public class WidthSubtractorConverter : IValueConverter

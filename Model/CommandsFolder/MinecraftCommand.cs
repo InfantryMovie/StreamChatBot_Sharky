@@ -1046,19 +1046,19 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                                     MinecraftCommand? boostedCommand = new MinecraftCommand();
                                     boostedCommand.Command = UpdateEffectDuration(selectedCommand.Command, rateLevel);
                                     boostedCommand.CommandCount = selectedCommand.CommandCount;
-                                    await LconIntegration.SendCommandAsync(boostedCommand, userName, "roulette");
+                                    await LconIntegration.SendCommandAsync(boostedCommand, userName, "roulette", rateLevel);
                                 }
                                 else
                                 {
                                     //это не эффект
-                                    await LconIntegration.SendCommandAsync(selectedCommand, userName, "roulette");
+                                    await LconIntegration.SendCommandAsync(selectedCommand, userName, "roulette", rateLevel);
                                    // await GetEffectForSummonAsync(selectedCommand.Command, selectedCommand.CommandCount);
                                 }
                             }
                             else
                             {
                                 //рейт х1
-                                await LconIntegration.SendCommandAsync(selectedCommand, userName, "roulette");
+                                await LconIntegration.SendCommandAsync(selectedCommand, userName, "roulette", rateLevel);
                                // await GetEffectForSummonAsync(selectedCommand.Command, selectedCommand.CommandCount);
                             }
 
@@ -1217,7 +1217,7 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                     else
                     {
                         
-                        await LconIntegration.SendCommandAsync(selectedCommand, user.Name, "base");
+                        await LconIntegration.SendCommandAsync(selectedCommand, user.Name, "base", 1);
                         //await CreateLocalFileForOMD(donationCost.ToString(), user.Name, "text");
                     }
 
@@ -1304,7 +1304,7 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                     {
                         if (selectedCommand.GroupCommand == null)
                         {
-                            await LconIntegration.SendCommandAsync(selectedCommand, name, "chat");
+                            await LconIntegration.SendCommandAsync(selectedCommand, name, "chat", 1);
                         }
                         else
                         {
@@ -1448,14 +1448,14 @@ namespace ChatBot_Sharky.Model.CommandsFolder
             {
                 try
                 {
-                    bool fileExist = File.Exists(@"C:\CurseForge\Instances\Treehouse In a Concrete Jungle\94.140.246.228_25567_deathcounter.txt");
+                    bool fileExist = File.Exists(@"C:\CurseForge\Instances\Treehouse In a Concrete Jungle\95.84.209.227_5565_deathcounter.txt");
                     if (fileExist == false)
                     {
 
                     }
                     else
                     {
-                        string filepath = @"C:\CurseForge\Instances\Treehouse In a Concrete Jungle\94.140.246.228_25567_deathcounter.txt";
+                        string filepath = @"C:\CurseForge\Instances\Treehouse In a Concrete Jungle\95.84.209.227_5565_deathcounter.txt";
                         string stringCount = File.ReadAllText(filepath);
                         deathCount = Convert.ToInt32(stringCount);
                         return await Task.FromResult(deathCount);

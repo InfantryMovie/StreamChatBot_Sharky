@@ -48,11 +48,15 @@ namespace ChatBot_Sharky
         {
             if (messages.Any())
             {
+                
                 if (listMessage.Opacity == 0)
                 {
                     Storyboard fadeInStoryboard = (Storyboard)FindResource("FadeInStoryboard");
                     fadeInStoryboard.Begin(listMessage);
                 }
+
+               
+
                 listMessage.ScrollIntoView(messages.Last());
                
                 chatVisible = true;

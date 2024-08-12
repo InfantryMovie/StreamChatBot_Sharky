@@ -13,6 +13,7 @@ using System.Net.Http;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using System.Windows.Threading;
 
 namespace ChatBot_Sharky.Model.StreamPlatformFolder
 {
@@ -33,12 +34,13 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
          static string Secret { get; set; } = "nqWcSzxPToDDg5yulDLW4defawQog9JWo8v3aGDvx9Hn8wKQQ2DGzyNcgAUpOJT5";
          static string Redirect_Uri { get; set; } = @"http://127.0.0.1:8095/login";
         public int MessageToRepeatCount { get; set; }
-        public static string _vkPlayLiveIcon { get; set; } = @"https://i.ibb.co/tYRGr8j/vklogo.png";
+        public static string _vkPlayLiveIcon { get; set; } = @"https://i.postimg.cc/GhwBVHxT/vklogo.png";
         private static HttpListener listener;
         public static Dictionary<string, string> Emotes = new Dictionary<string, string>();
         public static int MessageCountToRepeat { get; set; }
         public VkPlayLive() : base()
         {
+            PlatformUrl = "https://i.postimg.cc/GhwBVHxT/vklogo.png";
             StreamTags = new List<string>();
             PlatformName = "VkPlayLive";
         }
@@ -123,6 +125,25 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                                 StreamTags.Add(streamCategoryName);
 
                             MainContextViewModel.VkPlayLiveStat.Viewers = viwers;
+
+                            await System.Windows.Application.Current.Dispatcher.BeginInvoke(() =>
+                            {
+                                if (MainContextViewModel.StreamStats.Any(y => y.LogoUrl == _vkPlayLiveIcon))
+                                {
+                                    //уже добавлен
+                                    var streamStat = MainContextViewModel.StreamStats.FirstOrDefault(y => y.LogoUrl == _vkPlayLiveIcon);
+                                    if (streamStat != null)
+                                    {
+                                        streamStat.Viewers = viwers;
+                                    }
+                                }
+                                else
+                                {
+                                    //еще не добавлен
+                                    MainContextViewModel.StreamStats.Add(new StreamStatViewersVM() { LogoUrl = _vkPlayLiveIcon, Viewers = viwers });
+                                }
+
+                            });
 
                             await Server.SendMessage(viwers, "vkplay_viewers");
                         }

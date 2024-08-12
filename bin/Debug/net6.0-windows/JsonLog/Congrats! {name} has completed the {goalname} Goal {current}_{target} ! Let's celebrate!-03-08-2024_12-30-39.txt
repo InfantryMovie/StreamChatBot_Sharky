@@ -1,0 +1,61 @@
+{
+  "type": 5007,
+  "content": "Congrats! {name} has completed the {goalname} Goal {current}/{target} ! Let's celebrate!",
+  "nick_name": "InfantryMovie",
+  "avatar": "https://headicon.trovo.live/user/tichebqaaaaaba4ldvrlu6ozcy.jpeg?ext=jpeg&t=0",
+  "sub_tier": "0",
+  "medals": [
+    "ace2-3badge",
+    "wealth17badge",
+    "creator"
+  ],
+  "decos": [
+    "wealth17avatar"
+  ],
+  "roles": [
+    "streamer"
+  ],
+  "message_id": "1722677439341072804_108135578_108135578_2887060892_1",
+  "sender_id": 108135578,
+  "send_time": 1722677439,
+  "uid": 108135578,
+  "user_name": "InfantryMovie",
+  "content_data": {
+    "ace_bullet": {
+      "show_bullet": false,
+      "status": false,
+      "user_type": 2
+    },
+    "activity_ext": {
+      "avatar": "DefaultTrovo",
+      "current": {
+        "content": "7"
+      },
+      "goalname": {
+        "content": "Subs"
+      },
+      "name": {
+        "content": "InfantryMovie"
+      },
+      "nickname": {
+        "content": "TrovoBot"
+      },
+      "target": {
+        "content": "7"
+      },
+      "title": {
+        "content": "InfantryMovie",
+        "id": 108135578
+      }
+    },
+    "activity_topic": "mana_rocket",
+    "auth": "",
+    "i18n": "activity.gaolcompletecontent",
+    "normal_emote_enabled": "",
+    "space_fans_ext": {
+      "l": "0",
+      "s": "0"
+    }
+  },
+  "custom_role": "[{\"roleName\":\"streamer\",\"roleType\":100000}]"
+}

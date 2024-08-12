@@ -38,10 +38,10 @@
                                 Margin="0"
                                 Background="#333333"
                                 BorderBrush="#FF212121"
-                                BorderThickness="0.1">
+                                BorderThickness="0.3">
                                 <ContentPresenter
                                     x:Name="ContentSite"
-                                    Margin="-10,6,-10,6"
+                                    Margin="0"
                                     HorizontalAlignment="Center"
                                     VerticalAlignment="Center"
                                     ContentSource="Header"
@@ -925,7 +925,7 @@
                 </Border>
             </TabItem>
 
-            <TabItem Header="Чат для ОБС" Style="{StaticResource TabItemStyle}">
+            <TabItem Header="Чат" Style="{StaticResource TabItemStyle}">
                 <Border
                     Grid.Row="0"
                     Grid.Column="0"
@@ -964,7 +964,7 @@
                 </Border>
             </TabItem>
 
-            <TabItem Header="DonationAlerts" Style="{StaticResource TabItemStyle}">
+            <TabItem Header="DA" Style="{StaticResource TabItemStyle}">
                 <Border
                     Grid.Row="0"
                     Grid.Column="0"

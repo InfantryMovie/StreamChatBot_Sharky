@@ -46,6 +46,28 @@ namespace ChatBot_Sharky.ViewModel
         string dateSub;
         string isLinked;
         string colorIsLinked;
+        string gender;
+        string additionalInformation;
+
+        public string Gender
+        {
+            get { return gender; }
+            set
+            {
+                gender = value;
+                OnPropertyChanged(nameof(gender));
+            }
+        }
+
+        public string AdditionalInformation
+        {
+            get { return additionalInformation; }
+            set
+            {
+                additionalInformation = value;
+                OnPropertyChanged(nameof(additionalInformation));
+            }
+        }
 
         public string ColorIsLinked
         {
@@ -366,6 +388,8 @@ namespace ChatBot_Sharky.ViewModel
             UserId = user.UserId;
             LinkedAccountsId = user.LinkedAccountsId;
             DateSub = user.DateSub;
+            Gender = user.Gender;
+            AdditionalInformation = user.AdditionalInformation;
 
         }
 

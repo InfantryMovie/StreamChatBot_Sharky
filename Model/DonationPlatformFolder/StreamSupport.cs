@@ -161,13 +161,9 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                 // Проверка на null, в случае если донатов за сегодня не было
                 if (topSupporterToday != null)
                 {
-                    Console.WriteLine($"Топ донатер сегодня: {topSupporterToday.Name} с суммой донатов {topSupporterToday.TotalAmount}");
                     await SettingMainContext.UpdateTopStreams(topSupporterToday.Name + " - ", Math.Round(topSupporterToday.TotalAmount).ToString() + " RUB");
                 }
-                else
-                {
-
-                }
+                
 
             }
             catch (Exception ex)
@@ -255,7 +251,7 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                             });
                         }
 
-                        if (amount_in_user_currency == 777)
+                        if (amount_in_user_currency == 555)
                         {
                             //крутим рулетку 1 раз
                             await Task.Delay(5000);
@@ -267,7 +263,7 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                             });
                         }
 
-                        if (amount_in_user_currency == 1555 )
+                        if (amount_in_user_currency == 1010 )
                         {
                             //крутим рулетку 1 раз
                             await Task.Delay(5000);
@@ -279,7 +275,7 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                             });
                         }
 
-                        if (amount_in_user_currency == 3333)
+                        if (amount_in_user_currency == 1920)
                         {
                             //крутим рулетку 1 раз
                             await Task.Delay(5000);
@@ -318,7 +314,7 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
 
                         }
 
-                        if (amount_in_user_currency == 3555)
+                        if (amount_in_user_currency == 2888)
                         {
                             //крутим рулетку 5 раз
                             await Task.Delay(5000);
@@ -345,7 +341,7 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
 
                         }
 
-                        if (amount_in_user_currency == 7111)
+                        if (amount_in_user_currency == 4905)
                         {
                             //крутим рулетку 5 раз
                             await Task.Delay(5000);
@@ -372,7 +368,7 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
 
                         }
 
-                        if (amount_in_user_currency == 15555)
+                        if (amount_in_user_currency == 9222)
                         {
                             //крутим рулетку 5 раз
                             await Task.Delay(5000);

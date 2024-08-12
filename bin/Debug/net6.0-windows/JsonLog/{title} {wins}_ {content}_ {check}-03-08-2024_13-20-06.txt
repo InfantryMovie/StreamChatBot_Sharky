@@ -1,0 +1,55 @@
+{
+  "type": 5007,
+  "content": "{title} {wins}\n {content}\n {check}",
+  "nick_name": "",
+  "sub_tier": "0",
+  "message_id": "1722680406583910257_108135578_0_2887058717_1",
+  "send_time": 1722680406,
+  "content_data": {
+    "activity_ext": {
+      "avatar": "PK_Win",
+      "check": {
+        "content": "The top supporters are: @koshka_lapyshka ",
+        "i18nKey": "pk.topsupporters",
+        "i18nParams": [
+          "@koshka_lapyshka "
+        ],
+        "textColor": "#21B36C"
+      },
+      "content": {
+        "content": "Congrats! You won the battle. Let’s cheer this moment!",
+        "i18nKey": "pk.winlevelnolevelcontent",
+        "textColor": "#979797"
+      },
+      "link": "pk.html?sid=108135578&situation=2",
+      "nickname": {
+        "content": "Arena Bot",
+        "i18nKey": "pk.botname"
+      },
+      "title": {
+        "content": "Victory!",
+        "i18nKey": "pk.wintitle",
+        "textColor": "#FFFFFF"
+      },
+      "type": "activity_redirect",
+      "wins": {
+        "content": "x{{.p0}}",
+        "i18nKey": "pk.wintimes",
+        "i18nParams": [
+          "2"
+        ],
+        "textColor": "#CCFF00"
+      }
+    },
+    "activity_topic": "mana_rocket",
+    "at": [
+      {
+        "name": "koshka_lapyshka",
+        "uid": 108217348
+      }
+    ],
+    "auth": "",
+    "disable_background": true
+  },
+  "custom_role": "null"
+}
