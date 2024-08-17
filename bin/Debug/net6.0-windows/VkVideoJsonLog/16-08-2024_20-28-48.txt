@@ -1,0 +1,20 @@
+{
+  "ts": "23",
+  "updates": [
+    {
+      "group_id": 38065895,
+      "type": "video_comment_new",
+      "event_id": "b510ba97b91303cae132455d71de4f4780abaef3",
+      "v": "5.199",
+      "object": {
+        "id": 1613,
+        "from_id": 441827766,
+        "date": 1723829328,
+        "text": "апнули ещё как",
+        "video_owner_id": -38065895,
+        "can_delete": 1,
+        "video_id": 456240745
+      }
+    }
+  ]
+}

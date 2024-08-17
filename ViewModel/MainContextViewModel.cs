@@ -29,6 +29,7 @@ namespace ChatBot_Sharky.ViewModel
         public static VkPlayLiveViewModel VkPlayLiveStat { get; set; } = new VkPlayLiveViewModel();
         public static TrovoStatViewModel TrovoStat { get; set; } = new TrovoStatViewModel();
         public static TwitchStatViewModel TwitchStat { get; set; } = new TwitchStatViewModel();
+        public static VkVideoStatViewModel VkVideoStat { get; set; } = new VkVideoStatViewModel();
         public static StreamChatInfo Info { get; set; } = new StreamChatInfo();
         public static ObservableCollection<StreamSupportViewModel> StreamSupports { get ; set; } = new ObservableCollection<StreamSupportViewModel>();
         public static ObservableCollection<UserViewModel> Users { get; set; } = new ObservableCollection<UserViewModel>();

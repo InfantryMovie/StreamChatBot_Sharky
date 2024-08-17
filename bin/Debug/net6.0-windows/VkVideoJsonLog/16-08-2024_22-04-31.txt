@@ -1,0 +1,20 @@
+{
+  "ts": "49",
+  "updates": [
+    {
+      "group_id": 38065895,
+      "type": "video_comment_new",
+      "event_id": "69ad93bbb0abd0d0800a147c79d08f68b5ad1301",
+      "v": "5.199",
+      "object": {
+        "id": 1635,
+        "from_id": 441827766,
+        "date": 1723835071,
+        "text": "при бешеный уроне",
+        "video_owner_id": -38065895,
+        "can_delete": 1,
+        "video_id": 456240745
+      }
+    }
+  ]
+}

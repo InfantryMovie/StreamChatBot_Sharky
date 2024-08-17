@@ -1,0 +1,20 @@
+{
+  "ts": "44",
+  "updates": [
+    {
+      "group_id": 38065895,
+      "type": "video_comment_new",
+      "event_id": "98e3a6177db7bb27e821e6b95bbd26bf0ae74216",
+      "v": "5.199",
+      "object": {
+        "id": 1630,
+        "from_id": 441827766,
+        "date": 1723834820,
+        "text": "элитный перчатки",
+        "video_owner_id": -38065895,
+        "can_delete": 1,
+        "video_id": 456240745
+      }
+    }
+  ]
+}

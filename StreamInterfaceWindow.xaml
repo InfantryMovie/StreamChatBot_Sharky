@@ -139,17 +139,19 @@
 
 
             <Border
-                Width="200"
+                Width="150"
                 Height="auto"
-                Margin="0,200,235,0"
+                MinWidth="150"
+                MaxWidth="150"
+                Margin="0,200,165,0"
                 HorizontalAlignment="Right"
                 VerticalAlignment="Top"
                 Background="Transparent"
                 CornerRadius="20">
 
-                <Grid Margin="5,5,-15,5" HorizontalAlignment="Right">
+                <Grid Margin="0" HorizontalAlignment="Left">
 
-                    <ListBox ItemsSource="{Binding Source={StaticResource MainViewModel}, Path=StreamStats}">
+                    <ListBox ItemsSource="{Binding Source={StaticResource MainViewModel}, Path=StreamStats}" HorizontalAlignment="Left">
                         <ListBox.ItemsPanel>
                             <ItemsPanelTemplate>
                                 <StackPanel Orientation="Vertical" />

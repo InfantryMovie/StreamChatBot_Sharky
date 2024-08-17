@@ -1246,6 +1246,43 @@
                 </Border>
             </TabItem>
 
+            <TabItem Header="VkVideo" Style="{StaticResource TabItemStyle}">
+                <Border
+                    Grid.Row="0"
+                    Grid.Column="0"
+                    Margin="5"
+                    Background="#212121"
+                    BorderBrush="LightGray"
+                    BorderThickness="0">
+                    <StackPanel Margin="15" HorizontalAlignment="Left">
+
+                        <TextBox
+                            x:Name="textBox_vkvideo_communitiName"
+                            MinWidth="200"
+                            Margin="5"
+                            Padding="5"
+                            materialDesign:HintAssist.Hint="Название группы вк пример: infantryman"
+                            FontSize="14"
+                            FontWeight="Bold"
+                            Foreground="White"
+                            KeyDown="textBox_vkvideo_communitiName_KeyDown" />
+
+                        <TextBox
+                            x:Name="textBox_vkvideo_streamLink"
+                            MinWidth="200"
+                            Margin="5"
+                            Padding="5"
+                            materialDesign:HintAssist.Hint="ссылка на стрим"
+                            FontSize="14"
+                            FontWeight="Bold"
+                            Foreground="White"
+                            KeyDown="textBox_vkvideo_streamLink_KeyDown" />
+
+                    </StackPanel>
+                </Border>
+            </TabItem>
+
+
             <TabItem Header="Boosty" Style="{StaticResource TabItemStyle}">
                 <Border
                     Grid.Row="0"

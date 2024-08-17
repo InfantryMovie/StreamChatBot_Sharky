@@ -1,0 +1,20 @@
+{
+  "ts": "47",
+  "updates": [
+    {
+      "group_id": 38065895,
+      "type": "video_comment_new",
+      "event_id": "921f6265d0b1a260268f81fb58a728dd9b75a2a9",
+      "v": "5.199",
+      "object": {
+        "id": 1633,
+        "from_id": 441827766,
+        "date": 1723835009,
+        "text": "корд потести",
+        "video_owner_id": -38065895,
+        "can_delete": 1,
+        "video_id": 456240745
+      }
+    }
+  ]
+}

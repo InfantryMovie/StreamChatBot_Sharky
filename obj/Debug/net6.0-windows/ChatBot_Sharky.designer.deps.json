@@ -84,6 +84,14 @@
           }
         }
       },
+      "HtmlAgilityPack/1.11.63": {
+        "runtime": {
+          "lib/netstandard2.0/HtmlAgilityPack.dll": {
+            "assemblyVersion": "1.11.63.0",
+            "fileVersion": "1.11.63.0"
+          }
+        }
+      },
       "JeremyAnsel.HLSL.Targets/1.0.13": {},
       "jose-jwt/5.0.0": {
         "dependencies": {
@@ -1472,6 +1480,13 @@
       "sha512": "sha512-FFEkdRSidMrbMfQVwhCzq6KtSyR1qQojqtiUrkCyjnOOuMf7W3TNQkzFnBBxYxFe7uLk5mz7M38wFh1qdWyfvg==",
       "path": "hardcodet.notifyicon.wpf/1.1.0",
       "hashPath": "hardcodet.notifyicon.wpf.1.1.0.nupkg.sha512"
+    },
+    "HtmlAgilityPack/1.11.63": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-cAWxtzqcCcv3ZpnpPXa6Rj309hqkMP9UajmhWZ3nje0murYIzR0cpdNGqz/aNK8BNwlof1R04bqom9VsNglZyg==",
+      "path": "htmlagilitypack/1.11.63",
+      "hashPath": "htmlagilitypack.1.11.63.nupkg.sha512"
     },
     "JeremyAnsel.HLSL.Targets/1.0.13": {
       "type": "package",

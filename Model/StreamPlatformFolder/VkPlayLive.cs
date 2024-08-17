@@ -14,6 +14,7 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Threading;
+using TwitchLib.PubSub.Models.Responses.Messages.AutomodCaughtMessage;
 
 namespace ChatBot_Sharky.Model.StreamPlatformFolder
 {
@@ -316,6 +317,19 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                                     {
                                         await user.AddUserScoreAsync(1000,"vk_trade");
                                         await _vkPlayLive.SendMessage($"@{userName.Trim()} получил 1000 баллов канала.");
+                                    }
+                                    else
+                                    {
+                                        StreamMessage streamMessage = new StreamMessage(messageId.ToString(), nick, newMessage.ProfileImageUrl, userId, isModer, isOwner, message, false, dateTimeMoscow.ToString(),
+                                        vipUser, moderatorImg, vipImg, dedicated, _vkPlayLiveIcon, "VkPlayLive");
+                                        await User.ChekNewUserAsync(streamMessage);
+
+                                        var userNew = await User.GetUserInNameAsync(userName.Trim());
+                                        if (userNew != null)
+                                        {
+                                            await userNew.AddUserScoreAsync(1000, "vk_trade");
+                                            await _vkPlayLive.SendMessage($"@{userName.Trim()} получил 1000 баллов канала.");
+                                        }
                                     }
 
 

@@ -513,7 +513,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
             };
             pubSub.OnPubSubServiceConnected += (sender, e) => {
 
-                Service.SendMessage("Подключено к PubSub, слушаем баллы канала...");
+                //Service.SendMessage("Подключено к PubSub, слушаем баллы канала...");
                 pubSub.SendTopics($"oauth:{UserAccessToken}");
                 pubSub.ListenToChannelPoints(ChannelId);
             };

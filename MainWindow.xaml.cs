@@ -27,6 +27,7 @@ using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
 using System.Diagnostics;
+using System.Security.Cryptography;
 
 namespace ChatBot_Sharky
 {
@@ -94,6 +95,24 @@ namespace ChatBot_Sharky
             Service.SendMessage($"Готов к работе!");
         }
 
+        private string generateCodeVerifier(int length)
+        {
+            string symbolsList = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+            string toRet = "";
+            Random rnd = new Random();
+            for (int i = 0; i < length; i++)
+            {
+                int nextInt = rnd.Next(symbolsList.Length);
+                toRet += symbolsList[nextInt];
+            }
+            return toRet;
+        }
+
+        private string getCodeChallenge(string codeVerify)
+        {
+            SHA256 sha256 = SHA256.Create();
+            return Convert.ToBase64String(sha256.ComputeHash(Encoding.UTF8.GetBytes(codeVerify))).TrimEnd('=').Replace('+', '-').Replace('/', '_');
+        }
 
         private async void btn_teammate_gameEnd_Click(object sender, RoutedEventArgs e)
         {
@@ -302,6 +321,41 @@ namespace ChatBot_Sharky
         }
 
         private async void CheckBox_TwitchConnect_Unchecked(object sender, RoutedEventArgs e)
+        {
+
+        }
+
+        private void CheckBox_VkVideoConnect_Checked(object sender, RoutedEventArgs e)
+        {
+            var vkVideo = VkVideo.GetVkVideo();
+            if(vkVideo == null)
+            {
+                VkVideo vk = new VkVideo();
+                vk.Run();
+            }   
+            else
+            {
+                if(vkVideo.IsOnline)
+                {
+                    vkVideo.Stop();
+                    VkVideo vk = new VkVideo();
+                    vk.Run();
+                }
+                else
+                {
+                    vkVideo.Run();
+                }    
+
+                
+            }
+        }
+
+        private void CheckBox_VkVideoConnect_Indeterminate(object sender, RoutedEventArgs e)
+        {
+
+        }
+
+        private void CheckBox_VkVideoConnect_Unchecked(object sender, RoutedEventArgs e)
         {
 
         }

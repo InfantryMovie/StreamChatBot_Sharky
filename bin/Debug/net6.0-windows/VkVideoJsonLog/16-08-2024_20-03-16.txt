@@ -1,0 +1,20 @@
+{
+  "ts": "8",
+  "updates": [
+    {
+      "group_id": 38065895,
+      "type": "video_comment_new",
+      "event_id": "17c8ceed3f838c42f82f1ca6f41749ec2d6b3874",
+      "v": "5.199",
+      "object": {
+        "id": 1603,
+        "from_id": 120567984,
+        "date": 1723827796,
+        "text": "я в вк,пришло уведомление,ништяк",
+        "video_owner_id": -38065895,
+        "can_delete": 1,
+        "video_id": 456240745
+      }
+    }
+  ]
+}

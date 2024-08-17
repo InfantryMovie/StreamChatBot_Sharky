@@ -71,6 +71,41 @@ namespace ChatBot_Sharky.Model
 
         }
 
+        public static void AddJsonLog(JToken chat, string platformName, string content)
+        {
+            try
+            {
+                Thread thread = new Thread(() =>
+                {
+                    string logText = chat.ToString();
+                    string basePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, platformName + "JsonLog");
+                    string date = DateTime.Now.ToString("dd-MM-yyyy_HH-mm-ss");
+                    string validDate = string.Concat(date.Select(c => Path.GetInvalidFileNameChars().Contains(c) ? '_' : c));
+                    string filePath = Path.Combine(basePath, validDate + ".txt");
+
+                   
+                    if (!Directory.Exists(basePath))
+                    {
+                        Directory.CreateDirectory(basePath);
+                    }
+
+                    using (StreamWriter writer = new StreamWriter(filePath, true))
+                    {
+                        writer.WriteLine(logText);
+                    }
+                });
+
+                thread.Start();
+            }
+            catch (Exception ex)
+            {
+                SendMessage($"ошибка {ex.Message} в методе AddJsonLog");
+                AddCrashlog(ex);
+
+            }
+
+        }
+
         public static void AddJsonLog(JToken chat, string contentName)
         {
             try

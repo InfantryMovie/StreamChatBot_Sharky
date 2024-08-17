@@ -1,0 +1,24 @@
+{
+  "ts": "19",
+  "updates": [
+    {
+      "group_id": 226967163,
+      "type": "group_change_settings",
+      "event_id": "3efab0d8c142013c9b38f29ac25c03e361a9754a",
+      "v": "5.199",
+      "object": {
+        "user_id": 4499316,
+        "changes": {
+          "audio": {
+            "old_value": 1,
+            "new_value": 0
+          },
+          "video": {
+            "old_value": 2,
+            "new_value": 1
+          }
+        }
+      }
+    }
+  ]
+}

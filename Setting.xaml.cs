@@ -15,6 +15,7 @@ using System.Diagnostics.Metrics;
 using System.IO;
 using System.Linq;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Timers;
@@ -1120,6 +1121,58 @@ namespace ChatBot_Sharky
         {
              OnScreenChatWindow onScreenChatWindow = new OnScreenChatWindow();
             onScreenChatWindow.Show();
+        }
+
+        private void textBox_vkvideo_communitiName_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key == Key.Enter)
+            {
+
+                TextBox textBox = sender as TextBox;
+                VkVideo.CommunitiesName = string.IsNullOrEmpty(textBox.Text) ? string.Empty : textBox.Text;
+                var vk = VkVideo.GetVkVideo();
+                if(vk == null)
+                {
+                    VkVideo vkVideo = new VkVideo();
+                    vkVideo.LoadConfig(VkVideo.CommunitiesName);
+                }
+                else
+                {
+                    vk.LoadConfig(VkVideo.CommunitiesName);
+                }
+            }
+        }
+
+        static string ExtractVideoLink(string input)
+        {
+            // Регулярное выражение для поиска нужной части
+            string pattern = @"video-\d+_\d+";
+
+            // Используем Regex для поиска соответствия
+            Match match = Regex.Match(input, pattern);
+
+            if (match.Success)
+            {
+                // Если нашли соответствие, конструируем итоговую ссылку
+                return "https://vk.com/" + match.Value;
+            }
+            else
+            {
+                // Если соответствие не найдено, возвращаем пустую строку или сообщение об ошибке
+                return "Ссылка на видео не найдена";
+            }
+        }
+
+        private void textBox_vkvideo_streamLink_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key == Key.Enter)
+            {
+
+                TextBox textBox = sender as TextBox;
+                string url = ExtractVideoLink(textBox.Text);
+                VkVideo.VideoUrl = url;
+               
+            }
         }
     }
 }

@@ -1,0 +1,20 @@
+{
+  "ts": "7",
+  "updates": [
+    {
+      "group_id": 38065895,
+      "type": "video_comment_new",
+      "event_id": "538f003e74cd8c668c5302d798a43bfc85383191",
+      "v": "5.199",
+      "object": {
+        "id": 1602,
+        "from_id": 4499316,
+        "date": 1723827562,
+        "text": "123",
+        "video_owner_id": -38065895,
+        "can_delete": 1,
+        "video_id": 456240745
+      }
+    }
+  ]
+}

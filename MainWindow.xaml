@@ -672,6 +672,20 @@
                         FontWeight="Bold"
                         Foreground="Green"
                         Text="{Binding TwitchStat.Viewers}" />
+                    <TextBlock
+                        Margin="0,5,0,0"
+                        Background="LightGray"
+                        FontSize="16"
+                        Foreground="Black"
+                        Text="VkVideo: " />
+                    <TextBlock
+                        Width="auto"
+                        Margin="0,5,10,0"
+                        Background="LightGray"
+                        FontSize="16"
+                        FontWeight="Bold"
+                        Foreground="Green"
+                        Text="{Binding VkVideoStat.Viewers}" />
                 </WrapPanel>
             </Border>
         </Grid>
@@ -807,6 +821,27 @@
                             FontSize="16"
                             Foreground="Black"
                             Text="Twitch" />
+                    </CheckBox>
+
+                    <TextBlock
+                        VerticalAlignment="Center"
+                        FontSize="16"
+                        Text="|" />
+
+                    <CheckBox
+                        x:Name="CheckBox_VkVideoConnect"
+                        Margin="2"
+                        Padding="0"
+                        BorderBrush="Cyan"
+                        Checked="CheckBox_VkVideoConnect_Checked"
+                        Indeterminate="CheckBox_VkVideoConnect_Indeterminate"
+                        IsThreeState="True"
+                        Unchecked="CheckBox_VkVideoConnect_Unchecked">
+
+                        <TextBlock
+                            FontSize="16"
+                            Foreground="Black"
+                            Text="VkVideo" />
                     </CheckBox>
 
                     <TextBlock

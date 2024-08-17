@@ -583,7 +583,7 @@ namespace ChatBot_Sharky.Model.UserFolder
 
         }
 
-        public static async Task<User> GetUserInNameAsync(string name)
+        public static async Task<User?> GetUserInNameAsync(string name)
         {
             //данный метод вызывается при донате, мы берем ник из доната и пытаемся найти такого же пользователя среди нашего списка
             //если такой 1 - возвращаем этого пользователя, если больше 1-го то возвращаем null 
@@ -593,34 +593,42 @@ namespace ChatBot_Sharky.Model.UserFolder
             user = null;
             try
             {
-                var matchingUsers = Users.Where(u => u.Name == name).ToList();
-                if (matchingUsers.Count == 1)
+                if(Users.Any(u => u.Name == name)) 
                 {
-                    user = matchingUsers.FirstOrDefault();
-                }
-                else 
-                {
-                    //пользователей с таким же ником больше 1-го в базе
-                    //проверяем среди тех кто у нас в базе с таким ником, все эти пользователи залинкованы ?
-                    //если да то начисляем любому из них баллы, 
-                    //если средит тех у кого такой ник есть и залинкованные и не залинкованные, возвращаем null, и начисляем за донат вручную
-
-
-                    // Проверяем, есть ли среди пользователей с одинаковым именем те, кто не залинкован
-                    bool allLinked = matchingUsers.All(u => !string.IsNullOrEmpty(u.LinkedAccountsId));
-
-                    if (allLinked)
+                    var matchingUsers = Users.Where(u => u.Name == name).ToList();
+                    if (matchingUsers.Count == 1)
                     {
-                        // Выбираем первого пользователя для начисления баллов, если все залинкованы
-                        // Проверяем, что все LinkedAccountsId совпадают
-                        var firstLinkedAccountId = matchingUsers.First().LinkedAccountsId;
-                        bool allHaveSameLinkedAccountId = matchingUsers.All(u => u.LinkedAccountsId == firstLinkedAccountId);
+                        user = matchingUsers.FirstOrDefault();
+                    }
+                    else
+                    {
+                        //пользователей с таким же ником больше 1-го в базе
+                        //проверяем среди тех кто у нас в базе с таким ником, все эти пользователи залинкованы ?
+                        //если да то начисляем любому из них баллы, 
+                        //если средит тех у кого такой ник есть и залинкованные и не залинкованные, возвращаем null, и начисляем за донат вручную
 
-                        if (allHaveSameLinkedAccountId)
+
+                        // Проверяем, есть ли среди пользователей с одинаковым именем те, кто не залинкован
+                        bool allLinked = matchingUsers.All(u => !string.IsNullOrEmpty(u.LinkedAccountsId));
+
+                        if (allLinked)
                         {
-                            // Все пользователи залинкованы между собой
-                            // берем 1-го пользователя и возвращаем его
-                            user = matchingUsers.First(); 
+                            // Выбираем первого пользователя для начисления баллов, если все залинкованы
+                            // Проверяем, что все LinkedAccountsId совпадают
+                            var firstLinkedAccountId = matchingUsers.First().LinkedAccountsId;
+                            bool allHaveSameLinkedAccountId = matchingUsers.All(u => u.LinkedAccountsId == firstLinkedAccountId);
+
+                            if (allHaveSameLinkedAccountId)
+                            {
+                                // Все пользователи залинкованы между собой
+                                // берем 1-го пользователя и возвращаем его
+                                user = matchingUsers.First();
+                            }
+                            else
+                            {
+                                // Среди пользователей есть как залинкованные, так и не залинкованные
+                                return null; // Начисляем баллы вручную
+                            }
                         }
                         else
                         {
@@ -628,12 +636,12 @@ namespace ChatBot_Sharky.Model.UserFolder
                             return null; // Начисляем баллы вручную
                         }
                     }
-                    else
-                    {
-                        // Среди пользователей есть как залинкованные, так и не залинкованные
-                        return null; // Начисляем баллы вручную
-                    }
                 }
+                else
+                {
+
+                }
+                
             }
             catch (Exception ex)
             {
@@ -643,7 +651,7 @@ namespace ChatBot_Sharky.Model.UserFolder
             finally { Semaphore.Release(); }
 
 
-            return await Task.FromResult(user);
+            return user;
         }
 
         public static async Task<User?> GetUserAsync(string userId)
