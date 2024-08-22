@@ -34,12 +34,12 @@ namespace ChatBot_Sharky.Model.CommandsFolder
             {
                 string[] messages = message.MessageText.ToLower().Split(" ");
                 string key = messages[0].Trim();
-                if (Commands.ContainsKey(key)) // проверка команд
+                if (Commands.ContainsKey(key.ToLower())) // проверка команд
                 {
                     BaseCommand command = Commands[key];
                     await command.Execute(message);
                 }
-                if(BaseSound.Commands.ContainsKey(key)) // проверка команд на звуки
+                if(BaseSound.Commands.ContainsKey(key.ToLower())) // проверка команд на звуки
                 {
                     BaseSound command = BaseSound.Commands[key];
                     command.Execute(message);
@@ -113,6 +113,9 @@ namespace ChatBot_Sharky.Model.CommandsFolder
             TwitchCommand twitchCommand = new TwitchCommand();
             await twitchCommand.AddCommandAsync();
 
+            ServerCommand serverCommand = new ServerCommand();
+            await serverCommand.AddCommandAsync();
+
             Service.SendMessage("Команды для игры Minecraft загружены.");
         }
         public static async void LoadWarFaceCommand()
@@ -177,6 +180,9 @@ namespace ChatBot_Sharky.Model.CommandsFolder
 
             TwitchCommand twitchCommand = new TwitchCommand();
             await twitchCommand.AddCommandAsync();
+
+            ServerCommand serverCommand = new ServerCommand();
+            await serverCommand.AddCommandAsync();
 
             Service.SendMessage("Команды для игры WarFace загружены.");
         }

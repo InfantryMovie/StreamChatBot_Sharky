@@ -1,0 +1,20 @@
+{
+  "ts": "15",
+  "updates": [
+    {
+      "group_id": 131955596,
+      "type": "video_comment_new",
+      "event_id": "ac78a8f3b87eae1da3a8eb198c9875586c8767b5",
+      "v": "5.199",
+      "object": {
+        "id": 33,
+        "from_id": 244359312,
+        "date": 1723886158,
+        "text": "!почта Из домума есть прикольные светильники на основе глоустоуна",
+        "video_owner_id": -131955596,
+        "can_delete": 1,
+        "video_id": 456239629
+      }
+    }
+  ]
+}

@@ -202,7 +202,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
 
                         if (vkChat.Ts == null && vkChat.Failed == null)
                         {
-                            //на случай если придет пустой объект {}
+                            //на случай если придет пустой объект {}t
                             continue;
                         }
 
@@ -254,7 +254,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                                 string lastName = (string)user["last_name"];
                                 string photoUrl = (string)user["photo_50"];
 
-                                var dateTimeOffset = DateTimeOffset.FromUnixTimeMilliseconds(update.Object.Date);
+                                var dateTimeOffset = DateTimeOffset.FromUnixTimeSeconds(update.Object.Date);
                                 var messageDateTimeUtc = dateTimeOffset.UtcDateTime;
                                 var moscowTimeZone = TimeZoneInfo.FindSystemTimeZoneById("Russian Standard Time");
                                 var messageDateTimeMoscow = TimeZoneInfo.ConvertTimeFromUtc(messageDateTimeUtc, moscowTimeZone);

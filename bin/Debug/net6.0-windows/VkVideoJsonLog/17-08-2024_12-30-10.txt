@@ -1,0 +1,20 @@
+{
+  "ts": "33",
+  "updates": [
+    {
+      "group_id": 131955596,
+      "type": "video_comment_new",
+      "event_id": "c68aa347a8da9a0cd7cd8f671e3624f14f52050d",
+      "v": "5.199",
+      "object": {
+        "id": 50,
+        "from_id": 244359312,
+        "date": 1723887011,
+        "text": "Первый в мире человек, съеденый овцами 🤣",
+        "video_owner_id": -131955596,
+        "can_delete": 1,
+        "video_id": 456239629
+      }
+    }
+  ]
+}

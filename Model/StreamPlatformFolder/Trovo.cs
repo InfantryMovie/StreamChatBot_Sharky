@@ -1526,7 +1526,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                             
                             if (pkWinners != null)
                             {
-                                if (avatar == "PK_Win")
+                               if (avatar == "PK_Win")
                                 {
                                     Service.SendMessage($"Арена завершилась нашей победой! Отличились {string.Join(' ', pkWinners)}");
 

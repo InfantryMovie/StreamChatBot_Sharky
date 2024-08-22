@@ -1,0 +1,40 @@
+{
+  "ts": "25",
+  "updates": [
+    {
+      "group_id": 131955596,
+      "type": "video_comment_new",
+      "event_id": "c18101be1e588747ea444952510aef9658144e0a",
+      "v": "5.199",
+      "object": {
+        "id": 43,
+        "from_id": 244359312,
+        "date": 1723886579,
+        "text": "!почта А можно не дублировать? )))",
+        "video_owner_id": -131955596,
+        "can_delete": 1,
+        "video_id": 456239629
+      }
+    }
+  ]
+}
+{
+  "ts": "25",
+  "updates": [
+    {
+      "group_id": 131955596,
+      "type": "video_comment_new",
+      "event_id": "c18101be1e588747ea444952510aef9658144e0a",
+      "v": "5.199",
+      "object": {
+        "id": 43,
+        "from_id": 244359312,
+        "date": 1723886579,
+        "text": "!почта А можно не дублировать? )))",
+        "video_owner_id": -131955596,
+        "can_delete": 1,
+        "video_id": 456239629
+      }
+    }
+  ]
+}

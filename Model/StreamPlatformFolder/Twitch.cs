@@ -64,8 +64,8 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
             PlatformName = "twitch";
             LoadTwitchConfig();
             _twitch = this;
-            OwnerChannelName = "InfantryMovie";
-            OwnerChannelId = "44502525";
+            OwnerChannelName = "infantryblock";
+            OwnerChannelId = "1125633710";
 
             if (!StreamPlatform.StreamPlatforms.Contains(this))
             {
@@ -124,7 +124,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
             cts.Cancel();
 
             var isDisconnect = TwitchClientDiconnected();
-            Service.SendMessage($"Twitch: TaskCansel");
+            //Service.SendMessage($"Twitch: TaskCansel");
         }
         public async Task LoadTwitchConfig()
         {
@@ -309,8 +309,10 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                     UpdateUserTwitchConfig(UserAccessToken, UserExpiresIn, UserRefreshToken);
                     IsOnline = false;
                     var dis = TwitchClientDiconnected();
-                    
-                    
+                    TwitchClientConnect();
+
+
+
                 }
                 else
                 {
@@ -472,14 +474,14 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                         GetStreamInfo();
                         await LoadAllBadges();
                         TwitchClientConnect();
-                        PubSub();
+                        //PubSub();
                     }
                     else
                     {
                         GetStreamInfo();
                         await LoadAllBadges();
                         TwitchClientConnect();
-                        PubSub();
+                        //PubSub();
                     }
                 }
                 catch (TaskCanceledException)

@@ -1,0 +1,20 @@
+{
+  "ts": "8",
+  "updates": [
+    {
+      "group_id": 131955596,
+      "type": "video_comment_new",
+      "event_id": "93fe3c33a47df1ef704f08dfc5ea0ec04df213b7",
+      "v": "5.199",
+      "object": {
+        "id": 27,
+        "from_id": 244359312,
+        "date": 1723885591,
+        "text": "Смотри на сообщение: I’m not that fat 1456536, а тут - жирненько )",
+        "video_owner_id": -131955596,
+        "can_delete": 1,
+        "video_id": 456239629
+      }
+    }
+  ]
+}

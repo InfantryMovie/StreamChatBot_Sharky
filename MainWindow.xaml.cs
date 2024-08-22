@@ -57,9 +57,22 @@ namespace ChatBot_Sharky
             listChat.ItemsSource = MainContextViewModel.Messages;
             MainContextViewModel.GetRealTimeToView();
 
-            await Task.Run(async () => 
+            WarFaceRouletteWeaponWindow warfaceWeaponWindow = new WarFaceRouletteWeaponWindow();
+            warfaceWeaponWindow.Show(); 
+
+            Server server = new Server();
+            server.Start();
+
+            DateTime now = DateTime.Now;
+            StreamPlatform.StreamUpTime = now;
+
+
+            await Task.Run(async () =>
             {
-                
+                await StreamSupport.UpdateTopStreamAsync();
+                await StreamSupport.UpdateTopStreamMonthAsync();
+                await Service.ChekCourseRubleToDollar();
+
                 await DbSqlite.LoadAllUsersAsync("Users");
                 await DbSqlite.LoadAllVipUserAsync("Vips");
                 await DbSqlite.LoadAllUsersMessagesAsync();
@@ -76,23 +89,14 @@ namespace ChatBot_Sharky
                 await YouTube.LoadYouTubeEmojiAsync();
                 await DbSqlite.LoadMainFundRaisingAsync();
                 await DbSqlite.LoadFundRaisingToRandomChallengeAsync();
-                await DbSqlite.LoadAllDonationAsync();
                 await Model.UserFolder.User.ChekBoostySubAsync();
                 YouTube.ProfileName = await DbSqlite.GetCheckedYouTubeProfileName();
+                await DbSqlite.LoadAllDonationAsync();
             });
 
-            WarFaceRouletteWeaponWindow warfaceWeaponWindow = new WarFaceRouletteWeaponWindow();
-            warfaceWeaponWindow.Show(); 
-
-
-            Server server = new Server();
-            server.Start();
-            DateTime now = DateTime.Now;
-            StreamPlatform.StreamUpTime = now;
-            await StreamSupport.UpdateTopStreamAsync();
-            await StreamSupport.UpdateTopStreamMonthAsync();
-            await Service.ChekCourseRubleToDollar();
             Service.SendMessage($"Готов к работе!");
+
+            
         }
 
         private string generateCodeVerifier(int length)

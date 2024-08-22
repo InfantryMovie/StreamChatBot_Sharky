@@ -1,0 +1,40 @@
+{
+  "ts": "24",
+  "updates": [
+    {
+      "group_id": 131955596,
+      "type": "video_comment_new",
+      "event_id": "364b09fa5fcf146db1f41fbfabfe5fd32f469c03",
+      "v": "5.199",
+      "object": {
+        "id": 42,
+        "from_id": 4499316,
+        "date": 1723886547,
+        "text": "!почта проверка наконец то говори",
+        "video_owner_id": -131955596,
+        "can_delete": 1,
+        "video_id": 456239629
+      }
+    }
+  ]
+}
+{
+  "ts": "24",
+  "updates": [
+    {
+      "group_id": 131955596,
+      "type": "video_comment_new",
+      "event_id": "364b09fa5fcf146db1f41fbfabfe5fd32f469c03",
+      "v": "5.199",
+      "object": {
+        "id": 42,
+        "from_id": 4499316,
+        "date": 1723886547,
+        "text": "!почта проверка наконец то говори",
+        "video_owner_id": -131955596,
+        "can_delete": 1,
+        "video_id": 456239629
+      }
+    }
+  ]
+}

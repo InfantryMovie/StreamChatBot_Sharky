@@ -1,0 +1,17 @@
+{
+  "ts": "41",
+  "updates": [
+    {
+      "group_id": 131955596,
+      "type": "video_comment_delete",
+      "event_id": "fd8e6b0d5985f98da8d807866be1f4a1ec2f9764",
+      "v": "5.199",
+      "object": {
+        "id": 54,
+        "owner_id": -131955596,
+        "deleter_id": 4499316,
+        "video_id": 456239629
+      }
+    }
+  ]
+}

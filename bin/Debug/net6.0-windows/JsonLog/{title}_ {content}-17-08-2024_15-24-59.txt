@@ -1,0 +1,32 @@
+{
+  "type": 5007,
+  "content": "{title}\n {content}",
+  "nick_name": "",
+  "sub_tier": "0",
+  "message_id": "1723897500552295767_108135578_0_2887058327_1",
+  "send_time": 1723897500,
+  "content_data": {
+    "B_B": 1,
+    "activity_ext": {
+      "avatar": "LiveArena",
+      "content": {
+        "content": "System is matching your rival and the count down is starting soon!",
+        "i18nKey": "pk.matchingcontent",
+        "textColor": "#979797"
+      },
+      "nickname": {
+        "content": "Arena Bot",
+        "i18nKey": "pk.botname"
+      },
+      "title": {
+        "content": "Live Arena mode is on",
+        "i18nKey": "pk.livearenamodeon",
+        "textColor": "#FFFFFF"
+      }
+    },
+    "activity_topic": "mana_rocket",
+    "auth": "",
+    "disable_background": true
+  },
+  "custom_role": "null"
+}

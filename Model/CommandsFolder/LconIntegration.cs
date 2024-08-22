@@ -40,7 +40,7 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                 {
                     try
                     {
-                        MinecraftCommand.ChekValidCommand(_cts.Token);
+                        ///MinecraftCommand.ChekValidCommand(_cts.Token);
                         await WssConnectAsync(_cts.Token);
 
                     }

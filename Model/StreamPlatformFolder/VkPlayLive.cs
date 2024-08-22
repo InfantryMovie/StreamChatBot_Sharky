@@ -1,5 +1,6 @@
 ﻿using ChatBot_Sharky.Model.DonationPlatformFolder;
 using ChatBot_Sharky.Model.UserFolder;
+using ChatBot_Sharky.Model.VoiceFolder;
 using ChatBot_Sharky.ViewModel;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
@@ -331,13 +332,35 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                                             await _vkPlayLive.SendMessage($"@{userName.Trim()} получил 1000 баллов канала.");
                                         }
                                     }
-
-
-
                                 }
 
-                               
-                                MessageCountToRepeat++;
+                                if (newMessage.MessageText.Contains("начинает на вас рейд") && newMessage.DisplayName == "ChatBot")
+                                {
+                                    string[] msg = newMessage.MessageText.Split(' ');
+                                    if (msg.Length != 8)
+                                    {
+                                        Service.SendMessage($"VkPlayLive: начинается рейд, но строка от бота платформы была изменена, не могу получить данные.");
+                                        return;
+                                    }
+
+
+                                    string raiderName = msg[1];
+                                    string raidCount = msg[7];
+                                    if(double.TryParse(raidCount, out double result))
+                                    {
+                                        raidCount = result.ToString();
+                                    }
+                                    else
+                                    {
+                                        raidCount = "0";
+                                    }
+                                    await Voice.VoiceRunAsync($"{raiderName} начинает рейд с {raidCount} зрителей!");
+                                    await StreamSupport.AddSupport(messageId.ToString(), raiderName, "VkPlayLiveRaid", $"{raiderName} приводит {raidCount} рейдеров", Convert.ToDouble(raidCount), Convert.ToDouble(raidCount), "Рейдеры", DateTime.Now);
+                                    
+                                }
+
+
+                                    MessageCountToRepeat++;
                                 _vkPlayLive.MessageToRepeatCount++;
                             }
                             catch (Exception ex)
