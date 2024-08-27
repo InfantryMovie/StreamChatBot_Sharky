@@ -156,8 +156,8 @@ namespace ChatBot_Sharky.Model.UserFolder
                             "Эй, наш дорогой! Твоё место здесь, в кругу друзей. Угощения на столе уже ждут тебя. Пусть этот вечер будет полон ярких эмоций и незабываемых моментов."
                         };
 
-                        string greetings = friendlyGreetings[Random.Shared.Next(friendlyGreetings.Length)];
-                        await StreamPlatform.SendMessageHandler($"@{user.Name}, {greetings}", message.PlatformName);
+                        //string greetings = friendlyGreetings[Random.Shared.Next(friendlyGreetings.Length)];
+                        //await StreamPlatform.SendMessageHandler($"@{user.Name}, {greetings}", message.PlatformName);
 
                     }
                 }

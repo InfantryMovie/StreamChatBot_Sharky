@@ -19,6 +19,9 @@ using System.Windows.Documents;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Windows.Threading;
+using System.Net.Http.Headers;
+using Newtonsoft.Json;
+using static ChatBot_Sharky.Model.StreamPlatformFolder.YouTube;
 
 namespace ChatBot_Sharky.Model.StreamPlatformFolder
 {
@@ -28,7 +31,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
         static CancellationTokenSource _cancellationTokenSource { get; set; } = null;
         static YouTube _youTube {get; set; }
         public static bool IsRun { get; set; }
-        static YouTubeService? _youtubeService;
+        static YouTubeService? _youtubeService { get; set; }
         static YouTubeService? _youtubeServiceSharky;
         public static UserCredential? _userCredential;
         public static UserCredential? _userCredentialSharky;
@@ -372,7 +375,8 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                 }
 
                 StartUpdateYouTubeStat();
-                ConnectChat();
+                //ConnectChat();
+                GetLiveChatMessagesAsync(LiveChatId);
 
             }
             catch (Exception ex)
@@ -380,6 +384,59 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
 
                 Service.AddCrashlog(ex);
                 Service.SendMessage($"ошибка: {ex.Message}. В методе YouTube.ConnectStream");
+            }
+        }
+
+        async Task GetLiveChatMessagesAsync(string liveChatId)
+        {
+            try
+            {
+                while(!_cancellationTokenSource.IsCancellationRequested)
+                {
+                    await Task.Delay(5000, _cancellationTokenSource.Token);
+
+                    var httpClient = Service.CreateHttpClientWithProxy();
+                    string part = "id,snippet,authorDetails"; // Указываем, какие части ответа мы хотим получить
+                    int maxResults = 100;
+                    string apiKey = "AIzaSyDaFjaRKrj7rbMCkrOsL-F3C-dpqgBdbOk";
+                    string accessToken = AccessToken; // Токен доступа, 
+                    string url = $"https://www.googleapis.com/youtube/v3/liveChat/messages?liveChatId={liveChatId}&part={part}&maxResults={maxResults}&key={apiKey}";
+                    httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
+                    var response = await httpClient.GetAsync(url);
+                    if (response.IsSuccessStatusCode)
+                    {
+                        var content = await response.Content.ReadAsStringAsync();
+                        var liveChatMessageListResponse = JsonConvert.DeserializeObject<LiveChatMessageListResponse>(content);
+
+                        if (liveChatMessageListResponse == null) continue;
+
+                        if(liveChatMessageListResponse.Items.Count == 0) continue;
+
+                        await ChekNewMessageAsync(liveChatMessageListResponse.Items);
+                    }
+                    else
+                    {
+                        // Обработка ошибки
+                        Service.SendMessage($"YouTube Ошибка при попытки получить чат методом GetLiveChatMessagesAsync: статус код {response.StatusCode}");
+                    }
+
+                }
+                
+            }
+            catch (Google.GoogleApiException ex) when (ex.HttpStatusCode == System.Net.HttpStatusCode.Unauthorized)
+            {
+                // Обработка ошибки аутентификации или проблемы с токеном
+
+                Service.SendMessage($"YouTube: действия текущего токена закончилось.");
+                Service.AddCrashlog(ex);
+                await RefreshMainAuthAndTokenAsync();
+                await RefreshBotAuthAndTokenAsync();
+            }
+            catch (Exception ex)
+            {
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"ошибка {ex.Message} в методе YouTube.GetLiveChatMessagesAsync");
+
             }
         }
         protected async void ConnectChat()
@@ -440,6 +497,114 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
           
             return await Task.FromResult(response.Items[0].Snippet.Thumbnails.High.Url.Replace("yt3", "yt4"));
         }
+
+
+        async Task ChekNewMessageAsync(List<Item> messages)
+        {
+            try
+            {
+                if (messages == null)
+                    return;
+
+                foreach (var item in messages)
+                {
+                    if (await StreamMessage.ChekNewMessageAsync(item.Id.ToString()))
+                        continue;
+
+
+                    if (item.Snippet.TextMessageDetails == null)
+                        continue;
+
+
+                    if (item.Snippet.TextMessageDetails.MessageText == null && item.AuthorDetails.DisplayName == "Bot Sharky")
+                        continue;
+
+
+                    bool vipUser = false;
+                    string moderatorImg = "";
+                    string vipImg = "";
+                    List<string> badges = new List<string>();
+                    badges.Add(_youTube.PlatformUrl);
+
+                    var msg = item.Snippet.TextMessageDetails.MessageText;
+                    msg = SmileHandler(msg);
+
+                    if (await VipUser.ChekContainsUser(item.AuthorDetails.ChannelId))
+                    {
+                        vipUser = true;
+                        vipImg = $"https://i.ibb.co/j6PTDq4/premium.png";
+                    }
+
+                    bool dedicated = false;
+                    if (item.Snippet.TextMessageDetails.MessageText.ToLower().Contains($"дамир") || (item.Snippet.TextMessageDetails.MessageText.ToLower().Contains($"борода")))
+                        dedicated = true;
+
+                    if (item.AuthorDetails.IsChatModerator == true)
+                    {
+                        moderatorImg = @"https://i.ibb.co/YjD6dKP/yt-moderator.png";
+                        badges.Add(moderatorImg);
+
+                    }
+
+                    if (item.AuthorDetails.DisplayName == "Bot Sharky")
+                    {
+                        dedicated = false;
+                        moderatorImg = "";
+                        vipImg = "";
+                    }
+                    string avatar = "";
+                    string itemAvatar = item.AuthorDetails.ProfileImageUrl.Replace("yt3", "yt4");
+                    avatar = itemAvatar;
+                    var user = await User.GetUserAsync(item.AuthorDetails.ChannelId);
+                    if (user != null) //юзер есть
+                    {
+                        if (!string.IsNullOrEmpty(user.Avatar))
+                        {
+                            //если у юзера есть проставленный аватар, проверяем он совпадает с тем что в сообщении?
+
+                            if (await ChekNewAvatar(user.Avatar, itemAvatar))
+                            {
+                                //аватарка изменилась
+                                //avatar = await this.GetChannelAvatar(item.AuthorDetails.ChannelId);
+                                user.Avatar = itemAvatar;
+                            }
+                            else
+                            {
+                                //аватарка не изменилась
+                                avatar = user.Avatar;
+
+                            }
+                        }
+                        else
+                        {
+                            //avatar = await this.GetChannelAvatar(item.AuthorDetails.ChannelId);
+                            user.Avatar = avatar;
+                        }
+
+                    }
+                    else // новый юзер без проставленной атаварки
+                    {
+                        //avatar = await this.GetChannelAvatar(item.AuthorDetails.ChannelId);
+                        
+                    }
+
+
+                    await StreamMessage.AddStreamMessageAsync(item.Id, item.AuthorDetails.DisplayName, avatar, item.AuthorDetails.ChannelId, (bool)item.AuthorDetails.IsChatModerator,
+                        (bool)item.AuthorDetails.IsChatOwner, msg, false, item.Snippet.PublishedAt,
+                        vipUser, moderatorImg, vipImg, dedicated, _youTube.PlatformUrl, "youtube", badges.ToArray());
+
+                    MessageCountToRepeat++;
+                    _youTube.MessageToRepeatCount++;
+                }
+
+            }
+            catch (Exception ex)
+            {
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"ошибка {ex.Message} в методе ChekerNewMessage");
+            }
+        }
+
         async Task ChekNewMessageAsync(IList<LiveChatMessage> messages)
         {
             try
@@ -870,5 +1035,111 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                 Service.SendMessage($"ошибка: {ex.Message} в методе YouTube.SendMessage");
             }
         }
+
+        public class LiveChatMessageListResponse
+        {
+            [JsonProperty("kind")]
+            public string Kind { get; set; }
+
+            [JsonProperty("etag")]
+            public string Etag { get; set; }
+
+            [JsonProperty("pollingIntervalMillis")]
+            public long PollingIntervalMillis { get; set; }
+
+            [JsonProperty("pageInfo")]
+            public PageInfo PageInfo { get; set; }
+
+            [JsonProperty("nextPageToken")]
+            public string NextPageToken { get; set; }
+
+            [JsonProperty("items")]
+            public List<Item> Items { get; set; }
+        }
+
+        public class Item
+        {
+            [JsonProperty("kind")]
+            public string Kind { get; set; }
+
+            [JsonProperty("etag")]
+            public string Etag { get; set; }
+
+            [JsonProperty("id")]
+            public string Id { get; set; }
+
+            [JsonProperty("snippet")]
+            public Snippet Snippet { get; set; }
+
+            [JsonProperty("authorDetails")]
+            public AuthorDetails AuthorDetails { get; set; }
+        }
+
+        public class PageInfo
+        {
+            [JsonProperty("totalResults")]
+            public int TotalResults { get; set; }
+
+            [JsonProperty("resultsPerPage")]
+            public int ResultsPerPage { get; set; }
+        }
+
+        public class Snippet
+        {
+            [JsonProperty("type")]
+            public string Type { get; set; }
+
+            [JsonProperty("liveChatId")]
+            public string LiveChatId { get; set; }
+
+            [JsonProperty("authorChannelId")]
+            public string AuthorChannelId { get; set; }
+
+            [JsonProperty("publishedAt")]
+            public DateTime PublishedAt { get; set; }
+
+            [JsonProperty("hasDisplayContent")]
+            public bool HasDisplayContent { get; set; }
+
+            [JsonProperty("displayMessage")]
+            public string DisplayMessage { get; set; }
+
+            [JsonProperty("textMessageDetails")]
+            public TextMessageDetails TextMessageDetails { get; set; }
+        }
+
+        public class AuthorDetails
+        {
+            [JsonProperty("channelId")]
+            public string ChannelId { get; set; }
+
+            [JsonProperty("channelUrl")]
+            public string ChannelUrl { get; set; }
+
+            [JsonProperty("displayName")]
+            public string DisplayName { get; set; }
+
+            [JsonProperty("profileImageUrl")]
+            public string ProfileImageUrl { get; set; }
+
+            [JsonProperty("isVerified")]
+            public bool IsVerified { get; set; }
+
+            [JsonProperty("isChatOwner")]
+            public bool IsChatOwner { get; set; }
+
+            [JsonProperty("isChatSponsor")]
+            public bool IsChatSponsor { get; set; }
+
+            [JsonProperty("isChatModerator")]
+            public bool IsChatModerator { get; set; }
+        }
+
+        public class TextMessageDetails
+        {
+            [JsonProperty("messageText")]
+            public string MessageText { get; set; }
+        }
+
     }
 }

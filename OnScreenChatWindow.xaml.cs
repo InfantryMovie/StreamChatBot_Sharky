@@ -68,7 +68,7 @@ namespace ChatBot_Sharky
         async void ChekChatVisible()
         {
             
-            /*
+            
             if (IsChatChekerRun) return;
 
             IsChatChekerRun = true;
@@ -100,7 +100,7 @@ namespace ChatBot_Sharky
 
                     }
                 }
-            });*/
+            });
         }
 
         

@@ -64,8 +64,8 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
             PlatformName = "twitch";
             LoadTwitchConfig();
             _twitch = this;
-            OwnerChannelName = "infantryblock";
-            OwnerChannelId = "1125633710";
+            OwnerChannelName = "InfantryMovie";
+            OwnerChannelId = "44502525";
 
             if (!StreamPlatform.StreamPlatforms.Contains(this))
             {
@@ -589,6 +589,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                     {
                         if (ex.Message == "Your request was blocked due to bad credentials (Do you have the right scope for your access token?)." || ex.Message.Contains("401") || ex.Message.Contains("Unauthorized"))
                         {
+                            Service.SendMessage($"Ошибка в Twitch.GetStreamInfo: {ex.Message}");
                             await RefreshUserAccessTokenAsync();
                             return;
                         }

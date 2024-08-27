@@ -1,0 +1,74 @@
+{
+  "type": 5007,
+  "content": "{title} {level_title} {wins}\n {content}\n {check}",
+  "nick_name": "",
+  "sub_tier": "0",
+  "message_id": "1724579406573160344_108135578_0_2887058717_1",
+  "send_time": 1724579406,
+  "content_data": {
+    "activity_ext": {
+      "avatar": "PK_Win",
+      "check": {
+        "content": "The top supporters are: @GuitarNationLive @SanyaIv @Brodyaga1312 ",
+        "i18nKey": "pk.topsupporters",
+        "i18nParams": [
+          "@GuitarNationLive @SanyaIv @Brodyaga1312 "
+        ],
+        "textColor": "#21B36C"
+      },
+      "content": {
+        "content": "You won the battle, Current level {{.p0}} Let’s cheer this moment!",
+        "i18nKey": "pk.winlevelcontent",
+        "i18nParams": [
+          "Class D rank 439"
+        ],
+        "textColor": "#979797"
+      },
+      "level_title": {
+        "content": "Levelled up to {{.p0}}.",
+        "i18nKey": "pk.winlevelup",
+        "i18nParams": [
+          "Class D"
+        ],
+        "textColor": "#FFFFFF"
+      },
+      "link": "pk.html?sid=108135578&situation=2",
+      "nickname": {
+        "content": "Arena Bot",
+        "i18nKey": "pk.botname"
+      },
+      "title": {
+        "content": "Victory!",
+        "i18nKey": "pk.wintitle",
+        "textColor": "#FFFFFF"
+      },
+      "type": "activity_redirect",
+      "wins": {
+        "content": "x{{.p0}}",
+        "i18nKey": "pk.wintimes",
+        "i18nParams": [
+          "5"
+        ],
+        "textColor": "#CCFF00"
+      }
+    },
+    "activity_topic": "mana_rocket",
+    "at": [
+      {
+        "name": "GuitarNationLive",
+        "uid": 112729784
+      },
+      {
+        "name": "SanyaIv",
+        "uid": 108346448
+      },
+      {
+        "name": "Brodyaga1312",
+        "uid": 109005761
+      }
+    ],
+    "auth": "",
+    "disable_background": true
+  },
+  "custom_role": "null"
+}

@@ -1,0 +1,62 @@
+{
+  "type": 5007,
+  "content": "{title} {wins}\n {content}\n {check}",
+  "nick_name": "",
+  "sub_tier": "0",
+  "message_id": "1724502036169233692_108135578_0_2887060892_1",
+  "send_time": 1724502036,
+  "content_data": {
+    "activity_ext": {
+      "avatar": "PK_Win",
+      "check": {
+        "content": "The top supporters are: @Evgeniy63 @ra3thy ",
+        "i18nKey": "pk.topsupporters",
+        "i18nParams": [
+          "@Evgeniy63 @ra3thy "
+        ],
+        "textColor": "#21B36C"
+      },
+      "content": {
+        "content": "You won the battle, Current level {{.p0}} Let’s cheer this moment!",
+        "i18nKey": "pk.winlevelcontent",
+        "i18nParams": [
+          "Class E rank 42"
+        ],
+        "textColor": "#979797"
+      },
+      "link": "pk.html?sid=108135578&situation=2",
+      "nickname": {
+        "content": "Arena Bot",
+        "i18nKey": "pk.botname"
+      },
+      "title": {
+        "content": "Victory!",
+        "i18nKey": "pk.wintitle",
+        "textColor": "#FFFFFF"
+      },
+      "type": "activity_redirect",
+      "wins": {
+        "content": "x{{.p0}}",
+        "i18nKey": "pk.wintimes",
+        "i18nParams": [
+          "2"
+        ],
+        "textColor": "#CCFF00"
+      }
+    },
+    "activity_topic": "mana_rocket",
+    "at": [
+      {
+        "name": "Evgeniy63",
+        "uid": 108116109
+      },
+      {
+        "name": "ra3thy",
+        "uid": 108760325
+      }
+    ],
+    "auth": "",
+    "disable_background": true
+  },
+  "custom_role": "null"
+}
