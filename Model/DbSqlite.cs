@@ -1341,7 +1341,7 @@ namespace ChatBot_Sharky.Model
             }
         }
 
-        public static async Task LoadAllDonationAsync()
+        public static async Task LoadAllDonationThisMounthAsync()
         {
             using var sqliteConnection = new SqliteConnection(DbName);
             await sqliteConnection.OpenAsync();
@@ -1396,7 +1396,7 @@ namespace ChatBot_Sharky.Model
                     streamSupport.Reverse();
                     foreach (var support in streamSupport)
                     {
-                        await StreamSupport.CheckNewSupportAsync(support);
+                        await StreamSupport.CheckNewSupportAsync(support, "basic");
                     }
 
                     
@@ -1412,7 +1412,77 @@ namespace ChatBot_Sharky.Model
             }
         }
 
-        
+        public static async Task LoadAllDonationAsync()
+        {
+            using var sqliteConnection = new SqliteConnection(DbName);
+            await sqliteConnection.OpenAsync();
+            using var transaction = sqliteConnection.BeginTransaction();
+            try
+            {
+                SqliteCommand commandCount = new SqliteCommand();
+                commandCount.Connection = sqliteConnection;
+                commandCount.CommandText = $"SELECT count(*) FROM Donation";
+                commandCount.Transaction = transaction;
+                int count = Convert.ToInt32(await commandCount.ExecuteScalarAsync());
+
+                if (count > 0)
+                {
+                   
+                    SqliteCommand command = new SqliteCommand();
+                    command.Connection = sqliteConnection;
+                    
+                    command.CommandText = $@"
+                        SELECT * FROM Donation WHERE Type = 'donation'";
+                    command.Transaction = transaction;
+                    SqliteDataReader reader = await command.ExecuteReaderAsync();
+                    List<StreamSupport> streamSupport = new List<StreamSupport>();
+                    while (await reader.ReadAsync())
+                    {
+                        try
+                        {
+
+                            var support = new StreamSupport();
+                            support.Id = reader.IsDBNull(1) ? string.Empty : reader.GetFieldValue<string>(1);
+                            support.Type = reader.IsDBNull(8) ? string.Empty : reader.GetFieldValue<string>(8);
+                            support.Message = reader.IsDBNull(5) ? string.Empty : reader.GetFieldValue<string>(5);
+                            support.Amount = (double)reader.GetDouble(2);
+                            support.Currency = reader.IsDBNull(4) ? string.Empty : reader.GetFieldValue<string>(4);
+                            support.Create_At = DateTime.Parse(reader.IsDBNull(7) ? string.Empty : reader.GetFieldValue<string>(7));
+                            support.Name = reader.IsDBNull(6) ? string.Empty : reader.GetFieldValue<string>(6).Trim();
+                            support.Amount_in_user_currency = Convert.ToDouble(reader.GetValue(3), CultureInfo.InvariantCulture);
+                            streamSupport.Add(support);
+
+                        }
+                        catch (Exception ex)
+                        {
+
+                            Service.AddCrashlog(ex);
+                        }
+
+                    }
+
+                    streamSupport.Reverse();
+                    foreach (var support in streamSupport)
+                    {
+                        await StreamSupport.CheckNewSupportAsync(support, "db");
+                    }
+
+                    await StreamSupport.UpdateTopStreamersAsync();
+                    Service.SendMessage("Донаты за все время загружены");
+
+                }
+
+                await transaction.CommitAsync();
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync();
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"ошибка {ex.Message} в методе DbSqlite.LoadAllDonationAsync");
+            }
+        }
+
+
 
         public async static void DeleteTeammate(WarFaceUserTeammate teammate)
         {

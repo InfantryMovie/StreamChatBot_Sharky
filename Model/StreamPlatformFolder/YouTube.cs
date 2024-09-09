@@ -375,8 +375,8 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                 }
 
                 StartUpdateYouTubeStat();
-                //ConnectChat();
-                GetLiveChatMessagesAsync(LiveChatId);
+                ConnectChat();
+                //GetLiveChatMessagesAsync(LiveChatId);
 
             }
             catch (Exception ex)
@@ -389,9 +389,9 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
 
         async Task GetLiveChatMessagesAsync(string liveChatId)
         {
-            try
+            while (!_cancellationTokenSource.IsCancellationRequested)
             {
-                while(!_cancellationTokenSource.IsCancellationRequested)
+                try
                 {
                     await Task.Delay(5000, _cancellationTokenSource.Token);
 
@@ -403,6 +403,12 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                     string url = $"https://www.googleapis.com/youtube/v3/liveChat/messages?liveChatId={liveChatId}&part={part}&maxResults={maxResults}&key={apiKey}";
                     httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
                     var response = await httpClient.GetAsync(url);
+                    if (response.StatusCode == System.Net.HttpStatusCode.Unauthorized)
+                    {
+                        await RefreshMainAuthAndTokenAsync();
+                        await RefreshBotAuthAndTokenAsync();
+                        continue;
+                    }
                     if (response.IsSuccessStatusCode)
                     {
                         var content = await response.Content.ReadAsStringAsync();
@@ -410,32 +416,30 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
 
                         if (liveChatMessageListResponse == null) continue;
 
-                        if(liveChatMessageListResponse.Items.Count == 0) continue;
+                        if (liveChatMessageListResponse.Items.Count == 0) continue;
 
                         await ChekNewMessageAsync(liveChatMessageListResponse.Items);
                     }
-                    else
-                    {
-                        // Обработка ошибки
-                        Service.SendMessage($"YouTube Ошибка при попытки получить чат методом GetLiveChatMessagesAsync: статус код {response.StatusCode}");
-                    }
+                }
+                catch (Google.GoogleApiException ex) when (ex.HttpStatusCode == System.Net.HttpStatusCode.Unauthorized)
+                {
+                    // Обработка ошибки аутентификации или проблемы с токеном
+
+                    Service.SendMessage($"YouTube: действия текущего токена закончилось.");
+                    Service.AddCrashlog(ex);
+                    await RefreshMainAuthAndTokenAsync();
+                    await RefreshBotAuthAndTokenAsync();
+                }
+                catch (Exception ex)
+                {
+                   
+
+
+                    Service.AddCrashlog(ex);
+                    Service.SendMessage($"ошибка {ex.Message} в методе YouTube.GetLiveChatMessagesAsync");
 
                 }
-                
-            }
-            catch (Google.GoogleApiException ex) when (ex.HttpStatusCode == System.Net.HttpStatusCode.Unauthorized)
-            {
-                // Обработка ошибки аутентификации или проблемы с токеном
 
-                Service.SendMessage($"YouTube: действия текущего токена закончилось.");
-                Service.AddCrashlog(ex);
-                await RefreshMainAuthAndTokenAsync();
-                await RefreshBotAuthAndTokenAsync();
-            }
-            catch (Exception ex)
-            {
-                Service.AddCrashlog(ex);
-                Service.SendMessage($"ошибка {ex.Message} в методе YouTube.GetLiveChatMessagesAsync");
 
             }
         }

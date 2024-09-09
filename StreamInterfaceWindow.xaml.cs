@@ -36,7 +36,7 @@ namespace ChatBot_Sharky
         {
             // Установка начальной и конечной точек анимации
             double start = 700;
-            double end = -tb_topStream.ActualWidth - tb_topStream.ActualWidth; 
+            double end = -tb_topStream.ActualWidth; 
 
             // Создание анимации
             DoubleAnimation animation = new DoubleAnimation
@@ -54,7 +54,7 @@ namespace ChatBot_Sharky
         {
             // Установка начальной и конечной точек анимации
             double start = 700; 
-            double end = -tb_topMonth.ActualWidth - tb_topMonth.ActualWidth;
+            double end = -tb_topMonth.ActualWidth;
 
             
             // Создание анимации
@@ -63,7 +63,7 @@ namespace ChatBot_Sharky
                 From = start,
                 To = end,
                 RepeatBehavior = RepeatBehavior.Forever, // Бесконечное повторение
-                Duration = new Duration(TimeSpan.FromSeconds(90)) // Продолжительность анимации
+                Duration = new Duration(TimeSpan.FromSeconds(150)) // Продолжительность анимации
             };
 
             // Применение анимации к TranslateTransform

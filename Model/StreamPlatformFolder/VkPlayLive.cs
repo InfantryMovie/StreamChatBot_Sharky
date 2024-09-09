@@ -225,6 +225,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                                 string vipImg = "";
                                 bool vipUser = false;
                                 var avatar_url = item["author"]["avatar_url"];
+                                avatar_url += "&croped=1&mh=200&mw=200";
                                 List<string> _badges = new List<string>();
                                 _badges.Add(_vkPlayLiveIcon);
                                 try
@@ -284,7 +285,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                                 if (avatar_url != null)
                                 {
                                     newMessage.ProfileImageUrl = avatar_url.ToString();
-                                    newMessage.ProfileImageUrl += "&croped=1&mh=800&mw=800";
+                                    newMessage.ProfileImageUrl += "&croped=1&mh=200&mw=200";
 
                                 }
 

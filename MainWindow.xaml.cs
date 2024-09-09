@@ -70,7 +70,7 @@ namespace ChatBot_Sharky
             await Task.Run(async () =>
             {
                 await StreamSupport.UpdateTopStreamAsync();
-                await StreamSupport.UpdateTopStreamMonthAsync();
+                await StreamSupport.UpdateTopStreamersAsync();
                 await Service.ChekCourseRubleToDollar();
 
                 await DbSqlite.LoadAllUsersAsync("Users");
@@ -91,6 +91,7 @@ namespace ChatBot_Sharky
                 await DbSqlite.LoadFundRaisingToRandomChallengeAsync();
                 await Model.UserFolder.User.ChekBoostySubAsync();
                 YouTube.ProfileName = await DbSqlite.GetCheckedYouTubeProfileName();
+                await DbSqlite.LoadAllDonationThisMounthAsync();
                 await DbSqlite.LoadAllDonationAsync();
             });
 

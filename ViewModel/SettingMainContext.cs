@@ -71,7 +71,7 @@ namespace ChatBot_Sharky.ViewModel
                 TopStreamsMonths.TopStreamMonths.Clear();
             });
 
-            MainContextViewModel.TopStreamsMonths.Name = "";
+            MainContextViewModel.TopStreamsMonths.Name = "Топ донаты за все время/текущий месяц:    ";
 
             foreach (var top in topList) 
             {

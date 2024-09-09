@@ -151,7 +151,7 @@
 
                 <Grid Margin="0" HorizontalAlignment="Left">
 
-                    <ListBox ItemsSource="{Binding Source={StaticResource MainViewModel}, Path=StreamStats}" HorizontalAlignment="Left">
+                    <ListBox HorizontalAlignment="Left" ItemsSource="{Binding Source={StaticResource MainViewModel}, Path=StreamStats}">
                         <ListBox.ItemsPanel>
                             <ItemsPanelTemplate>
                                 <StackPanel Orientation="Vertical" />
@@ -209,16 +209,20 @@
                                 Background="Transparent"
                                 ClipToBounds="True"
                                 CornerRadius="15">
-                                <TextBlock
-                                    x:Name="tb_topStream"
-                                    FontSize="38"
-                                    FontWeight="Black"
-                                    Foreground="DarkGray"
-                                    Text="{Binding Source={StaticResource MainViewModel}, Path=TopStreams.Name}">
-                                    <TextBlock.RenderTransform>
-                                        <TranslateTransform x:Name="TextBlockTranslateTransformTopStream" X="0" />
-                                    </TextBlock.RenderTransform>
-                                </TextBlock>
+                                <Canvas>
+                                    <TextBlock
+                                        x:Name="tb_topStream"
+                                        Width="auto"
+                                        FontSize="38"
+                                        FontWeight="Black"
+                                        Foreground="DarkGray"
+                                        Text="{Binding Source={StaticResource MainViewModel}, Path=TopStreams.Name}">
+                                        <TextBlock.RenderTransform>
+                                            <TranslateTransform x:Name="TextBlockTranslateTransformTopStream" X="0" />
+                                        </TextBlock.RenderTransform>
+                                    </TextBlock>
+
+                                </Canvas>
                             </Border>
 
 

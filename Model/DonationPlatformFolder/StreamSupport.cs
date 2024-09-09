@@ -9,6 +9,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -86,12 +87,12 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
             finally { Semaphore.Release(); }
 
             await UpdateTopStreamAsync();
-            await UpdateTopStreamMonthAsync();
+            await UpdateTopStreamersAsync();
 
             await MainContextViewModel.AddStreamSupportViewModel(support);
         }
 
-        public static async Task UpdateTopStreamMonthAsync()
+        /*public static async Task UpdateTopStreamMonthAsync()
         {
             //обновляем топ 5 донатеров за месяц
             await Semaphore.WaitAsync();
@@ -140,7 +141,77 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                 Service.SendMessage($"Ошибка: {ex.Message}. В StreamSupport.UpdateTopStreamMonthAsync");
             }
             finally { Semaphore.Release(); }
+        }*/
+
+        public static async Task UpdateTopStreamersAsync()
+        {
+            await Semaphore.WaitAsync();
+            try
+            {
+                // Топ 10 донатеров за все время
+                var topSupportersAllTime = Supports
+                    .Where(s => s.Type == "donation")
+                    .GroupBy(s => s.Name)
+                    .Select(g => new
+                    {
+                        Name = g.Key,
+                        TotalAmount = g.Sum(s => s.Amount_in_user_currency)
+                    })
+                    .OrderByDescending(g => g.TotalAmount)
+                    .Take(10) // Теперь берем топ 10
+                    .ToList();
+
+                var currentDate = DateTime.Today;
+                var startOfMonth = new DateTime(currentDate.Year, currentDate.Month, 1);
+
+                // Топ 5 донатеров за текущий месяц
+                var topSupportersThisMonth = Supports
+                    .Where(s => s.Create_At.Date >= startOfMonth && s.Create_At.Date <= currentDate)
+                    .Where(s => s.Type != "TrovoSpell" && s.Type != "TrovoGiftSub" && s.Type != "TrovoRaid" && s.Type != "TrovoSub")
+                    .GroupBy(s => s.Name)
+                    .Select(g => new
+                    {
+                        Name = g.Key,
+                        TotalAmount = g.Sum(s => s.Amount_in_user_currency)
+                    })
+                    .OrderByDescending(g => g.TotalAmount)
+                    .Take(5)
+                    .ToList();
+
+                // Объединяем списки
+                var combinedList = new List<StreamSupport>();
+
+                
+
+                foreach (var supporter in topSupportersAllTime)
+                {
+                    combinedList.Add(new StreamSupport()
+                    {
+                        Name = supporter.Name,
+                        Amount_in_user_currency = Math.Round(supporter.TotalAmount)
+                    });
+                }
+
+                foreach (var supporter in topSupportersThisMonth)
+                {
+                    combinedList.Add(new StreamSupport()
+                    {
+                        Name = supporter.Name,
+                        Amount_in_user_currency = Math.Round(supporter.TotalAmount)
+                    });
+                }
+
+                // Обновляем данные в базе, если нужно
+                if (combinedList.Count > 0) {  await SettingMainContext.UpdateTopStreamMonths(combinedList); }
+            }
+            catch (Exception ex)
+            {
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"Ошибка: {ex.Message}. В StreamSupport.UpdateTopStreamersAsync");
+            }
+            finally { Semaphore.Release(); }
         }
+
         public static async Task UpdateTopStreamAsync()
         {
             //обновляем топ донатера за сегодня
@@ -149,7 +220,7 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
             {
                 var topSupporterToday = Supports
                 .Where(s => s.Create_At.Date == DateTime.Today) // Фильтруем донаты только за сегодняшний день
-                .Where(s => s.Type != "TrovoSpell" && s.Type != "TrovoGiftSub" && s.Type != "TrovoRaid" && s.Type != "TrovoSub") // Исключаем объекты с Type "TrovoSpell" и "TrovoGiftSub"
+                .Where(s => s.Type == "donate") // Исключаем объекты с Type "TrovoSpell" и "TrovoGiftSub"
                 .GroupBy(s => s.Name) // Группируем донаты по имени донатера
                 .Select(g => new
                 {
@@ -161,7 +232,11 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                 // Проверка на null, в случае если донатов за сегодня не было
                 if (topSupporterToday != null)
                 {
-                    await SettingMainContext.UpdateTopStreams(topSupporterToday.Name + " - ", Math.Round(topSupporterToday.TotalAmount).ToString() + " RUB");
+                    await SettingMainContext.UpdateTopStreams("Донаты за сегодня:  " + topSupporterToday.Name + " - ", Math.Round(topSupporterToday.TotalAmount).ToString() + " RUB");
+                }
+                else
+                {
+                    await SettingMainContext.UpdateTopStreams("Донатов за сегодня еще не было               ", " ");
                 }
                 
 
@@ -171,6 +246,32 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
 
                 Service.AddCrashlog(ex);
                 Service.SendMessage($"Ошибка: {ex.Message}. В StreamSupport.UpdateTopStreamAsync");
+            }
+            finally { Semaphore.Release(); }
+        }
+
+        public static async Task AddSupportInDb(string id, string name, string type, string message, double amount, double amount_in_user_currency, string currency, DateTime create_At)
+        {
+            var support = new StreamSupport();
+            await Semaphore.WaitAsync();
+            try
+            {
+                support.Id = id;
+                support.Type = type;
+                support.Message = message;
+                support.Amount = amount;
+                support.Currency = currency;
+                support.Create_At = create_At;
+                support.Name = name.Trim();
+                support.Amount_in_user_currency = amount_in_user_currency;
+
+                Supports.Insert(0, support);
+            }
+            catch (Exception ex)
+            {
+
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"Ошибка: {ex.Message}. В StreamSupport.AddSupport");
             }
             finally { Semaphore.Release(); }
         }
@@ -199,7 +300,7 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                     
                     if(YouTube.ProfileName != "Damir Live")
                     {
-                        if(amount_in_user_currency == 333 || amount_in_user_currency == 555 || amount_in_user_currency == 777 )
+                        if(amount_in_user_currency == 333 || amount_in_user_currency == 555 || amount_in_user_currency == 777 || amount_in_user_currency == 888 || amount_in_user_currency == 1111)
                         {
                             //крутим рулетку 1 раз
                             await Task.Delay(5000);
@@ -441,7 +542,7 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
 
             await MainContextViewModel.AddStreamSupportViewModel(support);
             await UpdateTopStreamAsync();
-            await UpdateTopStreamMonthAsync();
+            await UpdateTopStreamersAsync();
         }
 
         public static async Task<bool> Contains(string id)
@@ -466,7 +567,7 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
             return await Task.FromResult(exist);
         }
 
-        public async static Task CheckNewSupportAsync(StreamSupport donate)
+        public async static Task CheckNewSupportAsync(StreamSupport donate, string type)
         {
             
             try
@@ -479,8 +580,16 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                 }
 
 
-                //Service.SendMessage($"DonationAlerts: Найден новый донат.");
-                await AddSupport(donate.Id, donate.Name, donate.Type, donate.Message, donate.Amount, donate.Amount_in_user_currency, donate.Currency, donate.Create_At);
+                if(type == "basic")
+                {
+                    await AddSupport(donate.Id, donate.Name, donate.Type, donate.Message, donate.Amount, donate.Amount_in_user_currency, donate.Currency, donate.Create_At);
+
+                }
+
+                if(type == "db")
+                {
+                    await AddSupportInDb(donate.Id, donate.Name, donate.Type, donate.Message, donate.Amount, donate.Amount_in_user_currency, donate.Currency, donate.Create_At);
+                }
 
             }
             catch (Exception ex)

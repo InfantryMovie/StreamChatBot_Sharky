@@ -1,0 +1,41 @@
+{
+  "type": 5007,
+  "content": "{title}\n {content}",
+  "nick_name": "",
+  "sub_tier": "0",
+  "message_id": "1724766606449742732_108135578_0_2887058327_1",
+  "send_time": 1724766606,
+  "content_data": {
+    "activity_ext": {
+      "avatar": "PK_Tie",
+      "check": {
+        "content": "",
+        "textColor": "#21B36C"
+      },
+      "content": {
+        "content": "Too close to call! Cool down and carry on! Current level {{.p0}}.",
+        "i18nKey": "pk.tielevelcontent",
+        "i18nParams": [
+          "Class D rank 450"
+        ],
+        "textColor": "#979797"
+      },
+      "link": "pk.html?sid=108135578&situation=2",
+      "nickname": {
+        "content": "Arena Bot",
+        "i18nKey": "pk.botname"
+      },
+      "title": {
+        "content": "Tie",
+        "i18nKey": "pk.tietitle",
+        "textColor": "#FFFFFF"
+      },
+      "type": "activity_redirect"
+    },
+    "activity_topic": "mana_rocket",
+    "at": "",
+    "auth": "",
+    "disable_background": true
+  },
+  "custom_role": "null"
+}

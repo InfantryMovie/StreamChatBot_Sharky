@@ -64,8 +64,8 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
             PlatformName = "twitch";
             LoadTwitchConfig();
             _twitch = this;
-            OwnerChannelName = "InfantryMovie";
-            OwnerChannelId = "44502525";
+            OwnerChannelName = "infantryblock";
+            OwnerChannelId = "1125633710";
 
             if (!StreamPlatform.StreamPlatforms.Contains(this))
             {
@@ -94,7 +94,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
             _twiClient.OnRaidNotification -= _twiClient_OnRaidNotification;
             _twiClient.Disconnect();
 
-            Service.SendMessage("Twitch: Disconnect");
+            //Service.SendMessage("Twitch: Disconnect");
             return true;
         }
 

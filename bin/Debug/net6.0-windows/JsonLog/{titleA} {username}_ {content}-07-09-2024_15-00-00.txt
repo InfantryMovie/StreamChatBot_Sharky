@@ -1,0 +1,46 @@
+{
+  "type": 5007,
+  "content": "{titleA} {username}\n {content}",
+  "nick_name": "",
+  "sub_tier": "0",
+  "message_id": "1725710400369163823_108135578_0_2887058327_1",
+  "send_time": 1725710400,
+  "content_data": {
+    "activity_ext": {
+      "avatar": "LiveArena",
+      "class": {
+        "content": "has arrived",
+        "i18nKey": "pk.matchingopponenttitaleb",
+        "textColor": "#FFFFFF"
+      },
+      "content": {
+        "content": "Cast spell and sub to get this game going!",
+        "i18nKey": "pk.matchingopponentcontent",
+        "textColor": "#979797"
+      },
+      "link": "pk.html?sid=108135578&situation=2",
+      "nickname": {
+        "content": "Arena Bot",
+        "i18nKey": "pk.botname"
+      },
+      "titleA": {
+        "content": "Matched rival",
+        "i18nKey": "pk.classmatchingopponenttitalea",
+        "textColor": "#FFFFFF"
+      },
+      "titleB": {
+        "content": "",
+        "textColor": "#FFFFFF"
+      },
+      "type": "activity_redirect",
+      "username": {
+        "content": "Arhymed",
+        "textColor": "#9F57FF"
+      }
+    },
+    "activity_topic": "mana_rocket",
+    "auth": "",
+    "disable_background": true
+  },
+  "custom_role": "null"
+}

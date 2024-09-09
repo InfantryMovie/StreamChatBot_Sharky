@@ -1,0 +1,55 @@
+{
+  "type": 5007,
+  "content": "{winner} just defeated the Space Boss Lv.4 and won players a drop. Click to claim!",
+  "nick_name": "Myxomop39",
+  "avatar": "https://headicon.trovo.live/user/oeoeibqaaaaabdzv3ma72onlc4.jpeg?ext=png&t=1",
+  "sub_tier": "0",
+  "medals": [
+    "wealth8badge"
+  ],
+  "decos": [
+    "TeamConquestWinner"
+  ],
+  "roles": [
+    "follower"
+  ],
+  "message_id": "1725187704627001372_108135578_105127025_2887058327_1",
+  "sender_id": 105127025,
+  "send_time": 1725187704,
+  "uid": 105127025,
+  "user_name": "Myxomop39",
+  "content_data": {
+    "ace_bullet": {
+      "show_bullet": false,
+      "status": false,
+      "user_type": 0
+    },
+    "activity_ext": {
+      "avatar": "DefaultTrovo",
+      "i18n.auth": "",
+      "i18nKey": "activity.shooter_s_boss_defeated",
+      "i18nParams": "[4]",
+      "link": "https://cdn.trovo.live/games/shooter/index.html?w=375&h=700&_wv=24&_tbe=2&_wvx=2&action=openBossRank&tab=EM_SHOOTER_RANK_TYPE_SPACE_BOSS&login=1&sid=108135578&spaceId=216271156&roomId=216271156",
+      "nickname": {
+        "content": "TrovoBot"
+      },
+      "type": "inner_redirect",
+      "winner": {
+        "content": "Myxomop39",
+        "id": 105127025
+      }
+    },
+    "activity_topic": "shooter_space_boss_defeated",
+    "auth": "",
+    "i18n": "activity.shooter_s_boss_defeated",
+    "normal_emote_enabled": "",
+    "param": [
+      4
+    ],
+    "space_fans_ext": {
+      "l": "4",
+      "s": "0"
+    }
+  },
+  "custom_role": "[{\"roleName\":\"follower\",\"roleType\":100006}]"
+}

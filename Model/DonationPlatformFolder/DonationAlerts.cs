@@ -129,7 +129,7 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                         donate.Amount_in_user_currency = Convert.ToDouble((decimal)item["amount_in_user_currency"]);
                         donate.Type = "donation";
 
-                        await StreamSupport.CheckNewSupportAsync(donate);
+                        await StreamSupport.CheckNewSupportAsync(donate, "basic");
 
                     }
                     catch (Exception ex)

@@ -1,0 +1,4 @@
+System.Threading.Tasks.TaskCanceledException: A task was canceled.
+   at ChatBot_Sharky.Model.StreamPlatformFolder.YouTube.GetLiveChatMessagesAsync(String liveChatId) in C:\Users\Дамир\Documents\Project\в разработке\ChatBot_Sharky\Model\StreamPlatformFolder\YouTube.cs:line 396
+System.Threading.Tasks.TaskCanceledException: A task was canceled.
+   at ChatBot_Sharky.Model.StreamPlatformFolder.YouTube.StartUpdateYouTubeStat() in C:\Users\Дамир\Documents\Project\в разработке\ChatBot_Sharky\Model\StreamPlatformFolder\YouTube.cs:line 939

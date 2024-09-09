@@ -27,6 +27,8 @@ namespace ChatBot_Sharky.Model
         public static List<WarFaceWeapon> _warface333 = new List<WarFaceWeapon>();
         public static List<WarFaceWeapon> _warface555 = new List<WarFaceWeapon>();
         public static List<WarFaceWeapon> _warface777 = new List<WarFaceWeapon>();
+        public static List<WarFaceWeapon> _warface888 = new List<WarFaceWeapon>();
+        public static List<WarFaceWeapon> _warface1111 = new List<WarFaceWeapon>();
         public static string Profile { get; set; } = "main"; // main / fish /minecraft
 
         public bool IsStart { get; set; }
@@ -44,7 +46,7 @@ namespace ChatBot_Sharky.Model
 
         public static async Task LoadAllWeapon()
         {
-            await Task.Run(() => 
+            await Task.Run(async () => 
             {
                 try
                 {
@@ -65,8 +67,14 @@ namespace ChatBot_Sharky.Model
 
 
                     //------------------ warface
-                    
-                    string directoryPathMain333 = @"C:\Users\Дамир\Documents\Project\в разработке\ChatBot_Sharky\bin\Debug\net6.0-windows\WarFaceWeaponImg\InfantryMovie\333";
+
+                    await LoadWarFaceWeaponInLinst("333", _warface333);
+                    await LoadWarFaceWeaponInLinst("555", _warface555);
+                    await LoadWarFaceWeaponInLinst("777", _warface777);
+                    await LoadWarFaceWeaponInLinst("888", _warface888);
+                    await LoadWarFaceWeaponInLinst("1111", _warface1111);
+
+                    /*string directoryPathMain333 = @"C:\Users\Дамир\Documents\Project\в разработке\ChatBot_Sharky\bin\Debug\net6.0-windows\WarFaceWeaponImg\InfantryMovie\333";
 
                     foreach (string filePath in Directory.GetFiles(directoryPathMain333, "*.png"))
                     {
@@ -80,6 +88,7 @@ namespace ChatBot_Sharky.Model
                         }
                         _warface333.Add(new WarFaceWeapon() { WeaponName = weaponName, WeaponUri = weaponUri });
                     }
+
 
                     string directoryPathMain555 = @"C:\Users\Дамир\Documents\Project\в разработке\ChatBot_Sharky\bin\Debug\net6.0-windows\WarFaceWeaponImg\InfantryMovie\555";
 
@@ -110,6 +119,22 @@ namespace ChatBot_Sharky.Model
                         }
                         _warface777.Add(new WarFaceWeapon() { WeaponName = weaponName, WeaponUri = weaponUri });
                     }
+
+                    string directoryPathMain888 = @"C:\Users\Дамир\Documents\Project\в разработке\ChatBot_Sharky\bin\Debug\net6.0-windows\WarFaceWeaponImg\InfantryMovie\888";
+
+                    foreach (string filePath in Directory.GetFiles(directoryPathMain888, "*.png"))
+                    {
+                        string weaponName;
+                        Uri weaponUri;
+                        using (FileStream fs = new FileStream(filePath, FileMode.Open))
+                        using (Bitmap bmp = new Bitmap(fs))
+                        {
+                            weaponName = System.IO.Path.GetFileNameWithoutExtension(filePath);
+                            weaponUri = new Uri(filePath);
+                        }
+                        _warface888.Add(new WarFaceWeapon() { WeaponName = weaponName, WeaponUri = weaponUri });
+                    }
+                    */
 
                     //------------------ warface
 
@@ -142,6 +167,23 @@ namespace ChatBot_Sharky.Model
             });
         }
 
+        static async Task LoadWarFaceWeaponInLinst(string sum, List<WarFaceWeapon> _warfaceList)
+        {
+            string directoryPathMain = $@"C:\Users\Дамир\Documents\Project\в разработке\ChatBot_Sharky\bin\Debug\net6.0-windows\WarFaceWeaponImg\InfantryMovie\{sum}";
+
+            foreach (string filePath in Directory.GetFiles(directoryPathMain, "*.png"))
+            {
+                string weaponName;
+                Uri weaponUri;
+                using (FileStream fs = new FileStream(filePath, FileMode.Open))
+                using (Bitmap bmp = new Bitmap(fs))
+                {
+                    weaponName = System.IO.Path.GetFileNameWithoutExtension(filePath);
+                    weaponUri = new Uri(filePath);
+                }
+                _warfaceList.Add(new WarFaceWeapon() { WeaponName = weaponName, WeaponUri = weaponUri });
+            }
+        }
 
         public  static List<WarFaceWeapon> GetRandomListWeapon(string selectedWeapon, int donationAmount)
         {
@@ -257,6 +299,80 @@ namespace ChatBot_Sharky.Model
 
                             int randomIndex = Random.Shared.Next(_warface777.Count);
                             WarFaceWeapon randomWeapon = _warface777[randomIndex];
+                            if (randomWeapon != selectedWeaponObject)
+                            {
+                                shuffledWeapons.Add(randomWeapon);
+                            }
+                        }
+
+                        break;
+
+                    case 888:
+
+                        bool exist888 = _warface888.Any(w => w.WeaponName == selectedWeapon);
+                        if (exist888)
+                        {
+                            var weapon = _warface888.FirstOrDefault(w => w.WeaponName == selectedWeapon);
+                            selectedWeaponObject = weapon;
+                            SettingMainContext.AddSelectedWeapon(selectedWeaponObject);
+                            //_mainWeapon.Remove(weapon);
+                        }
+
+
+                        //создаем рандомно отсортированный список оружия, где ровно 40 пушек
+
+
+                        while (shuffledWeapons.Count < 40)
+                        {
+
+                            if (shuffledWeapons.Count == 35)
+                            {
+                                if (selectedWeaponObject != null)
+                                {
+                                    shuffledWeapons.Add(selectedWeaponObject); // в списке в итоге только 1 пушка на которой должна остановится рулетка
+                                    continue;
+                                }
+                            }
+
+                            int randomIndex = Random.Shared.Next(_warface888.Count);
+                            WarFaceWeapon randomWeapon = _warface888[randomIndex];
+                            if (randomWeapon != selectedWeaponObject)
+                            {
+                                shuffledWeapons.Add(randomWeapon);
+                            }
+                        }
+
+                        break;
+
+                    case 1111:
+
+                        bool exist1111 = _warface1111.Any(w => w.WeaponName == selectedWeapon);
+                        if (exist1111)
+                        {
+                            var weapon = _warface1111.FirstOrDefault(w => w.WeaponName == selectedWeapon);
+                            selectedWeaponObject = weapon;
+                            SettingMainContext.AddSelectedWeapon(selectedWeaponObject);
+                            //_mainWeapon.Remove(weapon);
+                        }
+
+
+                        //создаем рандомно отсортированный список оружия, где ровно 40 пушек
+
+
+                        while (shuffledWeapons.Count < 40)
+                        {
+
+                            if (shuffledWeapons.Count == 35)
+                            {
+                                if (selectedWeaponObject != null)
+                                {
+                                    shuffledWeapons.Add(selectedWeaponObject); // в списке в итоге только 1 пушка на которой должна остановится рулетка
+                                    continue;
+                                }
+                            }
+
+                            int randomIndex = Random.Shared.Next(_warface1111.Count);
+                            WarFaceWeapon randomWeapon = _warface1111[randomIndex];
                             if (randomWeapon != selectedWeaponObject)
                             {
                                 shuffledWeapons.Add(randomWeapon);
@@ -395,6 +511,16 @@ namespace ChatBot_Sharky.Model
                     case 777:
 
                         weapon = _warface777[Random.Shared.Next(_warface777.Count)];
+                        break;
+
+                    case 888:
+
+                        weapon = _warface888[Random.Shared.Next(_warface888.Count)];
+                        break;
+
+                    case 1111:
+
+                        weapon = _warface1111[Random.Shared.Next(_warface888.Count)];
                         break;
 
 
