@@ -76,7 +76,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
             {
                 try
                 {
-                    string filepath = @"C:\Users\Дамир\Documents\Project\в разработке\Keys\TrovoKey.json";
+                    string filepath = @"C:\Users\Damir\Documents\Project\в разработке\Keys\TrovoKey.json";
                     string jsonString = System.IO.File.ReadAllText(filepath);
 
                     JObject jsonObject = JObject.Parse(jsonString);
@@ -84,8 +84,8 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                     ClientSecret = (string)jsonObject["clientSecret"];
                     PublicKeyd = (string)jsonObject["publicKeyd"];
                     OauthUrl = (string)jsonObject["oauthUrl"];
-                    Access_token = await System.IO.File.ReadAllTextAsync(@"C:\Users\Дамир\Documents\Project\в разработке\Keys\TrovoAccessToken.TXT");
-                    Access_token_Sharky = await System.IO.File.ReadAllTextAsync(@"C:\Users\Дамир\Documents\Project\в разработке\Keys\TrovoAccessTokenSharky.TXT");
+                    Access_token = await System.IO.File.ReadAllTextAsync(@"C:\Users\Damir\Documents\Project\в разработке\Keys\TrovoAccessToken.TXT");
+                    Access_token_Sharky = await System.IO.File.ReadAllTextAsync(@"C:\Users\Damir\Documents\Project\в разработке\Keys\TrovoAccessTokenSharky.TXT");
 
                 }
                 catch (Exception ex)
@@ -131,7 +131,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                         Expires_in = Convert.ToInt32(parameters["expires_in"]);
                         //string result = $"{Access_token}\n{Expires_in.ToString()}";
                         Service.SendMessage("Trovo: Новый Access_token получен");
-                        await System.IO.File.WriteAllTextAsync(@"C:\Users\Дамир\Documents\Project\в разработке\Keys\TrovoAccessToken.TXT", Access_token);
+                        await System.IO.File.WriteAllTextAsync(@"C:\Users\Damir\Documents\Project\в разработке\Keys\TrovoAccessToken.TXT", Access_token);
                     }
                     else
                     {
@@ -186,7 +186,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                         Expires_in = Convert.ToInt32(parameters["expires_in"]);
                         //string result = $"{Access_token}\n{Expires_in.ToString()}";
                         Service.SendMessage("Trovo: Новый Access_token_Sharky получен");
-                        await System.IO.File.WriteAllTextAsync(@"C:\Users\Дамир\Documents\Project\в разработке\Keys\TrovoAccessTokenSharky.TXT", Access_token_Sharky);
+                        await System.IO.File.WriteAllTextAsync(@"C:\Users\Damir\Documents\Project\в разработке\Keys\TrovoAccessTokenSharky.TXT", Access_token_Sharky);
                     }
                     else
                     {
@@ -1238,7 +1238,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
         {
             try
             {
-                string filePath = Path.Combine("C:\\Users\\Дамир\\Documents\\Project\\в разработке\\ChatBotEditVersion\\Images\\emoji\\", name + ".png");
+                string filePath = Path.Combine("C:\\Users\\Damir\\Documents\\Project\\в разработке\\ChatBotEditVersion\\Images\\emoji\\", name + ".png");
                 using (WebClient client = new WebClient())
                 {
                     // Скачиваем изображение по указанному URL и сохраняем его по указанному пути

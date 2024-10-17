@@ -1,0 +1,55 @@
+{
+  "type": 5007,
+  "content": "{title}\n {content}\n {check}",
+  "nick_name": "",
+  "sub_tier": "0",
+  "message_id": "1726307436117038016_108135578_0_2887060892_1",
+  "send_time": 1726307436,
+  "content_data": {
+    "activity_ext": {
+      "avatar": "PK_Lose",
+      "check": {
+        "content": "The top supporters are: @_Zhuchara_ @SkyElektronik @Evgeniy63 ",
+        "i18nKey": "pk.topsupporters",
+        "i18nParams": [
+          "@_Zhuchara_ @SkyElektronik @Evgeniy63 "
+        ],
+        "textColor": "#21B36C"
+      },
+      "content": {
+        "content": "Prove ourself next round of the game!",
+        "i18nKey": "pk.defeatnolevelcontent",
+        "textColor": "#979797"
+      },
+      "link": "pk.html?sid=108135578&situation=2",
+      "nickname": {
+        "content": "Arena Bot",
+        "i18nKey": "pk.botname"
+      },
+      "title": {
+        "content": "Defeat!",
+        "i18nKey": "pk.defeattitle",
+        "textColor": "#FFFFFF"
+      },
+      "type": "activity_redirect"
+    },
+    "activity_topic": "mana_rocket",
+    "at": [
+      {
+        "name": "_Zhuchara_",
+        "uid": 115942613
+      },
+      {
+        "name": "SkyElektronik",
+        "uid": 108190238
+      },
+      {
+        "name": "Evgeniy63",
+        "uid": 108116109
+      }
+    ],
+    "auth": "",
+    "disable_background": true
+  },
+  "custom_role": "null"
+}

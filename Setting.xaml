@@ -431,16 +431,25 @@
                                     Checked="cb_mainWeapon_Checked"
                                     Content="Оружие с ИнфантриМен__" />
 
-                                <CheckBox
-                                    x:Name="cb_fishWeapon"
-                                    Margin="5"
-                                    Checked="cb_fishWeapon_Checked"
-                                    Content="Оружие с Рыыыыба" />
+                                <TextBox x:Name="tb_rouletteTestDonationAmount"
+                                         Margin="5"
+                                         Text="333"
+                                         HorizontalAlignment="Left"
+                                         Width="100"
+                                         KeyDown="tb_rouletteTestDonationAmount_KeyDown"/>
+
 
                                 <Border
                                     Height="3"
                                     Margin="5"
                                     Background="Gray" />
+
+                                <CheckBox
+                                x:Name="cb_fishWeapon"
+                                Margin="5"
+                                Checked="cb_fishWeapon_Checked"
+                                Content="Оружие с Рыыыыба" />
+
 
                                 <CheckBox
                                     x:Name="cb_minecraftSummon"
@@ -1095,24 +1104,13 @@
                     BorderBrush="LightGray"
                     BorderThickness="0">
                     <StackPanel Margin="15" HorizontalAlignment="Left">
-                        <Border
-                            Width="180"
-                            Margin="5"
-                            Padding="5"
-                            HorizontalAlignment="Center"
-                            Background="#FF313131"
-                            CornerRadius="10">
-                            <Button
-                                x:Name="btn_twitchTest"
-                                Background="{x:Null}"
-                                BorderBrush="{x:Null}"
-                                Click="btn_twitchTest_Click"
-                                Foreground="White">
-                                <TextBlock Text="twitch test" />
-                            </Button>
-                        </Border>
+                        <CheckBox x:Name="cb_twitch_infantrymovie" Checked="cb_twitch_infantrymovie_Checked">
+                            <TextBlock Text="InfantryMovie" />
+                        </CheckBox>
 
-
+                        <CheckBox x:Name="cb_twitch_infantryblock" Checked="cb_twitch_infantryblock_Checked">
+                            <TextBlock Text="InfantryBlock" />
+                        </CheckBox>
                     </StackPanel>
                 </Border>
             </TabItem>

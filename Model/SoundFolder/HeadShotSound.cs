@@ -14,7 +14,7 @@ namespace ChatBot_Sharky.Model.SoundFolder
         {
             CommandName = new[] { "!hs", "#hs", "!headshot", "#headshot",  "!хс", "#хс", "!хеадшот", "#хеадшот" };
             FullName = "HeadShot.mp3";
-            FullPath = @"C:\Users\Дамир\Documents\Project\в разработке\ChatBot_Sharky\Model\SoundFolder\SoundFile\HeadShot.mp3";
+            FullPath = @"C:\Users\Damir\Documents\Project\в разработке\ChatBot_Sharky\Model\SoundFolder\SoundFile\HeadShot.mp3";
             Cost = 20;
             Type = "emotion";
 

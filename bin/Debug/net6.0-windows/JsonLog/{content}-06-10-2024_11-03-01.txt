@@ -1,0 +1,54 @@
+{
+  "type": 5007,
+  "content": "{content}",
+  "nick_name": "InfantryMovie",
+  "avatar": "https://headicon.trovo.live/user/tichebqaaaaaba4ldvrlu6ozcy.jpeg?ext=jpeg&t=0",
+  "sub_tier": "0",
+  "medals": [
+    "wealth17badge",
+    "creator"
+  ],
+  "decos": [
+    "wealth17avatar"
+  ],
+  "roles": [
+    "streamer"
+  ],
+  "message_id": "1728201780781624942_108135578_108135578_2887060892_1",
+  "sender_id": 108135578,
+  "send_time": 1728201780,
+  "uid": 108135578,
+  "user_name": "InfantryMovie",
+  "content_data": {
+    "B_A": 1,
+    "ace_bullet": {
+      "show_bullet": false,
+      "status": false,
+      "user_type": 0
+    },
+    "activity_ext": {
+      "content": {
+        "backgroundColor": "#283d35",
+        "content": "InfantryMovie just boosted InfantryMovie to the boost space!",
+        "i18nKey": "activity.manarocketcontent",
+        "i18nParams": [
+          "InfantryMovie",
+          "InfantryMovie"
+        ],
+        "textColor": "#67e3b9"
+      },
+      "nickname": {
+        "content": "InfantryMovie"
+      }
+    },
+    "activity_topic": "mana_rocket",
+    "auth": "",
+    "glow": "GiftSub",
+    "normal_emote_enabled": "",
+    "space_fans_ext": {
+      "l": "0",
+      "s": "0"
+    }
+  },
+  "custom_role": "[{\"roleName\":\"streamer\",\"roleType\":100000}]"
+}

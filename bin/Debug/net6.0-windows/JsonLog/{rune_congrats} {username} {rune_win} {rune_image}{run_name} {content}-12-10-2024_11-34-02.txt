@@ -1,0 +1,53 @@
+{
+  "type": 5007,
+  "content": "{rune_congrats} {username} {rune_win} {rune_image}{run_name} {content}",
+  "nick_name": "",
+  "sub_tier": "0",
+  "message_id": "1728722040162968538_108135578_0_2887058717_1",
+  "send_time": 1728722040,
+  "content_data": {
+    "B_B": 1,
+    "activity_ext": {
+      "avatar": "LiveArena",
+      "content": {
+        "content": "and getting {{.p0}}% more EP instantly base on current EP points",
+        "i18nKey": "pk.runegetpoweruprunes",
+        "i18nParams": [
+          20
+        ],
+        "textColor": "#ABB3AE"
+      },
+      "nickname": {
+        "content": "Arena Bot",
+        "i18nKey": "pk.botname"
+      },
+      "run_name": {
+        "content": "Power-up rune",
+        "i18nKey": "pk.runepowerup",
+        "textColor": "#21B36C"
+      },
+      "rune_congrats": {
+        "content": "Congrats to",
+        "i18nKey": "pk.runecongrats",
+        "textColor": "#FFFFFF"
+      },
+      "rune_image": {
+        "content": " ",
+        "imageUrl": "https://img.trovo.live/imgupload/application/20230606_y0figfu8kil.png"
+      },
+      "rune_win": {
+        "content": "win a",
+        "i18nKey": "pk.runewin",
+        "textColor": "#FFFFFF"
+      },
+      "username": {
+        "content": "InfantryMovie",
+        "textColor": "#21B36C"
+      }
+    },
+    "activity_topic": "mana_rocket",
+    "auth": "",
+    "disable_background": true
+  },
+  "custom_role": "null"
+}

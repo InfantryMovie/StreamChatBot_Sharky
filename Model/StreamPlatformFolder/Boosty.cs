@@ -63,7 +63,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
             {
                 try
                 {
-                    AccessToken = await File.ReadAllTextAsync(@"C:\Users\Дамир\Documents\Project\в разработке\Keys\boostyAccessToken.TXT");
+                    AccessToken = await File.ReadAllTextAsync(@"C:\Users\Damir\Documents\Project\в разработке\Keys\boostyAccessToken.TXT");
                 }
                 catch (Exception ex)
                 {

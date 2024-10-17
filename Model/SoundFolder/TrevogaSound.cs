@@ -11,7 +11,7 @@ namespace ChatBot_Sharky.Model.SoundFolder
         public TrevogaSound()
         {
             FullName = "trevoga.mp3";
-            FullPath = @"C:\Users\Дамир\Documents\Project\в разработке\ChatBot_Sharky\Model\SoundFolder\SoundFile\trevoga.mp3";
+            FullPath = @"C:\Users\Damir\Documents\Project\в разработке\ChatBot_Sharky\Model\SoundFolder\SoundFile\trevoga.mp3";
             Type = "basic";
 
         }

@@ -31,14 +31,14 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
         public static string? LastPlayedSongUrl { get; set; }
         public static async Task LoadKey()
         {
-            AccessToken = await File.ReadAllTextAsync("C:/Users/Дамир/Documents/Project/в разработке/Keys/donateAllOnlineAccessToken.TXT");
-            RefreshToken = await File.ReadAllTextAsync("C:/Users/Дамир/Documents/Project/в разработке/Keys/donateAllOnlineRefreshToken.TXT");
+            AccessToken = await File.ReadAllTextAsync("C:/Users/Damir/Documents/Project/в разработке/Keys/donateAllOnlineAccessToken.TXT");
+            RefreshToken = await File.ReadAllTextAsync("C:/Users/Damir/Documents/Project/в разработке/Keys/donateAllOnlineRefreshToken.TXT");
         }
         public async Task RefreshAccessToken()
         {
             try
             {
-                RefreshToken = await File.ReadAllTextAsync("C:/Users/Дамир/Documents/Project/в разработке/Keys/donateAllOnlineRefreshToken.TXT");
+                RefreshToken = await File.ReadAllTextAsync("C:/Users/Damir/Documents/Project/в разработке/Keys/donateAllOnlineRefreshToken.TXT");
                 string url = "https://www.donateall.online/public/api/v1/refresh";
                 var jsonBodyObject = new
                 {
@@ -71,7 +71,7 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
 
                         AccessToken = (string)jsonResponse["access_token"];
 
-                        await File.WriteAllTextAsync("C:/Users/Дамир/Documents/Project/в разработке/Keys/donateAllOnlineAccessToken.TXT", AccessToken);
+                        await File.WriteAllTextAsync("C:/Users/Damir/Documents/Project/в разработке/Keys/donateAllOnlineAccessToken.TXT", AccessToken);
 
                         Service.SendMessage($"DonationAllOnline: AccessToken обновлен.");
 
@@ -92,7 +92,7 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
         {
             try
             {
-                Password = await File.ReadAllTextAsync("C:/Users/Дамир/Documents/Project/в разработке/Keys/donateallonlinePassword.TXT");
+                Password = await File.ReadAllTextAsync("C:/Users/Damir/Documents/Project/в разработке/Keys/donateallonlinePassword.TXT");
                 string url = "https://www.donateall.online/public/api/v1/authenticate";
                 var jsonBodyObject = new
                 {
@@ -128,8 +128,8 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                         RefreshToken = (string)jsonResponse["refresh_token"];
                         AccessToken = (string)jsonResponse["access_token"];
 
-                        await File.WriteAllTextAsync("C:/Users/Дамир/Documents/Project/в разработке/Keys/donateAllOnlineRefreshToken.TXT", RefreshToken);
-                        await File.WriteAllTextAsync("C:/Users/Дамир/Documents/Project/в разработке/Keys/donateAllOnlineAccessToken.TXT", AccessToken);
+                        await File.WriteAllTextAsync("C:/Users/Damir/Documents/Project/в разработке/Keys/donateAllOnlineRefreshToken.TXT", RefreshToken);
+                        await File.WriteAllTextAsync("C:/Users/Damir/Documents/Project/в разработке/Keys/donateAllOnlineAccessToken.TXT", AccessToken);
 
                         Service.SendMessage($"DonationAllOnline: AccessToken и RefreshToken обновлены.");
 

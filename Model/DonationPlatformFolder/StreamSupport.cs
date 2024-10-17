@@ -220,7 +220,7 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
             {
                 var topSupporterToday = Supports
                 .Where(s => s.Create_At.Date == DateTime.Today) // Фильтруем донаты только за сегодняшний день
-                .Where(s => s.Type == "donate") // Исключаем объекты с Type "TrovoSpell" и "TrovoGiftSub"
+                .Where(s => s.Type == "donation") // Исключаем объекты с Type "TrovoSpell" и "TrovoGiftSub"
                 .GroupBy(s => s.Name) // Группируем донаты по имени донатера
                 .Select(g => new
                 {
@@ -232,7 +232,7 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                 // Проверка на null, в случае если донатов за сегодня не было
                 if (topSupporterToday != null)
                 {
-                    await SettingMainContext.UpdateTopStreams("Донаты за сегодня:  " + topSupporterToday.Name + " - ", Math.Round(topSupporterToday.TotalAmount).ToString() + " RUB");
+                    await SettingMainContext.UpdateTopStreams("Топ донат дня:  " + topSupporterToday.Name + " - ", Math.Round(topSupporterToday.TotalAmount).ToString() + " RUB");
                 }
                 else
                 {

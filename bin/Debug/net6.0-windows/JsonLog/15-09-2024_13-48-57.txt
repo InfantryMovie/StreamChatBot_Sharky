@@ -1,0 +1,41 @@
+{
+  "type": 0,
+  "content": ":ts2 :ts2 ",
+  "nick_name": "3M_7oda",
+  "avatar": "https://headicon.trovo.live/user/btc62bqaaaaaaoi77jvkxq66c4.png?ext=png&t=0",
+  "sub_tier": "0",
+  "medals": [
+    "ace5-1badge",
+    "wealth16badge"
+  ],
+  "decos": [
+    "Flash dragon S"
+  ],
+  "message_id": "1726397337483656626_108135578_116245772_2887060892_1",
+  "sender_id": 116245772,
+  "send_time": 1726397337,
+  "uid": 116245772,
+  "user_name": "3M_7oda",
+  "content_data": {
+    "ace_bullet": {
+      "bg_resource_name": "ace_bullet_emperor",
+      "entry_ride": "540003602",
+      "resource_name": "ace_emperor_entrance_effect",
+      "show_bullet": true,
+      "status": true,
+      "user_type": 16
+    },
+    "local_seq": "0ff55910-7350-11ef-9055-911052ffd4f2",
+    "normal_emote_enabled": [
+      {
+        "id": "ts2"
+      }
+    ],
+    "space_fans_ext": {
+      "l": "1",
+      "s": "0"
+    },
+    "user_time": 1726397337184
+  },
+  "custom_role": "null"
+}

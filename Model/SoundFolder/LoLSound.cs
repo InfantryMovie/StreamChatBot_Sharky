@@ -14,7 +14,7 @@ namespace ChatBot_Sharky.Model.SoundFolder
         { 
             CommandName = new[] { "!lol", "#lol", "!лол", "#лол", "!смех", "#смех"};
             FullName = "SmexTolpi.mp3";
-            FullPath = @"C:\Users\Дамир\Documents\Project\в разработке\ChatBot_Sharky\Model\SoundFolder\SoundFile\SmexTolpi.mp3";
+            FullPath = @"C:\Users\Damir\Documents\Project\в разработке\ChatBot_Sharky\Model\SoundFolder\SoundFile\SmexTolpi.mp3";
             Cost = 20;
             Type = "emotion";
 

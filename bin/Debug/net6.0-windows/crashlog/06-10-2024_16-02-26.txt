@@ -1,0 +1,2 @@
+System.NullReferenceException: Object reference not set to an instance of an object.
+   at ChatBot_Sharky.Model.StreamPlatformFolder.YouTube.StartUpdateYouTubeStat() in C:\Users\Дамир\Documents\Project\в разработке\ChatBot_Sharky\Model\StreamPlatformFolder\YouTube.cs:line 913

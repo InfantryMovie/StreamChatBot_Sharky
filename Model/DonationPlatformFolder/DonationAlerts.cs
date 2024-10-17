@@ -54,9 +54,9 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                 //получившийся код нужно поместить в словарь form ниже в коде "code", "полученный код"
                 //на выходе получаем токен который используем пока не кончится
 
-                ApiKey = await File.ReadAllTextAsync("C:/Users/Дамир/Documents/Project/в разработке/Keys/API_Key.TXT");
-                ClientId = Convert.ToInt32(await File.ReadAllTextAsync("C:/Users/Дамир/Documents/Project/в разработке/Keys/Client_ID.TXT"));
-                RedirectUri = await File.ReadAllTextAsync("C:/Users/Дамир/Documents/Project/в разработке/Keys/redirect_Uri.TXT");
+                ApiKey = await File.ReadAllTextAsync("C:/Users/Damir/Documents/Project/в разработке/Keys/API_Key.TXT");
+                ClientId = Convert.ToInt32(await File.ReadAllTextAsync("C:/Users/Damir/Documents/Project/в разработке/Keys/Client_ID.TXT"));
+                RedirectUri = await File.ReadAllTextAsync("C:/Users/Damir/Documents/Project/в разработке/Keys/redirect_Uri.TXT");
 
                 string baseAddress = "https://www.donationalerts.com/oauth/token";
                 var httpClient = new HttpClient();
@@ -156,7 +156,7 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
 
             try
             {
-                DaAccessTokenNew = await File.ReadAllTextAsync("C:/Users/Дамир/Documents/Project/в разработке/Keys/DA_ACCESS_TOKEN_NEW.TXT");
+                DaAccessTokenNew = await File.ReadAllTextAsync("C:/Users/Damir/Documents/Project/в разработке/Keys/DA_ACCESS_TOKEN_NEW.TXT");
 
                 string baseAddress = "https://www.donationalerts.com/api/v1/alerts/donations";
                 var httpClient = new HttpClient();
@@ -441,7 +441,7 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
             Thread thread = new Thread(async () =>
             {
                 // GetLastDonationList();
-                DaAccessTokenNew = await File.ReadAllTextAsync("C:/Users/Дамир/Documents/Project/в разработке/Keys/DA_ACCESS_TOKEN_NEW.TXT");
+                DaAccessTokenNew = await File.ReadAllTextAsync("C:/Users/Damir/Documents/Project/в разработке/Keys/DA_ACCESS_TOKEN_NEW.TXT");
                 IsRun = true;
                 GetSocketConnectionToken();
 

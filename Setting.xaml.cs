@@ -15,6 +15,7 @@ using System.Diagnostics.Metrics;
 using System.IO;
 using System.Linq;
 using System.Text;
+using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
@@ -41,6 +42,7 @@ namespace ChatBot_Sharky
     {
         public static Setting _setting { get; set; } = null;
         static int _rateLevel = 1;
+        static int _donateAmount = 333;
         public Setting()
         {
             InitializeComponent();
@@ -149,7 +151,7 @@ namespace ChatBot_Sharky
             {
 
                 Service.AddCrashlog(ex);
-                Service.SendMessage($"Ошибка: {ex.Message} в методе Setting.Cb_DonationEnable_Checked");
+                Service.SendMessage($"Ошибка: {ex.Message} в методе Setting.Cb_DonationEnable_Unchecked");
             }
         }
 
@@ -393,7 +395,7 @@ namespace ChatBot_Sharky
 
         private void test_start_roulette_window_Click(object sender, RoutedEventArgs e)
         {
-            RouletteRandowWeaponWindow.Start("Test",_rateLevel, 333,1);
+            RouletteRandowWeaponWindow.Start("Test",_rateLevel, _donateAmount,1);
         }
 
         private void btn_del_weapon_Click(object sender, RoutedEventArgs e)
@@ -1173,6 +1175,54 @@ namespace ChatBot_Sharky
                 VkVideo.VideoUrl = url;
                
             }
+        }
+
+        private void cb_twitch_infantrymovie_Checked(object sender, RoutedEventArgs e)
+        {
+            var jsonPath = "./twitchAccountConfig.json"; // Укажите реальный путь к вашему файлу
+            var json = System.IO.File.ReadAllText(jsonPath);
+
+            var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true, WriteIndented = true };
+            var channels = JsonSerializer.Deserialize<Channels>(json, options);
+            channels.Checked = "InfantryMovie";
+            var updatedJson = JsonSerializer.Serialize(channels, options);
+            System.IO.File.WriteAllText(jsonPath, updatedJson);
+
+            Twitch.OwnerChannelId = "44502525";
+            Twitch.OwnerChannelName = "InfantryMovie";
+            Service.SendMessage($"Профиль твич канала изменен на InfantryMovie");
+            cb_twitch_infantryblock.IsChecked = false;
+        }
+
+        private void cb_twitch_infantryblock_Checked(object sender, RoutedEventArgs e)
+        {
+            var jsonPath = "./twitchAccountConfig.json"; // Укажите реальный путь к вашему файлу
+            var json = System.IO.File.ReadAllText(jsonPath);
+
+            var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true, WriteIndented = true };
+            var channels = JsonSerializer.Deserialize<Channels>(json, options);
+            channels.Checked = "infantryblock";
+            var updatedJson = JsonSerializer.Serialize(channels, options);
+            System.IO.File.WriteAllText(jsonPath, updatedJson);
+            Twitch.OwnerChannelId = "1125633710";
+            Twitch.OwnerChannelName = "infantryblock";
+            Service.SendMessage($"Профиль твич канала изменен на InfantryBlock");
+            cb_twitch_infantrymovie.IsChecked = false;
+        }
+
+        private void tb_rouletteTestDonationAmount_KeyDown(object sender, KeyEventArgs e)
+        {
+            try
+            {
+                _donateAmount = Convert.ToInt32(tb_rouletteTestDonationAmount.Text);
+            }
+            catch (Exception ex)
+            {
+
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"Ошибка: {ex.Message}.\nВ методе Setting.tb_rouletteTestDonationAmount_KeyDown");
+            }
+            
         }
     }
 }

@@ -113,7 +113,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
         {
             try
             {
-                string folderPath = @"C:\Users\Дамир\Documents\Project\в разработке\ChatBot_Sharky\Images\emoji\youtube";
+                string folderPath = @"C:\Users\Damir\Documents\Project\в разработке\ChatBot_Sharky\Images\emoji\youtube";
 
                 string[] allFile = Directory.GetFiles(folderPath);
 
@@ -137,8 +137,8 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
         {
             try
             {
-                string clientId = File.ReadAllText("C:/Users/Дамир/Documents/Project/в разработке/Keys/clientId.TXT");
-                string clientSecret = File.ReadAllText("C:/Users/Дамир/Documents/Project/в разработке/Keys/clientSecret.TXT");
+                string clientId = File.ReadAllText("C:/Users/Damir/Documents/Project/в разработке/Keys/clientId.TXT");
+                string clientSecret = File.ReadAllText("C:/Users/Damir/Documents/Project/в разработке/Keys/clientSecret.TXT");
 
                 // Указываем пользовательское место хранения данных
                 var dataStore = new FileDataStore($"C:/custom/directory/{ProfileName}", true);
@@ -233,8 +233,8 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
         {
             try
             {
-                string clientId = File.ReadAllText("C:/Users/Дамир/Documents/Project/в разработке/Keys/clientId.TXT");
-                string clientSecret = File.ReadAllText("C:/Users/Дамир/Documents/Project/в разработке/Keys/clientSecret.TXT");
+                string clientId = File.ReadAllText("C:/Users/Damir/Documents/Project/в разработке/Keys/clientId.TXT");
+                string clientSecret = File.ReadAllText("C:/Users/Damir/Documents/Project/в разработке/Keys/clientSecret.TXT");
 
                 // Указываем пользовательское место хранения данных
                 var dataStore = new FileDataStore("C:/custom/directory/sharky", true);

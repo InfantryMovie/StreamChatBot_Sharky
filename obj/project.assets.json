@@ -6595,23 +6595,23 @@
     ]
   },
   "packageFolders": {
-    "C:\\Users\\Дамир\\.nuget\\packages\\": {},
+    "C:\\Users\\Damir\\.nuget\\packages\\": {},
     "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages": {}
   },
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Users\\Дамир\\Documents\\Project\\в разработке\\ChatBot_Sharky\\ChatBot_Sharky.csproj",
+      "projectUniqueName": "C:\\Users\\Damir\\Documents\\Project\\в разработке\\ChatBot_Sharky\\ChatBot_Sharky.csproj",
       "projectName": "ChatBot_Sharky",
-      "projectPath": "C:\\Users\\Дамир\\Documents\\Project\\в разработке\\ChatBot_Sharky\\ChatBot_Sharky.csproj",
-      "packagesPath": "C:\\Users\\Дамир\\.nuget\\packages\\",
-      "outputPath": "C:\\Users\\Дамир\\Documents\\Project\\в разработке\\ChatBot_Sharky\\obj\\",
+      "projectPath": "C:\\Users\\Damir\\Documents\\Project\\в разработке\\ChatBot_Sharky\\ChatBot_Sharky.csproj",
+      "packagesPath": "C:\\Users\\Damir\\.nuget\\packages\\",
+      "outputPath": "C:\\Users\\Damir\\Documents\\Project\\в разработке\\ChatBot_Sharky\\obj\\",
       "projectStyle": "PackageReference",
       "fallbackFolders": [
         "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
       ],
       "configFilePaths": [
-        "C:\\Users\\Дамир\\AppData\\Roaming\\NuGet\\NuGet.Config",
+        "C:\\Users\\Damir\\AppData\\Roaming\\NuGet\\NuGet.Config",
         "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
         "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
       ],
@@ -6633,6 +6633,11 @@
         "warnAsError": [
           "NU1605"
         ]
+      },
+      "restoreAuditProperties": {
+        "enableAudit": "true",
+        "auditLevel": "low",
+        "auditMode": "direct"
       }
     },
     "frameworks": {
@@ -6715,6 +6720,24 @@
         ],
         "assetTargetFallback": true,
         "warn": true,
+        "downloadDependencies": [
+          {
+            "name": "Microsoft.AspNetCore.App.Ref",
+            "version": "[6.0.35, 6.0.35]"
+          },
+          {
+            "name": "Microsoft.NETCore.App.Host.win-x64",
+            "version": "[6.0.35, 6.0.35]"
+          },
+          {
+            "name": "Microsoft.NETCore.App.Ref",
+            "version": "[6.0.35, 6.0.35]"
+          },
+          {
+            "name": "Microsoft.WindowsDesktop.App.Ref",
+            "version": "[6.0.35, 6.0.35]"
+          }
+        ],
         "frameworkReferences": {
           "Microsoft.NETCore.App": {
             "privateAssets": "all"
@@ -6723,7 +6746,7 @@
             "privateAssets": "none"
           }
         },
-        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\7.0.403\\RuntimeIdentifierGraph.json"
+        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\8.0.403\\RuntimeIdentifierGraph.json"
       }
     }
   }

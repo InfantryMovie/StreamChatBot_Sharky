@@ -93,6 +93,7 @@ namespace ChatBot_Sharky
                 YouTube.ProfileName = await DbSqlite.GetCheckedYouTubeProfileName();
                 await DbSqlite.LoadAllDonationThisMounthAsync();
                 await DbSqlite.LoadAllDonationAsync();
+                await Twitch.LoadTwitchAccountConfig();
             });
 
             Service.SendMessage($"Готов к работе!");

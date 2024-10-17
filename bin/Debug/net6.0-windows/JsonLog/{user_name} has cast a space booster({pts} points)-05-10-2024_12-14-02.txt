@@ -1,0 +1,100 @@
+{
+  "type": 5007,
+  "content": "{user_name} has cast a space booster({pts} points)",
+  "nick_name": "InfantryMovie",
+  "avatar": "https://headicon.trovo.live/user/tichebqaaaaaba4ldvrlu6ozcy.jpeg?ext=jpeg&t=0",
+  "sub_tier": "0",
+  "medals": [
+    "wealth17badge",
+    "creator"
+  ],
+  "decos": [
+    "wealth17avatar"
+  ],
+  "roles": [
+    "streamer"
+  ],
+  "message_id": "1728119642493144969_108135578_108135578_2887060892_1",
+  "sender_id": 108135578,
+  "send_time": 1728119642,
+  "uid": 108135578,
+  "user_name": "InfantryMovie",
+  "content_data": {
+    "ace_bullet": {
+      "show_bullet": false,
+      "status": false,
+      "user_type": 0
+    },
+    "activity_ext": {
+      "avatar": "spacelv_booster_icon",
+      "nickname": {
+        "content": "TrovoBot"
+      },
+      "pts": {
+        "content": "10000"
+      },
+      "user_name": {
+        "content": "Jon_CS"
+      }
+    },
+    "activity_topic": "spacelv_booster",
+    "auth": "",
+    "i18n": "activity.spacelevelBoostercontent1",
+    "normal_emote_enabled": "",
+    "space_fans_ext": {
+      "l": "0",
+      "s": "0"
+    }
+  },
+  "custom_role": "[{\"roleName\":\"streamer\",\"roleType\":100000}]"
+}
+{
+  "type": 5007,
+  "content": "{user_name} has cast a space booster({pts} points)",
+  "nick_name": "InfantryMovie",
+  "avatar": "https://headicon.trovo.live/user/tichebqaaaaaba4ldvrlu6ozcy.jpeg?ext=jpeg&t=0",
+  "sub_tier": "0",
+  "medals": [
+    "wealth17badge",
+    "creator"
+  ],
+  "decos": [
+    "wealth17avatar"
+  ],
+  "roles": [
+    "streamer"
+  ],
+  "message_id": "1728119642495954421_108135578_108135578_2887058327_1",
+  "sender_id": 108135578,
+  "send_time": 1728119642,
+  "uid": 108135578,
+  "user_name": "InfantryMovie",
+  "content_data": {
+    "ace_bullet": {
+      "show_bullet": false,
+      "status": false,
+      "user_type": 0
+    },
+    "activity_ext": {
+      "avatar": "spacelv_booster_icon",
+      "nickname": {
+        "content": "TrovoBot"
+      },
+      "pts": {
+        "content": "10000"
+      },
+      "user_name": {
+        "content": "Jon_CS"
+      }
+    },
+    "activity_topic": "spacelv_booster",
+    "auth": "",
+    "i18n": "activity.spacelevelBoostercontent1",
+    "normal_emote_enabled": "",
+    "space_fans_ext": {
+      "l": "0",
+      "s": "0"
+    }
+  },
+  "custom_role": "[{\"roleName\":\"streamer\",\"roleType\":100000}]"
+}

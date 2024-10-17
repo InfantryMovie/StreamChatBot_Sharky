@@ -1,0 +1,5 @@
+System.ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection. (Parameter 'index')
+   at System.Collections.Generic.List`1.get_Item(Int32 index)
+   at ChatBot_Sharky.Model.RouletteRandomWeapon.GetRandomChallange(Int32 donationAmount) in C:\Users\Damir\Documents\Project\в разработке\ChatBot_Sharky\Model\RouletteRandomWeapon.cs:line 523
+   at ChatBot_Sharky.RouletteRandowWeaponWindow.InitializeRoulette(Int32 rateLevel, Int32 donationAmount, Int32 rollRate) in C:\Users\Damir\Documents\Project\в разработке\ChatBot_Sharky\RouletteRandowWeaponWindow.xaml.cs:line 284
+   at ChatBot_Sharky.RouletteRandowWeaponWindow.Start(String userName, Int32 ratelevel, Int32 donationAmount, Int32 rollRate) in C:\Users\Damir\Documents\Project\в разработке\ChatBot_Sharky\RouletteRandowWeaponWindow.xaml.cs:line 138

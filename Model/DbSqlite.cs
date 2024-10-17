@@ -26,7 +26,7 @@ namespace ChatBot_Sharky.Model
 {
     public static class DbSqlite
     {
-        private static string DbName = @"Data Source=C:\Users\Дамир\Documents\Project\в разработке\Keys\MainDB.db";
+        private static string DbName = @"Data Source=C:\Users\Damir\Documents\Project\в разработке\Keys\MainDB.db";
         //private static SqliteConnection sqliteConnection = new SqliteConnection();
         private static SemaphoreSlim Semaphore = new SemaphoreSlim(1, 1);
 

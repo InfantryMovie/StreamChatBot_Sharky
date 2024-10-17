@@ -49,8 +49,8 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
         string UserRefreshToken { get; set; }
         int MessageToRepeatCount { get; set; }
         int MessageCountToRepeat { get; set; }
-        string OwnerChannelId { get; set; }
-        string OwnerChannelName { get; set; }
+        public static string OwnerChannelId { get; set; }
+        public static string OwnerChannelName { get; set; }
         public static Dictionary<string, string> Emotes { get; set; } = new Dictionary<string, string>();
         public static List<TwitchGlobalBadgesResponse> GlobalBadges { get; set; } = new List<TwitchGlobalBadgesResponse>();
         CancellationTokenSource cts { get; set; } = new CancellationTokenSource();
@@ -64,8 +64,6 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
             PlatformName = "twitch";
             LoadTwitchConfig();
             _twitch = this;
-            OwnerChannelName = "infantryblock";
-            OwnerChannelId = "1125633710";
 
             if (!StreamPlatform.StreamPlatforms.Contains(this))
             {
@@ -126,6 +124,43 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
             var isDisconnect = TwitchClientDiconnected();
             //Service.SendMessage($"Twitch: TaskCansel");
         }
+
+        public static async Task LoadTwitchAccountConfig()
+        {
+            try
+            {
+                string json = File.ReadAllText("./twitchAccountConfig.json");
+
+                var options = new JsonSerializerOptions
+                {
+                    PropertyNameCaseInsensitive = true,
+                };
+
+                Channels channels = System.Text.Json.JsonSerializer.Deserialize<Channels>(json, options);
+
+
+
+                if (channels.Checked.Equals("InfantryMovie", StringComparison.OrdinalIgnoreCase))
+                {
+                    OwnerChannelId = channels.InfantryMovie.ChannelId;
+                    OwnerChannelName = channels.InfantryMovie.ChannelName;
+                }
+                else if (channels.Checked.Equals("infantryblock", StringComparison.OrdinalIgnoreCase))
+                {
+                    OwnerChannelId = channels.InfantryBlock.ChannelId;
+                    OwnerChannelName = channels.InfantryBlock.ChannelName;
+                }
+            }
+            catch (Exception ex)
+            {
+                Service.SendMessage($"Ошибка {ex.Message} в методе LoadTwitchAccountConfig");
+
+            }
+            
+
+
+        }
+        
         public async Task LoadTwitchConfig()
         {
             try
@@ -200,6 +235,9 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
 
                 }
 
+
+
+                
 
             }
             catch (Exception ex)
@@ -327,7 +365,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
             string url = $"https://id.twitch.tv/oauth2/authorize?" +
             $"response_type=code&" +
             $"client_id={ClientId}&" +
-            $"redirect_uri=https://127.0.0.1:8094/login/&" +
+            $"redirect_uri=http://localhost:8094/login/&" +
             $"scope=channel%3Amanage%3Apolls+channel%3Aread%3Apolls+chat%3Aread+chat%3Aedit+channel%3Aread%3Aredemptions&";
 
 
@@ -339,7 +377,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
 
 
             listener = new HttpListener();
-            listener.Prefixes.Add("https://127.0.0.1:8094/login/");
+            listener.Prefixes.Add("http://localhost:8094/login/");
             listener.Start();
             Service.SendMessage("Twitch: Ожидание ответа от Twitch...");
             // Ожидание запроса от Twitch
@@ -1315,6 +1353,27 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
             }
         }
 
+    }
+
+    public class Channels
+    {
+        [JsonPropertyName("infantrymovie")]
+        public Channel InfantryMovie { get; set; }
+
+        [JsonPropertyName("infantryblock")]
+        public Channel InfantryBlock { get; set; }
+
+        [JsonPropertyName("Cheked")]
+        public string Checked { get; set; }
+    }
+
+    public class Channel
+    {
+        [JsonPropertyName("ChannelId")]
+        public string ChannelId { get; set; }
+
+        [JsonPropertyName("ChannelName")]
+        public string ChannelName { get; set; }
     }
 
     public class TwitchTokenResponse

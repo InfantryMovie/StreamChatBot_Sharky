@@ -13,7 +13,7 @@ namespace ChatBot_Sharky.Model.SoundFolder
         public ManaSound()
         {
             FullName = "TrovoMana.mp3";
-            FullPath = @"C:\Users\Дамир\Documents\Project\в разработке\ChatBot_Sharky\Model\SoundFolder\SoundFile\TrovoMana.mp3";
+            FullPath = @"C:\Users\Damir\Documents\Project\в разработке\ChatBot_Sharky\Model\SoundFolder\SoundFile\TrovoMana.mp3";
             Type = "basic";
 
         }

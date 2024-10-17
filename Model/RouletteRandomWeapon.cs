@@ -50,22 +50,6 @@ namespace ChatBot_Sharky.Model
             {
                 try
                 {
-                    /*string directoryPathFish = @"C:\Users\Дамир\Documents\Project\в разработке\ChatBot_Sharky\bin\Debug\net6.0-windows\WarFaceWeaponImg\Fish";
-
-                    foreach (string filePath in Directory.GetFiles(directoryPathFish, "*.png"))
-                    {
-                        string weaponName;
-                        Uri weaponUri;
-                        using (FileStream fs = new FileStream(filePath, FileMode.Open))
-                        using (Bitmap bmp = new Bitmap(fs))
-                        {
-                            weaponName = System.IO.Path.GetFileNameWithoutExtension(filePath);
-                            weaponUri = new Uri(filePath);
-                        }
-                        _fishWeapon.Add(new WarFaceWeapon() { WeaponName = weaponName, WeaponUri = weaponUri });
-                    }*/
-
-
                     //------------------ warface
 
                     await LoadWarFaceWeaponInLinst("333", _warface333);
@@ -74,73 +58,9 @@ namespace ChatBot_Sharky.Model
                     await LoadWarFaceWeaponInLinst("888", _warface888);
                     await LoadWarFaceWeaponInLinst("1111", _warface1111);
 
-                    /*string directoryPathMain333 = @"C:\Users\Дамир\Documents\Project\в разработке\ChatBot_Sharky\bin\Debug\net6.0-windows\WarFaceWeaponImg\InfantryMovie\333";
-
-                    foreach (string filePath in Directory.GetFiles(directoryPathMain333, "*.png"))
-                    {
-                        string weaponName;
-                        Uri weaponUri;
-                        using (FileStream fs = new FileStream(filePath, FileMode.Open))
-                        using (Bitmap bmp = new Bitmap(fs))
-                        {
-                            weaponName = System.IO.Path.GetFileNameWithoutExtension(filePath);
-                            weaponUri = new Uri(filePath);
-                        }
-                        _warface333.Add(new WarFaceWeapon() { WeaponName = weaponName, WeaponUri = weaponUri });
-                    }
-
-
-                    string directoryPathMain555 = @"C:\Users\Дамир\Documents\Project\в разработке\ChatBot_Sharky\bin\Debug\net6.0-windows\WarFaceWeaponImg\InfantryMovie\555";
-
-                    foreach (string filePath in Directory.GetFiles(directoryPathMain555, "*.png"))
-                    {
-                        string weaponName;
-                        Uri weaponUri;
-                        using (FileStream fs = new FileStream(filePath, FileMode.Open))
-                        using (Bitmap bmp = new Bitmap(fs))
-                        {
-                            weaponName = System.IO.Path.GetFileNameWithoutExtension(filePath);
-                            weaponUri = new Uri(filePath);
-                        }
-                        _warface555.Add(new WarFaceWeapon() { WeaponName = weaponName, WeaponUri = weaponUri });
-                    }
-
-                    string directoryPathMain777 = @"C:\Users\Дамир\Documents\Project\в разработке\ChatBot_Sharky\bin\Debug\net6.0-windows\WarFaceWeaponImg\InfantryMovie\777";
-
-                    foreach (string filePath in Directory.GetFiles(directoryPathMain777, "*.png"))
-                    {
-                        string weaponName;
-                        Uri weaponUri;
-                        using (FileStream fs = new FileStream(filePath, FileMode.Open))
-                        using (Bitmap bmp = new Bitmap(fs))
-                        {
-                            weaponName = System.IO.Path.GetFileNameWithoutExtension(filePath);
-                            weaponUri = new Uri(filePath);
-                        }
-                        _warface777.Add(new WarFaceWeapon() { WeaponName = weaponName, WeaponUri = weaponUri });
-                    }
-
-                    string directoryPathMain888 = @"C:\Users\Дамир\Documents\Project\в разработке\ChatBot_Sharky\bin\Debug\net6.0-windows\WarFaceWeaponImg\InfantryMovie\888";
-
-                    foreach (string filePath in Directory.GetFiles(directoryPathMain888, "*.png"))
-                    {
-                        string weaponName;
-                        Uri weaponUri;
-                        using (FileStream fs = new FileStream(filePath, FileMode.Open))
-                        using (Bitmap bmp = new Bitmap(fs))
-                        {
-                            weaponName = System.IO.Path.GetFileNameWithoutExtension(filePath);
-                            weaponUri = new Uri(filePath);
-                        }
-                        _warface888.Add(new WarFaceWeapon() { WeaponName = weaponName, WeaponUri = weaponUri });
-                    }
-                    */
-
-                    //------------------ warface
-
                     //------------------ minecraft
 
-                    string directoryPathMinecraftSummon = @"C:\Users\Дамир\Documents\Project\в разработке\ChatBot_Sharky\bin\Debug\net6.0-windows\MinecraftSummon";
+                    string directoryPathMinecraftSummon = @"C:\Users\Damir\Documents\Project\в разработке\ChatBot_Sharky\bin\Debug\net6.0-windows\MinecraftSummon";
 
                     foreach (string filePath in Directory.GetFiles(directoryPathMinecraftSummon, "*.png"))
                     {
@@ -169,19 +89,28 @@ namespace ChatBot_Sharky.Model
 
         static async Task LoadWarFaceWeaponInLinst(string sum, List<WarFaceWeapon> _warfaceList)
         {
-            string directoryPathMain = $@"C:\Users\Дамир\Documents\Project\в разработке\ChatBot_Sharky\bin\Debug\net6.0-windows\WarFaceWeaponImg\InfantryMovie\{sum}";
-
-            foreach (string filePath in Directory.GetFiles(directoryPathMain, "*.png"))
+            try
             {
-                string weaponName;
-                Uri weaponUri;
-                using (FileStream fs = new FileStream(filePath, FileMode.Open))
-                using (Bitmap bmp = new Bitmap(fs))
+                string directoryPathMain = $@"C:\Users\Damir\Documents\Project\в разработке\ChatBot_Sharky\bin\Debug\net6.0-windows\WarFaceWeaponImg\InfantryMovie\{sum}";
+
+                foreach (string filePath in Directory.GetFiles(directoryPathMain, "*.png"))
                 {
-                    weaponName = System.IO.Path.GetFileNameWithoutExtension(filePath);
-                    weaponUri = new Uri(filePath);
+                    string weaponName;
+                    Uri weaponUri;
+                    using (FileStream fs = new FileStream(filePath, FileMode.Open))
+                    using (Bitmap bmp = new Bitmap(fs))
+                    {
+                        weaponName = System.IO.Path.GetFileNameWithoutExtension(filePath);
+                        weaponUri = new Uri(filePath);
+                    }
+                    _warfaceList.Add(new WarFaceWeapon() { WeaponName = weaponName, WeaponUri = weaponUri });
                 }
-                _warfaceList.Add(new WarFaceWeapon() { WeaponName = weaponName, WeaponUri = weaponUri });
+            }
+            catch (Exception ex)
+            {
+                Service.SendMessage($"Ошибка {ex.Message}\nВ методе RouletteRandomWeapon.LoadWarFaceWeaponInLinst");
+                Service.AddCrashlog(ex);
+
             }
         }
 
@@ -241,7 +170,6 @@ namespace ChatBot_Sharky.Model
                             var weapon = _warface555.FirstOrDefault(w => w.WeaponName == selectedWeapon);
                             selectedWeaponObject = weapon;
                             SettingMainContext.AddSelectedWeapon(selectedWeaponObject);
-                            //_mainWeapon.Remove(weapon);
                         }
 
 
@@ -278,7 +206,6 @@ namespace ChatBot_Sharky.Model
                             var weapon = _warface777.FirstOrDefault(w => w.WeaponName == selectedWeapon);
                             selectedWeaponObject = weapon;
                             SettingMainContext.AddSelectedWeapon(selectedWeaponObject);
-                            //_mainWeapon.Remove(weapon);
                         }
 
 
@@ -315,7 +242,6 @@ namespace ChatBot_Sharky.Model
                             var weapon = _warface888.FirstOrDefault(w => w.WeaponName == selectedWeapon);
                             selectedWeaponObject = weapon;
                             SettingMainContext.AddSelectedWeapon(selectedWeaponObject);
-                            //_mainWeapon.Remove(weapon);
                         }
 
 
@@ -352,7 +278,6 @@ namespace ChatBot_Sharky.Model
                             var weapon = _warface1111.FirstOrDefault(w => w.WeaponName == selectedWeapon);
                             selectedWeaponObject = weapon;
                             SettingMainContext.AddSelectedWeapon(selectedWeaponObject);
-                            //_mainWeapon.Remove(weapon);
                         }
 
 
@@ -385,15 +310,6 @@ namespace ChatBot_Sharky.Model
                     default:
                         break;
                 }
-
-
-
-               
-
-                /*if(selectedWeaponObject != null)
-                {
-                    shuffledWeapons.Add(selectedWeaponObject); // в списке в итоге только 1 пушка на которой должна остановится рулетка
-                }*/
 
             }
             if (RouletteRandomWeapon.Profile == "fish")
@@ -520,7 +436,7 @@ namespace ChatBot_Sharky.Model
 
                     case 1111:
 
-                        weapon = _warface1111[Random.Shared.Next(_warface888.Count)];
+                        weapon = _warface1111[Random.Shared.Next(_warface1111.Count)];
                         break;
 
 

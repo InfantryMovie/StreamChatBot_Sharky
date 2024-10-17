@@ -56,17 +56,17 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
         {
             try
             {
-                string filepath = @"C:\Users\Дамир\Documents\Project\в разработке\Keys\VkPlayLive.json";
+                string filepath = @"C:\Users\Damir\Documents\Project\в разработке\Keys\VkPlayLive.json";
                 string jsonString = File.ReadAllText(filepath);
 
                 JObject jsonObject = JObject.Parse(jsonString);
                 Client_Id = (string)jsonObject["clientId"];
                 Secret = (string)jsonObject["clientSecret"];
                 Redirect_Uri = (string)jsonObject["oauthUrl"];
-                Access_Token = await File.ReadAllTextAsync(@"C:\Users\Дамир\Documents\Project\в разработке\Keys\VkPlayAccessToken.TXT");
-                Expires_in = Convert.ToInt64(await File.ReadAllTextAsync(@"C:\Users\Дамир\Documents\Project\в разработке\Keys\VkPlayExpires_in_Token.TXT"));
-                Access_TokenSharky = await File.ReadAllTextAsync(@"C:\Users\Дамир\Documents\Project\в разработке\Keys\VkPlayAccessTokenSharky.TXT");
-                Expires_inSharky = Convert.ToInt64(await File.ReadAllTextAsync(@"C:\Users\Дамир\Documents\Project\в разработке\Keys\VkPlayExpires_in_TokenSharky.TXT"));
+                Access_Token = await File.ReadAllTextAsync(@"C:\Users\Damir\Documents\Project\в разработке\Keys\VkPlayAccessToken.TXT");
+                Expires_in = Convert.ToInt64(await File.ReadAllTextAsync(@"C:\Users\Damir\Documents\Project\в разработке\Keys\VkPlayExpires_in_Token.TXT"));
+                Access_TokenSharky = await File.ReadAllTextAsync(@"C:\Users\Damir\Documents\Project\в разработке\Keys\VkPlayAccessTokenSharky.TXT");
+                Expires_inSharky = Convert.ToInt64(await File.ReadAllTextAsync(@"C:\Users\Damir\Documents\Project\в разработке\Keys\VkPlayExpires_in_TokenSharky.TXT"));
                 ChekValidToken();
             }
             catch (Exception ex)
@@ -689,9 +689,9 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                     Refresh_Token = tok.RefreshToken;
 
                     Service.SendMessage("VkPlay: Main авторизован");
-                    await File.WriteAllTextAsync(@"C:\Users\Дамир\Documents\Project\в разработке\Keys\VkPlayAccessTokenMain.TXT", Access_Token);
-                    await File.WriteAllTextAsync(@"C:\Users\Дамир\Documents\Project\в разработке\Keys\VkPlayRefresh_TokenMain.TXT", Refresh_Token);
-                    await File.WriteAllTextAsync(@"C:\Users\Дамир\Documents\Project\в разработке\Keys\VkPlayExpires_in_TokenMain.TXT", Expires_in.ToString());
+                    await File.WriteAllTextAsync(@"C:\Users\Damir\Documents\Project\в разработке\Keys\VkPlayAccessTokenMain.TXT", Access_Token);
+                    await File.WriteAllTextAsync(@"C:\Users\Damir\Documents\Project\в разработке\Keys\VkPlayRefresh_TokenMain.TXT", Refresh_Token);
+                    await File.WriteAllTextAsync(@"C:\Users\Damir\Documents\Project\в разработке\Keys\VkPlayExpires_in_TokenMain.TXT", Expires_in.ToString());
                 }
                 else
                 {
@@ -757,9 +757,9 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                     Refresh_Token = tok.RefreshToken;
 
                     Service.SendMessage("VkPlay: Access_Token обновлен! для Main");
-                    await File.WriteAllTextAsync(@"C:\Users\Дамир\Documents\Project\в разработке\Keys\VkPlayAccessToken.TXT", Access_Token);
-                    await File.WriteAllTextAsync(@"C:\Users\Дамир\Documents\Project\в разработке\Keys\VkPlayRefresh_Token.TXT", Refresh_Token);
-                    await File.WriteAllTextAsync(@"C:\Users\Дамир\Documents\Project\в разработке\Keys\VkPlayExpires_in_Token.TXT", Expires_in.ToString());
+                    await File.WriteAllTextAsync(@"C:\Users\Damir\Documents\Project\в разработке\Keys\VkPlayAccessToken.TXT", Access_Token);
+                    await File.WriteAllTextAsync(@"C:\Users\Damir\Documents\Project\в разработке\Keys\VkPlayRefresh_Token.TXT", Refresh_Token);
+                    await File.WriteAllTextAsync(@"C:\Users\Damir\Documents\Project\в разработке\Keys\VkPlayExpires_in_Token.TXT", Expires_in.ToString());
                 }
                 else
                 {
@@ -795,9 +795,9 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                     Refresh_TokenSharky = tok.RefreshToken;
 
                     Service.SendMessage("VkPlay: Access_Token обновлен! для Sharky");
-                    await File.WriteAllTextAsync(@"C:\Users\Дамир\Documents\Project\в разработке\Keys\VkPlayAccessTokenSharky.TXT", Access_TokenSharky);
-                    await File.WriteAllTextAsync(@"C:\Users\Дамир\Documents\Project\в разработке\Keys\VkPlayRefresh_TokenSharky.TXT", Refresh_TokenSharky);
-                    await File.WriteAllTextAsync(@"C:\Users\Дамир\Documents\Project\в разработке\Keys\VkPlayExpires_in_TokenSharky.TXT", Expires_inSharky.ToString());
+                    await File.WriteAllTextAsync(@"C:\Users\Damir\Documents\Project\в разработке\Keys\VkPlayAccessTokenSharky.TXT", Access_TokenSharky);
+                    await File.WriteAllTextAsync(@"C:\Users\Damir\Documents\Project\в разработке\Keys\VkPlayRefresh_TokenSharky.TXT", Refresh_TokenSharky);
+                    await File.WriteAllTextAsync(@"C:\Users\Damir\Documents\Project\в разработке\Keys\VkPlayExpires_in_TokenSharky.TXT", Expires_inSharky.ToString());
                 }
                 else
                 {
@@ -868,9 +868,9 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                     Refresh_TokenSharky = tok.RefreshToken;
 
                     Service.SendMessage("VkPlay: Sharky авторизован");
-                    await File.WriteAllTextAsync(@"C:\Users\Дамир\Documents\Project\в разработке\Keys\VkPlayAccessTokenSharky.TXT", Access_TokenSharky);
-                    await File.WriteAllTextAsync(@"C:\Users\Дамир\Documents\Project\в разработке\Keys\VkPlayRefresh_TokenSharky.TXT", Refresh_TokenSharky);
-                    await File.WriteAllTextAsync(@"C:\Users\Дамир\Documents\Project\в разработке\Keys\VkPlayExpires_in_TokenSharky.TXT", Expires_inSharky.ToString());
+                    await File.WriteAllTextAsync(@"C:\Users\Damir\Documents\Project\в разработке\Keys\VkPlayAccessTokenSharky.TXT", Access_TokenSharky);
+                    await File.WriteAllTextAsync(@"C:\Users\Damir\Documents\Project\в разработке\Keys\VkPlayRefresh_TokenSharky.TXT", Refresh_TokenSharky);
+                    await File.WriteAllTextAsync(@"C:\Users\Damir\Documents\Project\в разработке\Keys\VkPlayExpires_in_TokenSharky.TXT", Expires_inSharky.ToString());
                 }
                 else
                 {
