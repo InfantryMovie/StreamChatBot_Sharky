@@ -1,0 +1,6 @@
+Newtonsoft.Json.JsonReaderException: Unexpected character encountered while parsing value: <. Path '', line 0, position 0.
+   at Newtonsoft.Json.JsonTextReader.ParseValue()
+   at Newtonsoft.Json.Linq.JObject.Load(JsonReader reader, JsonLoadSettings settings)
+   at Newtonsoft.Json.Linq.JObject.Parse(String json, JsonLoadSettings settings)
+   at Newtonsoft.Json.Linq.JObject.Parse(String json)
+   at ChatBot_Sharky.Model.DonationPlatformFolder.DonatePay.GetWssTokenAsync(String requestContent) in C:\Users\Damir\Documents\Project\в разработке\ChatBot_Sharky\Model\DonationPlatformFolder\DonatePay.cs:line 306

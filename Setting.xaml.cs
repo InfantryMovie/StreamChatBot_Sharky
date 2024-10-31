@@ -1179,7 +1179,7 @@ namespace ChatBot_Sharky
 
         private void cb_twitch_infantrymovie_Checked(object sender, RoutedEventArgs e)
         {
-            var jsonPath = "./twitchAccountConfig.json"; // Укажите реальный путь к вашему файлу
+            var jsonPath = "./twitchAccountConfig.json"; 
             var json = System.IO.File.ReadAllText(jsonPath);
 
             var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true, WriteIndented = true };
@@ -1196,7 +1196,7 @@ namespace ChatBot_Sharky
 
         private void cb_twitch_infantryblock_Checked(object sender, RoutedEventArgs e)
         {
-            var jsonPath = "./twitchAccountConfig.json"; // Укажите реальный путь к вашему файлу
+            var jsonPath = "./twitchAccountConfig.json"; 
             var json = System.IO.File.ReadAllText(jsonPath);
 
             var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true, WriteIndented = true };

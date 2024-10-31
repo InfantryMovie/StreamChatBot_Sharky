@@ -1,0 +1,46 @@
+{
+  "type": 5007,
+  "content": "{titleA} {username} ({titleB})\n {content}",
+  "nick_name": "",
+  "sub_tier": "0",
+  "message_id": "1729337400387127816_108135578_0_2887058717_1",
+  "send_time": 1729337400,
+  "content_data": {
+    "activity_ext": {
+      "avatar": "LiveArena",
+      "class": {
+        "content": "has arrived",
+        "i18nKey": "pk.matchingopponenttitaleb",
+        "textColor": "#FFFFFF"
+      },
+      "content": {
+        "content": "You are challenging a higher rank rival, brave warrior! If you win you will win extra bonus PK points!",
+        "i18nKey": "pk.matchingopponentcontenthighlevek",
+        "textColor": "#979797"
+      },
+      "link": "pk.html?sid=108135578&situation=2",
+      "nickname": {
+        "content": "Arena Bot",
+        "i18nKey": "pk.botname"
+      },
+      "titleA": {
+        "content": "Matched rival",
+        "i18nKey": "pk.classmatchingopponenttitalea",
+        "textColor": "#FFFFFF"
+      },
+      "titleB": {
+        "content": "C",
+        "textColor": "#FFFFFF"
+      },
+      "type": "activity_redirect",
+      "username": {
+        "content": "_EnjoyTheSilence_",
+        "textColor": "#9F57FF"
+      }
+    },
+    "activity_topic": "mana_rocket",
+    "auth": "",
+    "disable_background": true
+  },
+  "custom_role": "null"
+}

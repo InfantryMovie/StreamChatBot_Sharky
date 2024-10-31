@@ -23,6 +23,7 @@ namespace ChatBot_Sharky.ViewModel
         string donationEnabled;
         string typeView;
         string selectedChallenge;
+        string procent;
 
         public string SelectedChallenge
         {
@@ -43,7 +44,16 @@ namespace ChatBot_Sharky.ViewModel
             }
         }
 
-       
+        public string Procent
+        {
+            get { return procent; }
+            set
+            {
+                procent = value;
+                OnPropertyChanged(nameof(procent));
+            }
+        }
+
 
         public int TargetAmount
         {
@@ -61,6 +71,16 @@ namespace ChatBot_Sharky.ViewModel
             set
             {
                 currentAmount = value;
+
+                if (currentAmount == 0)
+                {
+                    procent = "0% (0 РУБ)";
+                }
+                else
+                {
+                    procent = Math.Round((double)currentAmount / (double)targetAmount * 100,0).ToString() + $"% ({currentAmount} РУБ)";
+                }
+                    
                 OnPropertyChanged(nameof(currentAmount));
             }
         }

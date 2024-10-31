@@ -92,13 +92,13 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
             _twiClient.OnRaidNotification -= _twiClient_OnRaidNotification;
             _twiClient.Disconnect();
 
-            //Service.SendMessage("Twitch: Disconnect");
+            Service.SendMessage("Twitch: Disconnect");
             return true;
         }
 
         async void TwitchClientConnect()
         {
-            var dis = TwitchClientDiconnected();
+
             await LoadAllBadges();
             var credentials = new ConnectionCredentials(OwnerChannelName, $"oauth:{UserAccessToken}");
             var client = new TwitchClient();
@@ -165,79 +165,84 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
         {
             try
             {
-                string path = "./twitchconfig.json";
-
+                string path = "./twitchconfig2.json";
                 string jsonString = File.ReadAllText(path);
-                var twitchConfig = System.Text.Json.JsonSerializer.Deserialize<TwitchConfig>(jsonString);
+                var twitchConfigContainer = System.Text.Json.JsonSerializer.Deserialize<TwitchConfigContainer>(jsonString);
 
-                if (twitchConfig != null)
+
+                TwitchConfig selectedConfig = null;
+
+                if (OwnerChannelName.ToLower() == "infantrymovie")
                 {
-                    ClientId = twitchConfig.ClientId;
-                    ClientSecret = twitchConfig.ClientSecret;
+                    selectedConfig = twitchConfigContainer?.InfantryMovie;
+                }
+                else if (OwnerChannelName.ToLower() == "infantryblock")
+                {
+                    selectedConfig = twitchConfigContainer?.InfantryBlock;
+                }
 
-                    AppAccessToken = twitchConfig.AppAccessToken;
-                    AppExpiresIn = twitchConfig.AppExpiresIn;
+                if (selectedConfig == null)
+                {
+                    Service.SendMessage("Twitch: Конфиг не найден");
+                    return;
+                }
 
-                    UserAccessToken = twitchConfig.UserAccessToken;
-                    UserRefreshToken = twitchConfig.UserRefreshToken;
-                    UserExpiresIn = twitchConfig.UserExpiresIn;
+                ClientId = selectedConfig.ClientId;
+                ClientSecret = selectedConfig.ClientSecret;
 
-                    Console.WriteLine($"Client ID: {ClientId}");
-                    Console.WriteLine($"Client Secret: {ClientSecret}");
-                    if (!string.IsNullOrEmpty(AppAccessToken))
+                AppAccessToken = selectedConfig.AppAccessToken;
+                AppExpiresIn = selectedConfig.AppExpiresIn;
+
+                UserAccessToken = selectedConfig.UserAccessToken;
+                UserRefreshToken = selectedConfig.UserRefreshToken;
+                UserExpiresIn = selectedConfig.UserExpiresIn;
+
+                Console.WriteLine($"Client ID: {ClientId}");
+                Console.WriteLine($"Client Secret: {ClientSecret}");
+                if (!string.IsNullOrEmpty(AppAccessToken))
+                {
+                    DateTime currentTime = DateTime.Now;
+                    DateTime expirationTime = currentTime.AddSeconds(AppExpiresIn);
+
+                    Console.WriteLine($"Текущее время: {currentTime}");
+                    Console.WriteLine($"Время истечения срока действия токена: {expirationTime}");
+
+                    if (currentTime > expirationTime)
                     {
-                        DateTime currentTime = DateTime.Now;
-                        DateTime expirationTime = currentTime.AddSeconds(AppExpiresIn);
-
-                        Console.WriteLine($"Текущее время: {currentTime}");
-                        Console.WriteLine($"Время истечения срока действия токена: {expirationTime}");
-
-                        if (currentTime > expirationTime)
-                        {
-                            Service.SendMessage("Twitch: App Access Token закончился, запускаю обновление токена.");
-                            GetAppAccessTokenAsync();
-                        }
-                        else
-                        {
-                            Console.WriteLine("Токен действителен.");
-                        }
-
+                        Service.SendMessage("Twitch: App Access Token закончился, запускаю обновление токена.");
+                        GetAppAccessTokenAsync();
                     }
                     else
                     {
-                        Console.WriteLine("Access Token is not available.");
-                        GetAppAccessTokenAsync();
+                        Console.WriteLine("Токен действителен.");
                     }
 
-                    if(UserExpiresIn > 0)
-                    {
-                        DateTime currentTime = DateTime.Now;
-                        // Рассчитываем время истечения срока действия токена (добавляем секунды к текущему времени)
-                        DateTime expirationTime = currentTime.AddSeconds(UserExpiresIn);
-
-                        Console.WriteLine($"Текущее время: {currentTime}");
-                        Console.WriteLine($"Время истечения срока действия токена: {expirationTime}");
-
-                        if (currentTime > expirationTime)
-                        {
-                            Service.SendMessage("Twitch: User Access Token закончился, запускаю обновление токена.");
-                            RefreshUserAccessTokenAsync();
-                        }
-                        else
-                        {
-                            Console.WriteLine("Токен действителен.");
-                        }
-                    }
                 }
                 else
                 {
-                    Service.SendMessage("Failed to load Twitch config.");
-
+                    Console.WriteLine("Access Token is not available.");
+                    GetAppAccessTokenAsync();
                 }
 
+                if (UserExpiresIn > 0)
+                {
+                    DateTime currentTime = DateTime.Now;
+                    // Рассчитываем время истечения срока действия токена (добавляем секунды к текущему времени)
+                    DateTime expirationTime = currentTime.AddSeconds(UserExpiresIn);
 
+                    Console.WriteLine($"Текущее время: {currentTime}");
+                    Console.WriteLine($"Время истечения срока действия токена: {expirationTime}");
 
-                
+                    if (currentTime > expirationTime)
+                    {
+                        Service.SendMessage("Twitch: User Access Token закончился, запускаю обновление токена.");
+                        RefreshUserAccessTokenAsync();
+                    }
+                    else
+                    {
+                        Console.WriteLine("Токен действителен.");
+                    }
+                }
 
             }
             catch (Exception ex)
@@ -250,31 +255,42 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
         {
             try
             {
-                // Считываем существующий конфиг
-                string path = "./twitchconfig.json";
+                string path = "./twitchconfig2.json";
                 var jsonString = File.ReadAllText(path);
-                var twitchConfig = System.Text.Json.JsonSerializer.Deserialize<TwitchConfig>(jsonString);
+                var twitchConfigContainer = System.Text.Json.JsonSerializer.Deserialize<TwitchConfigContainer>(jsonString);
 
-                if (twitchConfig != null)
+                if(twitchConfigContainer == null)
                 {
-                    // Обновляем accessToken и expiresIn
-                    twitchConfig.AppAccessToken = newAppAccessToken;
-                    twitchConfig.AppExpiresIn = newAppExpiresIn;
-
-                    // Сериализуем обновленный объект обратно в строку JSON
-                    var updatedJsonString = System.Text.Json.JsonSerializer.Serialize(twitchConfig, new JsonSerializerOptions { WriteIndented = true });
-
-                    // Перезаписываем файл с обновленной информацией
-                    File.WriteAllText(path, updatedJsonString);
-
-                    Service.SendMessage("Twitch App Config updated successfully.");
-                    
+                    Service.SendMessage("Twitch: При попытки обновить конфигурацию не удалось десериализовать конфигурацию, видимо json файл не корректно оформлен.");
+                    return;
                 }
-                else
+
+                TwitchConfig selectedConfig = null;
+                if (OwnerChannelName.ToLower() == "infantrymovie")
                 {
-                    Service.SendMessage("Failed to deserialize Twitch config.");
-                   
+                    selectedConfig = twitchConfigContainer?.InfantryMovie;
                 }
+                else if (OwnerChannelName.ToLower() == "infantryblock")
+                {
+                    selectedConfig = twitchConfigContainer?.InfantryBlock;
+                }
+
+                if (selectedConfig == null)
+                {
+                    Service.SendMessage("Twitch: При нобновлении конфига, выбранный конфиг не найден");
+                    return;
+                }
+                // Обновляем accessToken и expiresIn
+                selectedConfig.AppAccessToken = newAppAccessToken;
+                selectedConfig.AppExpiresIn = newAppExpiresIn;
+
+                // Сериализуем обновленный объект обратно в строку JSON
+                var updatedJsonString = System.Text.Json.JsonSerializer.Serialize(twitchConfigContainer, new JsonSerializerOptions { WriteIndented = true });
+
+                // Перезаписываем файл с обновленной информацией
+                File.WriteAllText(path, updatedJsonString);
+
+                Service.SendMessage("Twitch: Обновлена конфигурация.");
             }
             catch (Exception ex)
             {
@@ -287,32 +303,44 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
         {
             try
             {
-                // Считываем существующий конфиг
-                string path = "./twitchconfig.json";
+                string path = "./twitchconfig2.json";
                 var jsonString = File.ReadAllText(path);
-                var twitchConfig = System.Text.Json.JsonSerializer.Deserialize<TwitchConfig>(jsonString);
+                var twitchConfigContainer = System.Text.Json.JsonSerializer.Deserialize<TwitchConfigContainer>(jsonString);
 
-                if (twitchConfig != null)
+                if (twitchConfigContainer == null)
                 {
-                    // Обновляем accessToken и expiresIn
-                    twitchConfig.UserAccessToken = newUserAccessToken;
-                    twitchConfig.UserExpiresIn = newUserExpiresIn;
-                    twitchConfig.UserRefreshToken = newUserRefreshToken;
-
-                    // Сериализуем обновленный объект обратно в строку JSON
-                    var updatedJsonString = System.Text.Json.JsonSerializer.Serialize(twitchConfig, new JsonSerializerOptions { WriteIndented = true });
-
-                    // Перезаписываем файл с обновленной информацией
-                    File.WriteAllText(path, updatedJsonString);
-
-                    Service.SendMessage("Twitch User Config updated successfully.");
-
+                    Service.SendMessage("Twitch: При попытки обновить конфигурацию пользователя не удалось десериализовать конфигурацию, видимо json файл не корректно оформлен.");
+                    return;
                 }
-                else
+
+                TwitchConfig selectedConfig = null;
+                if (OwnerChannelName.ToLower() == "infantrymovie")
                 {
-                    Service.SendMessage("Failed to deserialize Twitch config.");
-
+                    selectedConfig = twitchConfigContainer?.InfantryMovie;
                 }
+                else if (OwnerChannelName.ToLower() == "infantryblock")
+                {
+                    selectedConfig = twitchConfigContainer?.InfantryBlock;
+                }
+
+                if (selectedConfig == null)
+                {
+                    Service.SendMessage("Twitch: При нобновлении конфига, выбранный конфиг не найден");
+                    return;
+                }
+                // Обновляем accessToken и expiresIn
+                selectedConfig.UserAccessToken = newUserAccessToken;
+                selectedConfig.UserExpiresIn = newUserExpiresIn;
+                selectedConfig.UserRefreshToken = newUserRefreshToken;
+
+                // Сериализуем обновленный объект обратно в строку JSON
+                var updatedJsonString = System.Text.Json.JsonSerializer.Serialize(twitchConfigContainer, new JsonSerializerOptions { WriteIndented = true });
+
+                // Перезаписываем файл с обновленной информацией
+                File.WriteAllText(path, updatedJsonString);
+
+                Service.SendMessage("Twitch: Обновлена конфигурация.");
+
             }
             catch (Exception ex)
             {
@@ -347,10 +375,6 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                     UpdateUserTwitchConfig(UserAccessToken, UserExpiresIn, UserRefreshToken);
                     IsOnline = false;
                     var dis = TwitchClientDiconnected();
-                    TwitchClientConnect();
-
-
-
                 }
                 else
                 {
@@ -1389,6 +1413,15 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
 
         [JsonProperty("refresh_token")]
         public string RefreshToken { get; set; }
+    }
+
+    public class TwitchConfigContainer
+    {
+        [JsonPropertyName("infantrymovie")]
+        public TwitchConfig InfantryMovie { get; set; }
+
+        [JsonPropertyName("infantryblock")]
+        public TwitchConfig InfantryBlock { get; set; }
     }
 
     public class TwitchConfig

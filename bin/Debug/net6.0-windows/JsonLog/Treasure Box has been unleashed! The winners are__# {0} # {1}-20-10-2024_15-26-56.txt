@@ -1,0 +1,31 @@
+{
+  "type": 5007,
+  "content": "Treasure Box has been unleashed! The winners are:\n# {0} # {1}",
+  "nick_name": "",
+  "sub_tier": "0",
+  "message_id": "1729427216657217671_108135578_0_2887058327_1",
+  "send_time": 1729427216,
+  "content_data": {
+    "activity_ext": {
+      "0": {
+        "content": "ZwELfa"
+      },
+      "1": {
+        "content": "Aleks_Lapsh_noobas11"
+      },
+      "activity_id": "105322396",
+      "avatar": "DefaultTrovo",
+      "nickname": {
+        "content": "TrovoBot"
+      },
+      "type": "tb_redirect"
+    },
+    "activity_topic": "item_drop_box_unleash",
+    "auth": "",
+    "i18n": "activity.channelitemdropmulty",
+    "param": [
+      "# {0} # {1}"
+    ]
+  },
+  "custom_role": "null"
+}

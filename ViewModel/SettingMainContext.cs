@@ -34,12 +34,13 @@ namespace ChatBot_Sharky.ViewModel
                     FundRaisings.Add(new FundRaisingViewModel() 
                     {
                         Name = fundRaising.Name,
-                        CurrentAmount = fundRaising.CurrentAmount,
                         TargetAmount = fundRaising.TargetAmount,
+                        CurrentAmount = fundRaising.CurrentAmount,
                         IsClosed = fundRaising.IsClosed,
                         Type = fundRaising.Type,
                         Id = fundRaising.Id,
                         IsDonationEnabled = fundRaising.IsDonationEnabled,
+
                     });
 
                 }

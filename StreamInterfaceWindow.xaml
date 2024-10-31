@@ -67,6 +67,7 @@
                 <DropShadowEffect BlurRadius="20" />
             </Grid.Effect>
 
+            
 
             <Border
                 Width="1100"
@@ -101,20 +102,23 @@
                         FontWeight="Bold"
                         Foreground="White"
                         Text="{Binding FundRaising.TargetAmount}"
-                        TextWrapping="Wrap">
+                        TextWrapping="Wrap"
+                        Opacity="0">
                         <TextBlock.Effect>
                             <DropShadowEffect BlurRadius="7" />
                         </TextBlock.Effect>
                     </TextBlock>
 
+                    
+
                     <TextBlock
-                        Margin="25,10,25,25"
+                        Margin="25,0,25,25"
                         HorizontalAlignment="Center"
                         VerticalAlignment="Top"
-                        FontSize="38"
+                        FontSize="46"
                         FontWeight="Bold"
                         Foreground="White"
-                        Text="{Binding FundRaising.Name}"
+                        Text="{Binding FundRaising.Procent}"
                         TextWrapping="Wrap">
                         <TextBlock.Effect>
                             <DropShadowEffect BlurRadius="7" />
@@ -129,13 +133,28 @@
                         FontWeight="Bold"
                         Foreground="White"
                         Text="{Binding FundRaising.CurrentAmount}"
-                        TextWrapping="Wrap">
+                        TextWrapping="Wrap"
+                        Opacity="0">
                         <TextBlock.Effect>
                             <DropShadowEffect BlurRadius="7" />
                         </TextBlock.Effect>
                     </TextBlock>
                 </Grid>
             </Border>
+
+            <TextBlock
+                Margin="25,70,25,25"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Top"
+                FontSize="38"
+                FontWeight="Bold"
+                Foreground="White"
+                Text="{Binding FundRaising.Name}"
+                TextWrapping="Wrap">
+                <TextBlock.Effect>
+                    <DropShadowEffect BlurRadius="7" />
+                </TextBlock.Effect>
+            </TextBlock>
 
 
             <Border

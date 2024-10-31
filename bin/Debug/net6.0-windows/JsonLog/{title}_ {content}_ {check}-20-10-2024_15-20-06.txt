@@ -1,0 +1,50 @@
+{
+  "type": 5007,
+  "content": "{title}\n {content}\n {check}",
+  "nick_name": "",
+  "sub_tier": "0",
+  "message_id": "1729426806681940403_108135578_0_2887058327_1",
+  "send_time": 1729426806,
+  "content_data": {
+    "activity_ext": {
+      "avatar": "PK_Lose",
+      "check": {
+        "content": "The top supporters are: @pard_zamaripa ",
+        "i18nKey": "pk.topsupporters",
+        "i18nParams": [
+          "@pard_zamaripa "
+        ],
+        "textColor": "#21B36C"
+      },
+      "content": {
+        "content": "Prove ourself next round of the game! Current level {{.p0}}.",
+        "i18nKey": "pk.defeatlevelcontent",
+        "i18nParams": [
+          "Class E rank 244"
+        ],
+        "textColor": "#979797"
+      },
+      "link": "pk.html?sid=108135578&situation=2",
+      "nickname": {
+        "content": "Arena Bot",
+        "i18nKey": "pk.botname"
+      },
+      "title": {
+        "content": "Defeat!",
+        "i18nKey": "pk.defeattitle",
+        "textColor": "#FFFFFF"
+      },
+      "type": "activity_redirect"
+    },
+    "activity_topic": "mana_rocket",
+    "at": [
+      {
+        "name": "pard_zamaripa",
+        "uid": 108179240
+      }
+    ],
+    "auth": "",
+    "disable_background": true
+  },
+  "custom_role": "null"
+}
