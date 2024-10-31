@@ -1,6 +1,0 @@
-System.ArgumentException: String cannot be of zero length. (Parameter 'oldValue')
-   at System.String.Replace(String oldValue, String newValue)
-   at ChatBot_Sharky.Model.CommandsFolder.LconIntegration.SendCommandAsync(MinecraftCommand command, String name, String type, Int32 rateLevel) in C:\Users\Дамир\Documents\Project\в разработке\ChatBot_Sharky\Model\CommandsFolder\LconIntegration.cs:line 156
-   at ChatBot_Sharky.Model.CommandsFolder.MinecraftCommand.<>c__DisplayClass74_0.<<RouletteMinecraftCommandRunAsync>b__0>d.MoveNext() in C:\Users\Дамир\Documents\Project\в разработке\ChatBot_Sharky\Model\CommandsFolder\MinecraftCommand.cs:line 1054
---- End of stack trace from previous location ---
-   at ChatBot_Sharky.Model.CommandsFolder.MinecraftCommand.RouletteMinecraftCommandRunAsync(String commandName, String userName, Int32 rateLevel) in C:\Users\Дамир\Documents\Project\в разработке\ChatBot_Sharky\Model\CommandsFolder\MinecraftCommand.cs:line 978

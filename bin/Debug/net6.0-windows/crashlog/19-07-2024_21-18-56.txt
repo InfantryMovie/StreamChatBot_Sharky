@@ -1,3 +1,0 @@
-System.Net.WebException: The remote server returned an error: (500) Internal Server Error.
-   at System.Net.HttpWebRequest.GetResponse()
-   at ChatBot_Sharky.Model.DonationPlatformFolder.DonateAllOnline.RefreshAccessToken() in C:\Users\Дамир\Documents\Project\в разработке\ChatBot_Sharky\Model\DonationPlatformFolder\DonateAllOnline.cs:line 62

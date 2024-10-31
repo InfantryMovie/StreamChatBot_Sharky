@@ -1,9 +1,0 @@
-System.NotSupportedException: Данный тип CollectionView не поддерживает изменения в своем SourceCollection из потока, отличного от потока Dispatcher.
-   at System.Windows.Data.CollectionView.OnCollectionChanged(Object sender, NotifyCollectionChangedEventArgs args)
-   at System.Collections.ObjectModel.ObservableCollection`1.OnCollectionChanged(NotifyCollectionChangedEventArgs e)
-   at System.Collections.ObjectModel.ObservableCollection`1.InsertItem(Int32 index, T item)
-   at System.Collections.ObjectModel.Collection`1.Add(T item)
-   at ChatBot_Sharky.Model.StreamPlatformFolder.YouTube.<>c__DisplayClass60_0.<StartUpdateYouTubeStat>b__0() in C:\Users\Дамир\Documents\Project\в разработке\ChatBot_Sharky\Model\StreamPlatformFolder\YouTube.cs:line 759
-   at System.Windows.Threading.Dispatcher.Invoke(Action callback, DispatcherPriority priority, CancellationToken cancellationToken, TimeSpan timeout)
-   at System.Windows.Threading.Dispatcher.Invoke(Action callback)
-   at ChatBot_Sharky.Model.StreamPlatformFolder.YouTube.StartUpdateYouTubeStat() in C:\Users\Дамир\Documents\Project\в разработке\ChatBot_Sharky\Model\StreamPlatformFolder\YouTube.cs:line 744

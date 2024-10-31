@@ -1,6 +1,0 @@
-System.Net.HttpListenerException (183): Failed to listen on prefix 'https://127.0.0.1:8094/login/' because it conflicts with an existing registration on the machine.
-   at System.Net.HttpListener.AddPrefixCore(String registeredPrefix)
-   at System.Net.HttpListener.AddAllPrefixes()
-   at System.Net.HttpListener.Start()
-   at ChatBot_Sharky.Model.StreamPlatformFolder.Twitch.GetUserAccessTonekAsync() in C:\Users\Дамир\Documents\Project\в разработке\ChatBot_Sharky\Model\StreamPlatformFolder\Twitch.cs:line 268
-   at ChatBot_Sharky.Model.StreamPlatformFolder.Twitch.<Run>b__61_0() in C:\Users\Дамир\Documents\Project\в разработке\ChatBot_Sharky\Model\StreamPlatformFolder\Twitch.cs:line 402
