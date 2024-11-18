@@ -27,7 +27,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
     public class Trovo : StreamPlatform
     {
         private static HttpListener listener;
-        public static WebSocket _socket;
+        public static WebSocket _socket { get; set; }
         public static string _trovoIcon = @"https://i.postimg.cc/NGr9d1mw/trovonew-Logo.png";
         public static string ClientId { get; set; }
         public static string ClientSecret { get; set; }

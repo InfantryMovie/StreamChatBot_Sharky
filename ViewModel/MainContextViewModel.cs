@@ -28,6 +28,7 @@ namespace ChatBot_Sharky.ViewModel
         public static YouTubeStatViewModel YoutubeStat { get; set; } = new YouTubeStatViewModel();
         public static VkPlayLiveViewModel VkPlayLiveStat { get; set; } = new VkPlayLiveViewModel();
         public static TrovoStatViewModel TrovoStat { get; set; } = new TrovoStatViewModel();
+        public static GoodGameStatViewModel GoodGameStat { get; set; } = new GoodGameStatViewModel();
         public static TwitchStatViewModel TwitchStat { get; set; } = new TwitchStatViewModel();
         public static VkVideoStatViewModel VkVideoStat { get; set; } = new VkVideoStatViewModel();
         public static StreamChatInfo Info { get; set; } = new StreamChatInfo();

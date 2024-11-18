@@ -70,8 +70,8 @@ namespace ChatBot_Sharky
                                     var emojiImage = new Image
                                     {
                                         Source = new BitmapImage(new Uri(emoteUri)),
-                                        Width = 26,
-                                        Height = 26
+                                        Width = 36,
+                                        Height = 36
                                     };
                                     block.Inlines.Add(new InlineUIContainer(emojiImage));
 
@@ -94,7 +94,7 @@ namespace ChatBot_Sharky
                                             totalDuration += TimeSpan.FromMilliseconds(50);
                                         }
 
-                                        var image = new Image { Width = 26, Height = 26 };
+                                        var image = new Image { Width = 36, Height = 36 };
                                         Storyboard.SetTarget(animation, image);
                                         Storyboard.SetTargetProperty(animation, new PropertyPath("Source"));
 
@@ -110,8 +110,8 @@ namespace ChatBot_Sharky
                                         var emojiImage = new Image
                                         {
                                             Source = new BitmapImage(new System.Uri(emoteUri)),
-                                            Width = 26,
-                                            Height = 26
+                                            Width = 36,
+                                            Height = 36
                                         };
                                         block.Inlines.Add(new InlineUIContainer(emojiImage));
                                     }
@@ -123,8 +123,8 @@ namespace ChatBot_Sharky
                                 var emojiImage = new Image
                                 {
                                     Source = new BitmapImage(new System.Uri(emotePathYouTube)),
-                                    Width = 26,
-                                    Height = 26
+                                    Width = 36,
+                                    Height = 36
                                 };
                                 block.Inlines.Add(new InlineUIContainer(emojiImage));
 
@@ -134,8 +134,8 @@ namespace ChatBot_Sharky
                                 var emojiImage = new Image
                                 {
                                     Source = new BitmapImage(new System.Uri(emotePathVkPlayLive)),
-                                    Width = 26,
-                                    Height = 26
+                                    Width = 36,
+                                    Height = 36
                                 };
                                 block.Inlines.Add(new InlineUIContainer(emojiImage));
                             }
@@ -144,10 +144,64 @@ namespace ChatBot_Sharky
                                 var emojiImage = new Image
                                 {
                                     Source = new BitmapImage(new System.Uri(emotePathTwitch)),
-                                    Width = 26,
-                                    Height = 26
+                                    Width = 36,
+                                    Height = 36
                                 };
                                 block.Inlines.Add(new InlineUIContainer(emojiImage));
+                            }
+                            else if (GoodGame.Emotes.TryGetValue(item, out string emotePathGoodgame))
+                            {
+                                if (emotePathGoodgame.Contains(".png") || emotePathGoodgame.Contains(".jpg"))
+                                {
+                                    var emojiImage = new Image
+                                    {
+                                        Source = new BitmapImage(new System.Uri(emotePathGoodgame)),
+                                        MaxWidth = 57,
+                                        MaxHeight = 36
+                                    };
+                                    block.Inlines.Add(new InlineUIContainer(emojiImage));
+
+                                }
+                                else if (!emotePathGoodgame.Contains(".png") || !emotePathGoodgame.Contains(".jpg"))
+                                {
+                                    // Загрузка кадров GIF
+                                    var gifFrames = LoadGifFrames(emotePathGoodgame);
+
+                                    // Создание анимации
+                                    if (gifFrames.Count > 0)
+                                    {
+                                        var animation = new ObjectAnimationUsingKeyFrames();
+                                        var totalDuration = TimeSpan.Zero;
+                                        foreach (var frame in gifFrames)
+                                        {
+                                            var keyFrame = new DiscreteObjectKeyFrame(frame, totalDuration);
+                                            animation.KeyFrames.Add(keyFrame);
+                                            // Задержка между кадрами, можно настроить
+                                            totalDuration += TimeSpan.FromMilliseconds(50);
+                                        }
+
+                                        var image = new Image { Width = 36, Height = 36 };
+                                        Storyboard.SetTarget(animation, image);
+                                        Storyboard.SetTargetProperty(animation, new PropertyPath("Source"));
+
+                                        var storyboard = new Storyboard();
+                                        storyboard.Children.Add(animation);
+                                        storyboard.RepeatBehavior = RepeatBehavior.Forever;
+                                        storyboard.Begin();
+
+                                        block.Inlines.Add(new InlineUIContainer(image));
+                                    }
+                                    else
+                                    {
+                                        var emojiImage = new Image
+                                        {
+                                            Source = new BitmapImage(new System.Uri(emotePathGoodgame)),
+                                            Width = 36,
+                                            Height = 36
+                                        };
+                                        block.Inlines.Add(new InlineUIContainer(emojiImage));
+                                    }
+                                }
                             }
                             else
                             {
@@ -223,7 +277,7 @@ namespace ChatBot_Sharky
                 {
                     foreach (MagickImage frame in collection)
                     {
-                        frame.Resize(26, 26); // Адаптируйте размер при необходимости
+                        frame.Resize(57, 36); // Адаптируйте размер при необходимости
                         var bitmapSource = MagickImageToBitmapSource(frame);
                         frames.Add(bitmapSource);
                     }
@@ -281,8 +335,8 @@ namespace ChatBot_Sharky
                         var emojiImage = new Image
                         {
                             Source = new BitmapImage(new Uri(emojiPath)),
-                            Width = 26,
-                            Height = 26
+                            MaxWidth = 57,
+                            MaxHeight = 36
                         };
 
                         block.Inlines.Add(new InlineUIContainer(emojiImage));

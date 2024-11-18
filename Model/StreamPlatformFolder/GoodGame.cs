@@ -1,0 +1,363 @@
+﻿using ChatBot_Sharky.Model.DonationPlatformFolder;
+using ChatBot_Sharky.ViewModel;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using System.Net.Http;
+using System.Net.Sockets;
+using System.Net.WebSockets;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Windows.Documents;
+using TwitchLib.Client.Models;
+using WebSocketSharp;
+using WebSocketState = System.Net.WebSockets.WebSocketState;
+
+namespace ChatBot_Sharky.Model.StreamPlatformFolder
+{
+    public class GoodGame : StreamPlatform
+    {
+        int ChannelId = 2372; //запрос для получения id автоматом, требуется название канала, stream_id и есть ChannelId https://goodgame.ru/api/getchannelstatus?id=lnfantryman&fmt=json 
+        string UserId; //можно узнать при получении токена
+        public ClientWebSocket _socket { get; set; }
+        public bool IsOnline { get; set; }
+        string Token { get; set; }
+        string Login { get; set; }
+        string Password { get; set; }
+        static GoodGame _goodGame {  get; set; }
+        public static Dictionary<string, string> Emotes { get; set; } = new Dictionary<string, string>();
+        CancellationTokenSource cts { get; set; } = new CancellationTokenSource();
+        public GoodGame() : base()
+        {
+            PlatformUrl = "https://i.postimg.cc/0y06vTzC/Good-Game-Logo.png";
+            StreamTags = new List<string>();
+            PlatformName = "goodgame";
+            IsOnline = false;
+            LoadConfig();
+            LoadSmile();
+            _goodGame = this;
+
+            if (!StreamPlatform.StreamPlatforms.Contains(this))
+            {
+                StreamPlatform.StreamPlatforms.Add(this);
+
+            }
+        }
+
+        public async void LoadSmile()
+        {
+            using (var client = new HttpClient())
+            {
+                try
+                {
+                    // Отправляем GET-запрос
+                    var response = await client.GetStringAsync("http://goodgame.ru/js/minified/global.js");
+
+                    // Используем регулярное выражение для извлечения JSON
+                    var match = Regex.Match(response, @"var Global\s*=\s*(\{.*\});", RegexOptions.Singleline);
+                    if (!match.Success)
+                    {
+                        throw new Exception("Не удалось найти JSON в ответе.");
+                    }
+
+                    var json = match.Groups[1].Value;
+
+                    // Парсим JSON
+                    var jsonObject = JObject.Parse(json);
+
+                    // Обработка общедоступных смайлов
+                    var smiles = jsonObject["Smiles"];
+                    if (smiles != null)
+                    {
+                        foreach (var smile in smiles)
+                        {
+                            var name = smile["name"].ToString();
+                            var imgBig = smile["img_gif"].ToString();
+                            Emotes[$":{name}:"] = imgBig;
+                        }
+                    }
+
+                    // Обработка смайлов каналов
+                    var channelSmiles = jsonObject["Channel_Smiles"];
+                    if (channelSmiles != null)
+                    {
+                        foreach (var channel in channelSmiles)
+                        {
+                            foreach (var smile in channel.First)
+                            {
+                                var name = smile["name"].ToString();
+                                var imgBig = smile["img_gif"].ToString();
+                                Emotes[$":{name}:"] = imgBig;
+                            }
+                        }
+                    }
+
+                    Service.SendMessage("GoodGame: смайлики загружены");
+
+                }
+                catch (Exception ex)
+                {
+                    Service.SendMessage($"ошибка: {ex.Message}, в GoodGame.LoadSmile");
+                    Service.AddCrashlog(ex);
+                }
+            }
+        }
+        public static GoodGame? GetGoodGame()
+        {
+            return _goodGame;
+        }
+        private void LoadConfig()
+        {
+            string path = "./goodgameConfing.json";
+            string jsonString = File.ReadAllText(path);
+            var credentials = System.Text.Json.JsonSerializer.Deserialize<GoodGameCredentials>(jsonString);
+            if (credentials == null) return;
+
+            Login = credentials.Login;
+            Password = credentials.Password;
+        }
+
+        public async Task Run()
+        {
+            await Task.Run(() => 
+            {
+                ConnectGoodGameChat();
+            });
+        }
+
+        public async  void ConnectGoodGameChat()
+        {
+            using (var client = new ClientWebSocket())
+            {
+                try
+                {
+                    _socket = client;
+                    Uri serverUri = new Uri("wss://chat-1.goodgame.ru/chat2/");
+                    await client.ConnectAsync(serverUri, CancellationToken.None);
+                    Service.SendMessage("GoodGame: Открыто соединение сокета");
+
+                    // Отправка запроса на присоединение к каналу
+                    var joinRequest = new
+                    {
+                        type = "join",
+                        data = new
+                        {
+                            channel_id = ChannelId,
+                            hidden = 0,
+                            mobile = false,
+                            reload = false
+                        }
+                    };
+
+                    string jsonRequest = JsonConvert.SerializeObject(joinRequest);
+                    await SendMessageToSocket(jsonRequest);
+
+                    //var pingTimeout = new Stopwatch();
+                    //pingTimeout.Start();
+                    int gap = 30;
+                    
+                    // Получение сообщений от сервера
+                    await ReceiveMessages(client, gap);
+                }
+                catch (Exception ex)
+                {
+                    Service.SendMessage($"ошибка {ex.Message} в методе ConnectGoodGameChat");
+                    Service.AddCrashlog(ex);
+                }
+            }
+           
+        }
+
+        async Task SendMessageToSocket(string message)
+        {
+            var bytesToSend = Encoding.UTF8.GetBytes(message);
+            var buffer = new ArraySegment<byte>(bytesToSend);
+            await _socket.SendAsync(buffer, WebSocketMessageType.Text, true, CancellationToken.None);
+            //Service.SendMessage("Отправил сообщение серверу:\n" + message);
+        }
+
+        async Task ReceiveMessages(ClientWebSocket client, int gap)
+        {
+            var buffer = new ArraySegment<byte>(new byte[1024]);
+
+            while (client.State == WebSocketState.Open)
+            {
+                try
+                {
+                    var result = await client.ReceiveAsync(buffer, CancellationToken.None);
+                    var message = Encoding.UTF8.GetString(buffer.Array, 0, result.Count);
+
+                    if (string.IsNullOrEmpty(message)) continue;
+
+                    JObject jsonObject = JObject.Parse(message);
+                    string messageType = (string)jsonObject["type"];
+                    IsOnline = true;
+
+                    if (messageType == "success_join")
+                    {
+                        Service.SendMessage("GoodGame: Подключен к чату.");
+                        string token = await GetToken();
+                        if (token != null)
+                        {
+                            AuthSocket(token, Convert.ToInt64(UserId));
+                        }
+                        continue;
+                    }
+                    else if (messageType == "message")
+                    {
+                        var chat = jsonObject["data"];
+                        if (chat != null)
+                        {
+                            string name = (string)chat["user_name"] ?? "без имени";
+                            string msg = (string)chat["text"] ?? "без текста";
+                            Service.SendMessage($"{name}: {msg}");
+
+                            if (msg == "привет") await SendMessage("Сам привет!");
+                            continue;
+                        }
+                    }
+                    else if (messageType == "welcome")
+                    {
+                        Service.SendMessage("GoodGame: Подключен к серверу.");
+                        continue;
+                    }
+                    else if (messageType == "success_auth")
+                    {
+                        Service.SendMessage("GoodGame: Авторизация прошла успешно.");
+                        continue;
+                    }
+                    else if (messageType == "channel_counters")
+                    {
+                        var chat = jsonObject["data"];
+                        if (chat != null)
+                        {
+                            if(chat["users_in_channel"] != null)
+                            {
+                                int viewers = (int)chat["users_in_channel"];
+
+                                MainContextViewModel.GoodGameStat.Viewers = viewers.ToString();
+                                await System.Windows.Application.Current.Dispatcher.BeginInvoke(() =>
+                                {
+                                    if (MainContextViewModel.StreamStats.Any(y => y.LogoUrl == PlatformUrl))
+                                    {
+                                        //уже добавлен
+                                        var streamStat = MainContextViewModel.StreamStats.FirstOrDefault(y => y.LogoUrl == PlatformUrl);
+                                        if (streamStat != null)
+                                        {
+                                            streamStat.Viewers = viewers.ToString();
+                                        }
+                                    }
+                                    else
+                                    {
+                                        //еще не добавлен
+                                        MainContextViewModel.StreamStats.Add(new StreamStatViewersVM() { LogoUrl = PlatformUrl, Viewers = viewers.ToString() });
+                                    }
+
+                                });
+                            }
+
+
+                        }
+
+                        continue;
+                    }
+
+                    Service.SendMessage(jsonObject.ToString());
+                }
+                catch (Exception ex)
+                {
+                    Service.SendMessage($"ошибка {ex.Message} в методе GoodGame.ReceiveMessages");
+                    Service.AddCrashlog(ex);
+
+                }
+                
+
+            }
+        }
+
+        async Task<string?> GetToken()
+        {
+            using (var client = new HttpClient())
+            {
+                var url = "https://goodgame.ru/ajax/chatlogin";
+
+                // Создаем содержимое запроса с данными формы
+                var content = new FormUrlEncodedContent(new[]
+                {
+                    new KeyValuePair<string, string>("login", Login),
+                    new KeyValuePair<string, string>("password", Password)
+                });
+
+                HttpResponseMessage response = await client.PostAsync(url, content);
+                response.EnsureSuccessStatusCode();
+                string responseBody = await response.Content.ReadAsStringAsync();
+                var jsonResponse = JObject.Parse(responseBody);
+
+                if (jsonResponse["code"].Value<int>() == 4)
+                {
+                    
+                    Token = jsonResponse["token"].Value<string>();
+                    UserId = jsonResponse["user_id"].Value<string>();
+                    
+                }
+
+                return Token;
+            }
+        }
+        async void AuthSocket(string token, long userId)
+        {
+            var authRequest = new
+            {
+                type = "auth",
+                data = new
+                {
+                    user_id = userId,
+                    token = token
+
+                }
+            };
+
+            await SendMessageToSocket(JsonConvert.SerializeObject(authRequest));
+        }
+        
+
+        public async override Task SendMessage(string msg)
+        {
+           
+            var msgRequest = new
+            {
+                type = "send_message",
+                data = new
+                {
+                    channel_id = ChannelId,
+                    text = msg,
+                    color = "streamer",
+                    icon = "top1",
+                    role = "",
+                    mobile = 0
+
+                }
+            };
+
+            await SendMessageToSocket(JsonConvert.SerializeObject(msgRequest));
+        }
+
+        public override Task SendMessageToReapetMessage(string sendMessage)
+        {
+            throw new NotImplementedException();
+        }
+
+        public class GoodGameCredentials
+        {
+            public string Login { get; set; }
+            public string Password { get; set; }
+        }
+    }
+}
+        
