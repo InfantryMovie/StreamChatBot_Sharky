@@ -1224,5 +1224,12 @@ namespace ChatBot_Sharky
             }
             
         }
+
+        private async void btn_test_donate_Click(object sender, RoutedEventArgs e)
+        {
+            double amount = Convert.ToDouble(tb_test_donate.Text);
+            //AddSupport(string id, string name, string type, string message, double amount, double amount_in_user_currency, string currency, DateTime create_At)
+            await StreamSupport.AddSupport(Random.Shared.Next(1,2567).ToString(), "проверка", "donation", "тестовый донат", amount, amount, "RUB", DateTime.Now);
+        }
     }
 }

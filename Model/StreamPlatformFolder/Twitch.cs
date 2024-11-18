@@ -857,6 +857,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                 var dis = TwitchClientDiconnected();
                 
                 TwitchClientConnect();
+                Service.SendMessage("Twitch: Disconnected");
 
             }
             catch (Exception ex)

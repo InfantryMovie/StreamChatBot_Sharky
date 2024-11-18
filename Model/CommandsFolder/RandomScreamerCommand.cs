@@ -41,7 +41,7 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                 //в переменную mp3Files записываем список всех скримеров в папке screamers, выбираем рандомный файл из списк
                 //получаем полное название и путь, отправляем на озвучку, отнимаем стоимость команды у пользователя.
 
-                string folderPath = @"C:\Users\Дамир\Documents\Project\в разработке\ChatBot_Sharky\Model\SoundFolder\SoundFile\screamers";
+                string folderPath = @"C:\Users\Damir\Documents\Project\в разработке\ChatBot_Sharky\Model\SoundFolder\SoundFile\screamers";
                 var mp3Files = Directory.GetFiles(folderPath, "*.mp3");
                 var randomIndex = Random.Shared.Next(mp3Files.Length);
                 var randomFilePath = mp3Files[randomIndex];

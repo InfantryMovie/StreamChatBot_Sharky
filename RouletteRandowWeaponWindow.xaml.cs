@@ -258,7 +258,7 @@ namespace ChatBot_Sharky
 
                 tt.BeginAnimation(TranslateTransform.XProperty, animation);
 
-                await SoundQueue.RunBasicSound(@"C:\Users\Дамир\Documents\Project\в разработке\ChatBot_Sharky\rouletteSound.wav");
+                await SoundQueue.RunBasicSound(@"C:\Users\Damir\Documents\Project\в разработке\ChatBot_Sharky\rouletteSound.wav");
 
             }
             catch (Exception ex)

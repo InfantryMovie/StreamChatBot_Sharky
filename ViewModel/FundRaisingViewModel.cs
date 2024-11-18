@@ -50,7 +50,7 @@ namespace ChatBot_Sharky.ViewModel
             set
             {
                 procent = value;
-                OnPropertyChanged(nameof(procent));
+                OnPropertyChanged(nameof(Procent));
             }
         }
 
@@ -74,11 +74,11 @@ namespace ChatBot_Sharky.ViewModel
 
                 if (currentAmount == 0)
                 {
-                    procent = "0% (0 РУБ)";
+                    Procent = "0% (0 РУБ)";
                 }
                 else
                 {
-                    procent = Math.Round((double)currentAmount / (double)targetAmount * 100,0).ToString() + $"% ({currentAmount} РУБ)";
+                    Procent = Math.Round((double)CurrentAmount / (double)TargetAmount * 100,0).ToString() + $"% ({CurrentAmount} РУБ)";
                 }
                     
                 OnPropertyChanged(nameof(currentAmount));
@@ -171,17 +171,24 @@ namespace ChatBot_Sharky.ViewModel
 
         }
 
-        public  void DisableDonation()
+        public async void DisableDonation()
         {
             IsDonationEnabled = false;
+            MainFundRaising f = await MainFundRaising.GetFundRaising(Id);
+            if (f == null) return;
 
+            f.DisableDonation();
         }
 
         
 
-        public  void EnableDonation()
+        public async void EnableDonation()
         {
-            IsDonationEnabled = true; 
+            IsDonationEnabled = true;
+            MainFundRaising f = await MainFundRaising.GetFundRaising(Id);
+            if (f == null) return;
+
+            f.EnableDonation();
         }
 
         public async void Delete()

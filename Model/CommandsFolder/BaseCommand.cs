@@ -32,14 +32,15 @@ namespace ChatBot_Sharky.Model.CommandsFolder
             await Semaphore.WaitAsync();
             try
             {
+                message.MessageText = message.MessageText.Trim();
                 string[] messages = message.MessageText.ToLower().Split(" ");
                 string key = messages[0].Trim();
-                if (Commands.ContainsKey(key.ToLower())) // проверка команд
+                if (Commands.ContainsKey(key.ToLower().Trim())) // проверка команд
                 {
                     BaseCommand command = Commands[key];
                     await command.Execute(message);
                 }
-                if(BaseSound.Commands.ContainsKey(key.ToLower())) // проверка команд на звуки
+                if(BaseSound.Commands.ContainsKey(key.ToLower().Trim())) // проверка команд на звуки
                 {
                     BaseSound command = BaseSound.Commands[key];
                     command.Execute(message);

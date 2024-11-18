@@ -162,6 +162,43 @@ namespace ChatBot_Sharky.Model
 
                         break;
 
+                    case 1499:
+
+                        bool exist1499 = _warface333.Any(w => w.WeaponName == selectedWeapon);
+                        if (exist1499)
+                        {
+                            var weapon = _warface333.FirstOrDefault(w => w.WeaponName == selectedWeapon);
+                            selectedWeaponObject = weapon;
+                            SettingMainContext.AddSelectedWeapon(selectedWeaponObject);
+                            //_mainWeapon.Remove(weapon);
+                        }
+
+
+                        //создаем рандомно отсортированный список оружия, где ровно 40 пушек
+
+
+                        while (shuffledWeapons.Count < 40)
+                        {
+
+                            if (shuffledWeapons.Count == 35)
+                            {
+                                if (selectedWeaponObject != null)
+                                {
+                                    shuffledWeapons.Add(selectedWeaponObject); // в списке в итоге только 1 пушка на которой должна остановится рулетка
+                                    continue;
+                                }
+                            }
+
+                            int randomIndex = Random.Shared.Next(_warface333.Count);
+                            WarFaceWeapon randomWeapon = _warface333[randomIndex];
+                            if (randomWeapon != selectedWeaponObject)
+                            {
+                                shuffledWeapons.Add(randomWeapon);
+                            }
+                        }
+
+                        break;
+
                     case 555:
 
                         bool exist555 = _warface555.Any(w => w.WeaponName == selectedWeapon);
@@ -198,10 +235,82 @@ namespace ChatBot_Sharky.Model
 
                         break;
 
+                    case 2555:
+
+                        bool exist2555 = _warface555.Any(w => w.WeaponName == selectedWeapon);
+                        if (exist2555)
+                        {
+                            var weapon = _warface555.FirstOrDefault(w => w.WeaponName == selectedWeapon);
+                            selectedWeaponObject = weapon;
+                            SettingMainContext.AddSelectedWeapon(selectedWeaponObject);
+                        }
+
+
+                        //создаем рандомно отсортированный список оружия, где ровно 40 пушек
+
+
+                        while (shuffledWeapons.Count < 40)
+                        {
+
+                            if (shuffledWeapons.Count == 35)
+                            {
+                                if (selectedWeaponObject != null)
+                                {
+                                    shuffledWeapons.Add(selectedWeaponObject); // в списке в итоге только 1 пушка на которой должна остановится рулетка
+                                    continue;
+                                }
+                            }
+
+                            int randomIndex = Random.Shared.Next(_warface555.Count);
+                            WarFaceWeapon randomWeapon = _warface555[randomIndex];
+                            if (randomWeapon != selectedWeaponObject)
+                            {
+                                shuffledWeapons.Add(randomWeapon);
+                            }
+                        }
+
+                        break;
+
                     case 777:
 
                         bool exist777 = _warface777.Any(w => w.WeaponName == selectedWeapon);
                         if (exist777)
+                        {
+                            var weapon = _warface777.FirstOrDefault(w => w.WeaponName == selectedWeapon);
+                            selectedWeaponObject = weapon;
+                            SettingMainContext.AddSelectedWeapon(selectedWeaponObject);
+                        }
+
+
+                        //создаем рандомно отсортированный список оружия, где ровно 40 пушек
+
+
+                        while (shuffledWeapons.Count < 40)
+                        {
+
+                            if (shuffledWeapons.Count == 35)
+                            {
+                                if (selectedWeaponObject != null)
+                                {
+                                    shuffledWeapons.Add(selectedWeaponObject); // в списке в итоге только 1 пушка на которой должна остановится рулетка
+                                    continue;
+                                }
+                            }
+
+                            int randomIndex = Random.Shared.Next(_warface777.Count);
+                            WarFaceWeapon randomWeapon = _warface777[randomIndex];
+                            if (randomWeapon != selectedWeaponObject)
+                            {
+                                shuffledWeapons.Add(randomWeapon);
+                            }
+                        }
+
+                        break;
+
+                    case 3555:
+
+                        bool exist3555 = _warface777.Any(w => w.WeaponName == selectedWeapon);
+                        if (exist3555)
                         {
                             var weapon = _warface777.FirstOrDefault(w => w.WeaponName == selectedWeapon);
                             selectedWeaponObject = weapon;
@@ -419,12 +528,27 @@ namespace ChatBot_Sharky.Model
                         weapon = _warface333[Random.Shared.Next(_warface333.Count)];
                         break;
 
+                    case 1499:
+
+                        weapon = _warface333[Random.Shared.Next(_warface333.Count)];
+                        break;
+
+                    case 2555:
+
+                        weapon = _warface555[Random.Shared.Next(_warface333.Count)];
+                        break;
+
                     case 555:
 
                         weapon = _warface555[Random.Shared.Next(_warface555.Count)];
                         break;
 
                     case 777:
+
+                        weapon = _warface777[Random.Shared.Next(_warface777.Count)];
+                        break;
+
+                    case 3555:
 
                         weapon = _warface777[Random.Shared.Next(_warface777.Count)];
                         break;
