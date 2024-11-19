@@ -1,4 +1,5 @@
 ﻿using ChatBot_Sharky.Model.DonationPlatformFolder;
+using ChatBot_Sharky.Model.VoiceFolder;
 using ChatBot_Sharky.ViewModel;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
@@ -218,7 +219,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                             string msg = (string)chat["text"] ?? "без текста";
                             Service.SendMessage($"{name}: {msg}");
 
-                            if (msg == "привет") await SendMessage("Сам привет!");
+                            
                             continue;
                         }
                     }
@@ -230,6 +231,11 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                     else if (messageType == "success_auth")
                     {
                         Service.SendMessage("GoodGame: Авторизация прошла успешно.");
+                        continue;
+                    }
+                    else if (messageType == "payment")
+                    {
+                        HandlePayment(jsonObject);
                         continue;
                     }
                     else if (messageType == "channel_counters")
@@ -281,6 +287,44 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
             }
         }
 
+
+        async void HandlePayment(JObject objeckt)
+        {
+            var data = objeckt["data"];
+            if (data == null) return;
+
+            try
+            {
+                var userId = (string)data["userId"];
+                var userName = (string)data["userName"];
+                var channelId = (string)data["channel_id"];
+                var amount = (string)data["amount"];
+                var message = (string)data["message"] ?? "";
+                var is_commission_covered = (bool)data["is_comission_covered"];
+
+                var newDonation = new StreamSupport()
+                {
+                    Id = Guid.NewGuid().ToString(),
+                    Name = userName,
+                    Message = message,
+                    Amount = Convert.ToDouble(amount),
+                    Currency = "RUB",
+                    Create_At = DateTime.Now,
+                    Amount_in_user_currency = Convert.ToDouble(amount)
+                };
+
+
+                await StreamSupport.AddSupport(newDonation.Id, newDonation.Name, "donation", newDonation.Message, newDonation.Amount, newDonation.Amount_in_user_currency, newDonation.Currency, newDonation.Create_At);
+
+                await Voice.VoiceRunAsync($"Пришел донат с платформы ГудГейм, от {userName} {amount} рублей");
+            }
+            catch (Exception ex)
+            {
+                Service.SendMessage($"Ошибка: {ex.Message}. В GoodGame.HandlePayment");
+                Service.AddCrashlog(ex);
+            }
+            
+        }
         async Task<string?> GetToken()
         {
             using (var client = new HttpClient())
