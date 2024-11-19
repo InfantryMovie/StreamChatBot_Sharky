@@ -99,8 +99,8 @@ namespace ChatBot_Sharky
             Service.SendMessage($"Готов к работе!");
 
 
-           // GoodGame goodgame = new GoodGame();
-           // goodgame.Run();
+            GoodGame goodgame = new GoodGame();
+            goodgame.Run();
 
 
         }
