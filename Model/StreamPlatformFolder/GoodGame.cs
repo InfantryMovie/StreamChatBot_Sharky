@@ -238,6 +238,15 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                         HandlePayment(jsonObject);
                         continue;
                     }
+                    else if (messageType == "follower")
+                    {
+                        var data = jsonObject["data"];
+                        if (data == null) continue;
+
+                        var userName = (string)data["userName"] ?? "";
+                        Service.SendMessage($"{userName} Подписался на канал GoodGame");
+                        continue;
+                    }
                     else if (messageType == "channel_counters")
                     {
                         var chat = jsonObject["data"];
