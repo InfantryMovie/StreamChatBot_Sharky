@@ -152,9 +152,6 @@ namespace ChatBot_Sharky.Model
                     nickColor = "#ffc300";
                 }
 
-                
-
-
                
                 await User.ChekNewUserAsync(streamMessage);
 

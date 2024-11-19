@@ -67,7 +67,7 @@ namespace ChatBot_Sharky
             StreamPlatform.StreamUpTime = now;
 
 
-            await Task.Run(async () =>
+            /*await Task.Run(async () =>
             {
                 await StreamSupport.UpdateTopStreamAsync();
                 await StreamSupport.UpdateTopStreamersAsync();
@@ -94,7 +94,7 @@ namespace ChatBot_Sharky
                 await DbSqlite.LoadAllDonationThisMounthAsync();
                 await DbSqlite.LoadAllDonationAsync();
                 await Twitch.LoadTwitchAccountConfig();
-            });
+            });*/
 
             Service.SendMessage($"Готов к работе!");
 

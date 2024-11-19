@@ -1,4 +1,5 @@
 ﻿using ChatBot_Sharky.Model.DonationPlatformFolder;
+using ChatBot_Sharky.Model.UserFolder;
 using ChatBot_Sharky.Model.VoiceFolder;
 using ChatBot_Sharky.ViewModel;
 using Newtonsoft.Json;
@@ -17,6 +18,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Documents;
 using TwitchLib.Client.Models;
+using TwitchLib.Communication.Interfaces;
 using WebSocketSharp;
 using WebSocketState = System.Net.WebSockets.WebSocketState;
 
@@ -36,9 +38,9 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
         CancellationTokenSource cts { get; set; } = new CancellationTokenSource();
         public GoodGame() : base()
         {
-            PlatformUrl = "https://i.postimg.cc/0y06vTzC/Good-Game-Logo.png";
+            PlatformUrl = "https://i.postimg.cc/KYvs3qgR/Good-Game-New-Logov2.png";
             StreamTags = new List<string>();
-            PlatformName = "goodgame";
+            PlatformName = "GoodGame";
             IsOnline = false;
             LoadConfig();
             LoadSmile();
@@ -215,11 +217,66 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                         var chat = jsonObject["data"];
                         if (chat != null)
                         {
-                            string name = (string)chat["user_name"] ?? "без имени";
+                            string nick = (string)chat["user_name"] ?? "без имени";
                             string msg = (string)chat["text"] ?? "без текста";
-                            Service.SendMessage($"{name}: {msg}");
+                            string userId = (string)chat["user_id"];
+                            string userAvatar = await GetUserAvatar(userId);
+                            string messageId = (string)chat["message_id"];
+                            int userRights = (int)chat["user_rights"];
 
-                            
+                            //проверка новое ли это сообщение
+                            if (await StreamMessage.ChekNewMessageAsync(messageId.ToString()))
+                                break;
+
+                            DateTime dateTime = new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc).AddSeconds((int)chat["timestamp"]);
+                            DateTime dateTimeMoscow = TimeZoneInfo.ConvertTimeFromUtc(dateTime, TimeZoneInfo.FindSystemTimeZoneById("Russian Standard Time"));
+                            var dateTimeNow = DateTime.Now;
+
+                            bool isModer = userRights == 0 ? false : true;
+                            bool isOwner = userRights != 20 ? false : true;
+
+                            string vipImg = "";
+                            bool vipUser = false;
+                            if (!vipUser)
+                            {
+                                vipUser = await VipUser.ChekContainsUser(userId);
+                            }
+
+                            if (vipUser)
+                            {
+                                vipImg = $"https://i.ibb.co/j6PTDq4/premium.png";
+                            }
+
+                            bool dedicated = false;
+                            if (message.ToLower().Contains($"дамир") || (message.ToLower().Contains($"борода")))
+                                dedicated = true;
+
+                            string moderatorImg = "";
+
+                            if (isModer)
+                                moderatorImg = "Images/moderator.png";
+
+                            StreamMessage newMessage = new StreamMessage();
+                            newMessage.Id = messageId.ToString();
+                            newMessage.DisplayName = nick;
+                            newMessage.MessageText = msg;
+                            newMessage.PublishedAt = dateTimeMoscow.ToString("t");
+                            newMessage.IsChatOwner = isOwner;
+                            newMessage.IsChatModerator = isModer;
+                            newMessage.IsVipUser = vipUser;
+                            newMessage.Dedicated = dedicated;
+                            newMessage.ImageModerator = moderatorImg;
+                            newMessage.ImageVip = vipImg;
+                            newMessage.ChannelId = userId;
+                            newMessage.PlatformName = "GoodGame";
+
+                            if (newMessage != null && nick != "")
+                            {
+                                await StreamMessage.AddStreamMessageAsync(messageId.ToString(), nick, userAvatar, userId, isModer, isOwner, msg,
+                                    false, dateTimeMoscow, vipUser, moderatorImg, vipImg, dedicated, PlatformUrl, "GoodGame", new string[] { PlatformUrl });
+
+                            }
+
                             continue;
                         }
                     }
@@ -296,6 +353,29 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
             }
         }
 
+        async Task<string> GetUserAvatar(string userId)
+        {
+            string result = string.Empty;
+            string url = $"https://goodgame.ru/api/4/users/{userId}";
+            using (var client = new HttpClient())
+            {
+                try
+                {
+                    var response = await client.GetStringAsync(url);
+                    var jsonObject = JObject.Parse(response);
+                    result = "https://goodgame.ru" + (string)jsonObject["avatar"] ?? "";
+
+                }
+                catch (Exception ex)
+                {
+                    Service.SendMessage($"Ошибка: {ex.Message}. GoodGame.GetUserAvatar");
+                    Service.AddCrashlog(ex);   
+                }
+
+            }
+
+            return result;
+        }
 
         async void HandlePayment(JObject objeckt)
         {
