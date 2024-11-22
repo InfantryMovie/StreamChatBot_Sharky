@@ -1,0 +1,16 @@
+{
+  "type": "payment",
+  "data": {
+    "userId": 48003,
+    "userName": "SHaaD",
+    "channel_id": "5",
+    "amount": "300.00",
+    "message": "Один взрослый билет на вечернюю трансляцию иксчома пожалуйста.",
+    "voice": "",
+    "total": 0,
+    "title": "",
+    "link": "",
+    "gift": 0,
+    "is_commission_covered": false
+  }
+}

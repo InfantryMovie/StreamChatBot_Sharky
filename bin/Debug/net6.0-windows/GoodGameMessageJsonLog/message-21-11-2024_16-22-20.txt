@@ -1,0 +1,37 @@
+{
+  "type": "message",
+  "data": {
+    "channel_id": "5",
+    "user_id": 1552463,
+    "user_name": "ezekiel0001",
+    "user_rights": 0,
+    "premium": 1,
+    "premiums": [
+      "5"
+    ],
+    "resubs": {
+      "5": 1
+    },
+    "staff": 0,
+    "color": "premium-personal",
+    "icon": "cup",
+    "role": "",
+    "mobile": 0,
+    "payments": 3,
+    "paymentsAll": {
+      "5": 3
+    },
+    "gg_plus_tier": 0,
+    "isStatus": 0,
+    "message_id": 1732195339439,
+    "timestamp": 1732195339,
+    "text": "Valkyrja, :nuspudi:",
+    "regtime": 1668708714,
+    "invites": {
+      "0": 0
+    },
+    "inviteLevels": {
+      "0": 0
+    }
+  }
+}

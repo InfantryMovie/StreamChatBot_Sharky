@@ -37,6 +37,12 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                 string key = messages[0].Trim();
                 if (Commands.ContainsKey(key.ToLower().Trim())) // проверка команд
                 {
+                    if (key == "!команды" || key == "!command")
+                    {
+                        if (message.MessageText != key) return;
+                        
+                    }
+                        
                     BaseCommand command = Commands[key];
                     await command.Execute(message);
                 }

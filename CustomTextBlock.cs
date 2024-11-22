@@ -71,7 +71,8 @@ namespace ChatBot_Sharky
                                     {
                                         Source = new BitmapImage(new Uri(emoteUri)),
                                         Width = 36,
-                                        Height = 36
+                                        Height = 36,
+                                        VerticalAlignment = VerticalAlignment.Bottom
                                     };
                                     block.Inlines.Add(new InlineUIContainer(emojiImage));
 
@@ -111,7 +112,8 @@ namespace ChatBot_Sharky
                                         {
                                             Source = new BitmapImage(new System.Uri(emoteUri)),
                                             Width = 36,
-                                            Height = 36
+                                            Height = 36,
+                                            VerticalAlignment = VerticalAlignment.Bottom
                                         };
                                         block.Inlines.Add(new InlineUIContainer(emojiImage));
                                     }
@@ -124,7 +126,8 @@ namespace ChatBot_Sharky
                                 {
                                     Source = new BitmapImage(new System.Uri(emotePathYouTube)),
                                     Width = 36,
-                                    Height = 36
+                                    Height = 36,
+                                    VerticalAlignment = VerticalAlignment.Bottom
                                 };
                                 block.Inlines.Add(new InlineUIContainer(emojiImage));
 
@@ -135,7 +138,8 @@ namespace ChatBot_Sharky
                                 {
                                     Source = new BitmapImage(new System.Uri(emotePathVkPlayLive)),
                                     Width = 36,
-                                    Height = 36
+                                    Height = 36,
+                                    VerticalAlignment = VerticalAlignment.Bottom
                                 };
                                 block.Inlines.Add(new InlineUIContainer(emojiImage));
                             }
@@ -145,7 +149,8 @@ namespace ChatBot_Sharky
                                 {
                                     Source = new BitmapImage(new System.Uri(emotePathTwitch)),
                                     Width = 36,
-                                    Height = 36
+                                    Height = 36,
+                                    VerticalAlignment = VerticalAlignment.Bottom
                                 };
                                 block.Inlines.Add(new InlineUIContainer(emojiImage));
                             }
@@ -157,7 +162,8 @@ namespace ChatBot_Sharky
                                     {
                                         Source = new BitmapImage(new System.Uri(emotePathGoodgame)),
                                         MaxWidth = 57,
-                                        MaxHeight = 36
+                                        MaxHeight = 36,
+                                        VerticalAlignment = VerticalAlignment.Bottom
                                     };
                                     block.Inlines.Add(new InlineUIContainer(emojiImage));
 
@@ -196,8 +202,9 @@ namespace ChatBot_Sharky
                                         var emojiImage = new Image
                                         {
                                             Source = new BitmapImage(new System.Uri(emotePathGoodgame)),
-                                            Width = 36,
-                                            Height = 36
+                                            Width = 57,
+                                            Height = 36,
+                                            VerticalAlignment = VerticalAlignment.Bottom
                                         };
                                         block.Inlines.Add(new InlineUIContainer(emojiImage));
                                     }

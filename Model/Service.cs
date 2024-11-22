@@ -77,10 +77,27 @@ namespace ChatBot_Sharky.Model
             {
                 Thread thread = new Thread(() =>
                 {
+                    string fileName = "";
+                    if (chat["type"] != null)
+                    {
+                        if (platformName == "GoodGame")
+                        {
+                            string messageType = (string)chat["type"];
+
+                            fileName += messageType;
+
+                            if(messageType == "message")
+                            {
+                                platformName += "Message";
+                            }
+                        }
+
+                    }
+
                     string logText = chat.ToString();
                     string basePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, platformName + "JsonLog");
                     string date = DateTime.Now.ToString("dd-MM-yyyy_HH-mm-ss");
-                    string validDate = string.Concat(date.Select(c => Path.GetInvalidFileNameChars().Contains(c) ? '_' : c));
+                    string validDate = fileName + "-" + string.Concat(date.Select(c => Path.GetInvalidFileNameChars().Contains(c) ? '_' : c));
                     string filePath = Path.Combine(basePath, validDate + ".txt");
 
                    
@@ -112,6 +129,18 @@ namespace ChatBot_Sharky.Model
             {
                 Thread thread = new Thread(() =>
                 {
+                    if(chat["type"] != null)
+                    {
+                        if(contentName == "GoodGame")
+                        {
+                            string messageType = (string)chat["type"];
+
+                            contentName += "-" + messageType;
+                        }
+                        
+                    }
+                    
+
                     string logText = chat.ToString();
                     string basePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "JsonLog");
                     string date = DateTime.Now.ToString("dd-MM-yyyy_HH-mm-ss");

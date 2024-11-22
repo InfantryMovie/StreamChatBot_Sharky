@@ -67,7 +67,7 @@ namespace ChatBot_Sharky
             StreamPlatform.StreamUpTime = now;
 
 
-            /*await Task.Run(async () =>
+            await Task.Run(async () =>
             {
                 await StreamSupport.UpdateTopStreamAsync();
                 await StreamSupport.UpdateTopStreamersAsync();
@@ -94,13 +94,12 @@ namespace ChatBot_Sharky
                 await DbSqlite.LoadAllDonationThisMounthAsync();
                 await DbSqlite.LoadAllDonationAsync();
                 await Twitch.LoadTwitchAccountConfig();
-            });*/
+            });
 
             Service.SendMessage($"Готов к работе!");
 
 
-            GoodGame goodgame = new GoodGame();
-            goodgame.Run();
+            
 
 
         }
@@ -366,6 +365,26 @@ namespace ChatBot_Sharky
         }
 
         private void CheckBox_VkVideoConnect_Unchecked(object sender, RoutedEventArgs e)
+        {
+
+        }
+
+        private async void CheckBox_GoodGameConnect_Checked(object sender, RoutedEventArgs e)
+        {
+            await Task.Run(async () => 
+            {
+                GoodGame goodGame = new GoodGame();
+                await goodGame.Run();
+            });
+            
+        }
+
+        private void CheckBox_GoodGameConnect_Indeterminate(object sender, RoutedEventArgs e)
+        {
+
+        }
+
+        private void CheckBox_GoodGameConnect_Unchecked(object sender, RoutedEventArgs e)
         {
 
         }

@@ -1,0 +1,42 @@
+{
+  "type": "gifted_premiums",
+  "data": {
+    "channel_id": 5,
+    "title": "Премиум на 30 дней на канал Miker",
+    "payer": "Azara",
+    "users": [
+      {
+        "baninfo": false,
+        "banned": false,
+        "hidden": false,
+        "id": 1656032,
+        "name": "RIM4IK",
+        "username": "RIM4IK",
+        "avatar": "avatar_terr.png",
+        "payments": 3,
+        "premium": 1,
+        "premiums": [
+          "0",
+          "5",
+          "26281"
+        ],
+        "resubs": {
+          "0": 1,
+          "5": 1,
+          "26281": 1
+        },
+        "rights": 0,
+        "staff": 0,
+        "regtime": 1729592737,
+        "ggPlusTier": 1,
+        "role": "",
+        "invites": {
+          "0": 0
+        },
+        "inviteLevels": {
+          "0": 0
+        }
+      }
+    ]
+  }
+}

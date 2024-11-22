@@ -20,16 +20,17 @@ using System.Windows.Documents;
 using TwitchLib.Client.Models;
 using TwitchLib.Communication.Interfaces;
 using WebSocketSharp;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement.StartPanel;
 using WebSocketState = System.Net.WebSockets.WebSocketState;
 
 namespace ChatBot_Sharky.Model.StreamPlatformFolder
 {
     public class GoodGame : StreamPlatform
     {
-        int ChannelId = 2372; //запрос для получения id автоматом, требуется название канала, stream_id и есть ChannelId https://goodgame.ru/api/getchannelstatus?id=lnfantryman&fmt=json 
+        int ChannelId = 211476; //запрос для получения id автоматом, требуется название канала, stream_id и есть ChannelId https://goodgame.ru/api/getchannelstatus?id=lnfantryman&fmt=json 
+        //211476 infantrymovie // 5 miker
         string UserId; //можно узнать при получении токена
         public ClientWebSocket _socket { get; set; }
-        public bool IsOnline { get; set; }
         string Token { get; set; }
         string Login { get; set; }
         string Password { get; set; }
@@ -38,10 +39,10 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
         CancellationTokenSource cts { get; set; } = new CancellationTokenSource();
         public GoodGame() : base()
         {
-            PlatformUrl = "https://i.postimg.cc/KYvs3qgR/Good-Game-New-Logov2.png";
+            PlatformUrl = "https://i.postimg.cc/656BWVzQ/Good-Game-New-Logov3.png";
             StreamTags = new List<string>();
             PlatformName = "GoodGame";
-            IsOnline = false;
+            IsOnline = true;
             LoadConfig();
             LoadSmile();
             _goodGame = this;
@@ -81,8 +82,22 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                         foreach (var smile in smiles)
                         {
                             var name = smile["name"].ToString();
-                            var imgBig = smile["img_gif"].ToString();
-                            Emotes[$":{name}:"] = imgBig;
+
+                            string animated = (string)smile["animated"] ?? "";
+
+                            bool isGif = (animated == "True" || animated == "1");
+
+
+                            if (isGif)
+                            {
+                                var imgBig = smile["img_gif"].ToString();
+                                Emotes[$":{name}:"] = imgBig;
+                            }
+                            else
+                            {
+                                var imgBig = smile["img_big"].ToString();
+                                Emotes[$":{name}:"] = imgBig;
+                            }
                         }
                     }
 
@@ -95,8 +110,21 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                             foreach (var smile in channel.First)
                             {
                                 var name = smile["name"].ToString();
-                                var imgBig = smile["img_gif"].ToString();
-                                Emotes[$":{name}:"] = imgBig;
+                                string animated = (string)smile["animated"] ?? "";
+
+                                bool isGif = (animated == "True" || animated == "1");
+
+
+                                if (isGif)
+                                {
+                                    var imgBig = smile["img_gif"].ToString();
+                                    Emotes[$":{name}:"] = imgBig;
+                                }
+                                else
+                                {
+                                    var imgBig = smile["img_big"].ToString();
+                                    Emotes[$":{name}:"] = imgBig;
+                                }
                             }
                         }
                     }
@@ -187,7 +215,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
 
         async Task ReceiveMessages(ClientWebSocket client, int gap)
         {
-            var buffer = new ArraySegment<byte>(new byte[1024]);
+            var buffer = new ArraySegment<byte>(new byte[65536]);
 
             while (client.State == WebSocketState.Open)
             {
@@ -195,11 +223,11 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                 {
                     var result = await client.ReceiveAsync(buffer, CancellationToken.None);
                     var message = Encoding.UTF8.GetString(buffer.Array, 0, result.Count);
-
-                    if (string.IsNullOrEmpty(message)) continue;
-
                     JObject jsonObject = JObject.Parse(message);
                     string messageType = (string)jsonObject["type"];
+
+                    Service.AddJsonLog(jsonObject, "GoodGame" , "");
+
                     IsOnline = true;
 
                     if (messageType == "success_join")
@@ -217,8 +245,12 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                         var chat = jsonObject["data"];
                         if (chat != null)
                         {
-                            string nick = (string)chat["user_name"] ?? "без имени";
-                            string msg = (string)chat["text"] ?? "без текста";
+                            string nick = (string)chat["user_name"] ?? "Анноним";
+                            if(nick == "Azara")
+                            {
+
+                            }
+                            string msg = (string)chat["text"] ?? "";
                             string userId = (string)chat["user_id"];
                             string userAvatar = await GetUserAvatar(userId);
                             string messageId = (string)chat["message_id"];
@@ -255,6 +287,10 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
 
                             if (isModer)
                                 moderatorImg = "Images/moderator.png";
+
+
+                            msg = SmileHandler(msg);
+
 
                             StreamMessage newMessage = new StreamMessage();
                             newMessage.Id = messageId.ToString();
@@ -295,6 +331,66 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                         HandlePayment(jsonObject);
                         continue;
                     }
+                    else if (messageType == "new_job")
+                    {
+                        var job = jsonObject["data"]["job"];
+                        if (job == null) continue;
+
+                        var donators = job["donators"];
+                        if (donators == null) continue;
+
+                        string donatorId = (string)donators[0]["id"];
+                        var amount = (double)donators[0]["amount"];
+                        string nickname = (string)donators[0]["nickname"];
+                        string description = (string)job["description"];
+
+                        Service.SendMessage($"Пришло новое задание с GoodGame, от {nickname}, нужно сделать: {description}, за {amount} рублей.");
+                        await Voice.TextToVoice($"Пришло новое задание с GoodGame, от {nickname}, нужно сделать: {description}, за {amount} рублей.");
+
+                        continue;
+                    }
+                    else if (messageType == "update_job")
+                    {
+                        var job = jsonObject["data"]["job"];
+                        if (job == null) continue;
+
+                        if ((int)job["status"] == 4)
+                        {
+                            //задание выполнено
+                            var donators = job["donators"];
+                            if (donators == null) continue;
+
+                            string donatorId = (string)donators[0]["id"];
+                            var amount = (double)donators[0]["amount"];
+                            string nickname = (string)donators[0]["nickname"];
+                            string description = (string)job["description"];
+
+                            var user = await User.GetUserAsync(donatorId);
+                            if (user == null) continue;
+
+                            await user.AddUserScoreAsync(Convert.ToInt32(amount), "donation");
+
+                            var newDonation = new StreamSupport()
+                            {
+                                Id = Guid.NewGuid().ToString(),
+                                Name = nickname,
+                                Message = message,
+                                Amount = amount,
+                                Currency = "RUB",
+                                Create_At = DateTime.Now,
+                                Amount_in_user_currency = amount
+                            };
+
+                            await StreamSupport.AddSupport(newDonation.Id, newDonation.Name, "donation", newDonation.Message, newDonation.Amount, newDonation.Amount_in_user_currency, newDonation.Currency, newDonation.Create_At);
+
+                            Service.SendMessage($"Задание от {nickname} на GoodGame выполнено, и получено {amount} рублей.");
+                            await Voice.TextToVoice($"Задание от {nickname} на GoodGame выполнено, и получено {amount} рублей.");
+                        }
+
+
+
+                        continue;
+                    }
                     else if (messageType == "follower")
                     {
                         var data = jsonObject["data"];
@@ -311,7 +407,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                         {
                             if(chat["users_in_channel"] != null)
                             {
-                                int viewers = (int)chat["users_in_channel"];
+                                int viewers = (int)chat["clients_in_channel"];
 
                                 MainContextViewModel.GoodGameStat.Viewers = viewers.ToString();
                                 await System.Windows.Application.Current.Dispatcher.BeginInvoke(() =>
@@ -340,7 +436,6 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                         continue;
                     }
 
-                    Service.SendMessage(jsonObject.ToString());
                 }
                 catch (Exception ex)
                 {
@@ -351,6 +446,23 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                 
 
             }
+        }
+
+        string SmileHandler(string msg)
+        {
+            // Регулярное выражение для поиска смайлов
+            string pattern = @"(:\w+:)";
+
+            // Проверяем, есть ли смайлы в строке
+            if (Regex.IsMatch(msg, pattern))
+            {
+                // Заменяем все вхождения смайлов, добавляя пробелы после второго знака ":"
+                return Regex.Replace(msg, pattern, " $1 ") + " ";
+            }
+
+            // Если смайлов нет, возвращаем исходную строку
+            return msg;
+
         }
 
         async Task<string> GetUserAvatar(string userId)
@@ -383,23 +495,23 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
             if (data == null) return;
 
             try
-            {
+            { 
                 var userId = (string)data["userId"];
-                var userName = (string)data["userName"];
+                var userName = (string)data["userName"] ?? "Анноним";
                 var channelId = (string)data["channel_id"];
-                var amount = (string)data["amount"];
+                var amount = (double)data["amount"];
                 var message = (string)data["message"] ?? "";
-                var is_commission_covered = (bool)data["is_comission_covered"];
+                //var is_commission_covered = (bool)data["is_comission_covered"];
 
                 var newDonation = new StreamSupport()
                 {
                     Id = Guid.NewGuid().ToString(),
                     Name = userName,
                     Message = message,
-                    Amount = Convert.ToDouble(amount),
+                    Amount = amount,
                     Currency = "RUB",
                     Create_At = DateTime.Now,
-                    Amount_in_user_currency = Convert.ToDouble(amount)
+                    Amount_in_user_currency = amount
                 };
 
 

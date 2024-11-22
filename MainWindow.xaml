@@ -687,6 +687,20 @@
                         FontWeight="Bold"
                         Foreground="Green"
                         Text="{Binding VkVideoStat.Viewers}" />
+                    <TextBlock
+                        Margin="0,5,0,0"
+                        Background="LightGray"
+                        FontSize="16"
+                        Foreground="Black"
+                        Text="GG: " />
+                    <TextBlock
+                        Width="auto"
+                        Margin="0,5,10,0"
+                        Background="LightGray"
+                        FontSize="16"
+                        FontWeight="Bold"
+                        Foreground="Green"
+                        Text="{Binding GoodGameStat.Viewers}" />
                 </WrapPanel>
             </Border>
         </Grid>
@@ -849,6 +863,27 @@
                         VerticalAlignment="Center"
                         FontSize="16"
                         Text="|" />
+
+                    <CheckBox
+                        x:Name="CheckBox_GoodGameConnect"
+                        Margin="2"
+                        Padding="0"
+                        BorderBrush="LightBlue"
+                        Checked="CheckBox_GoodGameConnect_Checked"
+                        Indeterminate="CheckBox_GoodGameConnect_Indeterminate"
+                        IsThreeState="True"
+                        Unchecked="CheckBox_GoodGameConnect_Unchecked">
+
+                        <TextBlock
+                        FontSize="16"
+                        Foreground="Black"
+                        Text="GG" />
+                    </CheckBox>
+
+                    <TextBlock
+                    VerticalAlignment="Center"
+                    FontSize="16"
+                    Text="|" />
 
                     <Button
                         x:Name="btn_Setting"

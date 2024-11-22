@@ -1,0 +1,53 @@
+{
+  "type": "message",
+  "data": {
+    "channel_id": "5",
+    "user_id": 113642,
+    "user_name": "IKS_Slon",
+    "user_rights": 0,
+    "premium": 1,
+    "premiums": [
+      "5",
+      "16232"
+    ],
+    "resubs": {
+      "5": 4,
+      "16232": 7
+    },
+    "staff": 0,
+    "color": "simple",
+    "icon": "none",
+    "role": "",
+    "mobile": 0,
+    "payments": 4,
+    "paymentsAll": {
+      "5": 4,
+      "1053": 4,
+      "6809": 4,
+      "11577": 3,
+      "16232": 10,
+      "18925": 3,
+      "21924": 3,
+      "26281": 3,
+      "26473": 3,
+      "28885": 4,
+      "55854": 5,
+      "79304": 4,
+      "122441": 3,
+      "156878": 2,
+      "183946": 3
+    },
+    "gg_plus_tier": 0,
+    "isStatus": 0,
+    "message_id": 1732189974997,
+    "timestamp": 1732189975,
+    "text": "Miker, ясно.",
+    "regtime": 1331664752,
+    "invites": {
+      "0": 0
+    },
+    "inviteLevels": {
+      "0": 0
+    }
+  }
+}

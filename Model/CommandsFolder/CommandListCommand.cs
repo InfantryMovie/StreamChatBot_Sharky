@@ -12,12 +12,11 @@ namespace ChatBot_Sharky.Model.CommandsFolder
 {
     public class CommandListCommand : BaseCommand
     {
+        static bool IsDelay = false;
         public CommandListCommand() : base() 
         {
-            Name = new string[] { "!команды", "#команды", "!shop", "#shop", "!комманды", "#комманды", "!comand", "#comand", "!command", "#command",
-            "!commands", "#commands", "!comands", "#comands",};
-            Delay = 0;
-            IsRun = false;
+            Name = new string[] { "!команды", "!command" };
+            Delay = 10;
             Amount = 0;
         }
 
@@ -31,6 +30,12 @@ namespace ChatBot_Sharky.Model.CommandsFolder
             await SemaphoreBaseCommand.WaitAsync();
             try
             {
+
+                if (IsDelay) return;
+
+                IsDelay = true;
+                StartDelay();
+
                 StringBuilder sb = new StringBuilder(); 
                 StringBuilder sbChek = new StringBuilder(); 
                 if (Commands.Count == 0)
@@ -150,6 +155,15 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                 Service.SendMessage($"ошибка {ex.Message} в методе CommandListCommand.Execute");
             }
             finally { SemaphoreBaseCommand.Release(); }
+        }
+
+        private async void StartDelay()
+        {
+            await Task.Run(async () => 
+            {
+                await Task.Delay(Delay+000);
+                IsDelay = false;
+            });
         }
 
         public async override Task AddCommandAsync()
