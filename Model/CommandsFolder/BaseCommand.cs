@@ -123,6 +123,9 @@ namespace ChatBot_Sharky.Model.CommandsFolder
             ServerCommand serverCommand = new ServerCommand();
             await serverCommand.AddCommandAsync();
 
+            GoodGameCommand gg = new GoodGameCommand();
+            await gg.AddCommandAsync();
+
             Service.SendMessage("Команды для игры Minecraft загружены.");
         }
         public static async void LoadWarFaceCommand()
@@ -190,6 +193,10 @@ namespace ChatBot_Sharky.Model.CommandsFolder
 
             ServerCommand serverCommand = new ServerCommand();
             await serverCommand.AddCommandAsync();
+
+
+            GoodGameCommand gg = new GoodGameCommand();
+            await gg.AddCommandAsync();
 
             Service.SendMessage("Команды для игры WarFace загружены.");
         }

@@ -1,4 +1,5 @@
 ﻿using ChatBot_Sharky.Model.DonationPlatformFolder;
+using ChatBot_Sharky.Model.SoundFolder;
 using ChatBot_Sharky.Model.UserFolder;
 using ChatBot_Sharky.Model.VoiceFolder;
 using ChatBot_Sharky.ViewModel;
@@ -358,6 +359,8 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                             };
 
                             await StreamSupport.AddSupport(newDonation.Id, newDonation.Name, "donation", newDonation.Message, newDonation.Amount, newDonation.Amount_in_user_currency, newDonation.Currency, newDonation.Create_At);
+                            KassaSound kassaSound = new KassaSound();
+                            await kassaSound.RunSound();
                             Service.SendMessage($"{userName} активировал премиум на GoodGame, суммой {amount} рублей, месяцев подряд: {resub}");
                             await Voice.VoiceRunAsync($"{userName} активировал премиум на GoodGame, суммой {amount} рублей, месяцев подряд: {resub}");
                             continue;
@@ -408,6 +411,8 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                         };
 
                         await StreamSupport.AddSupport(newDonation.Id, newDonation.Name, "donation", newDonation.Message, newDonation.Amount, newDonation.Amount_in_user_currency, newDonation.Currency, newDonation.Create_At);
+                        KassaSound kassaSound = new KassaSound();
+                        await kassaSound.RunSound();
                         Service.SendMessage($"{payer} подарил {giftedUsers.Count} сабок, их получили: {sb.ToString()}");
                         await Voice.VoiceRunAsync($"{payer} подарил {giftedUsers.Count} сабок, их получили: {sb.ToString()}");
 
@@ -464,7 +469,8 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                             };
 
                             await StreamSupport.AddSupport(newDonation.Id, newDonation.Name, "donation", newDonation.Message, newDonation.Amount, newDonation.Amount_in_user_currency, newDonation.Currency, newDonation.Create_At);
-
+                            KassaSound kassaSound = new KassaSound();
+                            await kassaSound.RunSound();
                             Service.SendMessage($"Задание от {nickname} на GoodGame выполнено, и получено {amount} рублей.");
                             await Voice.VoiceRunAsync($"Задание от {nickname} на GoodGame выполнено, и получено {amount} рублей.");
                         }
@@ -594,6 +600,8 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
 
 
                 await StreamSupport.AddSupport(newDonation.Id, newDonation.Name, "donation", newDonation.Message, newDonation.Amount, newDonation.Amount_in_user_currency, newDonation.Currency, newDonation.Create_At);
+                KassaSound kassaSound = new KassaSound();
+                await kassaSound.RunSound();
 
                 await Voice.VoiceRunAsync($"Пришел донат с платформы ГудГейм, от {userName} {amount} рублей");
             }

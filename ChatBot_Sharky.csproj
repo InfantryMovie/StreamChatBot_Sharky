@@ -73,7 +73,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Model\SoundFolder\SoundFile\" />
     <Folder Include="View\" />
   </ItemGroup>
 
