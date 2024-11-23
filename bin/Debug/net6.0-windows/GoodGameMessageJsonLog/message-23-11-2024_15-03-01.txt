@@ -1,0 +1,77 @@
+{
+  "type": "message",
+  "data": {
+    "channel_id": "211476",
+    "user_id": 1659152,
+    "user_name": "ZigTheHedge",
+    "user_rights": 0,
+    "premium": 1,
+    "premiums": [
+      "0",
+      "211411"
+    ],
+    "resubs": {
+      "0": 1,
+      "211411": 7
+    },
+    "staff": 0,
+    "color": "premium",
+    "icon": "ggplus",
+    "role": "",
+    "mobile": 0,
+    "payments": 0,
+    "paymentsAll": {
+      "211411": 10
+    },
+    "gg_plus_tier": 1,
+    "isStatus": 0,
+    "message_id": 1732363382464,
+    "timestamp": 1732363382,
+    "text": "!стат",
+    "regtime": 1731761876,
+    "invites": {
+      "0": 0
+    },
+    "inviteLevels": {
+      "0": 0
+    }
+  }
+}
+{
+  "type": "message",
+  "data": {
+    "channel_id": "211476",
+    "user_id": 1659643,
+    "user_name": "InfantryMovie",
+    "user_rights": 20,
+    "premium": 1,
+    "premiums": [
+      "211476"
+    ],
+    "resubs": {
+      "211476": 7
+    },
+    "staff": 0,
+    "color": "streamer",
+    "icon": "top1",
+    "role": "",
+    "mobile": 0,
+    "payments": 10,
+    "paymentsAll": {
+      "211411": 2,
+      "211476": 10
+    },
+    "gg_plus_tier": 0,
+    "isStatus": 0,
+    "message_id": 1732363382533,
+    "timestamp": 1732363383,
+    "text": "@ZigTheHedge ваш баланс: 87706, баллы начисляются за отправленные вами сообщения и поддержку.",
+    "regtime": 1732109740,
+    "invites": {
+      "0": 0
+    },
+    "inviteLevels": {
+      "0": 0
+    }
+  }
+}

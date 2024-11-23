@@ -39,22 +39,32 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
         string Password { get; set; }
         static GoodGame _goodGame {  get; set; }
         public static Dictionary<string, string> Emotes { get; set; } = new Dictionary<string, string>();
-        CancellationTokenSource cts { get; set; } = new CancellationTokenSource();
+        CancellationTokenSource _cancellationTokenSource;
+        Task _connectionTask;
+        bool _isConnected;
+        bool _isStop;
+        SemaphoreSlim _semaphoreReconnect;
+        SemaphoreSlim _semaphoreSendMessage;
+
         public GoodGame() : base()
         {
             PlatformUrl = "https://i.postimg.cc/656BWVzQ/Good-Game-New-Logov3.png";
             StreamTags = new List<string>();
             PlatformName = "GoodGame";
             IsOnline = true;
+            _goodGame = this;
+            _isConnected = false;
+            _isStop = false;
+            _semaphoreReconnect = new SemaphoreSlim(1);
+            _semaphoreSendMessage = new SemaphoreSlim(1);
+
             LoadConfig();
             LoadSmile();
-            _goodGame = this;
 
-            if (!StreamPlatform.StreamPlatforms.Contains(this))
-            {
-                StreamPlatform.StreamPlatforms.Add(this);
+            if (StreamPlatform.StreamPlatforms.Contains(this)) return;
 
-            }
+            StreamPlatform.StreamPlatforms.Add(this);
+
         }
 
         public async void LoadSmile()
@@ -157,15 +167,39 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
             Password = credentials.Password;
         }
 
-        public async Task Run()
+        public async void Run()
         {
+
+            if(_isConnected) return;
+
+            _cancellationTokenSource = new CancellationTokenSource();
             await Task.Run(() => 
             {
-                ConnectGoodGameChat();
-            });
+                ConnectGoodGameChat(_cancellationTokenSource.Token);
+            }, _cancellationTokenSource.Token);
         }
+        async void ReConnect()
+        {
+            await _semaphoreReconnect.WaitAsync();
+            try
+            {
+                while (!_isConnected)
+                {
+                    Service.SendMessage($"GoodGame: Переподключение...");
+                    await Task.Delay(3000);
 
-        public async  void ConnectGoodGameChat()
+                    if (_isConnected) return;
+
+                    Run();
+                }
+            }
+            finally
+            {
+                _semaphoreReconnect.Release();
+            }
+            
+        }
+        public async  void ConnectGoodGameChat(CancellationToken cancellationToken)
         {
             using (var client = new ClientWebSocket())
             {
@@ -191,13 +225,9 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
 
                     string jsonRequest = JsonConvert.SerializeObject(joinRequest);
                     await SendMessageToSocket(jsonRequest);
-
-                    //var pingTimeout = new Stopwatch();
-                    //pingTimeout.Start();
-                    int gap = 30;
                     
                     // Получение сообщений от сервера
-                    await ReceiveMessages(client, gap);
+                    await ReceiveMessages(client, cancellationToken);
                 }
                 catch (Exception ex)
                 {
@@ -205,31 +235,37 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                     Service.AddCrashlog(ex);
                 }
             }
-           
         }
 
         async Task SendMessageToSocket(string message)
         {
             var bytesToSend = Encoding.UTF8.GetBytes(message);
             var buffer = new ArraySegment<byte>(bytesToSend);
-            await _socket.SendAsync(buffer, WebSocketMessageType.Text, true, CancellationToken.None);
-            //Service.SendMessage("Отправил сообщение серверу:\n" + message);
+
+            if (_socket.State == WebSocketState.Open)
+            {
+                await _socket.SendAsync(buffer, WebSocketMessageType.Text, true, CancellationToken.None);
+            }
+
         }
 
-        async Task ReceiveMessages(ClientWebSocket client, int gap)
+        async Task ReceiveMessages(ClientWebSocket client, CancellationToken cancellationToken)
         {
             var buffer = new ArraySegment<byte>(new byte[65536]);
 
-            while (client.State == WebSocketState.Open)
+            while (client.State == WebSocketState.Open && !cancellationToken.IsCancellationRequested)
             {
                 try
                 {
+                    _isConnected = true;
+                    
                     var result = await client.ReceiveAsync(buffer, CancellationToken.None);
                     var message = Encoding.UTF8.GetString(buffer.Array, 0, result.Count);
                     JObject jsonObject = JObject.Parse(message);
                     string messageType = (string)jsonObject["type"];
 
-                    Service.AddJsonLog(jsonObject, "GoodGame" , "");
+                    if(messageType != "channel_counters") Service.AddJsonLog(jsonObject, "GoodGame", "");
+
 
                     IsOnline = true;
 
@@ -430,9 +466,10 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                         var amount = (double)donators[0]["amount"];
                         string nickname = (string)donators[0]["nickname"];
                         string description = (string)job["description"];
+                        string title = (string)job["title"] ?? "";
 
-                        Service.SendMessage($"Пришло новое задание с GoodGame, от {nickname}, нужно сделать: {description}, за {amount} рублей.");
-                        await Voice.VoiceRunAsync($"Пришло новое задание с GoodGame, от {nickname}, нужно сделать: {description}, за {amount} рублей.");
+                        Service.SendMessage($"Пришло новое задание с GoodGame, от {nickname}, нужно сделать: {title} {description}, за {amount} рублей.");
+                        await Voice.VoiceRunAsync($"Пришло новое задание с GoodGame, от {nickname}, нужно сделать: {title} {description}, за {amount} рублей.");
 
                         continue;
                     }
@@ -527,10 +564,41 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                     Service.AddCrashlog(ex);
 
                 }
-                
-
             }
+
+            //соединение закрыто
+            Disconnect();
         }
+
+        void Disconnect()
+        {
+            // Отменяем токен и закрываем соединение без реконнекта
+            _isConnected = false;
+            _cancellationTokenSource.Cancel();
+            Service.SendMessage($"GoodGame: Соединение потеряно.");
+            //если не ручной стоп, попытка реконнекта
+            if (!_isStop) ReConnect();
+
+        }
+
+        
+        public void Stop()
+        {
+            //Ручной стоп, чтобы не было реконнекта
+
+            if (!_isConnected)
+            {
+                Console.WriteLine("Нет активного соединения для отключения.");
+                return; // Если не подключены, ничего не делаем
+            }
+
+            Service.SendMessage($"GoodGame: Ручная остановка процесса.");
+            _isStop = true; 
+            Disconnect();
+
+            
+        }
+
 
         string SmileHandler(string msg)
         {
@@ -660,23 +728,43 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
 
         public async override Task SendMessage(string msg)
         {
-           
-            var msgRequest = new
+            await _semaphoreSendMessage.WaitAsync();
+            try
             {
-                type = "send_message",
-                data = new
+                //делаем задержку в секунду чтобы не выбило соединение из за спама
+                await Task.Delay(1000);
+
+                if (msg.StartsWith('@'))
                 {
-                    channel_id = ChannelId,
-                    text = msg,
-                    color = "streamer",
-                    icon = "top1",
-                    role = "",
-                    mobile = 0
-
+                    //бот кому то отвечает, меняем @ на "" и добавляем ','
+                    msg = msg.Replace("@", "");
+                    string[] words = msg.Split(' ');
+                    words[0] += ",";
+                    msg = string.Join(" ", words);
                 }
-            };
 
-            await SendMessageToSocket(JsonConvert.SerializeObject(msgRequest));
+                var msgRequest = new
+                {
+                    type = "send_message",
+                    data = new
+                    {
+                        channel_id = ChannelId,
+                        text = msg,
+                        color = "streamer",
+                        icon = "top1",
+                        role = "",
+                        mobile = 0
+
+                    }
+                };
+
+                await SendMessageToSocket(JsonConvert.SerializeObject(msgRequest));
+            }
+            finally 
+            {
+                _semaphoreSendMessage.Release();
+            }
+            
         }
 
         public override Task SendMessageToReapetMessage(string sendMessage)

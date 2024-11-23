@@ -371,17 +371,15 @@ namespace ChatBot_Sharky
 
         private async void CheckBox_GoodGameConnect_Checked(object sender, RoutedEventArgs e)
         {
-            await Task.Run(async () => 
-            {
-                GoodGame goodGame = new GoodGame();
-                await goodGame.Run();
-            });
-            
+            GoodGame goodGame = new GoodGame();
+            goodGame.Run();
+
         }
 
         private void CheckBox_GoodGameConnect_Indeterminate(object sender, RoutedEventArgs e)
         {
-
+            GoodGame goodGame = new GoodGame();
+            goodGame.Stop();
         }
 
         private void CheckBox_GoodGameConnect_Unchecked(object sender, RoutedEventArgs e)

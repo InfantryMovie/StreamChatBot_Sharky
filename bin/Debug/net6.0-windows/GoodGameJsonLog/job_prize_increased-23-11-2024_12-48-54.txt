@@ -1,0 +1,53 @@
+{
+  "type": "job_prize_increased",
+  "data": {
+    "channel_id": 211476,
+    "job": {
+      "id": 15829,
+      "creator": {
+        "obj_key": "9:1659152",
+        "id": 1659152,
+        "nickname": "ZigTheHedge",
+        "avatar": "/files/avatars/av_1659152_umQH.jpg",
+        "title": "ZigTheHedge"
+      },
+      "created": "2024-11-23T12:43:42+03:00",
+      "status": 5,
+      "user": {
+        "obj_key": "9:1659643",
+        "id": 1659643,
+        "nickname": "InfantryMovie",
+        "avatar": "/files/avatars/av_1659643_iJib.jpg",
+        "title": "InfantryMovie"
+      },
+      "title": "Прожить 10 минут без сосок",
+      "description": "Не уходя с текущего спота, не умереть в течение 10 минут, атакуя мобов )",
+      "updated": "2024-11-23T12:48:51+03:00",
+      "started": "2024-11-23T12:48:51+03:00",
+      "donators": [
+        {
+          "id": 1659152,
+          "amount": 300,
+          "nickname": "ZigTheHedge"
+        },
+        {
+          "id": 1116826,
+          "amount": 100,
+          "nickname": "Jon_CS"
+        }
+      ],
+      "amount": 400,
+      "paid": false,
+      "pin": false,
+      "goal": 0
+    },
+    "user": {
+      "obj_key": "9:1116826",
+      "id": 1116826,
+      "nickname": "Jon_CS",
+      "avatar": "/files/avatars/av_1116826_IBgq.jpg",
+      "title": "Jon_CS"
+    },
+    "amount": "100"
+  }
+}
