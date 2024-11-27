@@ -9,6 +9,8 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
 
 namespace ChatBot_Sharky.ViewModel
 {
@@ -94,8 +96,21 @@ namespace ChatBot_Sharky.ViewModel
                     Id = id
                 };
 
-                await Application.Current.Dispatcher.BeginInvoke(() => { MainContextViewModel.ListUsersThisStream.Add(_user); });
+                await Application.Current.Dispatcher.BeginInvoke(() => 
+                {
+                    MainContextViewModel.ListUsersThisStream.Add(_user);
+
+                    if (VisualTreeHelper.GetChildrenCount(MainWindow.listOnStream) > 0)
+                    {
+                        Decorator border = VisualTreeHelper.GetChild(MainWindow.listOnStream, 0) as Decorator;
+                        ScrollViewer scrollViewer = border.Child as ScrollViewer;
+                        scrollViewer.ScrollToEnd();
+                    }
+
+                });
+
                 
+
             }
             catch (Exception ex)
             {

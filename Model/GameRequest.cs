@@ -17,16 +17,18 @@ namespace ChatBot_Sharky.Model
         public string UserId { get; set; }
         public string UserName { get; set; }
         public string UserAvatar { get; set; }
-        public GameRequest(string request, string userId, string userName, string userAvatar)
+        public string Type { get; set; }
+        public GameRequest(string request, string userId, string userName, string userAvatar, string type)
         {
             Request = request;
             UserId = userId;
             UserName = userName;
             Id = Guid.NewGuid().ToString();
             UserAvatar = userAvatar;
+            Type = type;
         }
 
-        public GameRequest(string id, string request, string userId, string userName, string userAvatar)
+        public GameRequest(string id, string request, string userId, string userName, string userAvatar, string type)
         {
             Request = request;
             UserId = userId;

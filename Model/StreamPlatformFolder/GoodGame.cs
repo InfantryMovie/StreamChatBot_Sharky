@@ -10,20 +10,16 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Net;
 using System.Net.Http;
 using System.Net.Sockets;
 using System.Net.WebSockets;
+using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
-using System.Windows.Documents;
-using TwitchLib.Api.Helix.Models.Charity.GetCharityCampaign;
-using TwitchLib.Client.Models;
-using TwitchLib.Communication.Interfaces;
-using Typography.OpenFont.Tables;
-using WebSocketSharp;
-using static System.Windows.Forms.VisualStyles.VisualStyleElement.StartPanel;
+using static System.Net.WebRequestMethods;
 using WebSocketState = System.Net.WebSockets.WebSocketState;
 
 namespace ChatBot_Sharky.Model.StreamPlatformFolder
@@ -32,12 +28,12 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
     {
         int ChannelId = 211476; //запрос для получения id автоматом, требуется название канала, stream_id и есть ChannelId https://goodgame.ru/api/getchannelstatus?id=lnfantryman&fmt=json 
         //211476 infantrymovie // 5 miker
-        string UserId; //можно узнать при получении токена
+        string UserId { get; set; } //можно узнать при получении токена
         public ClientWebSocket _socket { get; set; }
         string Token { get; set; }
         string Login { get; set; }
         string Password { get; set; }
-        static GoodGame _goodGame {  get; set; }
+        static GoodGame _goodGame { get; set; }
         public static Dictionary<string, string> Emotes { get; set; } = new Dictionary<string, string>();
         CancellationTokenSource _cancellationTokenSource;
         Task _connectionTask;
@@ -45,6 +41,14 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
         bool _isStop;
         SemaphoreSlim _semaphoreReconnect;
         SemaphoreSlim _semaphoreSendMessage;
+        /*
+         CREATED = 0;
+         ACTIVE = 1;
+         TAKEN = 2;
+         REJECTED = 3;
+         PERFORMED = 4;
+         FAILED = 5;
+         DISPUTE = 6; */
 
         public GoodGame() : base()
         {
@@ -159,7 +163,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
         private void LoadConfig()
         {
             string path = "./goodgameConfing.json";
-            string jsonString = File.ReadAllText(path);
+            string jsonString = System.IO.File.ReadAllText(path);
             var credentials = System.Text.Json.JsonSerializer.Deserialize<GoodGameCredentials>(jsonString);
             if (credentials == null) return;
 
@@ -170,10 +174,10 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
         public async void Run()
         {
 
-            if(_isConnected) return;
+            if (_isConnected) return;
 
             _cancellationTokenSource = new CancellationTokenSource();
-            await Task.Run(() => 
+            await Task.Run(() =>
             {
                 ConnectGoodGameChat(_cancellationTokenSource.Token);
             }, _cancellationTokenSource.Token);
@@ -197,9 +201,9 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
             {
                 _semaphoreReconnect.Release();
             }
-            
+
         }
-        public async  void ConnectGoodGameChat(CancellationToken cancellationToken)
+        public async void ConnectGoodGameChat(CancellationToken cancellationToken)
         {
             using (var client = new ClientWebSocket())
             {
@@ -225,7 +229,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
 
                     string jsonRequest = JsonConvert.SerializeObject(joinRequest);
                     await SendMessageToSocket(jsonRequest);
-                    
+
                     // Получение сообщений от сервера
                     await ReceiveMessages(client, cancellationToken);
                 }
@@ -258,13 +262,13 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                 try
                 {
                     _isConnected = true;
-                    
+
                     var result = await client.ReceiveAsync(buffer, CancellationToken.None);
                     var message = Encoding.UTF8.GetString(buffer.Array, 0, result.Count);
                     JObject jsonObject = JObject.Parse(message);
                     string messageType = (string)jsonObject["type"];
 
-                    if(messageType != "channel_counters") Service.AddJsonLog(jsonObject, "GoodGame", "");
+                    if (messageType != "channel_counters") Service.AddJsonLog(jsonObject, "GoodGame", "");
 
 
                     IsOnline = true;
@@ -285,7 +289,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                         if (chat != null)
                         {
                             string nick = (string)chat["user_name"] ?? "Анноним";
-                            if(nick == "Azara")
+                            if (nick == "Azara")
                             {
 
                             }
@@ -377,7 +381,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                         var amount = (double)jsonObject["data"]["amount"];
                         var resub = (string)jsonObject["data"]["resub"];
 
-                        if(amount > 0)
+                        if (amount > 0)
                         {
                             var user = await User.GetUserAsync(userId);
                             if (user == null) continue;
@@ -401,7 +405,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                             await Voice.VoiceRunAsync($"{userName} активировал премиум на GoodGame, суммой {amount} рублей, месяцев подряд: {resub}");
                             continue;
                         }
-                        
+
                         Service.SendMessage($"{userName} активировал премиум на GoodGame, суммой {amount} рублей, месяцев подряд: {resub}");
                         await Voice.VoiceRunAsync($"{userName} активировал премиум на GoodGame, суммой {amount} рублей, месяцев подряд: {resub}");
 
@@ -421,7 +425,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                         {
                             sb.Append((string)item["userName"] + " ");
                             giftedUsers.Add(
-                                new GoodGameUser 
+                                new GoodGameUser
                                 {
                                     UserName = (string)item["userName"],
                                     UserId = (string)item["userId"]
@@ -432,7 +436,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                             if (user == null) continue;
 
                             user.IsSub = true;
-                            await user.AddUserScoreAsync(1,"donation");
+                            await user.AddUserScoreAsync(1, "donation");
                         }
 
                         var newDonation = new StreamSupport()
@@ -465,10 +469,13 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                         string donatorId = (string)donators[0]["id"];
                         var amount = (double)donators[0]["amount"];
                         string nickname = (string)donators[0]["nickname"];
+                        string userId = (string)donators[0]["id"];
+                        string jobId = (string)job["id"];
                         string description = (string)job["description"];
                         string title = (string)job["title"] ?? "";
 
                         Service.SendMessage($"Пришло новое задание с GoodGame, от {nickname}, нужно сделать: {title} {description}, за {amount} рублей.");
+                        await GameRequest.AddGameRequestAsync(new GameRequest(jobId, $"{title} {description}", userId, nickname, PlatformUrl, "goodgame"));
                         await Voice.VoiceRunAsync($"Пришло новое задание с GoodGame, от {nickname}, нужно сделать: {title} {description}, за {amount} рублей.");
 
                         continue;
@@ -483,37 +490,68 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                             //задание выполнено
                             var donators = job["donators"];
                             if (donators == null) continue;
-
-                            string donatorId = (string)donators[0]["id"];
-                            var amount = (double)donators[0]["amount"];
-                            string nickname = (string)donators[0]["nickname"];
                             string description = (string)job["description"];
+                            string title = (string)job["title"];
 
-                            var user = await User.GetUserAsync(donatorId);
-                            if (user == null) continue;
+                            List<Donator> donatorList = donators.ToObject<List<Donator>>();
+                            double allAmount = 0;
 
-                            await user.AddUserScoreAsync(Convert.ToInt32(amount), "donation");
-
-                            var newDonation = new StreamSupport()
+                            foreach (var donator in donatorList)
                             {
-                                Id = Guid.NewGuid().ToString(),
-                                Name = nickname,
-                                Message = message,
-                                Amount = amount,
-                                Currency = "RUB",
-                                Create_At = DateTime.Now,
-                                Amount_in_user_currency = amount
-                            };
+                                string donatorId = donator.Id;
+                                var amount = donator.Amount;
+                                allAmount += amount;
+                                string nickname = donator.Nickname;
 
-                            await StreamSupport.AddSupport(newDonation.Id, newDonation.Name, "donation", newDonation.Message, newDonation.Amount, newDonation.Amount_in_user_currency, newDonation.Currency, newDonation.Create_At);
+                                var user = await User.GetUserAsync(donatorId);
+                                if (user == null) continue;
+
+                                await user.AddUserScoreAsync(Convert.ToInt32(amount), "donation");
+
+                                var newDonation = new StreamSupport()
+                                {
+                                    Id = Guid.NewGuid().ToString(),
+                                    Name = nickname,
+                                    Message = "GoodGame задание " + title,
+                                    Amount = amount,
+                                    Currency = "RUB",
+                                    Create_At = DateTime.Now,
+                                    Amount_in_user_currency = amount
+                                };
+
+                                await StreamSupport.AddSupport(newDonation.Id, newDonation.Name, "donation", newDonation.Message, newDonation.Amount, newDonation.Amount_in_user_currency, newDonation.Currency, newDonation.Create_At);
+
+                            }
+
                             KassaSound kassaSound = new KassaSound();
                             await kassaSound.RunSound();
-                            Service.SendMessage($"Задание от {nickname} на GoodGame выполнено, и получено {amount} рублей.");
-                            await Voice.VoiceRunAsync($"Задание от {nickname} на GoodGame выполнено, и получено {amount} рублей.");
+                            Service.SendMessage($"Задание от {job["creator"]["nickname"]} на GoodGame выполнено, и получено {allAmount} рублей.");
+                            await Voice.VoiceRunAsync($"Задание от {job["creator"]["nickname"]} на GoodGame выполнено, и получено {allAmount} рублей.");
                         }
+                        continue;
+                    }
+                    else if (messageType == "job_prize_increased")
+                    {
+                        var job = jsonObject["data"]["job"];
+                        var data = jsonObject["data"];
+                        if (job == null || data == null) continue;
 
+                        if ((int)job["status"] == 1)
+                        {
+                            //задание активно, увеличили сумму
+                            var donators = job["donators"];
+                            if (donators == null) continue;
 
+                            string jobId = (string)job["id"];
+                            string description = (string)job["description"];
+                            string title = (string)job["title"] ?? "";
 
+                            var amount = (double)data["amount"];
+                            string nickname = (string)data["user"]["nickmane"];
+
+                            Service.SendMessage($"{nickname} пополнил банк задания \"{title}\" на {amount} рублей");
+                            await Voice.VoiceRunAsync($"{nickname} пополнил банк задания \"{title}\" на {amount} рублей");
+                        }
                         continue;
                     }
                     else if (messageType == "follower")
@@ -581,7 +619,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
 
         }
 
-        
+
         public void Stop()
         {
             //Ручной стоп, чтобы не было реконнекта
@@ -593,10 +631,10 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
             }
 
             Service.SendMessage($"GoodGame: Ручная остановка процесса.");
-            _isStop = true; 
+            _isStop = true;
             Disconnect();
 
-            
+
         }
 
 
@@ -633,7 +671,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                 catch (Exception ex)
                 {
                     Service.SendMessage($"Ошибка: {ex.Message}. GoodGame.GetUserAvatar");
-                    Service.AddCrashlog(ex);   
+                    Service.AddCrashlog(ex);
                 }
 
             }
@@ -647,12 +685,12 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
             if (data == null) return;
 
             try
-            { 
+            {
                 var userId = (string)data["userId"];
                 var userName = (string)data["userName"] ?? "Анноним";
                 var channelId = (string)data["channel_id"];
                 var amount = (double)data["amount"];
-                var message = (string)data["message"] ?? "";
+                var message = (string)data["message"];
                 //var is_commission_covered = (bool)data["is_comission_covered"];
 
                 var newDonation = new StreamSupport()
@@ -678,7 +716,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                 Service.SendMessage($"Ошибка: {ex.Message}. В GoodGame.HandlePayment");
                 Service.AddCrashlog(ex);
             }
-            
+
         }
         async Task<string?> GetToken()
         {
@@ -700,10 +738,10 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
 
                 if (jsonResponse["code"].Value<int>() == 4)
                 {
-                    
+
                     Token = jsonResponse["token"].Value<string>();
                     UserId = jsonResponse["user_id"].Value<string>();
-                    
+
                 }
 
                 return Token;
@@ -724,7 +762,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
 
             await SendMessageToSocket(JsonConvert.SerializeObject(authRequest));
         }
-        
+
 
         public async override Task SendMessage(string msg)
         {
@@ -760,11 +798,11 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
 
                 await SendMessageToSocket(JsonConvert.SerializeObject(msgRequest));
             }
-            finally 
+            finally
             {
                 _semaphoreSendMessage.Release();
             }
-            
+
         }
 
         public override Task SendMessageToReapetMessage(string sendMessage)
@@ -772,10 +810,49 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
             throw new NotImplementedException();
         }
 
+        public async Task CloseRequest(string id)
+        {
+            var url = "https://goodgame.ru/api/4/jobs/process"; // Замените на ваш URL
+
+            var data = new
+            {
+                jobId = id,
+                action = 4
+            };
+
+            var json = JsonConvert.SerializeObject(data);
+            var content = new StringContent(json, Encoding.UTF8, "application/json");
+
+            try
+            {
+                using (var client = new HttpClient())
+                {
+                    var response = await client.PostAsync(url, content);
+                    response.EnsureSuccessStatusCode();
+
+                    var responseBody = await response.Content.ReadAsStringAsync();
+                    Service.SendMessage("GoodGame Close Request Response: " + responseBody);
+                }
+            }
+            catch (HttpRequestException e)
+            {
+                Console.WriteLine("Error: " + e.Message);
+            }
+        }
+
         public class GoodGameCredentials
         {
             public string Login { get; set; }
             public string Password { get; set; }
+        }
+
+        public class Donator
+        {
+            public string Id { get; set; }
+            public string Nickname { get; set; }
+            public double Amount { get; set; }
+
+
         }
 
         public class GoodGameUser

@@ -1231,5 +1231,17 @@ namespace ChatBot_Sharky
             //AddSupport(string id, string name, string type, string message, double amount, double amount_in_user_currency, string currency, DateTime create_At)
             await StreamSupport.AddSupport(Random.Shared.Next(1,2567).ToString(), "проверка", "donation", "тестовый донат", amount, amount, "RUB", DateTime.Now);
         }
+
+        private void btn_webcam_generateHtmlCode_Click(object sender, RoutedEventArgs e)
+        {
+            var model = new WebcamFrameModel();
+            model.Width = tb_webcam_width.Text;
+            model.Height = tb_webcam_height.Text;
+            model.Round = tb_webcam_round.Text;
+            model.BorderWidth = tb_webcam_border_width.Text;
+            model.Color = tb_webcam_color_base.Text;
+
+            model.GenerateHtml();
+        }
     }
 }

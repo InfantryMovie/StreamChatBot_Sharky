@@ -18,6 +18,7 @@ namespace ChatBot_Sharky.ViewModel
         string userId;
         string userName;
         string userAvatar;
+        string type;
 
         public string Id
         {
@@ -26,6 +27,16 @@ namespace ChatBot_Sharky.ViewModel
             {
                 id = value;
                 OnPropertyChanged(id);
+            }
+        }
+
+        public string Type
+        {
+            get { return type; }
+            set
+            {
+                type = value;
+                OnPropertyChanged(type);
             }
         }
 

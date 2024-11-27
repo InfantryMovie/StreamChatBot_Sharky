@@ -167,8 +167,8 @@
                                                                     Margin="5,0,5,0"
                                                                     HorizontalAlignment="Left"
                                                                     VerticalAlignment="Top"
-                                                                    FontSize="24"
                                                                     FontFamily="Segoe UI"
+                                                                    FontSize="24"
                                                                     FontWeight="Bold"
                                                                     Foreground="{Binding NickNameColor}"
                                                                     Text="{Binding UserName}"
@@ -337,7 +337,9 @@
                         Style="{StaticResource MaterialDesignNavigationRailTabItem}">
 
                         <ListBox
+                            x:Name="listBoxOnStream"
                             Width="{Binding ElementName=grid_teammate, Path=ActualWidth}"
+                            Height="{Binding ElementName=grid_teammate, Path=ActualHeight}"
                             HorizontalAlignment="Left"
                             VerticalAlignment="Top"
                             ItemsSource="{Binding ListUsersThisStream}"
@@ -875,15 +877,15 @@
                         Unchecked="CheckBox_GoodGameConnect_Unchecked">
 
                         <TextBlock
-                        FontSize="16"
-                        Foreground="Black"
-                        Text="GG" />
+                            FontSize="16"
+                            Foreground="Black"
+                            Text="GG" />
                     </CheckBox>
 
                     <TextBlock
-                    VerticalAlignment="Center"
-                    FontSize="16"
-                    Text="|" />
+                        VerticalAlignment="Center"
+                        FontSize="16"
+                        Text="|" />
 
                     <Button
                         x:Name="btn_Setting"

@@ -45,8 +45,8 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                 await StreamPlatform.SendMessageHandler($"@{message.DisplayName} команда !сыграй стоит {Amount} баллов канала, у тебя же {user.Score}, подробнее про балыы канала можно узнать через !help", message.PlatformName);
                 return;
             }
-
-            await GameRequest.AddGameRequestAsync(new GameRequest(msg, user.UserId, user.Name, user.Avatar));
+            string type = message.PlatformName.ToLower();
+            await GameRequest.AddGameRequestAsync(new GameRequest(msg, user.UserId, user.Name, user.Avatar, type));
 
             await user.SubtractUserScoreAsync(Amount);
 

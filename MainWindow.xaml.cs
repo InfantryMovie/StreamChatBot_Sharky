@@ -41,6 +41,8 @@ namespace ChatBot_Sharky
         public static DateTime StreamUpTime = DateTime.Now;
         MainContextViewModel mainContext;
         public static ListBox listChat { get; set; } = new ListBox();
+        public static ListBox listOnStream { get; set; } = new ListBox();
+
         //public static List<Thread> Threads = new List<Thread>();
         public MainWindow()
         {
@@ -55,6 +57,10 @@ namespace ChatBot_Sharky
             mainContext = new MainContextViewModel();
             listChat = listMessage;
             listChat.ItemsSource = MainContextViewModel.Messages;
+
+            listOnStream = listBoxOnStream;
+            listOnStream.ItemsSource = MainContextViewModel.ListUsersThisStream;
+
             MainContextViewModel.GetRealTimeToView();
 
             WarFaceRouletteWeaponWindow warfaceWeaponWindow = new WarFaceRouletteWeaponWindow();
@@ -303,6 +309,16 @@ namespace ChatBot_Sharky
             var request = (GameRequestViewModel)button.DataContext;
             if (request == null)
                 return;
+
+            if (request.Type.ToLower() == "goodgame")
+            {
+                //задание с гудгейма
+                var gg = GoodGame.GetGoodGame();
+                if (gg != null)
+                {
+                    await gg.CloseRequest(request.Id);
+                }
+            }
 
             await request.Delete();
         }

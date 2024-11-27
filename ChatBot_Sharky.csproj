@@ -5,6 +5,7 @@
     <TargetFramework>net6.0-windows</TargetFramework>
     <Nullable>enable</Nullable>
     <UseWPF>true</UseWPF>
+	<PreserveCompilationContext>true</PreserveCompilationContext>
     <ApplicationIcon>sharky.ico</ApplicationIcon>
   </PropertyGroup>
 
@@ -62,8 +63,10 @@
     <PackageReference Include="Magick.NET-Q16-AnyCPU" Version="13.10.0" />
     <PackageReference Include="Magick.NET.Core" Version="13.10.0" />
     <PackageReference Include="MaterialDesignThemes" Version="4.9.0" />
+    <PackageReference Include="Microsoft.AspNetCore.Razor" Version="2.2.0" />
     <PackageReference Include="Microsoft.Data.Sqlite.Core" Version="7.0.11" />
     <PackageReference Include="NAudio" Version="2.2.1" />
+    <PackageReference Include="RazorLight" Version="2.3.1" />
     <PackageReference Include="SQLitePCLRaw.bundle_e_sqlite3" Version="2.1.6" />
     <PackageReference Include="SQLitePCLRaw.provider.sqlite3" Version="2.1.6" />
     <PackageReference Include="System.Speech" Version="7.0.0" />
