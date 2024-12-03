@@ -805,9 +805,44 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
 
         }
 
-        public override Task SendMessageToReapetMessage(string sendMessage)
+        public override async Task SendMessageToReapetMessage(string sendMessage)
         {
-            throw new NotImplementedException();
+            await _semaphoreSendMessage.WaitAsync();
+            try
+            {
+                //делаем задержку в секунду чтобы не выбило соединение из за спама
+                await Task.Delay(1000);
+                string msg = sendMessage;
+                if (msg.StartsWith('@'))
+                {
+                    //бот кому то отвечает, меняем @ на "" и добавляем ','
+                    msg = msg.Replace("@", "");
+                    string[] words = msg.Split(' ');
+                    words[0] += ",";
+                    msg = string.Join(" ", words);
+                }
+
+                var msgRequest = new
+                {
+                    type = "send_message",
+                    data = new
+                    {
+                        channel_id = ChannelId,
+                        text = msg,
+                        color = "streamer",
+                        icon = "top1",
+                        role = "",
+                        mobile = 0
+
+                    }
+                };
+
+                await SendMessageToSocket(JsonConvert.SerializeObject(msgRequest));
+            }
+            finally
+            {
+                _semaphoreSendMessage.Release();
+            }
         }
 
         public async Task CloseRequest(string id)

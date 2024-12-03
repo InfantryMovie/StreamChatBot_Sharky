@@ -38,7 +38,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
         public int MessageToRepeatCount { get; set; }
         public static string _vkPlayLiveIcon { get; set; } = @"https://i.postimg.cc/GhwBVHxT/vklogo.png";
         private static HttpListener listener;
-        public static Dictionary<string, string> Emotes = new Dictionary<string, string>();
+        public static Dictionary<string, string> Emotes { get; set; } = new Dictionary<string, string>();
         public static int MessageCountToRepeat { get; set; }
         public VkPlayLive() : base()
         {
@@ -99,7 +99,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                     {
                         using (var client = new HttpClient())
                         {
-                            string url = "https://apidev.vkplay.live/v1/channel?channel_url=infantrymovie";
+                            string url = "https://apidev.live.vkplay.ru/v1/channel?channel_url=infantrymovie";
                             string credentials = Convert.ToBase64String(Encoding.UTF8.GetBytes($"{Client_Id}:{Secret}"));
                             client.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Basic", credentials);
                             var content = new StringContent($"code={Code}&grant_type=authorization_code&redirect_uri={Redirect_Uri}", Encoding.UTF8, "application/json");
@@ -150,10 +150,14 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                             await Server.SendMessage(viwers, "vkplay_viewers");
                         }
                     }
+                    catch (HttpRequestException)
+                    {
+                        //
+                    }
                     catch (Exception ex)
                     {
 
-                        Service.SendMessage($"Ошибка в методе VkPlay.GetStreamStat");
+                        Service.SendMessage($"Ошибка {ex.Message} в методе VkPlay.GetStreamStat");
                         Service.AddCrashlog(ex);
                     }
 
@@ -178,7 +182,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                         HttpResponseMessage? response;
                         using (var client = new HttpClient())
                         {
-                            string url = "https://apidev.vkplay.live/v1/chat/messages?channel_url=infantrymovie&limit=10";
+                            string url = "https://apidev.live.vkplay.ru/v1/chat/messages?channel_url=infantrymovie&limit=10";
                             string credentials = Convert.ToBase64String(Encoding.UTF8.GetBytes($"{Client_Id}:{Secret}"));
                             client.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Basic", credentials);
                             var content = new StringContent($"channel_url=infantrymovie&limit=50", Encoding.UTF8, "application/json");
@@ -364,19 +368,26 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                                     MessageCountToRepeat++;
                                 _vkPlayLive.MessageToRepeatCount++;
                             }
+                            catch (HttpRequestException)
+                            {
+                                //
+                            }
                             catch (Exception ex)
                             {
-                                Service.SendMessage($"Ошибка: {ex.Message}. В методе VkPlayProvider.GetChat");
+                                Service.SendMessage($"Ошибка: {ex.Message}. В методе VkPlayLive.GetChat");
                                 Service.AddCrashlog(ex);
                             }
                         }
 
 
+                    } //System.Net.Http.HttpRequestException: "The SSL connection could not be established, see inner exception."
+                    catch(HttpRequestException)
+                    {
+                        //
                     }
                     catch (Exception ex)
                     {
-
-                        Service.SendMessage($"Ошибка в методе VkPlay.GetChatIsApi");
+                        Service.SendMessage($"Ошибка {ex.Message} в методе VkPlay.GetChat");
                         Service.AddCrashlog(ex);
                         await Task.Delay(5000);
                     }
@@ -490,7 +501,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                         msgText.Content += item + " ";
                     }
                 }
-                var url = "https://apidev.vkplay.live/v1/chat/message/send?channel_url=infantrymovie";
+                var url = "https://apidev.live.vkplay.ru/v1/chat/message/send?channel_url=infantrymovie";
 
                 var parts = new List<object>();
 
@@ -573,7 +584,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                         msgText.Content += item + " ";
                     }
                 }
-                var url = "https://apidev.vkplay.live/v1/chat/message/send?channel_url=infantrymovie";
+                var url = "https://apidev.live.vkplay.ru/v1/chat/message/send?channel_url=infantrymovie";
 
                 var parts = new List<object>();
 
@@ -641,7 +652,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
             listener = new HttpListener();
             listener.Prefixes.Add(Redirect_Uri + "/");
             listener.Start();
-            string url = @$"https://vkplay.live/app/oauth2/authorize?client_id={Client_Id}&redirect_uri={Redirect_Uri}&response_type=code&scope=chat:message:send&state=sharky1155";
+            string url = @$"https://auth.live.vkvideo.ru/app/oauth2/authorize?client_id={Client_Id}&redirect_uri={Redirect_Uri}&response_type=code&scope=chat:message:send&state=sharky1155";
             Process.Start(new ProcessStartInfo
             {
                 FileName = url,
@@ -679,7 +690,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                 var content = new StringContent($"code={Code}&grant_type=authorization_code&redirect_uri={Redirect_Uri}", Encoding.UTF8, "application/x-www-form-urlencoded");
 
                 // Выполнение POST-запроса
-                var response = await httpClient.PostAsync("https://api.vkplay.live/oauth/server/token", content);
+                var response = await httpClient.PostAsync("https://api.live.vkplay.ru/oauth/server/token", content);
                 if (response.StatusCode.HasFlag(HttpStatusCode.OK))
                 {
                     var jsonContent = await response.Content.ReadAsStringAsync();
@@ -708,7 +719,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
             listener.Prefixes.Add(Redirect_Uri + "/");
             listener.Start();
             
-            string url = @$"https://vkplay.live/app/oauth2/authorize?client_id={Client_Id}&redirect_uri={Redirect_Uri}&response_type=code&scope=chat:message:send&state=sharky1155";
+            string url = @$"https://auth.live.vkvideo.ru/app/oauth2/authorize?client_id={Client_Id}&redirect_uri={Redirect_Uri}&response_type=code&scope=chat:message:send&state=sharky1155";
             Process.Start(new ProcessStartInfo
             {
                 FileName = url,
@@ -747,7 +758,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                 var content = new StringContent($"grant_type=refresh_token&refresh_toke={Access_Token}", Encoding.UTF8, "application/x-www-form-urlencoded");
 
                 // Выполнение POST-запроса
-                var response = await httpClient.PostAsync("https://api.vkplay.live/oauth/server/token", content);
+                var response = await httpClient.PostAsync("https://api.live.vkplay.ru/oauth/server/token", content);
                 if (response.StatusCode.HasFlag(HttpStatusCode.OK))
                 {
                     var jsonContent = await response.Content.ReadAsStringAsync();
@@ -785,7 +796,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                 var content = new StringContent($"grant_type=refresh_token&refresh_toke={Access_TokenSharky}", Encoding.UTF8, "application/x-www-form-urlencoded");
 
                 // Выполнение POST-запроса
-                var response = await httpClient.PostAsync("https://api.vkplay.live/oauth/server/token", content);
+                var response = await httpClient.PostAsync("https://api.live.vkplay.ru/oauth/server/token", content);
                 if (response.StatusCode.HasFlag(HttpStatusCode.OK))
                 {
                     var jsonContent = await response.Content.ReadAsStringAsync();
@@ -858,7 +869,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                 var content = new StringContent($"code={CodeSharky}&grant_type=authorization_code&redirect_uri={Redirect_Uri}", Encoding.UTF8, "application/x-www-form-urlencoded");
 
                 // Выполнение POST-запроса
-                var response = await httpClient.PostAsync("https://api.vkplay.live/oauth/server/token", content);
+                var response = await httpClient.PostAsync("https://api.live.vkplay.ru/oauth/server/token", content);
                 if (response.StatusCode.HasFlag(HttpStatusCode.OK))
                 {
                     var jsonContent = await response.Content.ReadAsStringAsync();
