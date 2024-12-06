@@ -847,7 +847,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
 
         public async Task CloseRequest(string id)
         {
-            var url = "https://goodgame.ru/api/4/jobs/process"; // Замените на ваш URL
+            var url = "https://goodgame.ru/api/4/jobs/process"; 
 
             var data = new
             {

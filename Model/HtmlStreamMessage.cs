@@ -30,6 +30,7 @@ namespace ChatBot_Sharky.Model
         public Dictionary<string, string> VkEmotes { get; set; }
         public Dictionary<string, string> YouTubeEmotes { get; set; }
         public Dictionary<string, string> GoodGameEmotes { get; set; }
+        public Dictionary<string, string> TwitchEmotes { get; set; }
 
 
         public HtmlStreamMessage()

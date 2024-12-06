@@ -534,24 +534,26 @@
                                         </Grid>
 
 
+                                        <StackPanel>
+                                            <Border
+                                                Width="auto"
+                                                Height="40"
+                                                Margin="15"
+                                                HorizontalAlignment="Right"
+                                                VerticalAlignment="Center"
+                                                Background="#FF313131"
+                                                CornerRadius="10">
+                                                <Button
+                                                    x:Name="btn_request"
+                                                    Background="{x:Null}"
+                                                    BorderBrush="{x:Null}"
+                                                    Click="btn_request_Click"
+                                                    Foreground="White">
+                                                    <TextBlock Text="Удалить" />
+                                                </Button>
+                                            </Border>
 
-                                        <Border
-                                            Width="auto"
-                                            Height="40"
-                                            Margin="15"
-                                            HorizontalAlignment="Right"
-                                            VerticalAlignment="Center"
-                                            Background="#FF313131"
-                                            CornerRadius="10">
-                                            <Button
-                                                x:Name="btn_request"
-                                                Background="{x:Null}"
-                                                BorderBrush="{x:Null}"
-                                                Click="btn_request_Click"
-                                                Foreground="White">
-                                                <TextBlock Text="Удалить" />
-                                            </Button>
-                                        </Border>
+                                        </StackPanel>
                                     </StackPanel>
                                 </DataTemplate>
                             </ListBox.ItemTemplate>
