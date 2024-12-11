@@ -305,22 +305,33 @@ namespace ChatBot_Sharky
 
         private async void btn_request_Click(object sender, RoutedEventArgs e)
         {
-            Button button = sender as Button;
-            var request = (GameRequestViewModel)button.DataContext;
-            if (request == null)
-                return;
-
-            if (request.Type.ToLower() == "goodgame")
+            try
             {
-                //задание с гудгейма
-                var gg = GoodGame.GetGoodGame();
-                if (gg != null)
+                Button button = sender as Button;
+                var request = (GameRequestViewModel)button.DataContext;
+                if (request == null)
+                    return;
+
+                if (request.Type.ToLower() == "goodgame")
                 {
-                    await gg.CloseRequest(request.Id);
+                    //задание с гудгейма
+                    var gg = GoodGame.GetGoodGame();
+                    if (gg != null)
+                    {
+                        await gg.CloseRequest(request.Id);
+                        
+                    }
                 }
+
+                await request.Delete();
+            }
+            catch (Exception ex)
+            {
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"Ошибка при попытке закрыть задание: {ex.Message}. ");
             }
 
-            await request.Delete();
+            
         }
 
         private async void CheckBox_TwitchConnect_Checked(object sender, RoutedEventArgs e)

@@ -33,10 +33,8 @@ using System.Windows.Threading;
 
 namespace ChatBot_Sharky.Model.StreamPlatformFolder
 {
-    //new_chat_logic
     public class Twitch : StreamPlatform
     {
-        //new_chat_logic
         TwitchClient _twiClient { get; set; }
         static Twitch? _twitch { get; set; } = null;
         string ClientId { get; set; }
@@ -53,8 +51,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
         public static string OwnerChannelName { get; set; }
         public static Dictionary<string, string> Emotes { get; set; } = new Dictionary<string, string>();
         public static List<TwitchGlobalBadgesResponse> GlobalBadges { get; set; } = new List<TwitchGlobalBadgesResponse>();
-        CancellationTokenSource cts { get; set; } = new CancellationTokenSource();
-
+        CancellationTokenSource cts { get; set; }
 
         HttpListener listener;
         public  Twitch() : base()
@@ -62,6 +59,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
             PlatformUrl = "https://i.postimg.cc/wMJ13pgB/twitch-Newlogo.png";
             StreamTags = new List<string>();
             PlatformName = "twitch";
+            cts = new CancellationTokenSource();
             LoadTwitchConfig();
             _twitch = this;
 
@@ -122,7 +120,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
             cts.Cancel();
 
             var isDisconnect = TwitchClientDiconnected();
-            //Service.SendMessage($"Twitch: TaskCansel");
+            
         }
 
         public static async Task LoadTwitchAccountConfig()
@@ -849,15 +847,29 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
 
 
 
-        private void _twiClient_OnDisconnected(object? sender, TwitchLib.Communication.Events.OnDisconnectedEventArgs e)
+        private async void _twiClient_OnDisconnected(object? sender, TwitchLib.Communication.Events.OnDisconnectedEventArgs e)
         {
             try
             {
                 IsOnline = false;
                 var dis = TwitchClientDiconnected();
-                
-                TwitchClientConnect();
-                Service.SendMessage("Twitch: Disconnected");
+                Service.SendMessage("Twitch: Disconnected...");
+
+                // Задержка, чтобы убедиться, что сокет полностью закрылся
+                await Task.Delay(2000);
+
+                // Проверяем и обновляем токен, если истек
+                if (UserExpiresIn <= 0)
+                {
+                    await RefreshUserAccessTokenAsync();
+                }
+
+                // Убедимся, что клиент не подключен
+                if (!_twiClient.IsConnected)
+                {
+                    TwitchClientConnect();
+                    Service.SendMessage("Twitch: Переподключение выполнено успешно.");
+                }
 
             }
             catch (Exception ex)

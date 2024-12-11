@@ -536,22 +536,20 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                         var data = jsonObject["data"];
                         if (job == null || data == null) continue;
 
-                        if ((int)job["status"] == 1)
-                        {
-                            //задание активно, увеличили сумму
-                            var donators = job["donators"];
-                            if (donators == null) continue;
+                        //задание активно, увеличили сумму
+                        var donators = job["donators"];
+                        if (donators == null) continue;
 
-                            string jobId = (string)job["id"];
-                            string description = (string)job["description"];
-                            string title = (string)job["title"] ?? "";
+                        string jobId = (string)job["id"];
+                        string description = (string)job["description"];
+                        string title = (string)job["title"] ?? "";
 
-                            var amount = (double)data["amount"];
-                            string nickname = (string)data["user"]["nickmane"];
+                        var amount = (double)data["amount"];
+                        string nickname = (string)data["user"]["nickmane"];
+                        double jobAmount = (double)job["amount"];
 
-                            Service.SendMessage($"{nickname} пополнил банк задания \"{title}\" на {amount} рублей");
-                            await Voice.VoiceRunAsync($"{nickname} пополнил банк задания \"{title}\" на {amount} рублей");
-                        }
+                        Service.SendMessage($"{nickname} пополнил банк задания \"{title}\" на {amount} рублей, общий банк {jobAmount}");
+                        await Voice.VoiceRunAsync($"{nickname} пополнил банк задания \"{title}\" на {amount} рублей");
                         continue;
                     }
                     else if (messageType == "follower")
