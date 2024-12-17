@@ -30,6 +30,7 @@ using ChatBot_Sharky.ViewModel;
 using ChatBot_Sharky.Model.VoiceFolder;
 using TwitchLib.PubSub;
 using System.Windows.Threading;
+using TwitchLib.Api.Helix.Models.Extensions.ReleasedExtensions;
 
 namespace ChatBot_Sharky.Model.StreamPlatformFolder
 {
@@ -617,8 +618,8 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                         if (stream != null)
                         {
                             MainContextViewModel.TwitchStat.Viewers = stream.ViewerCount.ToString();
-
-                            await System.Windows.Application.Current.Dispatcher.BeginInvoke(() => 
+                            await MainContextViewModel.UpdateStreamViewersAsync(PlatformUrl, stream.ViewerCount);
+                            /*await System.Windows.Application.Current.Dispatcher.BeginInvoke(() => 
                             {
                                 if (MainContextViewModel.StreamStats.Any(y => y.LogoUrl == PlatformUrl))
                                 {
@@ -635,7 +636,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                                     MainContextViewModel.StreamStats.Add(new StreamStatViewersVM() { LogoUrl = PlatformUrl, Viewers = stream.ViewerCount.ToString() });
                                 }
 
-                            });
+                            });*/
 
                         }
 

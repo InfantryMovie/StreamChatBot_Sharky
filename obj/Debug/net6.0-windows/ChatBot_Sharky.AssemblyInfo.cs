@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("ChatBot_Sharky")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+d557d6f30c17a78b5b05f8cd940deae94855265c")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+24ed6d30ef5499444e792f7f03f853072f9928b4")]
 [assembly: System.Reflection.AssemblyProductAttribute("ChatBot_Sharky")]
 [assembly: System.Reflection.AssemblyTitleAttribute("ChatBot_Sharky")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

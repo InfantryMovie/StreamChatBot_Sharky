@@ -570,7 +570,8 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                         int viewers = (int)chat["clients_in_channel"];
 
                         MainContextViewModel.GoodGameStat.Viewers = viewers.ToString();
-                        await System.Windows.Application.Current.Dispatcher.BeginInvoke(() =>
+                        await MainContextViewModel.UpdateStreamViewersAsync(PlatformUrl, viewers);
+                        /*await System.Windows.Application.Current.Dispatcher.BeginInvoke(() =>
                         {
                             if (MainContextViewModel.StreamStats.Any(y => y.LogoUrl == PlatformUrl))
                             {
@@ -587,7 +588,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                                 MainContextViewModel.StreamStats.Add(new StreamStatViewersVM() { LogoUrl = PlatformUrl, Viewers = viewers.ToString() });
                             }
 
-                        });
+                        });*/
 
 
                         continue;

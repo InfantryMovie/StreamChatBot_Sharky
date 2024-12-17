@@ -120,7 +120,8 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                                 {
                                     string viewersCount = match.Groups[1].Value; // Извлекаем число зрителей
                                     MainContextViewModel.VkVideoStat.Viewers = viewersCount;
-                                    await System.Windows.Application.Current.Dispatcher.BeginInvoke(() =>
+                                    await MainContextViewModel.UpdateStreamViewersAsync(PlatformUrl, Convert.ToInt32(viewersCount));
+                                    /*await System.Windows.Application.Current.Dispatcher.BeginInvoke(() =>
                                     {
                                         if (MainContextViewModel.StreamStats.Any(y => y.LogoUrl == PlatformUrl))
                                         {
@@ -137,7 +138,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                                             MainContextViewModel.StreamStats.Add(new StreamStatViewersVM() { LogoUrl = PlatformUrl, Viewers = viewersCount });
                                         }
 
-                                    });
+                                    });*/
 
                                 }
                             }

@@ -15,6 +15,7 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Threading;
+using TwitchLib.Api.Helix.Models.Extensions.ReleasedExtensions;
 using TwitchLib.PubSub.Models.Responses.Messages.AutomodCaughtMessage;
 
 namespace ChatBot_Sharky.Model.StreamPlatformFolder
@@ -127,8 +128,8 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                                 StreamTags.Add(streamCategoryName);
 
                             MainContextViewModel.VkPlayLiveStat.Viewers = viwers;
-
-                            await System.Windows.Application.Current.Dispatcher.BeginInvoke(() =>
+                            await MainContextViewModel.UpdateStreamViewersAsync(_vkPlayLiveIcon, Convert.ToInt32(viwers));
+                            /*await System.Windows.Application.Current.Dispatcher.BeginInvoke(() =>
                             {
                                 if (MainContextViewModel.StreamStats.Any(y => y.LogoUrl == _vkPlayLiveIcon))
                                 {
@@ -145,7 +146,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                                     MainContextViewModel.StreamStats.Add(new StreamStatViewersVM() { LogoUrl = _vkPlayLiveIcon, Viewers = viwers });
                                 }
 
-                            });
+                            });*/
 
                             await Server.SendMessage(viwers, "vkplay_viewers");
                         }

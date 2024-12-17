@@ -1659,7 +1659,8 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                                 StreamTags.Add(category);
 
                             MainContextViewModel.TrovoStat.Viewers = viewers.ToString();
-                            await System.Windows.Application.Current.Dispatcher.BeginInvoke(() =>
+                            await MainContextViewModel.UpdateStreamViewersAsync(_trovoIcon, viewers);
+                            /*await System.Windows.Application.Current.Dispatcher.BeginInvoke(() =>
                             {
                                 if (MainContextViewModel.StreamStats.Any(y => y.LogoUrl == _trovoIcon))
                                 {
@@ -1676,7 +1677,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                                     MainContextViewModel.StreamStats.Add(new StreamStatViewersVM() { LogoUrl = _trovoIcon, Viewers = viewers.ToString() });
                                 }
 
-                            });
+                            });*/
                             await Server.SendMessage(viewers.ToString(), "trovo_viewers");
 
                         }

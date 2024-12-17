@@ -42,6 +42,31 @@ namespace ChatBot_Sharky.ViewModel
         public static TopStreamViewModel TopStreamsMonths { get; set; } = new TopStreamViewModel();
         public static ObservableCollection<StreamStatViewersVM> StreamStats { get; set; } = new ObservableCollection<StreamStatViewersVM>();
 
+        public static async Task UpdateStreamViewersAsync(string logoUrl, int viewers)
+        {
+
+            await System.Windows.Application.Current.Dispatcher.BeginInvoke(() =>
+            {
+                if (StreamStats.Any(y => y.LogoUrl == logoUrl))
+                {
+                    //уже добавлен
+                    var streamStat = StreamStats.FirstOrDefault(y => y.LogoUrl == logoUrl);
+                    if (streamStat != null)
+                    {
+                        streamStat.Viewers = viewers.ToString();
+                    }
+                }
+                else
+                {
+                    //еще не добавлен
+                    StreamStats.Add(new StreamStatViewersVM() { LogoUrl = logoUrl, Viewers = viewers.ToString() });
+                }
+
+                StreamStats.OrderBy(x => x.Viewers);
+
+            });
+        }
+
 
         public static async void GetRealTimeToView()
         {

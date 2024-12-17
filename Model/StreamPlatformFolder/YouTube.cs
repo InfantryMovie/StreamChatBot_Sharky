@@ -909,8 +909,9 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                         if (item.Id == VideoId)
                         {
                             MainContextViewModel.YoutubeStat.Viewers = item.Statistics.ConcurrentViewers.ToString();
+                            await MainContextViewModel.UpdateStreamViewersAsync(PlatformUrl, Convert.ToInt32(item.Statistics.ConcurrentViewers));
 
-                            await System.Windows.Application.Current.Dispatcher.BeginInvoke(() =>
+                            /*await System.Windows.Application.Current.Dispatcher.BeginInvoke(() =>
                             {
                                 if (MainContextViewModel.StreamStats.Any(y => y.LogoUrl == PlatformUrl))
                                 {
@@ -929,7 +930,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                                     
                                 }
 
-                            });
+                            });*/
 
 
 
