@@ -44,12 +44,13 @@ namespace ChatBot_Sharky.ViewModel
 
         public static async Task UpdateStreamViewersAsync(string logoUrl, int viewers)
         {
+            //метод для обновления счетчика онлайна рядом с вебкой
 
             await System.Windows.Application.Current.Dispatcher.BeginInvoke(() =>
             {
                 if (StreamStats.Any(y => y.LogoUrl == logoUrl))
                 {
-                    //уже добавлен
+                    //уже добавлен, обновляем кол-во зрителей
                     var streamStat = StreamStats.FirstOrDefault(y => y.LogoUrl == logoUrl);
                     if (streamStat != null)
                     {
@@ -62,7 +63,14 @@ namespace ChatBot_Sharky.ViewModel
                     StreamStats.Add(new StreamStatViewersVM() { LogoUrl = logoUrl, Viewers = viewers.ToString() });
                 }
 
-                StreamStats.OrderBy(x => x.Viewers);
+                //сортировка списка от числа зрителей
+                var sortedList = StreamStats.OrderByDescending(x => int.Parse(x.Viewers)).ToList();
+                StreamStats.Clear(); 
+                foreach (var item in sortedList)
+                {
+                    StreamStats.Add(item); 
+                }
+
 
             });
         }
