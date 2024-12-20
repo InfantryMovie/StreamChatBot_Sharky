@@ -22,6 +22,9 @@ using System.Drawing;
 using System.Drawing.Imaging;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
+using WpfAnimatedGif;
+using System.Net;
+
 
 namespace ChatBot_Sharky
 {
@@ -70,8 +73,8 @@ namespace ChatBot_Sharky
                                     var emojiImage = new Image
                                     {
                                         Source = new BitmapImage(new Uri(emoteUri)),
-                                        Width = 36,
-                                        Height = 36,
+                                        MaxWidth = 57,
+                                        MaxHeight = 36,
                                         VerticalAlignment = VerticalAlignment.Bottom
                                     };
                                     block.Inlines.Add(new InlineUIContainer(emojiImage));
@@ -87,15 +90,23 @@ namespace ChatBot_Sharky
                                     {
                                         var animation = new ObjectAnimationUsingKeyFrames();
                                         var totalDuration = TimeSpan.Zero;
-                                        foreach (var frame in gifFrames)
+
+                                        foreach (var (frame, delay) in gifFrames)
                                         {
                                             var keyFrame = new DiscreteObjectKeyFrame(frame, totalDuration);
                                             animation.KeyFrames.Add(keyFrame);
-                                            // Задержка между кадрами, можно настроить
-                                            totalDuration += TimeSpan.FromMilliseconds(50);
+
+                                            // Учитываем задержку между кадрами из GIF
+                                            totalDuration += delay;
                                         }
 
-                                        var image = new Image { Width = 36, Height = 36 };
+                                        // Автоматически устанавливаем размеры изображения под оригинал GIF
+                                        var image = new Image
+                                        {
+                                            Width = gifFrames[0].Frame.PixelWidth,  // Автоопределение ширины
+                                            Height = gifFrames[0].Frame.PixelHeight // Автоопределение высоты
+                                        };
+
                                         Storyboard.SetTarget(animation, image);
                                         Storyboard.SetTargetProperty(animation, new PropertyPath("Source"));
 
@@ -125,8 +136,8 @@ namespace ChatBot_Sharky
                                 var emojiImage = new Image
                                 {
                                     Source = new BitmapImage(new System.Uri(emotePathYouTube)),
-                                    Width = 36,
-                                    Height = 36,
+                                    MaxWidth = 57,
+                                    MaxHeight = 36,
                                     VerticalAlignment = VerticalAlignment.Bottom
                                 };
                                 block.Inlines.Add(new InlineUIContainer(emojiImage));
@@ -137,8 +148,8 @@ namespace ChatBot_Sharky
                                 var emojiImage = new Image
                                 {
                                     Source = new BitmapImage(new System.Uri(emotePathVkPlayLive)),
-                                    Width = 36,
-                                    Height = 36,
+                                    MaxWidth = 57,
+                                    MaxHeight = 36,
                                     VerticalAlignment = VerticalAlignment.Bottom
                                 };
                                 block.Inlines.Add(new InlineUIContainer(emojiImage));
@@ -148,8 +159,8 @@ namespace ChatBot_Sharky
                                 var emojiImage = new Image
                                 {
                                     Source = new BitmapImage(new System.Uri(emotePathTwitch)),
-                                    Width = 36,
-                                    Height = 36,
+                                    MaxWidth = 57,
+                                    MaxHeight = 36,
                                     VerticalAlignment = VerticalAlignment.Bottom
                                 };
                                 block.Inlines.Add(new InlineUIContainer(emojiImage));
@@ -170,6 +181,26 @@ namespace ChatBot_Sharky
                                 }
                                 else if (!emotePathGoodgame.Contains(".png") || !emotePathGoodgame.Contains(".jpg"))
                                 {
+                                    /*var image = new Image 
+                                    {
+                                        MaxWidth = 57,
+                                        MaxHeight = 36,
+                                        VerticalAlignment = VerticalAlignment.Bottom
+                                    };
+
+                                    var bitmapImage = new BitmapImage();
+                                    bitmapImage.BeginInit();
+                                    bitmapImage.CacheOption = BitmapCacheOption.OnLoad;
+                                    bitmapImage.CreateOptions = BitmapCreateOptions.IgnoreImageCache;
+                                    bitmapImage.UriSource = new Uri(emotePathGoodgame);
+                                    bitmapImage.EndInit();
+
+                                    ImageBehavior.SetAnimatedSource(image, bitmapImage);
+                                    ImageBehavior.SetRepeatBehavior(image, new RepeatBehavior(3));
+
+                                    block.Inlines.Add(new InlineUIContainer(image));*/
+
+                                    // Загрузка кадров GIF
                                     // Загрузка кадров GIF
                                     var gifFrames = LoadGifFrames(emotePathGoodgame);
 
@@ -178,15 +209,27 @@ namespace ChatBot_Sharky
                                     {
                                         var animation = new ObjectAnimationUsingKeyFrames();
                                         var totalDuration = TimeSpan.Zero;
-                                        foreach (var frame in gifFrames)
+
+                                        // Устанавливаем размеры изображения по первому кадру
+                                        int width = gifFrames[0].Frame.PixelWidth;
+                                        int height = gifFrames[0].Frame.PixelHeight;
+
+                                        foreach (var (frame, delay) in gifFrames)
                                         {
                                             var keyFrame = new DiscreteObjectKeyFrame(frame, totalDuration);
                                             animation.KeyFrames.Add(keyFrame);
-                                            // Задержка между кадрами, можно настроить
-                                            totalDuration += TimeSpan.FromMilliseconds(50);
+
+                                            // Учитываем задержку между кадрами из GIF
+                                            totalDuration += delay;
                                         }
 
-                                        var image = new Image { Width = 36, Height = 36 };
+                                        // Создаем Image для отображения GIF
+                                        var image = new Image
+                                        {
+                                            Width = width, // Устанавливаем ширину из первого кадра
+                                            Height = height // Устанавливаем высоту из первого кадра
+                                        };
+
                                         Storyboard.SetTarget(animation, image);
                                         Storyboard.SetTargetProperty(animation, new PropertyPath("Source"));
 
@@ -199,15 +242,17 @@ namespace ChatBot_Sharky
                                     }
                                     else
                                     {
+                                        // Если анимации нет, показываем статичное изображение
                                         var emojiImage = new Image
                                         {
-                                            Source = new BitmapImage(new System.Uri(emotePathGoodgame)),
-                                            Width = 57,
+                                            Source = new BitmapImage(new Uri(emotePathGoodgame)),
+                                            Width = 36,
                                             Height = 36,
                                             VerticalAlignment = VerticalAlignment.Bottom
                                         };
                                         block.Inlines.Add(new InlineUIContainer(emojiImage));
                                     }
+
                                 }
                             }
                             else
@@ -275,18 +320,32 @@ namespace ChatBot_Sharky
             return bitmapSource;
         }
 
-        private static List<BitmapSource> LoadGifFrames(string gifPath)
+        private static List<(BitmapSource Frame, TimeSpan Delay)> LoadGifFrames(string gifPath)
         {
-            var frames = new List<BitmapSource>();
+            var frames = new List<(BitmapSource, TimeSpan)>();
             try
             {
                 using (var collection = new MagickImageCollection(gifPath))
                 {
+                    // Определяем размеры исходного изображения из первого кадра
+                    int originalWidth = collection[0].Width;
+                    int originalHeight = collection[0].Height;
+
                     foreach (MagickImage frame in collection)
                     {
-                        frame.Resize(57, 36); // Адаптируйте размер при необходимости
+                        // Получаем задержку для текущего кадра
+                        var delay = TimeSpan.FromMilliseconds(frame.AnimationDelay * 10); // Перевод из 1/100s в ms
+
+                        // Преобразуем кадр в BitmapSource
                         var bitmapSource = MagickImageToBitmapSource(frame);
-                        frames.Add(bitmapSource);
+
+                        // Проверяем, что кадр имеет правильные размеры
+                        if (frame.Width != originalWidth || frame.Height != originalHeight)
+                        {
+                            frame.Resize(originalWidth, originalHeight); // Устанавливаем размеры кадра, чтобы избежать деформации
+                        }
+
+                        frames.Add((bitmapSource, delay));
                     }
                 }
             }
@@ -297,6 +356,7 @@ namespace ChatBot_Sharky
             }
             return frames;
         }
+
 
 
 

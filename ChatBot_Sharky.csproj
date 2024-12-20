@@ -72,6 +72,7 @@
     <PackageReference Include="System.Speech" Version="7.0.0" />
     <PackageReference Include="TwitchLib" Version="3.5.3" />
     <PackageReference Include="WebSocketSharp-netstandard" Version="1.0.1" />
+    <PackageReference Include="WpfAnimatedGif" Version="2.0.2" />
     <PackageReference Include="Xceed.Products.Wpf.Toolkit.Base" Version="4.6.24151.1544" />
   </ItemGroup>
 

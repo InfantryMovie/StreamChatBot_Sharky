@@ -48,6 +48,7 @@
           "System.Speech": "7.0.0",
           "TwitchLib": "3.5.3",
           "WebSocketSharp-netstandard": "1.0.1",
+          "WpfAnimatedGif": "2.0.2",
           "Xceed.Products.Wpf.Toolkit.Base": "4.6.24151.1544",
           "jose-jwt": "5.0.0",
           "Accessibility": "4.0.0.0",
@@ -1834,6 +1835,17 @@
         },
         "compile": {
           "lib/netstandard2.0/websocket-sharp.dll": {}
+        }
+      },
+      "WpfAnimatedGif/2.0.2": {
+        "runtime": {
+          "lib/netcoreapp3.0/WpfAnimatedGif.dll": {
+            "assemblyVersion": "2.0.0.0",
+            "fileVersion": "2.0.2.0"
+          }
+        },
+        "compile": {
+          "lib/netcoreapp3.0/WpfAnimatedGif.dll": {}
         }
       },
       "Xceed.Products.Wpf.Toolkit.Base/4.6.24151.1544": {
@@ -4735,6 +4747,13 @@
       "sha512": "sha512-knoinAv31vbdxXdypnzN2MPX5hyntVLWceq6OdWRXkr9zzqp/RWbxSuLFGbkW8De1061URgNAN43BUTlgMx1CA==",
       "path": "websocketsharp-netstandard/1.0.1",
       "hashPath": "websocketsharp-netstandard.1.0.1.nupkg.sha512"
+    },
+    "WpfAnimatedGif/2.0.2": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-B0j9SqtThyHVTiOPvu6yR+39Te0g3o+7Jjb+qEm7+Iz1HRqbE5/4QV+ntHWOYYBPOUFr9x1mdzGl/EzWP+nKiA==",
+      "path": "wpfanimatedgif/2.0.2",
+      "hashPath": "wpfanimatedgif.2.0.2.nupkg.sha512"
     },
     "Xceed.Products.Wpf.Toolkit.Base/4.6.24151.1544": {
       "type": "package",
