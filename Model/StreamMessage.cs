@@ -52,6 +52,7 @@ namespace ChatBot_Sharky.Model
 
         static HashSet<string> russianWords { get; set; }
         static Dictionary<char, char> engToRusMap { get;set;}
+        static Dictionary<char, char> rusToEngMap { get; set; }
         public static Dictionary<string, string> Emotes { get; set; } = new Dictionary<string, string>();
         private static List<StreamMessage> streamMessages = new List<StreamMessage>();
         private static SemaphoreSlim Semaphore = new SemaphoreSlim(1,1);
@@ -132,7 +133,7 @@ namespace ChatBot_Sharky.Model
             {
                 //if (displayName == "Bot_Sharky" || displayName == "Bot Sharky" || displayName.ToLower() == "infantryman" || displayName.ToLower() == "infantrymovie")
 
-                if (displayName == "Bot_Sharky" || displayName == "SharkyBot" || displayName == "Bot Sharky" || displayName.ToLower() == "infantryman" || displayName.ToLower() == "infantrymovie")
+                if (displayName == "Bot_Sharky" || displayName == "SharkyBot" || displayName == "Bot Sharky" || displayName.ToLower() == "infantryman")
                     return;
 
                 // Получить информацию о часовом поясе Москвы
@@ -207,9 +208,10 @@ namespace ChatBot_Sharky.Model
                 if (IsRussian(message.MessageText.ToLower())) return;
 
                 string translated = TranslateToRussian(message.MessageText, engToRusMap);
-                if (ContainsRussianWords(translated))
+                if (ContainsRussianWords(translated, 0.4))
                 {
-                    await StreamPlatform.SendMessageHandler($"@{message.DisplayName} возможно ты имел в виду: {translated}", message.PlatformName);
+                    string msg = $"@{message.DisplayName} возможно ты имел в виду: {translated}";
+                    await StreamPlatform.SendMessageHandler(msg, message.PlatformName);
                 }
             }
             catch (Exception ex)
@@ -234,11 +236,24 @@ namespace ChatBot_Sharky.Model
             return new string(translated);
         }
 
-        // Функция проверки, содержит ли текст русские слова
-        static bool ContainsRussianWords(string text)
+        static string TranslateToEn(string text)
         {
-            var words = text.Split(new[] { ' ', '.', ',', '!', '?' }, StringSplitOptions.RemoveEmptyEntries);
-            return words.Any(word => russianWords.Contains(word));
+            char[] translated = text.Select(c => rusToEngMap.ContainsKey(c) ? rusToEngMap[c] : c).ToArray();
+            return new string(translated);
+        }
+
+
+        static bool ContainsRussianWords(string text, double thresholdPercentage)
+        {
+            //метод проверяет есть ли русские слова в тексте? в каком % соотношении? если больше или равен значение в thresholdPercentage вернет true
+            // так же вернет список с теми словами которые не смог перевести на русский и то что смог перевести
+
+            var words = text.Split(new[] {' '}, StringSplitOptions.RemoveEmptyEntries);
+            int totalWordsCount = words.Length;
+            int russianWordsCount = words.Count(word => russianWords.Contains(word));
+
+            double percentageOfRussianWords = (double)russianWordsCount / totalWordsCount;
+            return percentageOfRussianWords >= thresholdPercentage;
         }
 
         public static async Task LoadRussianDictionaryAsync(string filePath)
@@ -255,7 +270,15 @@ namespace ChatBot_Sharky.Model
                 {'q', 'й'}, {'w', 'ц'}, {'e', 'у'}, {'r', 'к'}, {'t', 'е'}, {'y', 'н'}, {'u', 'г'}, {'i', 'ш'}, {'o', 'щ'}, {'p', 'з'},
                 {'[', 'х'}, {']', 'ъ'}, {'a', 'ф'}, {'s', 'ы'}, {'d', 'в'}, {'f', 'а'}, {'g', 'п'}, {'h', 'р'}, {'j', 'о'}, {'k', 'л'},
                 {'l', 'д'}, {';', 'ж'}, {'\'', 'э'}, {'z', 'я'}, {'x', 'ч'}, {'c', 'с'}, {'v', 'м'}, {'b', 'и'}, {'n', 'т'}, {'m', 'ь'},
-                {',', 'б'}, {'.', 'ю'}, {'/', '.'}
+                {',', 'б'}, {'.', 'ю'}, {'/', '.'}, 
+            };
+
+            rusToEngMap = new Dictionary<char, char>
+            {
+                {'й', 'q'}, {'ц', 'w'}, {'у', 'e'}, {'к', 'r'}, {'е', 't'}, {'н', 'y'}, {'г', 'u'}, {'ш', 'i'}, {'щ', 'o'}, {'з', 'p'},
+                {'х', '['}, {'ъ', ']'}, {'ф', 'a'}, {'ы', 's'}, {'в', 'd'}, {'а', 'f'}, {'п', 'g'}, {'р', 'h'}, {'о', 'j'}, {'л', 'k'},
+                {'д', 'l'}, {'ж', ';'}, {'э', '\''}, {'я', 'z'}, {'ч', 'x'}, {'с', 'c'}, {'м', 'v'}, {'и', 'b'}, {'т', 'n'}, {'ь', 'm'},
+                {'б', ','}, {'ю', '.'}, {'.', '/'},
             };
 
             russianWords = new HashSet<string>(await File.ReadAllLinesAsync(filePath));

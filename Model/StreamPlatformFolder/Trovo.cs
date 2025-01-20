@@ -270,6 +270,10 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                     var jsonContent = await response.Content.ReadAsStringAsync();
                     // обработка успешного ответа сервера
                 }
+                if(response.StatusCode != HttpStatusCode.OK)
+                {
+                    Service.SendMessage($"Trovo: При попытки отправить сообщение: {response.StatusCode}");
+                }
                 if(response.StatusCode == HttpStatusCode.Unauthorized)
                 {
                     Service.SendMessage($"Trovo: Access Token закончился");
