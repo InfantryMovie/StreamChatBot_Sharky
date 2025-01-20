@@ -19,7 +19,9 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
+using TwitchLib.Api.Helix.Models.Charity.GetCharityCampaign;
 using static System.Net.WebRequestMethods;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement.StartPanel;
 using WebSocketState = System.Net.WebSockets.WebSocketState;
 
 namespace ChatBot_Sharky.Model.StreamPlatformFolder
@@ -286,78 +288,78 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                     else if (messageType == "message")
                     {
                         var chat = jsonObject["data"];
-                        if (chat != null)
+                        if (chat == null) continue;
+
+                        var _private = chat["private"];
+
+                        if (_private != null) continue;
+
+                        string nick = (string)chat["user_name"] ?? "Анноним";
+                        string msg = (string)chat["text"] ?? "";
+                        string userId = (string)chat["user_id"];
+                        string userAvatar = await GetUserAvatar(userId);
+                        string messageId = (string)chat["message_id"];
+                        int userRights = (int)chat["user_rights"];
+
+                        //проверка новое ли это сообщение
+                        if (await StreamMessage.ChekNewMessageAsync(messageId.ToString()))
+                            break;
+
+                        DateTime dateTime = new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc).AddSeconds((int)chat["timestamp"]);
+                        DateTime dateTimeMoscow = TimeZoneInfo.ConvertTimeFromUtc(dateTime, TimeZoneInfo.FindSystemTimeZoneById("Russian Standard Time"));
+                        var dateTimeNow = DateTime.Now;
+
+                        bool isModer = userRights == 0 ? false : true;
+                        bool isOwner = userRights != 20 ? false : true;
+
+                        string vipImg = "";
+                        bool vipUser = false;
+                        if (!vipUser)
                         {
-                            string nick = (string)chat["user_name"] ?? "Анноним";
-                            if (nick == "Azara")
-                            {
-
-                            }
-                            string msg = (string)chat["text"] ?? "";
-                            string userId = (string)chat["user_id"];
-                            string userAvatar = await GetUserAvatar(userId);
-                            string messageId = (string)chat["message_id"];
-                            int userRights = (int)chat["user_rights"];
-
-                            //проверка новое ли это сообщение
-                            if (await StreamMessage.ChekNewMessageAsync(messageId.ToString()))
-                                break;
-
-                            DateTime dateTime = new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc).AddSeconds((int)chat["timestamp"]);
-                            DateTime dateTimeMoscow = TimeZoneInfo.ConvertTimeFromUtc(dateTime, TimeZoneInfo.FindSystemTimeZoneById("Russian Standard Time"));
-                            var dateTimeNow = DateTime.Now;
-
-                            bool isModer = userRights == 0 ? false : true;
-                            bool isOwner = userRights != 20 ? false : true;
-
-                            string vipImg = "";
-                            bool vipUser = false;
-                            if (!vipUser)
-                            {
-                                vipUser = await VipUser.ChekContainsUser(userId);
-                            }
-
-                            if (vipUser)
-                            {
-                                vipImg = $"https://i.ibb.co/j6PTDq4/premium.png";
-                            }
-
-                            bool dedicated = false;
-                            if (message.ToLower().Contains($"дамир") || (message.ToLower().Contains($"борода")))
-                                dedicated = true;
-
-                            string moderatorImg = "";
-
-                            if (isModer)
-                                moderatorImg = "Images/moderator.png";
-
-
-                            msg = SmileHandler(msg);
-
-
-                            StreamMessage newMessage = new StreamMessage();
-                            newMessage.Id = messageId.ToString();
-                            newMessage.DisplayName = nick;
-                            newMessage.MessageText = msg;
-                            newMessage.PublishedAt = dateTimeMoscow.ToString("t");
-                            newMessage.IsChatOwner = isOwner;
-                            newMessage.IsChatModerator = isModer;
-                            newMessage.IsVipUser = vipUser;
-                            newMessage.Dedicated = dedicated;
-                            newMessage.ImageModerator = moderatorImg;
-                            newMessage.ImageVip = vipImg;
-                            newMessage.ChannelId = userId;
-                            newMessage.PlatformName = "GoodGame";
-
-                            if (newMessage != null && nick != "")
-                            {
-                                await StreamMessage.AddStreamMessageAsync(messageId.ToString(), nick, userAvatar, userId, isModer, isOwner, msg,
-                                    false, dateTimeMoscow, vipUser, moderatorImg, vipImg, dedicated, PlatformUrl, "GoodGame", new string[] { PlatformUrl });
-
-                            }
-
-                            continue;
+                            vipUser = await VipUser.ChekContainsUser(userId);
                         }
+
+                        if (vipUser)
+                        {
+                            vipImg = $"https://i.ibb.co/j6PTDq4/premium.png";
+                        }
+
+                        bool dedicated = false;
+                        if (message.ToLower().Contains($"дамир") || (message.ToLower().Contains($"борода")))
+                            dedicated = true;
+
+                        string moderatorImg = "";
+
+                        if (isModer)
+                            moderatorImg = "Images/moderator.png";
+
+
+                        msg = SmileHandler(msg);
+
+
+                        StreamMessage newMessage = new StreamMessage();
+                        newMessage.Id = messageId.ToString();
+                        newMessage.DisplayName = nick;
+                        newMessage.MessageText = msg;
+                        newMessage.PublishedAt = dateTimeMoscow.ToString("t");
+                        newMessage.IsChatOwner = isOwner;
+                        newMessage.IsChatModerator = isModer;
+                        newMessage.IsVipUser = vipUser;
+                        newMessage.Dedicated = dedicated;
+                        newMessage.ImageModerator = moderatorImg;
+                        newMessage.ImageVip = vipImg;
+                        newMessage.ChannelId = userId;
+                        newMessage.PlatformName = "GoodGame";
+
+                        if (newMessage != null && nick != "")
+                        {
+                            await StreamMessage.AddStreamMessageAsync(messageId.ToString(), nick, userAvatar, userId, isModer, isOwner, msg,
+                                false, dateTimeMoscow, vipUser, moderatorImg, vipImg, dedicated, PlatformUrl, "GoodGame", new string[] { PlatformUrl });
+
+                        }
+
+                        continue;
+
                     }
                     else if (messageType == "welcome")
                     {
@@ -378,38 +380,50 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                     {
                         var userName = (string)jsonObject["data"]["userName"];
                         var userId = (string)jsonObject["data"]["userId"];
-                        var amount = (double)jsonObject["data"]["amount"];
-                        var resub = (string)jsonObject["data"]["resub"];
-
-                        if (amount > 0)
+                        var resub = (int)jsonObject["data"]["resub"];
+                        double amount = 0;
+                        if(resub == null)
                         {
-                            var user = await User.GetUserAsync(userId);
-                            if (user == null) continue;
-                            await user.AddUserScoreAsync(Convert.ToInt32(amount), "donation");
+                            amount = 79;
+                        }
+                        else
+                        {
+                            amount = 79 * resub;
 
-                            var newDonation = new StreamSupport()
-                            {
-                                Id = Guid.NewGuid().ToString(),
-                                Name = userName,
-                                Message = $"Премиум на GoodGame, месяцев подряд: {resub}",
-                                Amount = amount,
-                                Currency = "RUB",
-                                Create_At = DateTime.Now,
-                                Amount_in_user_currency = amount
-                            };
+                        }
+                        var user = await User.GetUserAsync(userId);
+                        if (user == null) continue;
 
-                            await StreamSupport.AddSupport(newDonation.Id, newDonation.Name, "donation", newDonation.Message, newDonation.Amount, newDonation.Amount_in_user_currency, newDonation.Currency, newDonation.Create_At);
-                            KassaSound kassaSound = new KassaSound();
-                            await kassaSound.RunSound();
-                            Service.SendMessage($"{userName} активировал премиум на GoodGame, суммой {amount} рублей, месяцев подряд: {resub}");
-                            await Voice.VoiceRunAsync($"{userName} активировал премиум на GoodGame, суммой {amount} рублей, месяцев подряд: {resub}");
-                            continue;
+                        await user.AddUserScoreAsync(Convert.ToInt32(amount), "donation");
+                        user.IsSub = true;
+
+                        var isVip = await VipUser.ChekContainsUser(userId);
+                        
+                        if(!isVip)
+                        {
+                            var vipUser = new VipUser(userName, userId);
+                            vipUser.SubLvl = 1;
+                            await VipUser.AddUserList(vipUser);
                         }
 
+                        var newDonation = new StreamSupport()
+                        {
+                            Id = Guid.NewGuid().ToString(),
+                            Name = userName,
+                            Message = $"Премиум на GoodGame, месяцев подряд: {resub}",
+                            Amount = amount,
+                            Currency = "RUB",
+                            Create_At = DateTime.Now,
+                            Amount_in_user_currency = amount
+                        };
+
+                        await StreamSupport.AddSupport(newDonation.Id, newDonation.Name, "donation", newDonation.Message, newDonation.Amount, newDonation.Amount_in_user_currency, newDonation.Currency, newDonation.Create_At);
+                        KassaSound kassaSound = new KassaSound();
+                        await kassaSound.RunSound();
                         Service.SendMessage($"{userName} активировал премиум на GoodGame, суммой {amount} рублей, месяцев подряд: {resub}");
                         await Voice.VoiceRunAsync($"{userName} активировал премиум на GoodGame, суммой {amount} рублей, месяцев подряд: {resub}");
-
                         continue;
+
                     }
                     else if (messageType == "gifted_premiums")
                     {
@@ -418,36 +432,53 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                         var title = (string)jsonObject["data"]["title"];
                         if (users == null) return;
 
+                        Regex regex = new Regex(@"\d+");
+                        Match match = regex.Match(title);
+
+                        int subMonthsCount = match.Success ? int.Parse(match.Value) : 0; //подписка на сколько дней? 30, 60? 365 ?
+                        subMonthsCount = subMonthsCount / 30; // получаем число месяцев
+
                         var giftedUsers = new List<GoodGameUser>();
                         StringBuilder sb = new StringBuilder();
 
                         foreach (var item in users)
                         {
-                            sb.Append((string)item["userName"] + " ");
+                            sb.Append((string)item["username"] + " ");
                             giftedUsers.Add(
                                 new GoodGameUser
                                 {
-                                    UserName = (string)item["userName"],
-                                    UserId = (string)item["userId"]
+                                    UserName = (string)item["username"],
+                                    UserId = (string)item["id"]
                                 }
                             );
 
-                            var user = await User.GetUserAsync((string)item["userId"]);
+                            var user = await User.GetUserAsync((string)item["id"]);
                             if (user == null) continue;
 
                             user.IsSub = true;
                             await user.AddUserScoreAsync(1, "donation");
+
+                            var isVip = await VipUser.ChekContainsUser(user.UserId);
+
+                            if (!isVip)
+                            {
+                                var vipUser = new VipUser(user.Name, user.UserId);
+                                vipUser.SubLvl = 1;
+                                await VipUser.AddUserList(vipUser);
+                            }
                         }
+
+                        int amount = GetMountAmount(subMonthsCount) * giftedUsers.Count();
 
                         var newDonation = new StreamSupport()
                         {
                             Id = Guid.NewGuid().ToString(),
                             Name = payer,
                             Message = $"{title}, гифт сабок {giftedUsers.Count()}",
-                            Amount = 0,
+                            Amount = amount,
                             Currency = "RUB",
                             Create_At = DateTime.Now,
-                            Amount_in_user_currency = 0
+                            Amount_in_user_currency = amount
                         };
 
                         await StreamSupport.AddSupport(newDonation.Id, newDonation.Name, "donation", newDonation.Message, newDonation.Amount, newDonation.Amount_in_user_currency, newDonation.Currency, newDonation.Create_At);
@@ -545,7 +576,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                         string title = (string)job["title"] ?? "";
 
                         var amount = (double)data["amount"];
-                        string nickname = (string)data["user"]["nickmane"];
+                        string nickname = (string)data["user"]["nickname"];
                         double jobAmount = (double)job["amount"];
 
                         Service.SendMessage($"{nickname} пополнил банк задания \"{title}\" на {amount} рублей, общий банк {jobAmount}");
@@ -708,7 +739,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                 KassaSound kassaSound = new KassaSound();
                 await kassaSound.RunSound();
 
-                await Voice.VoiceRunAsync($"Пришел донат с платформы ГудГейм, от {userName} {amount} рублей");
+                await Voice.VoiceRunAsync($"Пришел донат с платформы ГудГейм, от {userName} {(int)Math.Round(amount)} рублей");
             }
             catch (Exception ex)
             {
@@ -874,6 +905,35 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
             }
         }
 
+        int GetMountAmount(int mountCount)
+        {
+            int amount = 0;
+            switch (mountCount)
+            {
+                case 1:
+                    amount = 79;
+                    break;
+
+                case 3:
+                    amount = 237;
+                    break;
+
+                case 6:
+                    amount = 474;
+                    break;
+
+                case 12:
+                    amount = 948;
+                    break;
+
+                default:
+                    amount = 79;
+                    break;
+            }
+
+            return amount;
+        }
+
         public class GoodGameCredentials
         {
             public string Login { get; set; }
@@ -894,6 +954,8 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
             public string UserId { get; set; }
             public string UserName { get; set; }
         }
+
+       
     }
 }
         

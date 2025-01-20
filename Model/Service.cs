@@ -7,6 +7,7 @@ using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Media;
@@ -18,6 +19,7 @@ namespace ChatBot_Sharky.Model
     {
         public static string BotAvatar { get; set; } = @"https://i.postimg.cc/5tNQgTqP/botIcon.png";
         public static double CurseDollarToRuble { get; set; }
+        public static SemaphoreSlim SemaphoreSlim { get; set; } = new SemaphoreSlim(1,1);
 
         public static void RunSound(string path)
         {
@@ -71,12 +73,14 @@ namespace ChatBot_Sharky.Model
 
         }
 
-        public static void AddJsonLog(JToken chat, string platformName, string content)
+        public static async Task AddJsonLog(JToken chat, string platformName, string content)
         {
+            await SemaphoreSlim.WaitAsync();
             try
             {
-                Thread thread = new Thread(() =>
+                await Task.Run(() =>
                 {
+                    
                     string fileName = "";
                     if (chat["type"] != null)
                     {
@@ -98,9 +102,15 @@ namespace ChatBot_Sharky.Model
                     string basePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, platformName + "JsonLog");
                     string date = DateTime.Now.ToString("dd-MM-yyyy_HH-mm-ss");
                     string validDate = fileName + "-" + string.Concat(date.Select(c => Path.GetInvalidFileNameChars().Contains(c) ? '_' : c));
-                    string filePath = Path.Combine(basePath, validDate + ".txt");
+                    string filePath = Path.Combine(basePath, validDate + "-" + content + ".txt");
 
-                   
+                    if(platformName.ToLower() == "donationalerts")
+                    {
+                        if(DonationAlertFileExist(basePath, filePath)) return;
+                    }
+
+
+
                     if (!Directory.Exists(basePath))
                     {
                         Directory.CreateDirectory(basePath);
@@ -112,7 +122,7 @@ namespace ChatBot_Sharky.Model
                     }
                 });
 
-                thread.Start();
+               
             }
             catch (Exception ex)
             {
@@ -120,7 +130,44 @@ namespace ChatBot_Sharky.Model
                 AddCrashlog(ex);
 
             }
+            finally 
+            {
+                SemaphoreSlim.Release();
+            }
 
+        }
+
+        static bool DonationAlertFileExist(string basePath, string fullFileName)
+        {
+            // Извлекаем уникальную часть имени файла
+            int lastIndexOfDash = fullFileName.LastIndexOf('-');
+            string uniquePart = fullFileName.Substring(lastIndexOfDash + 1); // пример "157528068Роман ВДВ.txt"
+
+            // Регулярное выражение для поиска файлов, оканчивающихся на заданную уникальную часть
+            string pattern = $@".*-{Regex.Escape(uniquePart)}";
+
+            // Получаем список всех файлов в указанной директории
+            string[] files = Directory.GetFiles(basePath);
+
+            bool found = false;
+
+            foreach (var file in files)
+            {
+                if (Regex.IsMatch(Path.GetFileName(file), pattern))
+                {
+                    Console.WriteLine($"Файл найден: {file}");
+                    found = true;
+                    break;
+                }
+            }
+
+            if (!found)
+            {
+                Console.WriteLine("Файл не найден.");
+            }
+
+            return found;
+            
         }
 
         public static void AddJsonLog(JToken chat, string contentName)

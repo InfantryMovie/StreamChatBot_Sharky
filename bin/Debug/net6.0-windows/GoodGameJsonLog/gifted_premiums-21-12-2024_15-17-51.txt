@@ -1,0 +1,576 @@
+{
+  "type": "gifted_premiums",
+  "data": {
+    "channel_id": 211476,
+    "title": "Премиум на 30 дней на канал InfantryMovie",
+    "payer": "Mountain_Emerald",
+    "users": [
+      {
+        "baninfo": false,
+        "banned": false,
+        "hidden": false,
+        "id": 62323,
+        "name": "AVROR",
+        "username": "AVROR",
+        "avatar": "62323_cmBp.jpg",
+        "payments": 0,
+        "premium": 1,
+        "premiums": [
+          "211476"
+        ],
+        "resubs": {
+          "211476": 1
+        },
+        "rights": 0,
+        "staff": 0,
+        "regtime": 1298314240,
+        "ggPlusTier": 0,
+        "role": "",
+        "invites": {
+          "0": 0
+        },
+        "inviteLevels": {
+          "0": 0
+        }
+      },
+      {
+        "baninfo": false,
+        "banned": false,
+        "hidden": false,
+        "id": 741004,
+        "name": "equlizerit_",
+        "username": "equlizerit_",
+        "avatar": "avatar_elf.png",
+        "payments": 0,
+        "premium": 1,
+        "premiums": [
+          "87840",
+          "211411",
+          "211476"
+        ],
+        "resubs": {
+          "87840": 7,
+          "211411": 1,
+          "211476": 1
+        },
+        "rights": 0,
+        "staff": 0,
+        "regtime": 1464880913,
+        "ggPlusTier": 0,
+        "role": "",
+        "invites": {
+          "0": 0
+        },
+        "inviteLevels": {
+          "0": 0
+        }
+      },
+      {
+        "baninfo": false,
+        "banned": false,
+        "hidden": false,
+        "id": 1051925,
+        "name": "GlesCraft",
+        "username": "GlesCraft",
+        "avatar": "avatar_orc.png",
+        "payments": 0,
+        "premium": 1,
+        "premiums": [
+          "0",
+          "211411",
+          "211476",
+          "211863"
+        ],
+        "resubs": {
+          "0": 1,
+          "211411": 1,
+          "211476": 1,
+          "211863": 7
+        },
+        "rights": 0,
+        "staff": 0,
+        "regtime": 1506184722,
+        "ggPlusTier": 2,
+        "role": "",
+        "invites": {
+          "0": 0
+        },
+        "inviteLevels": {
+          "0": 0
+        }
+      },
+      {
+        "baninfo": false,
+        "banned": false,
+        "hidden": false,
+        "id": 1474145,
+        "name": "mcqueenqqq_ilove",
+        "username": "mcqueenqqq_ilove",
+        "avatar": "avatar_orc.png",
+        "payments": 0,
+        "premium": 1,
+        "premiums": [
+          "211476"
+        ],
+        "resubs": {
+          "211476": 1
+        },
+        "rights": 0,
+        "staff": 0,
+        "regtime": 1638819548,
+        "ggPlusTier": 0,
+        "role": "",
+        "invites": {
+          "0": 0
+        },
+        "inviteLevels": {
+          "0": 0
+        }
+      },
+      {
+        "baninfo": false,
+        "banned": false,
+        "hidden": false,
+        "id": 1659252,
+        "name": "Mountain_Emerald",
+        "username": "Mountain_Emerald",
+        "avatar": "avatar_eva.png",
+        "payments": 0,
+        "premium": 1,
+        "premiums": [
+          "211411",
+          "211476",
+          "211637"
+        ],
+        "resubs": {
+          "211411": 4,
+          "211476": 1,
+          "211637": 7
+        },
+        "rights": 0,
+        "staff": 0,
+        "regtime": 1731788498,
+        "ggPlusTier": 0,
+        "role": "",
+        "invites": {
+          "0": 0
+        },
+        "inviteLevels": {
+          "0": 0
+        }
+      },
+      {
+        "baninfo": false,
+        "banned": false,
+        "hidden": false,
+        "id": 1659651,
+        "name": "Christmas-",
+        "username": "Christmas-",
+        "avatar": "1659651_G468.jpg",
+        "payments": 0,
+        "premium": 1,
+        "premiums": [
+          "0",
+          "211476"
+        ],
+        "resubs": {
+          "0": 1,
+          "211476": 1
+        },
+        "rights": 0,
+        "staff": 0,
+        "regtime": 1732114387,
+        "ggPlusTier": 2,
+        "role": "",
+        "invites": {
+          "0": 0
+        },
+        "inviteLevels": {
+          "0": 0
+        }
+      },
+      {
+        "baninfo": false,
+        "banned": false,
+        "hidden": false,
+        "id": 1660005,
+        "name": "KobraLopatich",
+        "username": "KobraLopatich",
+        "avatar": "1660005_0xlo.jpg",
+        "payments": 0,
+        "premium": 1,
+        "premiums": [
+          "211411",
+          "211476"
+        ],
+        "resubs": {
+          "211411": 4,
+          "211476": 1
+        },
+        "rights": 0,
+        "staff": 0,
+        "regtime": 1732372648,
+        "ggPlusTier": 0,
+        "role": "",
+        "invites": {
+          "0": 0
+        },
+        "inviteLevels": {
+          "0": 0
+        }
+      },
+      {
+        "baninfo": false,
+        "banned": false,
+        "hidden": false,
+        "id": 1662108,
+        "name": "Pinocchian",
+        "username": "Pinocchian",
+        "avatar": "avatar_eva.png",
+        "payments": 0,
+        "premium": 1,
+        "premiums": [
+          "211411",
+          "211476"
+        ],
+        "resubs": {
+          "211411": 1,
+          "211476": 1
+        },
+        "rights": 0,
+        "staff": 0,
+        "regtime": 1733500763,
+        "ggPlusTier": 0,
+        "role": "",
+        "invites": {
+          "0": 0
+        },
+        "inviteLevels": {
+          "0": 0
+        }
+      },
+      {
+        "baninfo": false,
+        "banned": false,
+        "hidden": false,
+        "id": 1662110,
+        "name": "DraconMara",
+        "username": "DraconMara",
+        "avatar": "avatar_elf.png",
+        "payments": 0,
+        "premium": 1,
+        "premiums": [
+          "211411",
+          "211476"
+        ],
+        "resubs": {
+          "211411": 1,
+          "211476": 1
+        },
+        "rights": 0,
+        "staff": 0,
+        "regtime": 1733500933,
+        "ggPlusTier": 0,
+        "role": "",
+        "invites": {
+          "0": 0
+        },
+        "inviteLevels": {
+          "0": 0
+        }
+      },
+      {
+        "baninfo": false,
+        "banned": false,
+        "hidden": false,
+        "id": 1662149,
+        "name": "Fronus2",
+        "username": "Fronus2",
+        "avatar": "avatar_hum.png",
+        "payments": 0,
+        "premium": 1,
+        "premiums": [
+          "211476"
+        ],
+        "resubs": {
+          "211476": 1
+        },
+        "rights": 0,
+        "staff": 0,
+        "regtime": 1733517405,
+        "ggPlusTier": 0,
+        "role": "",
+        "invites": {
+          "0": 0
+        },
+        "inviteLevels": {
+          "0": 0
+        }
+      },
+      {
+        "baninfo": false,
+        "banned": false,
+        "hidden": false,
+        "id": 1662360,
+        "name": "WRuslanW",
+        "username": "WRuslanW",
+        "avatar": "avatar_jojo.png",
+        "payments": 0,
+        "premium": 1,
+        "premiums": [
+          "211411",
+          "211476"
+        ],
+        "resubs": {
+          "211411": 1,
+          "211476": 1
+        },
+        "rights": 0,
+        "staff": 0,
+        "regtime": 1733657276,
+        "ggPlusTier": 0,
+        "role": "",
+        "invites": {
+          "0": 0
+        },
+        "inviteLevels": {
+          "0": 0
+        }
+      },
+      {
+        "baninfo": false,
+        "banned": false,
+        "hidden": false,
+        "id": 1662394,
+        "name": "IceFaer",
+        "username": "IceFaer",
+        "avatar": "avatar_hum.png",
+        "payments": 0,
+        "premium": 1,
+        "premiums": [
+          "211411",
+          "211476"
+        ],
+        "resubs": {
+          "211411": 3,
+          "211476": 1
+        },
+        "rights": 0,
+        "staff": 0,
+        "regtime": 1733670329,
+        "ggPlusTier": 0,
+        "role": "",
+        "invites": {
+          "0": 0
+        },
+        "inviteLevels": {
+          "0": 0
+        }
+      },
+      {
+        "baninfo": false,
+        "banned": false,
+        "hidden": false,
+        "id": 1662555,
+        "name": "Santuch0ZzzZ",
+        "username": "Santuch0ZzzZ",
+        "avatar": "avatar_sint.png",
+        "payments": 0,
+        "premium": 1,
+        "premiums": [
+          "211476"
+        ],
+        "resubs": {
+          "211476": 1
+        },
+        "rights": 0,
+        "staff": 0,
+        "regtime": 1733767684,
+        "ggPlusTier": 0,
+        "role": "",
+        "invites": {
+          "0": 0
+        },
+        "inviteLevels": {
+          "0": 0
+        }
+      },
+      {
+        "baninfo": false,
+        "banned": false,
+        "hidden": false,
+        "id": 1662566,
+        "name": "Snegi",
+        "username": "Snegi",
+        "avatar": "avatar_elf.png",
+        "payments": 0,
+        "premium": 1,
+        "premiums": [
+          "211411",
+          "211476"
+        ],
+        "resubs": {
+          "211411": 1,
+          "211476": 1
+        },
+        "rights": 0,
+        "staff": 0,
+        "regtime": 1733770411,
+        "ggPlusTier": 0,
+        "role": "",
+        "invites": {
+          "0": 0
+        },
+        "inviteLevels": {
+          "0": 0
+        }
+      },
+      {
+        "baninfo": false,
+        "banned": false,
+        "hidden": false,
+        "id": 1662577,
+        "name": "ilyagamer404",
+        "username": "ilyagamer404",
+        "avatar": "avatar_hum.png",
+        "payments": 0,
+        "premium": 1,
+        "premiums": [
+          "211476"
+        ],
+        "resubs": {
+          "211476": 1
+        },
+        "rights": 0,
+        "staff": 0,
+        "regtime": 1733772865,
+        "ggPlusTier": 0,
+        "role": "",
+        "invites": {
+          "0": 0
+        },
+        "inviteLevels": {
+          "0": 0
+        }
+      },
+      {
+        "baninfo": false,
+        "banned": false,
+        "hidden": false,
+        "id": 1662579,
+        "name": "k1935i",
+        "username": "k1935i",
+        "avatar": "avatar_hum.png",
+        "payments": 0,
+        "premium": 1,
+        "premiums": [
+          "211476"
+        ],
+        "resubs": {
+          "211476": 1
+        },
+        "rights": 0,
+        "staff": 0,
+        "regtime": 1733773049,
+        "ggPlusTier": 0,
+        "role": "",
+        "invites": {
+          "0": 0
+        },
+        "inviteLevels": {
+          "0": 0
+        }
+      },
+      {
+        "baninfo": false,
+        "banned": false,
+        "hidden": false,
+        "id": 1662598,
+        "name": "Volchonokpg",
+        "username": "Volchonokpg",
+        "avatar": "1662598_VWVE.jpg",
+        "payments": 0,
+        "premium": 1,
+        "premiums": [
+          "211411",
+          "211476"
+        ],
+        "resubs": {
+          "211411": 1,
+          "211476": 1
+        },
+        "rights": 0,
+        "staff": 0,
+        "regtime": 1733790961,
+        "ggPlusTier": 0,
+        "role": "",
+        "invites": {
+          "0": 0
+        },
+        "inviteLevels": {
+          "0": 0
+        }
+      },
+      {
+        "baninfo": false,
+        "banned": false,
+        "hidden": false,
+        "id": 1663057,
+        "name": "Kopatorshik",
+        "username": "Kopatorshik",
+        "avatar": "avatar_toss.png",
+        "payments": 0,
+        "premium": 1,
+        "premiums": [
+          "211476"
+        ],
+        "resubs": {
+          "211476": 1
+        },
+        "rights": 0,
+        "staff": 0,
+        "regtime": 1733938611,
+        "ggPlusTier": 0,
+        "role": "",
+        "invites": {
+          "0": 0
+        },
+        "inviteLevels": {
+          "0": 0
+        }
+      },
+      {
+        "baninfo": false,
+        "banned": false,
+        "hidden": false,
+        "id": 1663729,
+        "name": "ra3thy",
+        "username": "ra3thy",
+        "avatar": "1663729_Db9s.jpg",
+        "payments": 0,
+        "premium": 1,
+        "premiums": [
+          "15365",
+          "211411",
+          "211476"
+        ],
+        "resubs": {
+          "15365": 1,
+          "211411": 1,
+          "211476": 1
+        },
+        "rights": 0,
+        "staff": 0,
+        "regtime": 1734353788,
+        "ggPlusTier": 0,
+        "role": "",
+        "invites": {
+          "0": 0
+        },
+        "inviteLevels": {
+          "0": 0
+        }
+      }
+    ]
+  }
+}

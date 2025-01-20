@@ -1,0 +1,40 @@
+{
+  "type": "new_job",
+  "data": {
+    "channel_id": 211476,
+    "job": {
+      "id": 16067,
+      "creator": {
+        "obj_key": "9:1662394",
+        "id": 1662394,
+        "nickname": "IceFaer",
+        "avatar": "/files/avatars/av_avatar_hum.png",
+        "title": "IceFaer"
+      },
+      "created": "2024-12-28T13:19:44+03:00",
+      "status": 1,
+      "user": {
+        "obj_key": "9:1659643",
+        "id": 1659643,
+        "nickname": "InfantryMovie",
+        "avatar": "/files/avatars/av_1659643_iJib.jpg",
+        "title": "InfantryMovie"
+      },
+      "title": "внешность и боссы",
+      "description": "Убить 3 боссов не ниже 40 лвл и после убийтсва каждого менять внешку рандомно. За 45 мин",
+      "updated": "2024-12-28T13:21:54+03:00",
+      "started": "2024-12-28T13:21:54+03:00",
+      "donators": [
+        {
+          "id": 1662394,
+          "amount": 1190.48,
+          "nickname": "IceFaer"
+        }
+      ],
+      "amount": 1190.48,
+      "paid": false,
+      "pin": false,
+      "goal": 0
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "id": 159532164,
+  "name": "Donations",
+  "username": "ShinShu",
+  "message": "Мувик?https://youtu.be/GDaSV91z0tY?si=X3thZZb5XNo3Luli",
+  "message_type": "text",
+  "payin_system": {
+    "title": "Faster Payments System"
+  },
+  "amount": 400,
+  "currency": "RUB",
+  "is_shown": 0,
+  "amount_in_user_currency": 400,
+  "recipient_name": "InfantryMovie",
+  "recipient": {
+    "user_id": 30624,
+    "code": "infantrymovie",
+    "name": "InfantryMovie",
+    "avatar": "https://images.live.vkvideo.ru/user/18534456/avatar?change_time=1698603038"
+  },
+  "created_at": "2025-01-13 18:17:45",
+  "created_at_ts": 1736792265,
+  "shown_at": null,
+  "shown_at_ts": null
+}

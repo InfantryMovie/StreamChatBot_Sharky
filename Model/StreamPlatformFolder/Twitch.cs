@@ -53,6 +53,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
         public static Dictionary<string, string> Emotes { get; set; } = new Dictionary<string, string>();
         public static List<TwitchGlobalBadgesResponse> GlobalBadges { get; set; } = new List<TwitchGlobalBadgesResponse>();
         CancellationTokenSource cts { get; set; }
+        static bool IsRun { get; set; }
 
         HttpListener listener;
         public  Twitch() : base()
@@ -97,7 +98,8 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
 
         async void TwitchClientConnect()
         {
-
+            
+            IsRun = true;
             await LoadAllBadges();
             var credentials = new ConnectionCredentials(OwnerChannelName, $"oauth:{UserAccessToken}");
             var client = new TwitchClient();
@@ -619,25 +621,6 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                         {
                             MainContextViewModel.TwitchStat.Viewers = stream.ViewerCount.ToString();
                             await MainContextViewModel.UpdateStreamViewersAsync(PlatformUrl, stream.ViewerCount);
-                            /*await System.Windows.Application.Current.Dispatcher.BeginInvoke(() => 
-                            {
-                                if (MainContextViewModel.StreamStats.Any(y => y.LogoUrl == PlatformUrl))
-                                {
-                                    //уже добавлен
-                                    var streamStat = MainContextViewModel.StreamStats.FirstOrDefault(y => y.LogoUrl == PlatformUrl);
-                                    if (streamStat != null)
-                                    {
-                                        streamStat.Viewers = stream.ViewerCount.ToString();
-                                    }
-                                }
-                                else
-                                {
-                                    //еще не добавлен
-                                    MainContextViewModel.StreamStats.Add(new StreamStatViewersVM() { LogoUrl = PlatformUrl, Viewers = stream.ViewerCount.ToString() });
-                                }
-
-                            });*/
-
                         }
 
 
@@ -865,12 +848,8 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                     await RefreshUserAccessTokenAsync();
                 }
 
-                // Убедимся, что клиент не подключен
-                if (!_twiClient.IsConnected)
-                {
-                    TwitchClientConnect();
-                    Service.SendMessage("Twitch: Переподключение выполнено успешно.");
-                }
+                TwitchClientConnect();
+                Service.SendMessage("Twitch: Переподключение выполнено успешно.");
 
             }
             catch (Exception ex)
@@ -886,7 +865,6 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
         {
             try
             {
-                
                 IsOnline = true;
             }
             catch (Exception ex)

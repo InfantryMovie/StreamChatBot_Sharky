@@ -234,9 +234,21 @@ namespace ChatBot_Sharky.ViewModel
         {
             await System.Windows.Application.Current.Dispatcher.BeginInvoke(() =>
             {
-                var fundRaising = FundRaisings.FirstOrDefault(x => x.Id == id);
-                if (fundRaising == null) return;
-                fundRaising.CurrentAmount += amount;
+
+                if (amount == 0)
+                {
+                    //прошлая рулетка собрана, просто обновляем текущую до начального состояния
+                    var fundRaising = FundRaisings.FirstOrDefault(x => x.Id == id);
+                    if (fundRaising == null) return;
+                    fundRaising.CurrentAmount = 0;
+                }
+                else
+                {
+                    var fundRaising = FundRaisings.FirstOrDefault(x => x.Id == id);
+                    if (fundRaising == null) return;
+                    fundRaising.CurrentAmount += amount;
+
+                }
 
             });
         }

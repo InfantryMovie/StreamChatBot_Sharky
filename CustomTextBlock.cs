@@ -73,8 +73,8 @@ namespace ChatBot_Sharky
                                     var emojiImage = new Image
                                     {
                                         Source = new BitmapImage(new Uri(emoteUri)),
-                                        MaxWidth = 57,
-                                        MaxHeight = 36,
+                                        Width = 40,
+                                        Height = 40,
                                         VerticalAlignment = VerticalAlignment.Bottom
                                     };
                                     block.Inlines.Add(new InlineUIContainer(emojiImage));
@@ -103,8 +103,8 @@ namespace ChatBot_Sharky
                                         // Автоматически устанавливаем размеры изображения под оригинал GIF
                                         var image = new Image
                                         {
-                                            Width = gifFrames[0].Frame.PixelWidth,  // Автоопределение ширины
-                                            Height = gifFrames[0].Frame.PixelHeight // Автоопределение высоты
+                                            Width = 40,
+                                            Height = 40,
                                         };
 
                                         Storyboard.SetTarget(animation, image);
@@ -122,8 +122,8 @@ namespace ChatBot_Sharky
                                         var emojiImage = new Image
                                         {
                                             Source = new BitmapImage(new System.Uri(emoteUri)),
-                                            Width = 36,
-                                            Height = 36,
+                                            Width = 40,
+                                            Height = 40,
                                             VerticalAlignment = VerticalAlignment.Bottom
                                         };
                                         block.Inlines.Add(new InlineUIContainer(emojiImage));
@@ -136,8 +136,8 @@ namespace ChatBot_Sharky
                                 var emojiImage = new Image
                                 {
                                     Source = new BitmapImage(new System.Uri(emotePathYouTube)),
-                                    MaxWidth = 57,
-                                    MaxHeight = 36,
+                                    Width = 40,
+                                    Height = 40,
                                     VerticalAlignment = VerticalAlignment.Bottom
                                 };
                                 block.Inlines.Add(new InlineUIContainer(emojiImage));
@@ -148,8 +148,8 @@ namespace ChatBot_Sharky
                                 var emojiImage = new Image
                                 {
                                     Source = new BitmapImage(new System.Uri(emotePathVkPlayLive)),
-                                    MaxWidth = 57,
-                                    MaxHeight = 36,
+                                    Width = 40,
+                                    Height = 40,
                                     VerticalAlignment = VerticalAlignment.Bottom
                                 };
                                 block.Inlines.Add(new InlineUIContainer(emojiImage));
@@ -159,8 +159,8 @@ namespace ChatBot_Sharky
                                 var emojiImage = new Image
                                 {
                                     Source = new BitmapImage(new System.Uri(emotePathTwitch)),
-                                    MaxWidth = 57,
-                                    MaxHeight = 36,
+                                    Width = 40,
+                                    Height = 40,
                                     VerticalAlignment = VerticalAlignment.Bottom
                                 };
                                 block.Inlines.Add(new InlineUIContainer(emojiImage));

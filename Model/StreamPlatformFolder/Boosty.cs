@@ -23,7 +23,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
     {
         public static string AccessToken { get; set; }
         public static CancellationTokenSource _cancellationTokenSource { get; set; } = null;
-
+        public static bool IsFirstRun { get; set; }
         
 
         public static async void Start()
@@ -75,6 +75,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
         static async Task GetSubInfoAsync(CancellationTokenSource cancellationTokenSource)
         {
             Service.SendMessage("Boosty: поток запущен.");
+            IsFirstRun = true;
             while (!cancellationTokenSource.IsCancellationRequested)
             {
                 int limit = 11;
@@ -165,7 +166,16 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                                             //TODO: обработать изменение подписки
 
                                             mainUser.Price = user.Price;
-                                            await Voice.VoiceRunAsync($"Пользователь {user.Name} изменил уровень подписки с {mainUser.SubLvl} на {user.SubLvl}");
+
+                                            if(IsFirstRun)
+                                            {
+
+                                            }
+                                            else
+                                            {
+                                                await Voice.VoiceRunAsync($"Пользователь {user.Name} изменил уровень подписки с {mainUser.SubLvl} на {user.SubLvl}");
+
+                                            }
                                             await mainUser.UpdateBoostyUserAsync(user);
                                             if (string.IsNullOrEmpty(mainUser.LinkedAccountsId))
                                             {
@@ -222,7 +232,15 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                                                 await DbSqlite.UpdateUserLinkedAccountAsync(linkedAccaunt);
                                                 User.AddUserScoreForLinkedAccount(linkedAccaunt);
                                                 Service.SendMessage($"Boosty: получена поддержка от {mainUser.Name} на сумму {_correctedAmount}");
-                                                await Voice.VoiceRunAsync($"Бусти Пользователь {user.Name} поддержал на {_correctedAmount} рублей");
+                                                if (IsFirstRun)
+                                                {
+
+                                                }
+                                                else
+                                                {
+                                                    await Voice.VoiceRunAsync($"Бусти Пользователь {user.Name} поддержал на {_correctedAmount} рублей");
+
+                                                }
                                                 continue;
                                             }
 
@@ -247,7 +265,15 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                                                 string description = BoostyUser.GetEnumDescription(level);
 
                                                 Service.SendMessage($"Boosty: Пользователь {user.Name} переподписался на канал! уровень подписки {description} стоимостью {correctedAmount} RUB");
-                                                await Voice.VoiceRunAsync($"Пользователь {user.Name} переподписался на бусти, уровень подписки {description} за {correctedAmount} рублей");
+                                                if (IsFirstRun)
+                                                {
+
+                                                }
+                                                else
+                                                {
+
+                                                    await Voice.VoiceRunAsync($"Пользователь {user.Name} переподписался на бусти, уровень подписки {description} за {correctedAmount} рублей");
+                                                }
                                                 await mainUser.UpdateBoostyUserAsync(user);
                                                 continue;
                                             }
@@ -256,7 +282,14 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                                             
                                             await mainUser.UpdateBoostyUserAsync(user);
 
-                                            await Voice.VoiceRunAsync($"Бусти Пользователь {user.Name} поддержал на {correctedAmount} рублей");
+                                            if (IsFirstRun)
+                                            {
+
+                                            }
+                                            else
+                                            {
+                                                await Voice.VoiceRunAsync($"Бусти Пользователь {user.Name} поддержал на {correctedAmount} рублей");
+                                            }
 
                                             Service.SendMessage($"Boosty: У Пользователя {user.Name} изменился Payments с {mainUser.Payments} на {user.Payments}, разница {user.Payments - mainUser.Payments}");
                                             
@@ -285,7 +318,15 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
 
                                             await BoostyUser.AddBoostyUserAsync(user);
                                             Service.SendMessage($"Boosty: Пользователь {user.Name} оформил подписку уровня {BoostyUser.GetEnumDescription(user.SubLvl)} за {user.Price} рублей, нужно узнать чей это аккаунт и связать его.");
-                                            await Voice.VoiceRunAsync($"Пользователь {user.Name} оформил подписку уровня {BoostyUser.GetEnumDescription(user.SubLvl)} за {user.Price} рублей");
+                                            if (IsFirstRun)
+                                            {
+
+                                            }
+                                            else
+                                            {
+                                                await Voice.VoiceRunAsync($"Пользователь {user.Name} оформил подписку уровня {BoostyUser.GetEnumDescription(user.SubLvl)} за {user.Price} рублей");
+
+                                            }
 
                                         }
 
@@ -310,6 +351,8 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
 
                     offset += limit;
                 }
+
+                IsFirstRun = false;
 
                 await Task.Delay(60000);
             }

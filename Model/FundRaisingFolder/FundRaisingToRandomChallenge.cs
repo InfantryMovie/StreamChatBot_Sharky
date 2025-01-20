@@ -1,4 +1,6 @@
 ﻿using ChatBot_Sharky.Model.DonationPlatformFolder;
+using ChatBot_Sharky.Model.StreamPlatformFolder;
+using ChatBot_Sharky.Model.VoiceFolder;
 using ChatBot_Sharky.ViewModel;
 using System;
 using System.Collections.Generic;
@@ -63,7 +65,7 @@ namespace ChatBot_Sharky.Model.FundRaisingFolder
                 await SettingMainContext.AddFundRaisingViewModelAsync(fundRaising);
                 await DbSqlite.FundRaisingToRandomChallengeAddAsync(fundRaising);
 
-                Service.SendMessage($"Создан сбор \"{name}\" на сумму {targetAmount}руб");
+                Service.SendMessage($"Создан сбор \"{name}\" на сумму {targetAmount}руб, для рулетки");
 
                 await Server.SendMessage(fundRaising, "FundRaising");
             }
@@ -156,17 +158,86 @@ namespace ChatBot_Sharky.Model.FundRaisingFolder
                 if (CurrentAmount >= TargetAmount && !RandomChallenge.IsGet)
                 {
                     RandomChallenge.IsGet = true;
-                    //собрали сумму
-                    string challenge = RandomChallenge.GetRandomChallange();
-                    var Object = new
+
+                    //собрали сумму, вызываем рандомную рулетку исходя из суммы сбора
+
+                    switch (TargetAmount)
                     {
-                        Challenges = RandomChallenge.RandomChallenges,
-                        SelectChallenges = challenge
-                    };
+                        case 333:
+                            await Task.Delay(5000);
 
-                    SettingMainContext.FundRaisingViewModel.SelectedChallenge = challenge;
+                            string msg333 = string.Empty;
+                            if(YouTube.ProfileName.ToLower() != "damir live")
+                            {
+                                //варфейс
+                                msg333 = $"Усилиями чатика, рулетка c пушками из текущей меты гатова, пришло время нагибать!";
+                            }
 
-                   // await Server.SendMessage(Object, "roulette");
+
+                            await Voice.VoiceRunAsync(msg333);
+                            await System.Windows.Application.Current.Dispatcher.BeginInvoke(() => { RouletteRandowWeaponWindow.Start("Чатик", 1, 333, 1); });
+                            break;
+
+                        case 555:
+                            await Task.Delay(5000);
+                            string msg555 = string.Empty;
+                            if (YouTube.ProfileName.ToLower() != "damir live")
+                            {
+                                //варфейс
+                                msg555 = $"Усилиями чатика, рулетка c пушками из прошлой меты гатова, пришло время напрячься!";
+                            }
+                            await Voice.VoiceRunAsync(msg555);
+                            await System.Windows.Application.Current.Dispatcher.BeginInvoke(() => { RouletteRandowWeaponWindow.Start("Чатик", 1, 555, 1); });
+                            break;
+
+                        case 777:
+                            await Task.Delay(5000);
+                            string msg777 = string.Empty;
+                            if (YouTube.ProfileName.ToLower() != "damir live")
+                            {
+                                //варфейс
+                                msg777 = $"Усилиями чатика, рулетка из старых говно пушек гатова, пришло время страдать!";
+                            }
+                            await Voice.VoiceRunAsync(msg777);
+                            await System.Windows.Application.Current.Dispatcher.BeginInvoke(() => { RouletteRandowWeaponWindow.Start("Чатик", 1, 777, 1); });
+                            break;
+
+                        case 888:
+                            await Task.Delay(5000);
+                            string msg888 = string.Empty;
+                            if (YouTube.ProfileName.ToLower() != "damir live")
+                            {
+                                //варфейс
+                                msg888 = $"Усилиями чатика, рулетка из всех категорий гатова, пришло время удачи!";
+                            }
+                            await Voice.VoiceRunAsync(msg888);
+                            await System.Windows.Application.Current.Dispatcher.BeginInvoke(() => { RouletteRandowWeaponWindow.Start("Чатик", 1, 888, 1); });
+                            break;
+
+                        case 1111:
+                            await Task.Delay(5000);
+                            string msg1111 = string.Empty;
+                            if (YouTube.ProfileName.ToLower() != "damir live")
+                            {
+                                //варфейс
+                                msg1111 = $"Усилиями чатика, рулетка из пистолетов гатова, бегите глупцы! Пришло время чпоньков";
+                            }
+                            await Voice.VoiceRunAsync(msg1111);
+                            await System.Windows.Application.Current.Dispatcher.BeginInvoke(() => { RouletteRandowWeaponWindow.Start("Чатик", 1, 1111, 1); });
+                            break;
+
+                        default:
+                            Service.SendMessage($"Завершился сбор для рулетки, но сумма сбора {TargetAmount} не подходит не для одной из рулеток. FundRaisingToRandomChallenge.AddAmount");
+                            break;
+                    }
+
+                    RandomChallenge.IsGet = false;
+                    // сбор завершен, не удаляем текущий сбор, просто обнуляем его делая его "как бы" новым
+                    await Task.Delay(60000);
+                    CurrentAmount = 0;
+                    SettingMainContext.AddAmountFundRaising(Id, 0);
+
+
                 }
                     
                 //await Server.SendMessage(this, "FundRaising");

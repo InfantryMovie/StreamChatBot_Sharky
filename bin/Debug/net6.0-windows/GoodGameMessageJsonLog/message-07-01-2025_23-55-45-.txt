@@ -1,0 +1,80 @@
+{
+  "type": "message",
+  "data": {
+    "channel_id": "211476",
+    "user_id": 593558,
+    "user_name": "Kaiden",
+    "user_rights": 0,
+    "premium": 1,
+    "premiums": [
+      "0",
+      "211411",
+      "211476"
+    ],
+    "resubs": {
+      "0": 2,
+      "211411": 1,
+      "211476": 1
+    },
+    "staff": 0,
+    "color": "premium",
+    "icon": "ggplus",
+    "role": "",
+    "mobile": 0,
+    "payments": 0,
+    "paymentsAll": {},
+    "gg_plus_tier": 4,
+    "isStatus": 0,
+    "message_id": 1736283346959,
+    "timestamp": 1736283347,
+    "text": "По умолчанию - 50 литров. т.е 5 ведер",
+    "regtime": 1452793549,
+    "invites": {
+      "0": 0
+    },
+    "inviteLevels": {
+      "0": 0
+    }
+  }
+}
+{
+  "type": "message",
+  "data": {
+    "channel_id": "211476",
+    "user_id": 1666252,
+    "user_name": "Ded-Mazai",
+    "user_rights": 0,
+    "premium": 0,
+    "premiums": [
+      "211413",
+      "212314"
+    ],
+    "resubs": {
+      "211413": 1,
+      "212314": 7
+    },
+    "staff": 0,
+    "color": "simple",
+    "icon": "ggplus",
+    "role": "",
+    "mobile": 0,
+    "payments": 0,
+    "paymentsAll": {
+      "211411": 4,
+      "211413": 4,
+      "212314": 10
+    },
+    "gg_plus_tier": 0,
+    "isStatus": 0,
+    "message_id": 1736283347005,
+    "timestamp": 1736283347,
+    "text": "50 литров на 5 брёвен.",
+    "regtime": 1735920230,
+    "invites": {
+      "0": 0
+    },
+    "inviteLevels": {
+      "0": 0
+    }
+  }
+}

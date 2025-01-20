@@ -1,0 +1,40 @@
+{
+  "type": "new_job",
+  "data": {
+    "channel_id": 211476,
+    "job": {
+      "id": 16156,
+      "creator": {
+        "obj_key": "9:1659152",
+        "id": 1659152,
+        "nickname": "ZigTheHedge",
+        "avatar": "/files/avatars/av_1659152_qBrS.jpg",
+        "title": "ZigTheHedge"
+      },
+      "created": "2025-01-11T12:53:14+03:00",
+      "status": 1,
+      "user": {
+        "obj_key": "9:1659643",
+        "id": 1659643,
+        "nickname": "InfantryMovie",
+        "avatar": "/files/avatars/av_1659643_iJib.jpg",
+        "title": "InfantryMovie"
+      },
+      "title": "Кузнец-профи",
+      "description": "Выковать любую форму, используя только один режим молотка (не считая откалывание)",
+      "updated": "2025-01-11T12:53:15+03:00",
+      "started": "2025-01-11T12:53:15+03:00",
+      "donators": [
+        {
+          "id": 1659152,
+          "amount": 300,
+          "nickname": "ZigTheHedge"
+        }
+      ],
+      "amount": 300,
+      "paid": false,
+      "pin": false,
+      "goal": 0
+    }
+  }
+}

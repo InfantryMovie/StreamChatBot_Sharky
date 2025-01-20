@@ -575,7 +575,6 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                 bool exist = await Contains(donate.Id);
                 if (exist)
                 {
-                    //Service.SendMessage($"DonationAlerts: Новых донатов нет.");
                     return;
                 }
 

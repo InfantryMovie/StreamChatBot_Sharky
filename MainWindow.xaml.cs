@@ -75,6 +75,7 @@ namespace ChatBot_Sharky
 
             await Task.Run(async () =>
             {
+               
                 await StreamSupport.UpdateTopStreamAsync();
                 await StreamSupport.UpdateTopStreamersAsync();
                 await Service.ChekCourseRubleToDollar();
@@ -100,6 +101,7 @@ namespace ChatBot_Sharky
                 await DbSqlite.LoadAllDonationThisMounthAsync();
                 await DbSqlite.LoadAllDonationAsync();
                 await Twitch.LoadTwitchAccountConfig();
+                await StreamMessage.LoadRussianDictionaryAsync("russian.txt");
             });
 
             Service.SendMessage($"Готов к работе!");

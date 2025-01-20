@@ -1842,7 +1842,7 @@ namespace ChatBot_Sharky.Model
                     var userName = (string)reader.GetString(3);
                     var userAvatar = (string)reader.GetString(4);
 
-                    var gameRequest = new GameRequest(id, request, userId, userName, userAvatar);
+                    var gameRequest = new GameRequest(id, request, userId, userName, userAvatar, "");
 
                     await GameRequest.AddGameRequestInDbAsync(gameRequest);
 
@@ -2225,6 +2225,41 @@ namespace ChatBot_Sharky.Model
             }
         }
 
+        public static async Task<string?> GetYouTubeProfileName()
+        {
+            string profileName = string.Empty;
+            using var sqliteConnection = new SqliteConnection(DbName);
+            await sqliteConnection.OpenAsync();
+            using var transaction = sqliteConnection.BeginTransaction();
+            try
+            {
+                using (var command = new SqliteCommand())
+                {
+                    command.Connection = sqliteConnection;
+                    command.CommandText = "SELECT Name FROM YouTubeProfile WHERE IsCheked = 1 LIMIT 1";
+                    command.Transaction = transaction;
+
+                    var result = await command.ExecuteScalarAsync();
+
+                    await transaction.CommitAsync();
+
+                    if (result == null) return string.Empty;
+
+                    profileName = result.ToString();
+
+                }
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync();
+                Service.SendMessage($"Ошибка {ex.Message} в методе DbSqlite.GetYouTubeProfileName");
+                Service.AddCrashlog(ex);
+                
+            }
+
+            return profileName;
+        }
+
         public static async Task<string> GetCheckedYouTubeProfileName()
         {
             using var sqliteConnection = new SqliteConnection(DbName);
@@ -2245,6 +2280,7 @@ namespace ChatBot_Sharky.Model
                     if (result != null)
                     {
                         Service.SendMessage($"Загружен YouTube профиль канала {result.ToString()}");
+
                         string profileName = result.ToString();
                         YouTube.ProfileName = profileName;
 

@@ -38,7 +38,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
          static string Redirect_Uri { get; set; } = @"http://127.0.0.1:8095/login";
         public int MessageToRepeatCount { get; set; }
         public static string _vkPlayLiveIcon { get; set; } = @"https://i.postimg.cc/GhwBVHxT/vklogo.png";
-        private static HttpListener listener;
+        private static HttpListener listener { get; set; }
         public static Dictionary<string, string> Emotes { get; set; } = new Dictionary<string, string>();
         public static int MessageCountToRepeat { get; set; }
         public VkPlayLive() : base()
@@ -633,7 +633,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
 
                     if (!response.IsSuccessStatusCode)
                     {
-                        Service.SendMessage("Произошла ошибка при отправке запроса.");
+                        Service.SendMessage($"VKPlayLive: Произошла ошибка при отправке сообщения ботом: {response.StatusCode}");
                     }
 
                 }

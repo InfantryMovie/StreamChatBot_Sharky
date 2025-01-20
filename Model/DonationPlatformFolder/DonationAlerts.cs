@@ -2,17 +2,23 @@
 using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Net.Http.Headers;
+using System.Net.Security;
+using System.Net.WebSockets;
+using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Documents;
 using System.Windows.Forms;
 using System.Windows.Markup;
+using TwitchLib.PubSub.Models.Responses;
+using static ChatBot_Sharky.Model.StreamPlatformFolder.GoodGame;
 using WebSocket = WebSocketSharp.WebSocket;
 
 namespace ChatBot_Sharky.Model.DonationPlatformFolder
@@ -27,6 +33,7 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
         public static string RedirectUri { get; set; }
         public static string Code { get; set; }
         public static string AccessToken { get; set; }
+        public static string RefreshAccessToken { get; set; }
         public static bool IsDonationListWork { get; set; }
         public static int UserId;
         public static string SocketConnectionToken { get; set; }
@@ -34,7 +41,9 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
         public static string CentrifugoClientId { get; set; }
         public static string CentrifugoChannelName { get; set; }
         public static string CentrifugoConnectionToken { get; set; }
-        public static bool IsRun { get; set; } 
+        public static bool IsRun { get; set; }
+        public static bool IsStoped { get; set; }
+        static HttpListener listener { get; set; }
 
         public static WebSocket Sokect { get; set; }
 
@@ -44,19 +53,76 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
             PlatformLogoUrl = @"https://i.ibb.co/Tc2nx1K/donation-Alerts-Logo.png";
         }
 
+
+        public static async Task RefreshAccessTokenAsync()
+        {
+            string refreshToken = File.ReadAllText("C:/Users/Damir/Documents/Project/в разработке/Keys/DA_REFRESH_ACCESS_TOKEN_NEW.TXT");
+            string baseAddress = "https://www.donationalerts.com/oauth/token";
+            var httpClient = new HttpClient();
+            httpClient.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/x-www-form-urlencoded"));
+
+            var form = new Dictionary<string, string>
+                {
+                    {"grant_type", "refresh_token" },
+                    {"client_id",ClientId.ToString() },
+                    {"client_secret",ApiKey },
+                    {"refresh_token", refreshToken},
+                    {"scope", "oauth-donation-subscribe oauth-user-show oauth-donation-index"}
+                    
+                };
+
+            HttpResponseMessage tokenResponse = await httpClient.PostAsync(baseAddress, new FormUrlEncodedContent(form));
+            if (tokenResponse.StatusCode.HasFlag(HttpStatusCode.OK))
+            {
+                var jsonContent = await tokenResponse.Content.ReadAsStringAsync();
+                Token tok = JsonConvert.DeserializeObject<Token>(jsonContent);
+                AccessToken = tok.AccessToken;
+                await File.WriteAllTextAsync("C:/Users/Damir/Documents/Project/в разработке/Keys/DA_ACCESS_TOKEN_NEW.TXT", AccessToken);
+                Service.SendMessage("DA: AccessToken Обновлен");
+            }
+        }
         public static async Task GetAccessTokenAsync()
         {
             try
             {
                 //этот метод обменивает code на access token
                 //code одноразовый, а вот access token работает долго 1-5 года
-                //чтобы получить code нужно открыть ссылку https://www.donationalerts.com/oauth/authorize?client_id=10079&redirect_uri=http://127.0.0.1/login&response_type=code&scope=oauth-donation-index
+                //чтобы получить code нужно открыть ссылку https://www.donationalerts.com/oauth/authorize?client_id=10079&redirect_uri=http://127.0.0.1/login&response_type=code&scope=oauth-donation-index+oauth-donation-index
                 //получившийся код нужно поместить в словарь form ниже в коде "code", "полученный код"
                 //на выходе получаем токен который используем пока не кончится
 
                 ApiKey = await File.ReadAllTextAsync("C:/Users/Damir/Documents/Project/в разработке/Keys/API_Key.TXT");
-                ClientId = Convert.ToInt32(await File.ReadAllTextAsync("C:/Users/Damir/Documents/Project/в разработке/Keys/Client_ID.TXT"));
+                ClientId = Convert.ToInt32(
+                    await File.ReadAllTextAsync("C:/Users/Damir/Documents/Project/в разработке/Keys/Client_ID.TXT"));
                 RedirectUri = await File.ReadAllTextAsync("C:/Users/Damir/Documents/Project/в разработке/Keys/redirect_Uri.TXT");
+
+                listener = new HttpListener();
+                listener.Prefixes.Add("http://127.0.0.1/login/");
+                listener.Start();
+                string url = @$"https://www.donationalerts.com/oauth/authorize?client_id={ClientId}&redirect_uri=http://127.0.0.1/login&response_type=code&scope=oauth-donation-subscribe+oauth-user-show+oauth-donation-index";
+                Process.Start(new ProcessStartInfo
+                {
+                    FileName = url,
+                    UseShellExecute = true
+                });
+
+                Service.SendMessage("DA: Ожидание ответа от DonationAlerts...");
+                // Ожидание запроса от Da
+                var context = await listener.GetContextAsync();
+
+                // Получение параметров из строки запроса
+                var query = context.Request.Url.Query.TrimStart('?');
+                var parameters = System.Web.HttpUtility.ParseQueryString(query);
+
+                // Проверка наличия code в параметрах
+                if (parameters["code"] != null)
+                {
+                    Code = parameters["code"];
+                    Service.SendMessage("DA: Получен code");
+                    listener.Close();
+                    
+                }
+
 
                 string baseAddress = "https://www.donationalerts.com/oauth/token";
                 var httpClient = new HttpClient();
@@ -68,7 +134,7 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                     {"client_id",ClientId.ToString() },
                     {"client_secret",ApiKey },
                     {"redirect_uri", "http://127.0.0.1/login" },
-                    {"code", "def50200a115075f3480f02ea3f3fb9222fcc3214ed8b402432ca8f8378d6524f7fad6cecae523a802645d9cf509344b0753e7183f7ef47ea75bd90a0a31e3a2911e03566dbe2b3ab356a5ab964db5cf8a907fa9c4a035a0f5ee0c10a4574d3dcf44a0927355594a5381387b7b595421fc4252899a878c4a57119350d31b4be221ff86f1aef1296b20210632381a2ac08a13b7c0b23cd55a88744e77c2a909788ace816899310141517a16dbaf8535fe159a0cc7da4abe8ee8f75afd6df0b26d39549e1d4f4ec988e0ec936012df7ed796bc9e98840b21e78752fb4be6161b4fb2d66d3e533e7da349a4d66d2359e3e25237eb44d2b67af7a051ce1ae439ff61c62c0522f5594e14c4ab50f113b73b9fd6ce7c5a9a04a954495e45f1f58a7b6eecd29b23c9aae2fd4e883537e02288ed115ffe834f25461f819bcfd440d9d5f33594d0438cf92046dd40822e87fe2832bdcea7560cc668d6c1c4e22d198634d4f6465ed7c2380c432283f64bcbc8d5a580237931" }
+                    {"code", Code }
                 };
 
                 HttpResponseMessage tokenResponse = await httpClient.PostAsync(baseAddress, new FormUrlEncodedContent(form));
@@ -77,6 +143,12 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                     var jsonContent = await tokenResponse.Content.ReadAsStringAsync();
                     Token tok = JsonConvert.DeserializeObject<Token>(jsonContent);
                     AccessToken = tok.AccessToken;
+                    DaAccessTokenNew = tok.AccessToken;
+                    RefreshAccessToken = tok.RefreshToken;
+
+                    await File.WriteAllTextAsync("C:/Users/Damir/Documents/Project/в разработке/Keys/DA_ACCESS_TOKEN_NEW.TXT", AccessToken);
+                    await File.WriteAllTextAsync("C:/Users/Damir/Documents/Project/в разработке/Keys/DA_REFRESH_ACCESS_TOKEN_NEW.TXT", RefreshAccessToken);
+                    Service.SendMessage("DA: AccessToken Обновлен");
                 }
             }
             catch (Exception ex)
@@ -86,68 +158,139 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
             }
         }
 
+
+
         public static async void ChekNewDonation()
         {
             // метод кастыль, нужен когда у ДА проблемы и по сокетам донаты приходят с задержкой
             // используя текущий метод можно получить список последних донатов, если есть новые - записать.
+            if(IsRun)
+            {
+                IsStoped = true;
+                return;
+            }
 
+            DaAccessTokenNew = await File.ReadAllTextAsync("C:/Users/Damir/Documents/Project/в разработке/Keys/DA_ACCESS_TOKEN_NEW.TXT");
+            string baseAddress = "https://www.donationalerts.com/api/v1/alerts/donations";
+            Service.SendMessage("DA: Подключен.");
             try
             {
-               
-                string baseAddress = "https://www.donationalerts.com/api/v1/alerts/donations";
-                var httpClient = new HttpClient();
-                httpClient.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
-                httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {DaAccessTokenNew} ");
-
-                HttpResponseMessage donationResponse = await httpClient.GetAsync(baseAddress);
-                if (!donationResponse.StatusCode.HasFlag(HttpStatusCode.OK))
+                while (true)
                 {
-                    return;
+                    IsRun = true;
+                    if (IsStoped) break;
+                    
+
+                    await Task.Delay(5000);
+                    using (var httpClient = new HttpClient())
+                    {
+                        string jsonContent = string.Empty;
+                        try
+                        {
+                            httpClient.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+                            httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {DaAccessTokenNew} ");
+
+                            HttpResponseMessage donationResponse = await httpClient.GetAsync(baseAddress);
+                            if (!donationResponse.StatusCode.HasFlag(HttpStatusCode.OK))
+                            {
+                                Service.SendMessage($"DA: {donationResponse.StatusCode}");
+                                continue;
+                            }
+
+                            jsonContent = await donationResponse.Content.ReadAsStringAsync();
+
+                        }
+                        catch (Exception ex)
+                        {
+                            Service.AddCrashlog(ex);
+                            Service.SendMessage($"Ошибка: {ex.Message} в ChekNewDonation");
+                            continue;
+                        }
+
+                        if (string.IsNullOrEmpty(jsonContent)) continue;
+
+                        JObject? donations = null;
+
+                        try
+                        {
+                            donations = JObject.Parse(jsonContent);
+                        }
+                        catch (Exception)
+                        {
+                            if (donations == null) 
+                            {
+                                Service.SendMessage("DA: ошибка, Объект donations Null");
+                                continue;
+                            }
+                            await Service.AddJsonLog(donations, "DonationAlerts", Guid.NewGuid() + "content");
+                            Service.SendMessage("DA: ошибка, сохранил лог");
+                            continue;
+                        }
+
+                        
+                        if(donations == null) continue;
+
+                        foreach (var item in donations["data"])
+                        {
+                            try
+                            {
+                                //var t = TimeZoneInfo.ConvertTimeFromUtc(DateTime.Parse((string)item["created_at"]), TimeZoneInfo.Local);
+                                //localTime = TimeZoneInfo.ConvertTime(t, TimeZoneInfo.Local);
+
+                                DateTime donationTime = (DateTime)item["created_at"];
+                                var t = TimeZoneInfo.ConvertTimeFromUtc(donationTime, TimeZoneInfo.Local);
+                                var localTime = TimeZoneInfo.ConvertTime(t, TimeZoneInfo.Local);
+
+                                var donate = new StreamSupport();
+                                donate.Id = item["id"].ToString();
+                                donate.Type = "DonationAlerts";
+                                donate.Message = (string)item["message"];
+                                donate.Amount = Convert.ToDouble((decimal)item["amount"]);
+                                donate.Currency = (string)item["currency"];
+                                donate.Create_At = localTime;
+                                donate.Name = (item["username"] != null && !string.IsNullOrEmpty((string)item["username"])) ? (string)item["username"] : "Аноним";
+                                await Service.AddJsonLog(item, "DonationAlerts", donate.Id+ donate.Name);
+                                donate.Amount_in_user_currency = Convert.ToDouble((decimal)item["amount_in_user_currency"]);
+                                donate.Type = "donation";
+
+                                await StreamSupport.CheckNewSupportAsync(donate, "basic");
+
+                            }
+                            catch (Exception ex)
+                            {
+
+                                Service.AddCrashlog(ex);
+                                Service.SendMessage($"ошибка: {ex.Message} в методе ChekNewDonation");
+                            }
+
+                        }
+                    }
+
                 }
 
-                var jsonContent = await donationResponse.Content.ReadAsStringAsync();
-
-                JObject donations = JObject.Parse(jsonContent);
-
-
-                foreach (var item in donations["data"])
-                {
-                    try
-                    {
-                        var t = TimeZoneInfo.ConvertTimeFromUtc(DateTime.Parse((string)item["created_at"]), TimeZoneInfo.Local);
-                        localTime = TimeZoneInfo.ConvertTime(t, TimeZoneInfo.Local);
-
-
-                        var donate = new StreamSupport();
-                        donate.Id = item["id"].ToString();
-                        donate.Type = "DonationAlerts";
-                        donate.Message = (string)item["message"];
-                        donate.Amount = Convert.ToDouble((decimal)item["amount"]);
-                        donate.Currency = (string)item["currency"];
-                        donate.Create_At = localTime;
-                        donate.Name = (item["username"] != null && !string.IsNullOrEmpty((string)item["username"])) ? (string)item["username"] : "Аноним";
-                        donate.Amount_in_user_currency = Convert.ToDouble((decimal)item["amount_in_user_currency"]);
-                        donate.Type = "donation";
-
-                        await StreamSupport.CheckNewSupportAsync(donate, "basic");
-
-                    }
-                    catch (Exception ex)
-                    {
-
-                        Service.AddCrashlog(ex);
-                        Service.SendMessage($"ошибка: {ex.Message} в методе ChekNewDonation");
-                    }
-
-                }
+                IsRun = false;
 
                 
+
+                if(IsStoped)
+                {
+                    Service.SendMessage("DA: Остановлен.");
+                    IsStoped = false;
+                }
+                else
+                {
+                    Service.SendMessage("DA: Отключен.");
+                    ChekNewDonation();
+                }
             }
             catch (Exception ex)
             {
                 Service.AddCrashlog(ex);
                 Service.SendMessage($"ошибка: {ex.Message} в методе ChekNewDonation");
+                Service.SendMessage($"DA: Отключен");
+
             }
+            
         }
 
         public static async void GetLastDonationList()
@@ -229,13 +372,16 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
             {
                 using (HttpClient httpClient2 = new HttpClient())
                 {
-                    string urlUser = @"https://www.donationalerts.com/api/v1/user/oauth?scope=oauth-user-show";
+                    string urlUser = @"https://www.donationalerts.com/api/v1/user/oauth?scope=oauth-donation-subscribe+oauth-user-show+oauth-donation-index";
                     httpClient2.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
                     httpClient2.DefaultRequestHeaders.Add("Authorization", $"Bearer {DaAccessTokenNew}");
                     var response = await httpClient2.GetAsync(urlUser);
 
                     if (!response.StatusCode.HasFlag(HttpStatusCode.OK))
+                    {
+                        Service.SendMessage($"DA: {response.StatusCode}");
                         return;
+                    }
 
                     var jsonContent = await response.Content.ReadAsStringAsync();
                     SocketConnectionTokenHelper auth = JsonConvert.DeserializeObject<SocketConnectionTokenHelper>(jsonContent);
@@ -245,7 +391,10 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
 
                     SocketConnectionToken = auth.data.socket_connection_token;
                     UserId = auth.data.Id;
-                    GetCentrifugoClientId(SocketConnectionToken);
+                    GetCentrifugoClientIdAsync(SocketConnectionToken);
+                    //GetCentrifugoClientIdOld(SocketConnectionToken);
+
+
                 }
             }
             catch (Exception ex)
@@ -255,11 +404,78 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
             }
         }
 
-        public static void GetCentrifugoClientId(string socketConnectionToken)
+        public static async Task GetCentrifugoClientIdAsync(string socketConnectionToken)
+        {
+            try
+            {
+                using (var clientWebSocket = new ClientWebSocket())
+                {
+                    var uri = new Uri("wss://centrifugo.donationalerts.com/connection/websocket");
+                    await clientWebSocket.ConnectAsync(uri, CancellationToken.None);
+
+                    Service.SendMessage("DonationAlerts: wss соединение установлено");
+
+                    var message = new
+                    {
+                        @params = new
+                        {
+                            token = socketConnectionToken
+                        },
+                        id = 1
+                    };
+                    string json = JsonConvert.SerializeObject(message);
+                    var encodedMessage = Encoding.UTF8.GetBytes(json);
+                    await clientWebSocket.SendAsync(new ArraySegment<byte>(encodedMessage), WebSocketMessageType.Text, true, CancellationToken.None);
+                    
+
+                    var buffer = new byte[1024 * 4];
+
+                    while (clientWebSocket.State == WebSocketState.Open)
+                    {
+                        var result = await clientWebSocket.ReceiveAsync(new ArraySegment<byte>(buffer), CancellationToken.None);
+
+                        if (result.MessageType == WebSocketMessageType.Close)
+                        {
+                            Service.SendMessage($"DonationAlerts: wss соединение закрыто...\n{result.CloseStatusDescription}");
+                            break;
+                        }
+
+                        if (result.MessageType == WebSocketMessageType.Text)
+                        {
+                            var responseJson = Encoding.UTF8.GetString(buffer, 0, result.Count);
+                            var response = JsonConvert.DeserializeObject<dynamic>(responseJson);
+
+                            if (response != null && response.result?.client != null)
+                            {
+                                CentrifugoClientId = response.result.client.ToString();
+                                await GetCentrifugoConnectionToken(DaAccessTokenNew, CentrifugoClientId);
+                                break; // Завершаем цикл после получения clientId
+                            }
+                        }
+                    }
+                }
+            }
+            catch (WebSocketException ex)
+            {
+                Service.SendMessage($"DonationAlerts: ошибка в сокете {ex.Message}");
+                await Task.Delay(5000);
+                Service.SendMessage("DonationAlerts: восстанавливаю wss соединение...");
+                GetSocketConnectionToken(); // запускает метод получения токена для сокета и запускает данный метод GetCentrifugoClientIdAsync
+            }
+            catch (Exception ex)
+            {
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"ошибка {ex.Message} в методе GetCentrifugoClientIdAsync");
+            }
+        }
+
+
+        public static void GetCentrifugoClientIdOld(string socketConnectionToken)
         {
             try
             {
                 var socket = new WebSocket("wss://centrifugo.donationalerts.com/connection/websocket");
+
                 socket.OnOpen += (sender, e) =>
                 {
                     var message = new
@@ -284,11 +500,12 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                         GetCentrifugoConnectionToken(DaAccessTokenNew, CentrifugoClientId);
                     }
                 };
-                socket.OnClose += (sender, e) =>
+                socket.OnClose += async (sender, e) =>
                 {
                     Service.SendMessage("DonationAlerts: wss соединение закрыто...");
+                    await Task.Delay(5000);
                     Service.SendMessage("DonationAlerts: восстанавливаю wss соединение...");
-                    GetSocketConnectionToken();
+                    GetSocketConnectionToken();//запускает метод получения токена для сокета и запускает данный метод GetCentrifugoClientId()
                 };
                 socket.OnError += (sender, e) =>
                 {
@@ -306,7 +523,7 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
             }
         }
 
-        public static async void GetCentrifugoConnectionToken(string token, string clientId)
+        public static async Task GetCentrifugoConnectionToken(string token, string clientId)
         {
             try
             {
@@ -332,7 +549,9 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                             {
                                 CentrifugoChannelName = (string)firstChannel["channel"];
                                 CentrifugoConnectionToken = (string)firstChannel["token"];
-                                SubscribeToNewDonations(UserId, CentrifugoConnectionToken);
+
+                                SubscribeToNewDonationsAsync(UserId, CentrifugoConnectionToken);
+                                //SubscribeToNewDonationsOld(UserId, CentrifugoConnectionToken);
                             }
                         }
                     }
@@ -349,7 +568,144 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
             }
         }
 
-        public static async void SubscribeToNewDonations(int userId, string connectionToken)
+        public static async Task SubscribeToNewDonationsAsync(int userId, string connectionToken)
+        {
+            try
+            {
+                using (var subSocket = new ClientWebSocket())
+                {
+                    var uri = new Uri("wss://centrifugo.donationalerts.com/connection/websocket");
+                    await subSocket.ConnectAsync(uri, CancellationToken.None); // Устанавливаем соединение
+
+                    var message = new
+                    {
+                        @params = new
+                        {
+                            channel = $"$alerts:donation_{userId}",
+                            token = connectionToken
+                        },
+                        method = 1,
+                        id = 2
+                    };
+
+                    string json = JsonConvert.SerializeObject(message);
+                    var encodedMessage = Encoding.UTF8.GetBytes(json);
+
+                    // Отправка сообщения для подписки на канал
+                    await subSocket.SendAsync(new ArraySegment<byte>(encodedMessage), WebSocketMessageType.Text, true, CancellationToken.None);
+
+                    var receivedBytes = new byte[4096]; // Массив для получения данных
+                    var receivedData = new ArraySegment<byte>(receivedBytes);
+                    string rcvMsg = ""; // Строка для собирания данных
+                    WebSocketReceiveResult result;
+
+                    // Чтение данных в цикле
+                    while (subSocket.State == WebSocketState.Open)
+                    {
+                        result = await subSocket.ReceiveAsync(receivedData, CancellationToken.None);
+
+                        if (result.MessageType == WebSocketMessageType.Close)
+                        {
+                            Service.SendMessage($"DonationAlerts: wss соединение закрыто...\n{result.CloseStatusDescription}");
+                            break;
+                        }
+
+                        // Проверка на отмену
+                        if (result.CloseStatus.HasValue || CancellationToken.None.IsCancellationRequested)
+                        {
+                            break;
+                        }
+
+                        // Извлечение полученных байтов
+                        byte[] msgBytes = receivedData.Skip(receivedData.Offset).Take(result.Count).ToArray();
+                        rcvMsg += Encoding.UTF8.GetString(msgBytes);
+
+                        // Если получено полное сообщение
+                        if (result.EndOfMessage)
+                        {
+                            try
+                            {
+                                var response = JsonConvert.DeserializeObject<dynamic>(rcvMsg);
+
+                                if (response != null && response.result?.data != null)
+                                {
+                                    if (response.result.data.data == null)
+                                    {
+                                        if (response.result.type != null && response.result.type == 1)
+                                        {
+                                            string client = response.result.data.info.client.ToString();
+                                            string user = response.result.data.info.user.ToString();
+                                        }
+                                        else
+                                        {
+                                            Service.SendMessage($"DonationAlerts: новое сообщение в сокетах:\n{response.result}");
+                                        }
+                                    }
+                                    else if (response.result.data.data.name == "Donations")
+                                    {
+                                        try
+                                        {
+                                            var data = response.result.data.data;
+                                            DateTime donationTime = data.created_at;
+                                            var t = TimeZoneInfo.ConvertTimeFromUtc(donationTime, TimeZoneInfo.Local);
+                                            var localTime = TimeZoneInfo.ConvertTime(t, TimeZoneInfo.Local);
+
+                                            int id = data.id;
+
+                                            string userName = !string.IsNullOrEmpty((string)data.username?.ToString()) ? (string)data.username.ToString() : "Аноним";
+                                            string messageText = data.message.ToString();
+                                            double amountInUserCurrency = Math.Round((double)data.amount_in_user_currency);
+                                            double amount = (double)data.amount;
+                                            string currency = data.currency.ToString();
+
+                                            var newDonation = new StreamSupport()
+                                            {
+                                                Id = id.ToString(),
+                                                Name = userName,
+                                                Message = messageText,
+                                                Amount = amount,
+                                                Currency = currency,
+                                                Create_At = localTime,
+                                                Amount_in_user_currency = amountInUserCurrency
+                                            };
+
+                                            await StreamSupport.AddSupport(newDonation.Id, newDonation.Name, "donation", newDonation.Message, newDonation.Amount, newDonation.Amount_in_user_currency, newDonation.Currency, newDonation.Create_At);
+                                        }
+                                        catch (Exception ex)
+                                        {
+                                            Service.AddCrashlog(ex);
+                                            Service.SendMessage($"ошибка {ex.Message} в методе DonationAlerts.SubscribeToNewDonations при попытке записать данные о новом донате в сокете");
+                                        }
+                                    }
+                                }
+                            }
+                            catch (Exception ex)
+                            {
+                                Service.AddCrashlog(ex);
+                                Service.SendMessage($"Ошибка при обработке полученного сообщения: {ex.Message} в методе DonationAlerts.SubscribeToNewDonations");
+                            }
+
+                            // Очистка сообщения для следующей итерации
+                            rcvMsg = "";
+                        }
+                    }
+
+                    Service.SendMessage("DA: подписка на донаты завершена, соединение закрыто.");
+                }
+
+                // Попытка переподключения
+                GetSocketConnectionToken();
+            }
+            catch (Exception ex)
+            {
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"Ошибка {ex.Message} в методе DonationAlerts.SubscribeToNewDonations");
+            }
+        }
+
+
+
+        public static async void SubscribeToNewDonationsOld(int userId, string connectionToken)
         {
             try
             {
@@ -436,14 +792,15 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
             }
         }
 
-        public static  void Connect()
+        public static async  void Connect()
         {
+            //await GetAccessTokenAsync();
             Thread thread = new Thread(async () =>
             {
-                // GetLastDonationList();
+                //await GetAccessTokenAsync();
                 DaAccessTokenNew = await File.ReadAllTextAsync("C:/Users/Damir/Documents/Project/в разработке/Keys/DA_ACCESS_TOKEN_NEW.TXT");
-                IsRun = true;
-                GetSocketConnectionToken();
+                //GetSocketConnectionToken();
+                ChekNewDonation();
 
             });
             thread.Start();

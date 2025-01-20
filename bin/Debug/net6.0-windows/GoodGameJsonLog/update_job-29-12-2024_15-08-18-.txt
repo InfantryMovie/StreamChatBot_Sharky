@@ -1,0 +1,40 @@
+{
+  "type": "update_job",
+  "data": {
+    "channel_id": 211476,
+    "job": {
+      "id": 16072,
+      "creator": {
+        "obj_key": "9:1116826",
+        "id": 1116826,
+        "nickname": "Jon_CS",
+        "avatar": "/files/avatars/av_1116826_IBgq.jpg",
+        "title": "Jon_CS"
+      },
+      "created": "2024-12-29T15:08:09+03:00",
+      "status": 2,
+      "user": {
+        "obj_key": "9:1659643",
+        "id": 1659643,
+        "nickname": "InfantryMovie",
+        "avatar": "/files/avatars/av_1659643_iJib.jpg",
+        "title": "InfantryMovie"
+      },
+      "title": "Попытка номер 2",
+      "description": "Чихнуть до конца стрима",
+      "updated": "2024-12-29T15:08:33+03:00",
+      "started": "2024-12-29T15:08:33+03:00",
+      "donators": [
+        {
+          "id": 1116826,
+          "amount": 300,
+          "nickname": "Jon_CS"
+        }
+      ],
+      "amount": 300,
+      "paid": false,
+      "pin": false,
+      "goal": 0
+    }
+  }
+}

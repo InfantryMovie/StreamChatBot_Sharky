@@ -1,0 +1,40 @@
+{
+  "type": "new_job",
+  "data": {
+    "channel_id": 211476,
+    "job": {
+      "id": 16137,
+      "creator": {
+        "obj_key": "9:1666252",
+        "id": 1666252,
+        "nickname": "Ded-Mazai",
+        "avatar": "/files/avatars/av_1666252_RTdj.jpg",
+        "title": "Ded-Mazai"
+      },
+      "created": "2025-01-07T22:11:42+03:00",
+      "status": 1,
+      "user": {
+        "obj_key": "9:1659643",
+        "id": 1659643,
+        "nickname": "InfantryMovie",
+        "avatar": "/files/avatars/av_1659643_iJib.jpg",
+        "title": "InfantryMovie"
+      },
+      "title": "Чиним ля порталь.",
+      "description": "Починить найденный портал к бокситу в течении часа.)))",
+      "updated": "2025-01-07T22:11:44+03:00",
+      "started": "2025-01-07T22:11:44+03:00",
+      "donators": [
+        {
+          "id": 1666252,
+          "amount": 505.05,
+          "nickname": "Ded-Mazai"
+        }
+      ],
+      "amount": 505.05,
+      "paid": false,
+      "pin": false,
+      "goal": 0
+    }
+  }
+}

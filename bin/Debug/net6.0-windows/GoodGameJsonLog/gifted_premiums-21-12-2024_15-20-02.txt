@@ -1,0 +1,40 @@
+{
+  "type": "gifted_premiums",
+  "data": {
+    "channel_id": 211476,
+    "title": "Премиум на 30 дней на канал InfantryMovie",
+    "payer": "Jon_CS",
+    "users": [
+      {
+        "baninfo": false,
+        "banned": false,
+        "hidden": false,
+        "id": 1663558,
+        "name": "ZwElfa",
+        "username": "ZwElfa",
+        "avatar": "1663558_SKDy.jpg",
+        "payments": 0,
+        "premium": 1,
+        "premiums": [
+          "211411",
+          "211476"
+        ],
+        "resubs": {
+          "211411": 3,
+          "211476": 1
+        },
+        "rights": 0,
+        "staff": 0,
+        "regtime": 1734251648,
+        "ggPlusTier": 0,
+        "role": "",
+        "invites": {
+          "0": 0
+        },
+        "inviteLevels": {
+          "0": 0
+        }
+      }
+    ]
+  }
+}

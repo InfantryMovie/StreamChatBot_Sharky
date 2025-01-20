@@ -1,0 +1,42 @@
+{
+  "type": "message",
+  "data": {
+    "channel_id": "211476",
+    "user_id": 1662394,
+    "user_name": "IceFaer",
+    "user_rights": 0,
+    "premium": 1,
+    "premiums": [
+      "211411",
+      "211413",
+      "211476"
+    ],
+    "resubs": {
+      "211411": 3,
+      "211413": 1,
+      "211476": 1
+    },
+    "staff": 0,
+    "color": "premium-personal",
+    "icon": "star",
+    "role": "",
+    "mobile": 0,
+    "payments": 0,
+    "paymentsAll": {
+      "211411": 4,
+      "211413": 3
+    },
+    "gg_plus_tier": 0,
+    "isStatus": 0,
+    "message_id": 1737281911140,
+    "timestamp": 1737281911,
+    "text": "надо не готовую",
+    "regtime": 1733670329,
+    "invites": {
+      "0": 0
+    },
+    "inviteLevels": {
+      "0": 0
+    }
+  }
+}

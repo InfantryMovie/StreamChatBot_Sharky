@@ -1312,6 +1312,8 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                         {
                             // Обработка сообщений из чата
                             JArray chatsArray = (JArray)jsonObject["data"]["chats"];
+                            if (chatsArray == null) return;
+
                             foreach (JToken chat in chatsArray)
                             {
                                 //myStream.PrintSystemMessage(chat.ToString());
