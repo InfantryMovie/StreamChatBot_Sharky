@@ -28,6 +28,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
         public int CurrentViewers { get; set; }
         
         public string PlatformUrl { get; set; }
+        public string? NameGame { get; set; }
 
         //public static int MessageCountToRepeat { get; set; }
 

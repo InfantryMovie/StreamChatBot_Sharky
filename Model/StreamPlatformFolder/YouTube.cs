@@ -237,7 +237,8 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                 string clientSecret = File.ReadAllText("C:/Users/Damir/Documents/Project/в разработке/Keys/clientSecret.TXT");
 
                 // Указываем пользовательское место хранения данных
-                var dataStore = new FileDataStore("C:/custom/directory/sharky", true);
+
+                var dataStore = new FileDataStore($"C:/custom/directory/{ProfileName} Sharky", true);
 
                 // Проверяем наличие токена в хранилище
                 TokenResponse token = await dataStore.GetAsync<TokenResponse>("sharkyToken");

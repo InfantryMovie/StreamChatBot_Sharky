@@ -12,12 +12,17 @@ namespace ChatBot_Sharky.Model.CommandsFolder
 {
     public class RandomScreamerCommand : BaseCommand
     {
+        //тут нужно добавить возможность вызывать разные скримеры исходя из игры
+        //оставить текущий список скримеров, но добавить еще к ним страшные звуки из игры в которую мы стримим
+        //например звук гранаты для шутеров, или стрельбы с зади, звуки рычания/нападения монстров с других игры аля винтажка
+
+
         public RandomScreamerCommand()
         {
             Name = new string[] { "!скример", "#скример", "!screamer", "#screamer", "!скриммер", "#скриммер" };
             Delay = 0;
             IsRun = false;
-            Amount = 500;
+            Amount = 1000;
         }
         public override async Task Execute(StreamMessage message)
         {

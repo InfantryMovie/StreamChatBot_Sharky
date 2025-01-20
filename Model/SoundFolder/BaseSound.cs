@@ -19,6 +19,7 @@ namespace ChatBot_Sharky.Model.SoundFolder
         public string[] CommandName { get; set; }
         public string Type { get; set; } // basic/emotion/screamer
         public int Cost { get; set; }
+        public string? NameGame { get; set; } //если хотим чтобы какой то звук был для определенной игры и не ратал на других играх
 
         public abstract void Execute(StreamMessage message);
         public abstract Task AddSound();
