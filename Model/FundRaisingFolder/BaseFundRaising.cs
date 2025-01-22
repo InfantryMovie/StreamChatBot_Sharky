@@ -92,6 +92,13 @@ namespace ChatBot_Sharky.Model.FundRaisingFolder
             }
             finally { Semaphore.Release(); }
         }
+
+        /// <summary>
+        /// Метод обновляет все данные текущего сбора
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        public abstract Task UpdateTargetAmount(int id, int targetAmount);
         
 
     }

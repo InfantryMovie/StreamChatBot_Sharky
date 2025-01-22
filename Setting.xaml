@@ -380,6 +380,24 @@
                                                     Background="#FF313131"
                                                     CornerRadius="10">
                                                     <Button
+                                                        x:Name="btn_editFundRaising"
+                                                        HorizontalAlignment="Center"
+                                                        VerticalAlignment="Center"
+                                                        Background="{x:Null}"
+                                                        BorderBrush="{x:Null}"
+                                                        Click="btn_editFundRaising_Click"
+                                                        Foreground="White">
+                                                        <TextBlock Text="Изменить" />
+                                                    </Button>
+                                                </Border>
+
+                                                <Border
+                                                    Width="100"
+                                                    Margin="2"
+                                                    HorizontalAlignment="Center"
+                                                    Background="#FF313131"
+                                                    CornerRadius="10">
+                                                    <Button
                                                         x:Name="btn_deleteFundRaising"
                                                         HorizontalAlignment="Center"
                                                         VerticalAlignment="Center"

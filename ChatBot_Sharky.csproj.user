@@ -10,6 +10,9 @@
     <Compile Update="BoostySubFundWindow.xaml.cs">
       <SubType>Code</SubType>
     </Compile>
+    <Compile Update="FundRaisingEditWindow.xaml.cs">
+      <SubType>Code</SubType>
+    </Compile>
     <Compile Update="FundRaisingWindow.xaml.cs">
       <SubType>Code</SubType>
     </Compile>
@@ -43,6 +46,9 @@
   </ItemGroup>
   <ItemGroup>
     <Page Update="BoostySubFundWindow.xaml">
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Update="FundRaisingEditWindow.xaml">
       <SubType>Designer</SubType>
     </Page>
     <Page Update="FundRaisingWindow.xaml">

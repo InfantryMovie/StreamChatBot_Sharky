@@ -1244,5 +1244,22 @@ namespace ChatBot_Sharky
 
             model.GenerateHtml();
         }
+
+        private void btn_editFundRaising_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                Button button = sender as Button;
+                FundRaisingViewModel fundRaising = (FundRaisingViewModel)button.DataContext;
+                FundRaisingEditWindow window = new FundRaisingEditWindow(fundRaising);
+                window.Show();
+
+            }
+            catch (Exception ex)
+            {
+                Service.SendMessage($"Ошибка: {ex.Message} в методе Setting.btn_editFundRaising_Click");
+                Service.AddCrashlog(ex);
+            }
+        }
     }
 }

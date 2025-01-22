@@ -141,6 +141,36 @@ namespace ChatBot_Sharky.Model.FundRaisingFolder
             SettingMainContext.SubtractDonateFundRaising(Id, amount);
             await DbSqlite.FundRaisingToRandomChallengeUpdateAsync(this);
         }
+
+        public override async Task UpdateTargetAmount(int id, int targetAmount)
+        {
+            await Semaphore.WaitAsync();
+            try
+            {
+
+                if (!FundRaisings.Any(f => f.Id == id))
+                {
+                    Service.SendMessage($"Сбор с id \"{id}\" не найден.");
+                    return;
+                }
+
+                var fundRaising = FundRaisings.FirstOrDefault(f => f.Id == id);
+                if (fundRaising != null)
+                {
+                    fundRaising.TargetAmount = targetAmount;
+                    await DbSqlite.FundRaisingToRandomChallengeUpdateAsync(this);
+                    SettingMainContext.UpdateTargetAmountFundRaising(id, targetAmount);
+
+                }
+            }
+            catch (Exception ex)
+            {
+                Service.SendMessage($"Ошибка: {ex.Message}. В методе MainFundRaising.UpdateTargetAmount");
+                Service.AddCrashlog(ex);
+
+            }
+            finally { Semaphore.Release(); }
+        }
         public override async Task AddAmount(StreamSupport donation)
         {
            

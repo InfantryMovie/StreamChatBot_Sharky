@@ -279,5 +279,16 @@ namespace ChatBot_Sharky.ViewModel
 
             });
         }
+
+        public async static void UpdateTargetAmountFundRaising(int id, int amount)
+        {
+            await System.Windows.Application.Current.Dispatcher.BeginInvoke(() =>
+            {
+                var fundRaising = FundRaisings.FirstOrDefault(x => x.Id == id);
+                if (fundRaising == null) return;
+                fundRaising.TargetAmount = amount;
+
+            });
+        }
     }
 }

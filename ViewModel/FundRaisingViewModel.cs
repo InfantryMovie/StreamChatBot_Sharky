@@ -180,7 +180,36 @@ namespace ChatBot_Sharky.ViewModel
             f.DisableDonation();
         }
 
-        
+        public async void UpdateTargetAmount(int targetAmount)
+        {
+            int oldTargetAmount = TargetAmount;
+            TargetAmount = targetAmount;
+            var fundRaising = await MainFundRaising.GetFundRaising(Id);
+            if (fundRaising != null)
+            {
+                await fundRaising.UpdateTargetAmount(Id, targetAmount);
+
+                Service.SendMessage($"Для сбора {Name}, увеличена сумма сбора c {oldTargetAmount} до {targetAmount}");
+                return;
+            }
+            else
+            {
+                var fundRaisingRandomChallange = await FundRaisingToRandomChallenge.GetFundRaising(Id);
+                if(fundRaisingRandomChallange == null)
+                {
+                    Service.SendMessage($"Не найден сбора для увеличения суммы сбора!");
+                    return;
+                } 
+                    
+
+                await fundRaisingRandomChallange.UpdateTargetAmount(Id, targetAmount);
+                Service.SendMessage($"Для сбора {Name}, увеличена сумма сбора c {oldTargetAmount} до {targetAmount}");
+                return;
+            }
+
+            
+
+        }
 
         public async void EnableDonation()
         {
