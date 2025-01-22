@@ -102,6 +102,9 @@ namespace ChatBot_Sharky
                 await DbSqlite.LoadAllDonationAsync();
                 await Twitch.LoadTwitchAccountConfig();
                 await StreamMessage.LoadRussianDictionaryAsync("russian.txt");
+
+                await StreamSupport.UpdateTopStreamAsync();
+                await StreamSupport.UpdateTopStreamersAsync();
             });
 
             Service.SendMessage($"Готов к работе!");

@@ -7,6 +7,7 @@ using ChatBot_Sharky.Model.UserFolder;
 using ChatBot_Sharky.ViewModel;
 using Microsoft.Data.Sqlite;
 using Microsoft.VisualBasic.ApplicationServices;
+using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -1396,7 +1397,7 @@ namespace ChatBot_Sharky.Model
                     streamSupport.Reverse();
                     foreach (var support in streamSupport)
                     {
-                        await StreamSupport.CheckNewSupportAsync(support, "basic");
+                        await StreamSupport.CheckNewSupportAsync(support, "db");
                     }
 
                     
@@ -1603,6 +1604,10 @@ namespace ChatBot_Sharky.Model
                 {
                     command.Parameters.AddWithValue("@Message", donation.Message);
                 }
+                else
+                {
+                    command.Parameters.AddWithValue("@Message", "");
+                }
                 if (donation.Name != null)
                 {
                     command.Parameters.AddWithValue("@UserName", donation.Name);
@@ -1619,11 +1624,13 @@ namespace ChatBot_Sharky.Model
             {
                 await transaction.RollbackAsync();
                 Service.SendMessage($"ошибка {ex.Message} в методе DbSqlite.AddDonation");
+                JToken jToken = JToken.FromObject(donation);
+                Service.AddCrashlog(ex,"DonationAlerts",jToken, "AddDonation");
                 Service.AddCrashlog(ex);
             }
 
         }
-        public async static Task MainFundRaisingHistoryAddAsync(StreamSupport donation, MainFundRaising mainFundRaising)
+        public async static Task MainFundRaisingHistoryAddAsync(StreamSupport donation, BaseFundRaising mainFundRaising)
         {
             using var sqliteConnection = new SqliteConnection(DbName);
             await sqliteConnection.OpenAsync();
@@ -2535,6 +2542,37 @@ namespace ChatBot_Sharky.Model
                 Service.AddCrashlog(ex);
                 Service.SendMessage($"ошибка {ex.Message} в методе DbSqlite.EditUserAdditionalInformationAsync");
             }
+        }
+
+        public async static Task<bool> ChekDonationFromIdAsnyc(string id)
+        {
+            using var sqliteConnection = new SqliteConnection(DbName);
+            await sqliteConnection.OpenAsync();
+            using var transaction = sqliteConnection.BeginTransaction();
+            int count = 0;
+            try
+            {
+                SqliteCommand command = new SqliteCommand();
+                command.Connection = sqliteConnection;
+                command.CommandText = $"SELECT count(*) FROM Donation WHERE DonationId = @DonationId";
+                command.Parameters.AddWithValue("@DonationId", id);
+                command.Transaction = transaction;
+                count = Convert.ToInt32(await command.ExecuteScalarAsync());
+
+                if (count == 0)
+                {
+                    return false;
+                }
+
+            }
+            catch (Exception)
+            {
+                await transaction.RollbackAsync();
+            }
+
+            transaction.Commit();
+
+            return true;
         }
     }
 }

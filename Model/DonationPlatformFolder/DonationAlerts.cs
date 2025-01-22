@@ -219,7 +219,6 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                         {
                             if (donations == null) 
                             {
-                                Service.SendMessage("DA: ошибка, Объект donations Null");
                                 continue;
                             }
                             await Service.AddJsonLog(donations, "DonationAlerts", Guid.NewGuid() + "content");

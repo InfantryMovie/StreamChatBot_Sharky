@@ -266,6 +266,8 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                 support.Amount_in_user_currency = amount_in_user_currency;
 
                 Supports.Insert(0, support);
+
+                await MainContextViewModel.AddStreamSupportViewModel(support);
             }
             catch (Exception ex)
             {
@@ -296,241 +298,238 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
 
                 if(create_At > MainWindow.StreamUpTime)
                 {
-                    //Service.SendMessage($"Новая поддержка! {type} - {support.Name} {amount_in_user_currency} {currency} {create_At}");
-                    
-                    if(YouTube.ProfileName != "Damir Live")
+
+                }
+
+                if (YouTube.ProfileName != "Damir Live")
+                {
+                    if (amount_in_user_currency == 333 || amount_in_user_currency == 555 || amount_in_user_currency == 777 || amount_in_user_currency == 888 || amount_in_user_currency == 1111)
                     {
-                        if(amount_in_user_currency == 333 || amount_in_user_currency == 555 || amount_in_user_currency == 777 || amount_in_user_currency == 888 || amount_in_user_currency == 1111)
-                        {
-                            //крутим рулетку 1 раз
-                            await Task.Delay(5000);
-                            await Voice.VoiceRunAsync($"Шельмец  {support.Name} крутит рулетку!");
-                            await System.Windows.Application.Current.Dispatcher.BeginInvoke(() => { RouletteRandowWeaponWindow.Start(name,1, Convert.ToInt32(amount_in_user_currency), 1); });
-                        }
-
-                       
-
-                        if (amount_in_user_currency == 1499 || amount_in_user_currency == 2555 || amount_in_user_currency == 3555 )
-                        {
-                            //крутим рулетку 5 раз
-                            await Task.Delay(5000);
-                            await Voice.VoiceRunAsync($"Шельмец  {support.Name} крутит рулетку 5 раз!");
-                            await System.Windows.Application.Current.Dispatcher.BeginInvoke(async () => 
-                            {
-                                RouletteRandowWeaponWindow.Start(name, 1, Convert.ToInt32(amount_in_user_currency), 5);
-                                await Task.Delay(300);
-
-                                RouletteRandowWeaponWindow.Start(name, 1, Convert.ToInt32(amount_in_user_currency), 5);
-                                await Task.Delay(300);
-
-                                RouletteRandowWeaponWindow.Start(name, 1, Convert.ToInt32(amount_in_user_currency), 5);
-                                await Task.Delay(300);
-
-                                RouletteRandowWeaponWindow.Start(name,1, Convert.ToInt32(amount_in_user_currency), 5);
-                                await Task.Delay(300);
-
-                                RouletteRandowWeaponWindow.Start(name,1, Convert.ToInt32(amount_in_user_currency), 5);
-                                await Task.Delay(300);
-
-
-                            });
-                       
-                        }
-
-                    }
-                    else
-                    {
-                        if (amount_in_user_currency == 333)
-                        {
-                            //крутим рулетку 1 раз
-                            await Task.Delay(5000);
-                            await Voice.VoiceRunAsync($"Шельмец  {support.Name} крутит рулетку!");
-                            await System.Windows.Application.Current.Dispatcher.BeginInvoke(() =>
-                            {
-                                RouletteRandowWeaponWindow.Start(name, 1, Convert.ToInt32(amount_in_user_currency),1);
-
-                            });
-                        }
-
-                        if (amount_in_user_currency == 555)
-                        {
-                            //крутим рулетку 1 раз
-                            await Task.Delay(5000);
-                            await Voice.VoiceRunAsync($"Шельмец  {support.Name} крутит рулетку!");
-                            await System.Windows.Application.Current.Dispatcher.BeginInvoke(() =>
-                            {
-                                RouletteRandowWeaponWindow.Start(name, 2, Convert.ToInt32(amount_in_user_currency),1);
-
-                            });
-                        }
-
-                        if (amount_in_user_currency == 1010 )
-                        {
-                            //крутим рулетку 1 раз
-                            await Task.Delay(5000);
-                            await Voice.VoiceRunAsync($"Шельмец  {support.Name} крутит рулетку!");
-                            await System.Windows.Application.Current.Dispatcher.BeginInvoke(() =>
-                            {
-                                RouletteRandowWeaponWindow.Start(name, 4, Convert.ToInt32(amount_in_user_currency),1);
-
-                            });
-                        }
-
-                        if (amount_in_user_currency == 1920)
-                        {
-                            //крутим рулетку 1 раз
-                            await Task.Delay(5000);
-                            await Voice.VoiceRunAsync($"Шельмец  {support.Name} крутит рулетку!");
-                            await System.Windows.Application.Current.Dispatcher.BeginInvoke(() =>
-                            {
-                                RouletteRandowWeaponWindow.Start(name, 8, Convert.ToInt32(amount_in_user_currency),1);
-
-                            });
-                        }
-
-                        if (amount_in_user_currency == 1499)
-                        {
-                            //крутим рулетку 5 раз
-                            await Task.Delay(5000);
-                            await Voice.VoiceRunAsync($"Шельмец  {support.Name} крутит рулетку 5 раз!");
-                            await System.Windows.Application.Current.Dispatcher.BeginInvoke(async () =>
-                            {
-                                RouletteRandowWeaponWindow.Start(name, 1, Convert.ToInt32(amount_in_user_currency), 5);
-                                await Task.Delay(300);
-
-                                RouletteRandowWeaponWindow.Start(name, 1, Convert.ToInt32(amount_in_user_currency), 5);
-                                await Task.Delay(300);
-
-                                RouletteRandowWeaponWindow.Start(name, 1, Convert.ToInt32(amount_in_user_currency), 5);
-                                await Task.Delay(300);
-
-                                RouletteRandowWeaponWindow.Start(name, 1, Convert.ToInt32(amount_in_user_currency), 5);
-                                await Task.Delay(300);
-
-                                RouletteRandowWeaponWindow.Start(name, 1, Convert.ToInt32(amount_in_user_currency), 5);
-                                await Task.Delay(300);
-
-
-                            });
-
-                        }
-
-                        if (amount_in_user_currency == 2888)
-                        {
-                            //крутим рулетку 5 раз
-                            await Task.Delay(5000);
-                            await Voice.VoiceRunAsync($"Шельмец  {support.Name} крутит рулетку 5 раз!");
-                            await System.Windows.Application.Current.Dispatcher.BeginInvoke(async () =>
-                            {
-                                RouletteRandowWeaponWindow.Start(name, 2, Convert.ToInt32(amount_in_user_currency), 5);
-                                await Task.Delay(300);
-
-                                RouletteRandowWeaponWindow.Start(name, 2, Convert.ToInt32(amount_in_user_currency), 5);
-                                await Task.Delay(300);
-
-                                RouletteRandowWeaponWindow.Start(name, 2, Convert.ToInt32(amount_in_user_currency), 5);
-                                await Task.Delay(300);
-
-                                RouletteRandowWeaponWindow.Start(name, 2, Convert.ToInt32(amount_in_user_currency), 5);
-                                await Task.Delay(300);
-
-                                RouletteRandowWeaponWindow.Start(name, 2, Convert.ToInt32(amount_in_user_currency), 5);
-                                await Task.Delay(300);
-
-
-                            });
-
-                        }
-
-                        if (amount_in_user_currency == 4905)
-                        {
-                            //крутим рулетку 5 раз
-                            await Task.Delay(5000);
-                            await Voice.VoiceRunAsync($"Шельмец  {support.Name} крутит рулетку 5 раз!");
-                            await System.Windows.Application.Current.Dispatcher.BeginInvoke(async () =>
-                            {
-                                RouletteRandowWeaponWindow.Start(name, 4, Convert.ToInt32(amount_in_user_currency),5);
-                                await Task.Delay(300);
-
-                                RouletteRandowWeaponWindow.Start(name, 4, Convert.ToInt32(amount_in_user_currency), 5);
-                                await Task.Delay(300);
-
-                                RouletteRandowWeaponWindow.Start(name, 4, Convert.ToInt32(amount_in_user_currency), 5);
-                                await Task.Delay(300);
-
-                                RouletteRandowWeaponWindow.Start(name, 4, Convert.ToInt32(amount_in_user_currency), 5);
-                                await Task.Delay(300);
-
-                                RouletteRandowWeaponWindow.Start(name, 4, Convert.ToInt32(amount_in_user_currency), 5);
-                                await Task.Delay(300);
-
-
-                            });
-
-                        }
-
-                        if (amount_in_user_currency == 9222)
-                        {
-                            //крутим рулетку 5 раз
-                            await Task.Delay(5000);
-                            await Voice.VoiceRunAsync($"Шельмец  {support.Name} крутит рулетку 5 раз!");
-                            await System.Windows.Application.Current.Dispatcher.BeginInvoke(async () =>
-                            {
-                                RouletteRandowWeaponWindow.Start(name, 8, Convert.ToInt32(amount_in_user_currency), 5);
-                                await Task.Delay(300);
-
-                                RouletteRandowWeaponWindow.Start(name, 8, Convert.ToInt32(amount_in_user_currency), 5);
-                                await Task.Delay(300);
-
-                                RouletteRandowWeaponWindow.Start(name, 8, Convert.ToInt32(amount_in_user_currency), 5);
-                                await Task.Delay(300);
-
-                                RouletteRandowWeaponWindow.Start(name, 8, Convert.ToInt32(amount_in_user_currency), 5);
-                                await Task.Delay(300);
-
-                                RouletteRandowWeaponWindow.Start(name, 8, Convert.ToInt32(amount_in_user_currency), 5);
-                                await Task.Delay(300);
-
-
-                            });
-
-                        }
-
-                        
+                        //крутим рулетку 1 раз
+                        await Task.Delay(5000);
+                        await Voice.VoiceRunAsync($"Шельмец  {support.Name} крутит рулетку!");
+                        await System.Windows.Application.Current.Dispatcher.BeginInvoke(() => { RouletteRandowWeaponWindow.Start(name, 1, Convert.ToInt32(amount_in_user_currency), 1); });
                     }
 
-                    if (support.Name != "test")
+
+
+                    if (amount_in_user_currency == 1499 || amount_in_user_currency == 2555 || amount_in_user_currency == 3555)
                     {
-                        if (type != "music_promo")
+                        //крутим рулетку 5 раз
+                        await Task.Delay(5000);
+                        await Voice.VoiceRunAsync($"Шельмец  {support.Name} крутит рулетку 5 раз!");
+                        await System.Windows.Application.Current.Dispatcher.BeginInvoke(async () =>
                         {
-                            if(type  != "TrovoSpell" && type != "TrovoGirfSub" && type != "TrovoRaid" && type != "TrovoSub")
-                            {
-                                await MinecraftCommand.ChekerMinecraftCommandInDonation(name, Convert.ToInt32(amount_in_user_currency));
+                            RouletteRandowWeaponWindow.Start(name, 1, Convert.ToInt32(amount_in_user_currency), 5);
+                            await Task.Delay(300);
 
-                                await DbSqlite.AddDonationAsync(support);
-                                await BaseFundRaising.GetDonation(support);
+                            RouletteRandowWeaponWindow.Start(name, 1, Convert.ToInt32(amount_in_user_currency), 5);
+                            await Task.Delay(300);
 
-                                var user = await User.GetUserInNameAsync(support.Name);
-                                if(user != null)
-                                {
-                                    await user.AddUserScoreAsync(Convert.ToInt32(amount_in_user_currency), type);
-                                }
-                                else
-                                {
-                                    Service.SendMessage($"Не могу начислить пользователю {support.Name} баллы за {amount_in_user_currency} RUB.");
-                                }
+                            RouletteRandowWeaponWindow.Start(name, 1, Convert.ToInt32(amount_in_user_currency), 5);
+                            await Task.Delay(300);
 
-                            }    
-                            else
-                            {
-                                await DbSqlite.AddDonationAsync(support);
-                            }
-                        }
+                            RouletteRandowWeaponWindow.Start(name, 1, Convert.ToInt32(amount_in_user_currency), 5);
+                            await Task.Delay(300);
+
+                            RouletteRandowWeaponWindow.Start(name, 1, Convert.ToInt32(amount_in_user_currency), 5);
+                            await Task.Delay(300);
+
+
+                        });
+
+                    }
+
+                }
+                else
+                {
+                    if (amount_in_user_currency == 333)
+                    {
+                        //крутим рулетку 1 раз
+                        await Task.Delay(5000);
+                        await Voice.VoiceRunAsync($"Шельмец  {support.Name} крутит рулетку!");
+                        await System.Windows.Application.Current.Dispatcher.BeginInvoke(() =>
+                        {
+                            RouletteRandowWeaponWindow.Start(name, 1, Convert.ToInt32(amount_in_user_currency), 1);
+
+                        });
+                    }
+
+                    if (amount_in_user_currency == 555)
+                    {
+                        //крутим рулетку 1 раз
+                        await Task.Delay(5000);
+                        await Voice.VoiceRunAsync($"Шельмец  {support.Name} крутит рулетку!");
+                        await System.Windows.Application.Current.Dispatcher.BeginInvoke(() =>
+                        {
+                            RouletteRandowWeaponWindow.Start(name, 2, Convert.ToInt32(amount_in_user_currency), 1);
+
+                        });
+                    }
+
+                    if (amount_in_user_currency == 1010)
+                    {
+                        //крутим рулетку 1 раз
+                        await Task.Delay(5000);
+                        await Voice.VoiceRunAsync($"Шельмец  {support.Name} крутит рулетку!");
+                        await System.Windows.Application.Current.Dispatcher.BeginInvoke(() =>
+                        {
+                            RouletteRandowWeaponWindow.Start(name, 4, Convert.ToInt32(amount_in_user_currency), 1);
+
+                        });
+                    }
+
+                    if (amount_in_user_currency == 1920)
+                    {
+                        //крутим рулетку 1 раз
+                        await Task.Delay(5000);
+                        await Voice.VoiceRunAsync($"Шельмец  {support.Name} крутит рулетку!");
+                        await System.Windows.Application.Current.Dispatcher.BeginInvoke(() =>
+                        {
+                            RouletteRandowWeaponWindow.Start(name, 8, Convert.ToInt32(amount_in_user_currency), 1);
+
+                        });
+                    }
+
+                    if (amount_in_user_currency == 1499)
+                    {
+                        //крутим рулетку 5 раз
+                        await Task.Delay(5000);
+                        await Voice.VoiceRunAsync($"Шельмец  {support.Name} крутит рулетку 5 раз!");
+                        await System.Windows.Application.Current.Dispatcher.BeginInvoke(async () =>
+                        {
+                            RouletteRandowWeaponWindow.Start(name, 1, Convert.ToInt32(amount_in_user_currency), 5);
+                            await Task.Delay(300);
+
+                            RouletteRandowWeaponWindow.Start(name, 1, Convert.ToInt32(amount_in_user_currency), 5);
+                            await Task.Delay(300);
+
+                            RouletteRandowWeaponWindow.Start(name, 1, Convert.ToInt32(amount_in_user_currency), 5);
+                            await Task.Delay(300);
+
+                            RouletteRandowWeaponWindow.Start(name, 1, Convert.ToInt32(amount_in_user_currency), 5);
+                            await Task.Delay(300);
+
+                            RouletteRandowWeaponWindow.Start(name, 1, Convert.ToInt32(amount_in_user_currency), 5);
+                            await Task.Delay(300);
+
+
+                        });
+
+                    }
+
+                    if (amount_in_user_currency == 2888)
+                    {
+                        //крутим рулетку 5 раз
+                        await Task.Delay(5000);
+                        await Voice.VoiceRunAsync($"Шельмец  {support.Name} крутит рулетку 5 раз!");
+                        await System.Windows.Application.Current.Dispatcher.BeginInvoke(async () =>
+                        {
+                            RouletteRandowWeaponWindow.Start(name, 2, Convert.ToInt32(amount_in_user_currency), 5);
+                            await Task.Delay(300);
+
+                            RouletteRandowWeaponWindow.Start(name, 2, Convert.ToInt32(amount_in_user_currency), 5);
+                            await Task.Delay(300);
+
+                            RouletteRandowWeaponWindow.Start(name, 2, Convert.ToInt32(amount_in_user_currency), 5);
+                            await Task.Delay(300);
+
+                            RouletteRandowWeaponWindow.Start(name, 2, Convert.ToInt32(amount_in_user_currency), 5);
+                            await Task.Delay(300);
+
+                            RouletteRandowWeaponWindow.Start(name, 2, Convert.ToInt32(amount_in_user_currency), 5);
+                            await Task.Delay(300);
+
+
+                        });
+
+                    }
+
+                    if (amount_in_user_currency == 4905)
+                    {
+                        //крутим рулетку 5 раз
+                        await Task.Delay(5000);
+                        await Voice.VoiceRunAsync($"Шельмец  {support.Name} крутит рулетку 5 раз!");
+                        await System.Windows.Application.Current.Dispatcher.BeginInvoke(async () =>
+                        {
+                            RouletteRandowWeaponWindow.Start(name, 4, Convert.ToInt32(amount_in_user_currency), 5);
+                            await Task.Delay(300);
+
+                            RouletteRandowWeaponWindow.Start(name, 4, Convert.ToInt32(amount_in_user_currency), 5);
+                            await Task.Delay(300);
+
+                            RouletteRandowWeaponWindow.Start(name, 4, Convert.ToInt32(amount_in_user_currency), 5);
+                            await Task.Delay(300);
+
+                            RouletteRandowWeaponWindow.Start(name, 4, Convert.ToInt32(amount_in_user_currency), 5);
+                            await Task.Delay(300);
+
+                            RouletteRandowWeaponWindow.Start(name, 4, Convert.ToInt32(amount_in_user_currency), 5);
+                            await Task.Delay(300);
+
+
+                        });
+
+                    }
+
+                    if (amount_in_user_currency == 9222)
+                    {
+                        //крутим рулетку 5 раз
+                        await Task.Delay(5000);
+                        await Voice.VoiceRunAsync($"Шельмец  {support.Name} крутит рулетку 5 раз!");
+                        await System.Windows.Application.Current.Dispatcher.BeginInvoke(async () =>
+                        {
+                            RouletteRandowWeaponWindow.Start(name, 8, Convert.ToInt32(amount_in_user_currency), 5);
+                            await Task.Delay(300);
+
+                            RouletteRandowWeaponWindow.Start(name, 8, Convert.ToInt32(amount_in_user_currency), 5);
+                            await Task.Delay(300);
+
+                            RouletteRandowWeaponWindow.Start(name, 8, Convert.ToInt32(amount_in_user_currency), 5);
+                            await Task.Delay(300);
+
+                            RouletteRandowWeaponWindow.Start(name, 8, Convert.ToInt32(amount_in_user_currency), 5);
+                            await Task.Delay(300);
+
+                            RouletteRandowWeaponWindow.Start(name, 8, Convert.ToInt32(amount_in_user_currency), 5);
+                            await Task.Delay(300);
+
+
+                        });
+
                     }
 
 
                 }
-                
+
+                if (support.Name != "test")
+                {
+                    if (type != "music_promo")
+                    {
+                        if (type != "TrovoSpell" && type != "TrovoGirfSub" && type != "TrovoRaid" && type != "TrovoSub")
+                        {
+                            await MinecraftCommand.ChekerMinecraftCommandInDonation(name, Convert.ToInt32(amount_in_user_currency));
+
+                            await DbSqlite.AddDonationAsync(support);
+                            await BaseFundRaising.GetDonation(support);
+
+                            var user = await User.GetUserInNameAsync(support.Name);
+                            if (user != null)
+                            {
+                                await user.AddUserScoreAsync(Convert.ToInt32(amount_in_user_currency), type);
+                            }
+                            else
+                            {
+                                Service.SendMessage($"Не могу начислить пользователю {support.Name} баллы за {amount_in_user_currency} RUB.");
+                            }
+
+                        }
+                        else
+                        {
+                            await DbSqlite.AddDonationAsync(support);
+                        }
+                    }
+                }
             }
             catch (Exception ex)
             {
@@ -572,8 +571,13 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
             
             try
             {
-                bool exist = await Contains(donate.Id);
-                if (exist)
+                if(type == "db")
+                {
+                    await AddSupportInDb(donate.Id, donate.Name, donate.Type, donate.Message, donate.Amount, donate.Amount_in_user_currency, donate.Currency, donate.Create_At);
+                    return;
+                }
+
+                if (await DbSqlite.ChekDonationFromIdAsnyc(donate.Id))
                 {
                     return;
                 }
@@ -585,10 +589,6 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
 
                 }
 
-                if(type == "db")
-                {
-                    await AddSupportInDb(donate.Id, donate.Name, donate.Type, donate.Message, donate.Amount, donate.Amount_in_user_currency, donate.Currency, donate.Create_At);
-                }
 
             }
             catch (Exception ex)

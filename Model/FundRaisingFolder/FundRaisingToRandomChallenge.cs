@@ -137,7 +137,9 @@ namespace ChatBot_Sharky.Model.FundRaisingFolder
 
         public override async Task SubtractDonate(int amount)
         {
-
+            CurrentAmount -= amount;
+            SettingMainContext.SubtractDonateFundRaising(Id, amount);
+            await DbSqlite.FundRaisingToRandomChallengeUpdateAsync(this);
         }
         public override async Task AddAmount(StreamSupport donation)
         {
@@ -233,7 +235,6 @@ namespace ChatBot_Sharky.Model.FundRaisingFolder
 
                     RandomChallenge.IsGet = false;
                     // сбор завершен, не удаляем текущий сбор, просто обнуляем его делая его "как бы" новым
-                    await Task.Delay(60000);
                     CurrentAmount = 0;
                     SettingMainContext.AddAmountFundRaising(Id, 0);
 
@@ -242,6 +243,7 @@ namespace ChatBot_Sharky.Model.FundRaisingFolder
                     
                 //await Server.SendMessage(this, "FundRaising");
                 await DbSqlite.FundRaisingToRandomChallengeUpdateAsync(this);
+                await DbSqlite.MainFundRaisingHistoryAddAsync(donation, this);
 
             }
             catch (Exception ex)

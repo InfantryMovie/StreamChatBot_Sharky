@@ -267,7 +267,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                     await dataStore.StoreAsync("sharkyToken", token);
                 }
 
-
+                
                 // Если токен устарел, обновляем его
                 if (token.IsExpired(SystemClock.Default))
                 {

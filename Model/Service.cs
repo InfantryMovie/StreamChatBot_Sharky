@@ -1,4 +1,5 @@
-﻿using ChatBot_Sharky.ViewModel;
+﻿using ChatBot_Sharky.Model.DonationPlatformFolder;
+using ChatBot_Sharky.ViewModel;
 using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Generic;
@@ -11,6 +12,8 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Media;
+using TwitchLib.Api.Helix;
+using TwitchLib.PubSub.Models.Responses.Messages.AutomodCaughtMessage;
 using Typography.OpenFont;
 
 namespace ChatBot_Sharky.Model
@@ -283,6 +286,54 @@ namespace ChatBot_Sharky.Model
             {
                 Service.SendMessage($"Ошибка: {ex2.Message} в методе AddCrashlog");
                 
+            }
+
+
+        }
+
+        public static void AddCrashlog(Exception ex, string platformName, JToken token, string descrip)
+        {
+            
+            try
+            {
+                Thread thread = new Thread(() =>
+                {
+
+                    string fileName = string.Empty;
+                   
+                    string logText = ex.ToString() + "\n\n JSON:\n" + token.ToString();
+                    string basePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, platformName + " Crashlog");
+                    string date = DateTime.Now.ToString("dd-MM-yyyy_HH-mm-ss");
+                    string validDate = string.Concat(date.Select(c => Path.GetInvalidFileNameChars().Contains(c) ? '_' : c));
+                    string filePath = Path.Combine(basePath, validDate + "-" + descrip + ".txt");
+
+                    if (platformName.ToLower() == "donationalerts")
+                    {
+                        if (DonationAlertFileExist(basePath, filePath)) return;
+                    }
+
+
+
+                    if (!Directory.Exists(basePath))
+                    {
+                        Directory.CreateDirectory(basePath);
+                    }
+
+                    using (StreamWriter writer = new StreamWriter(filePath, true))
+                    {
+                        writer.WriteLine(logText);
+                    }
+
+
+                });
+
+                thread.Start();
+
+            }
+            catch (Exception ex2)
+            {
+                Service.SendMessage($"Ошибка: {ex2.Message} в методе AddCrashlog");
+
             }
 
 
