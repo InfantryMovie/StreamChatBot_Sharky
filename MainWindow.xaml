@@ -408,7 +408,7 @@
                                         </Image>
 
                                         <TextBlock
-                                            Width="350"
+                                            Width="auto"
                                             Margin="15"
                                             HorizontalAlignment="Center"
                                             VerticalAlignment="Center"
@@ -417,6 +417,23 @@
                                             Foreground="White"
                                             Text="{Binding UserNick}"
                                             TextWrapping="Wrap" />
+
+                                        <TextBox
+                                            x:Name="tb_wft_countOfRecords"
+                                            Width="50"
+                                            Margin="15"
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Center"
+                                            FontSize="16"
+                                            FontWeight="Bold"
+                                            Foreground="White"
+                                            KeyDown="tb_wft_countOfRecords_KeyDown"
+                                            Text="{Binding CountOfRecords}"
+                                            TextWrapping="Wrap">
+                                            <TextBox.ToolTip>
+                                                <TextBlock Text="Сколько игр нужно сыграть?" />
+                                            </TextBox.ToolTip>
+                                        </TextBox>
 
                                         <TextBlock
                                             Width="50"

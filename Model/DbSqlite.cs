@@ -99,7 +99,7 @@ namespace ChatBot_Sharky.Model
                             vipStatus = "Vip";
                         }
 
-                        await WarFaceUserTeammate.AddTeammateInDbAsync(user, (string)reader.GetValue(2), (string)reader.GetValue(4));
+                        await WarFaceUserTeammate.AddTeammateInDbAsync(user, (string)reader.GetValue(2), (string)reader.GetValue(4), (int)reader.GetInt32(5));
 
 
 
@@ -673,7 +673,7 @@ namespace ChatBot_Sharky.Model
             }
         }
 
-        public static async Task SqlAddTeammateAsync(string userId, string userName, string userNick, string userAvatar)
+        public static async Task SqlAddTeammateAsync(string userId, string userName, string userNick, string userAvatar, int countOfRecords)
         {
             using var sqliteConnection = new SqliteConnection(DbName);
             await sqliteConnection.OpenAsync();
@@ -682,12 +682,13 @@ namespace ChatBot_Sharky.Model
             {
                 SqliteCommand command = new SqliteCommand();
                 command.Connection = sqliteConnection;
-                command.CommandText = "INSERT INTO WarFaceTeammate (UserName, UserId, UserNick, UserAvatar) VALUES" +
-                " (@UserName, @UserId, @UserNick, @UserAvatar)";
+                command.CommandText = "INSERT INTO WarFaceTeammate (UserName, UserId, UserNick, UserAvatar, CountOfRecords) VALUES" +
+                " (@UserName, @UserId, @UserNick, @UserAvatar, @CountOfRecords)";
                 command.Parameters.AddWithValue("@UserName", userName);
                 command.Parameters.AddWithValue("@UserId", userId);
                 command.Parameters.AddWithValue("@UserNick", userNick);
                 command.Parameters.AddWithValue("@UserAvatar", userAvatar);
+                command.Parameters.AddWithValue("@CountOfRecords", countOfRecords);
                 command.Transaction = transaction;
                 await command.ExecuteNonQueryAsync();
                 await transaction.CommitAsync();
@@ -1204,7 +1205,7 @@ namespace ChatBot_Sharky.Model
                     if (user == null)
                         return;
 
-                    await WarFaceUserTeammate.AddTeammateInDbAsync(user, (string)reader.GetValue(2), (string)reader.GetValue(4));
+                    await WarFaceUserTeammate.AddTeammateInDbAsync(user, (string)reader.GetValue(2), (string)reader.GetValue(4), (int)reader.GetInt32(5));
                 }
                 await reader.CloseAsync();
                 await transaction.CommitAsync();
@@ -2677,6 +2678,35 @@ namespace ChatBot_Sharky.Model
                 await transaction.RollbackAsync();
                 Service.SendMessage($"ошибка {ex.Message} в методе DbSqlite.AddVintageStoryCommandAsync");
                 Service.AddCrashlog(ex);
+            }
+        }
+
+        public static async Task SqlUpdateTeammateAsync(string userId, string userName, string userNick, string userAvatar, int countOfRecords)
+        {
+            using var sqliteConnection = new SqliteConnection(DbName);
+            await sqliteConnection.OpenAsync();
+            using var transaction = sqliteConnection.BeginTransaction();
+            try
+            {
+                SqliteCommand command = new SqliteCommand();
+                command.Connection = sqliteConnection;
+                command.CommandText = "UPDATE  WarFaceTeammate SET UserName = @UserName, UserId = @UserId, UserNick = @UserNick, UserAvatar = @UserAvatar, CountOfRecords = @CountOfRecords";
+                command.Parameters.AddWithValue("@UserName", userName);
+                command.Parameters.AddWithValue("@UserId", userId);
+                command.Parameters.AddWithValue("@UserNick", userNick);
+                command.Parameters.AddWithValue("@UserAvatar", userAvatar);
+                command.Parameters.AddWithValue("@CountOfRecords", countOfRecords);
+                command.Transaction = transaction;
+                await command.ExecuteNonQueryAsync();
+                await transaction.CommitAsync();
+
+                Service.SendMessage($"Sqlite: Обновлены данные тиммейта по варфейс {userName}! Осталось игр {countOfRecords}");
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync();
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"ошибка {ex.Message} в методе DbSqlite.SqlUpdateTeammateAsync");
             }
         }
     }

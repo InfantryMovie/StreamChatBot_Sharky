@@ -9,6 +9,7 @@ using System.Linq;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using TwitchLib.Api.Helix.Models.Charity.GetCharityCampaign;
 
 namespace ChatBot_Sharky.Model.UserFolder
 {
@@ -23,8 +24,9 @@ namespace ChatBot_Sharky.Model.UserFolder
         public string Status { get; set; }
         public bool IsGame { get; set; }
         public string UserAvatar { get; set; }
+        public int CountOfRecords { get; set; } 
 
-        public static async Task AddTeammateAsync(User user, string nick, string userAvatar, string platformName)
+        public static async Task AddTeammateAsync(User user, string nick, string userAvatar, string platformName, int countOfRecords)
         {
             
             try
@@ -44,18 +46,20 @@ namespace ChatBot_Sharky.Model.UserFolder
                     IsGame = false,
                     UserNick = nick,
                     UserIsVip = vip,
-                    UserAvatar = userAvatar
+                    UserAvatar = userAvatar,
+                    CountOfRecords = countOfRecords
                 });
 
-                await WarFaceUserTeammateViewModel.AddTeammate(user.UserId, user.Name, nick, vip, _userVipStatus, "ожидает", userAvatar);
-                await DbSqlite.SqlAddTeammateAsync(user.UserId, user.Name, nick, userAvatar);
-                string msg = $"{user.Name} добавлен в очередь на игру";
+                await WarFaceUserTeammateViewModel.AddTeammate(user.UserId, user.Name, nick, vip, _userVipStatus, "ожидает", userAvatar, countOfRecords);
+                await DbSqlite.SqlAddTeammateAsync(user.UserId, user.Name, nick, userAvatar, countOfRecords);
+                string msgCountGame = GetPhraseWithCorrectEnding(countOfRecords);
+                string msg = $"{user.Name} добавлен в очередь на {msgCountGame}";
                 if(user.Gender == "Ж")
                 {
-                    msg = $"{user.Name} добавлена в очередь на игру";
+                    msg = $"{user.Name} добавлена в очередь на {msgCountGame}";
                 }
-                await StreamPlatform.SendMessageHandler($"{user.Name} добавлен в очередь на игру", platformName);
-                await Voice.VoiceRunAsync($"{user.Name} добавлен в очередь на игру");
+                await StreamPlatform.SendMessageHandler(msg, platformName);
+                await Voice.VoiceRunAsync(msg);
 
                 
 
@@ -67,8 +71,27 @@ namespace ChatBot_Sharky.Model.UserFolder
             }
             finally { Semaphore.Release(); }
         }
+        static string GetPhraseWithCorrectEnding(int number)
+        {
+            int lastDigit = number % 10;
+            int secondLastDigit = (number / 10) % 10;
 
-        public static async Task AddTeammateInDbAsync(User user, string nick, string avatar)
+            if (secondLastDigit == 1) // Исключения для чисел от 11 до 19
+                return $"{number} игр";
+
+            switch (lastDigit)
+            {
+                case 1:
+                    return $"{number} игру";
+                case 2:
+                case 3:
+                case 4:
+                    return $"{number} игры";
+                default:
+                    return $"{number} игр";
+            }
+        }
+        public static async Task AddTeammateInDbAsync(User user, string nick, string avatar, int countOfRecords)
         {
 
             try
@@ -88,12 +111,18 @@ namespace ChatBot_Sharky.Model.UserFolder
                     IsGame = false,
                     UserNick = nick,
                     UserIsVip = vip,
-                    UserAvatar = avatar
+                    UserAvatar = avatar,
+                    CountOfRecords = countOfRecords
                 });
+                string msgCountGame = GetPhraseWithCorrectEnding(countOfRecords);
+                string msg = $"{user.Name} добавлен в очередь на {msgCountGame}";
+                if (user.Gender == "Ж")
+                {
+                    msg = $"{user.Name} добавлена в очередь на {msgCountGame}";
+                }
 
-
-                Service.SendMessage($"{user.Name} добавлен в очередь на игру");
-                await WarFaceUserTeammateViewModel.AddTeammate(user.UserId, user.Name, nick, vip, _userVipStatus, "ожидает", avatar);
+                
+                await WarFaceUserTeammateViewModel.AddTeammate(user.UserId, user.Name, nick, vip, _userVipStatus, "ожидает", avatar, countOfRecords);
 
             }
             catch (Exception ex)

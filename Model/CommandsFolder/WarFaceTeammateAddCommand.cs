@@ -19,7 +19,10 @@ namespace ChatBot_Sharky.Model.CommandsFolder
         {
             try
             {
-                string nick = message.MessageText.Trim();
+                //Ожидаемый формат команды !играть ник 2 (значит что записывается сразу на 2 игры), цифры может не быть или может быть 1
+
+
+                /*string nick = message.MessageText.Trim();
 
                 if (nick.StartsWith('#'))
                 {
@@ -28,8 +31,31 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                 if (nick.StartsWith('!'))
                 {
                     nick = nick.Substring(nick.IndexOf('!') + 7);
+                }*/
+
+                string[] words = message.MessageText.Trim().Split(" ");
+                if (words.Length < 2) return;
+
+                string command = words[0];
+                if (command != "!играть" && command != "#играть")
+                {
+                    await StreamPlatform.SendMessageHandler($"@{message.DisplayName} ты не правильно написал команду, вот пример: #играть ИнфантриМен только вместо моего ника напиши свой", message.PlatformName);
+                    return;
                 }
 
+               
+                string nick = words[1];
+
+                //получаем число, которое отрожает сколько раз человек хочет с нами поиграть? на сколько игр он записывается?
+                int countOfRecords = 1;
+
+                if (words.Length == 3) 
+                {
+                    if (int.TryParse(words[2], out int count)) 
+                    {
+                        countOfRecords = count;
+                    }
+                }
 
                 var user = await User.GetUserAsync(message.ChannelId);
                 if (user == null)
@@ -57,18 +83,18 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                 bool isVip = await VipUser.ChekContainsUser(user.UserId);
                 if (!isVip)
                 {
-                    if (user.Score < Amount)
+                    if (user.Score < Amount * countOfRecords)
                     {
-                        await StreamPlatform.SendMessageHandler($"@{user.Name} у тебя не хватает баллов! Стоимость данной команды 200 баллов, у тебя же {user.Score}, баллы начисляются за отправленные тобой сообщения и поддержку.", message.PlatformName);
+                        await StreamPlatform.SendMessageHandler($"@{user.Name} у тебя не хватает баллов! Стоимость данной команды {200 * countOfRecords} баллов, у тебя же {user.Score}, баллы начисляются за отправленные тобой сообщения и поддержку.", message.PlatformName);
                         return;
                     }
 
-                    await user.SubtractUserScoreAsync(Amount);
-                    await WarFaceUserTeammate.AddTeammateAsync(user, nick, message.ProfileImageUrl, message.PlatformName);
+                    await user.SubtractUserScoreAsync(Amount * countOfRecords);
+                    await WarFaceUserTeammate.AddTeammateAsync(user, nick, message.ProfileImageUrl, message.PlatformName, countOfRecords);
                 }
                 else
                 {
-                    await WarFaceUserTeammate.AddTeammateAsync(user, nick, message.ProfileImageUrl, message.PlatformName);
+                    await WarFaceUserTeammate.AddTeammateAsync(user, nick, message.ProfileImageUrl, message.PlatformName, countOfRecords);
                 }
             }
             catch (Exception ex)

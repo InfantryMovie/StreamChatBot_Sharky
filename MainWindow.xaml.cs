@@ -420,6 +420,18 @@ namespace ChatBot_Sharky
         {
 
         }
+
+        private async void tb_wft_countOfRecords_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key == Key.Enter)
+            {
+
+                TextBox tb = sender as TextBox;
+                WarFaceUserTeammateViewModel tm = (WarFaceUserTeammateViewModel)tb.DataContext;
+                tm.CountOfRecords = Convert.ToInt32(tb.Text);
+                await tm.UpdateAsync();
+            }
+        }
     }
 
     public class WidthSubtractorConverter : IValueConverter

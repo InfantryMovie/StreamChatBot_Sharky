@@ -22,6 +22,7 @@ namespace ChatBot_Sharky.ViewModel
         bool userIsVip;
         string userVipStatus;
         string userAvatar;
+        int countOfRecords;
 
         public string UserAvatar
         {
@@ -80,6 +81,16 @@ namespace ChatBot_Sharky.ViewModel
                 PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(this.status)));
             }
         }
+
+        public int CountOfRecords
+        {
+            get { return this.countOfRecords; }
+            set
+            {
+                countOfRecords = value;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(this.countOfRecords)));
+            }
+        }
         public string UserId
         {
             get { return this.userId; }
@@ -90,7 +101,7 @@ namespace ChatBot_Sharky.ViewModel
             }
         }
 
-        public static async Task AddTeammate(string userId, string userName, string nick, bool isVip, string userVipStatus, string status, string userAvatar)
+        public static async Task AddTeammate(string userId, string userName, string nick, bool isVip, string userVipStatus, string status, string userAvatar, int countOfRecords)
         {
             await Semaphore.WaitAsync();
             try
@@ -105,7 +116,8 @@ namespace ChatBot_Sharky.ViewModel
                         UserIsVip = isVip,
                         UserVipStatus = userVipStatus,
                         Status = status,
-                        UserAvatar = userAvatar
+                        UserAvatar = userAvatar,
+                        CountOfRecords = countOfRecords
 
                     });
                 });
@@ -127,6 +139,11 @@ namespace ChatBot_Sharky.ViewModel
         {
             await Task.Run(() => { WarFaceUserTeammate.Delete(this); });
             MainContextViewModel.warFaceUserTeammates.Remove(this);
+        }
+
+        public async Task UpdateAsync()
+        {
+            await DbSqlite.SqlUpdateTeammateAsync(this.UserId, this.UserName, this.UserNick, this.userAvatar, this.CountOfRecords);
         }
     }
 }
