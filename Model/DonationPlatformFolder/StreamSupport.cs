@@ -508,7 +508,25 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                     {
                         if (type != "TrovoSpell" && type != "TrovoGirfSub" && type != "TrovoRaid" && type != "TrovoSub")
                         {
-                            await MinecraftCommand.ChekerMinecraftCommandInDonation(name, Convert.ToInt32(amount_in_user_currency));
+                            switch (StreamGame.Name.ToLower())
+                            {
+
+                                case "warface":
+
+                                    break;
+
+                                case "minecraft":
+                                    await MinecraftCommand.ChekerMinecraftCommandInDonation(name, Convert.ToInt32(amount_in_user_currency));
+                                    break;
+
+                                case "vintagestory":
+                                    await VintageStoryCommand.ChekerVintageStoryCommandInDonation(name, Convert.ToInt32(amount_in_user_currency));
+                                    break;
+
+                                default:
+                                    break;
+                            }
+                            
 
                             await DbSqlite.AddDonationAsync(support);
                             await BaseFundRaising.GetDonation(support);

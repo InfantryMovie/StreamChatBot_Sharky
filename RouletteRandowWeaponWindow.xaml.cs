@@ -52,7 +52,7 @@ namespace ChatBot_Sharky
         {
             try
             {
-                if(YouTube.ProfileName == "Damir Live")
+                if(StreamGame.Name.ToLower() == "minecraft")
                 {
 
                     img_main_roulette_texture.Source = GetBitMap("minecraftRouletteTextureV3.png");
@@ -63,7 +63,18 @@ namespace ChatBot_Sharky
                     img_roulette_personajeRight.Source = GetBitMap("borodamine.png");
 
                 }
-                else
+                if (StreamGame.Name.ToLower() == "vintagestory")
+                {
+
+                    img_main_roulette_texture.Source = GetBitMap("minecraftRouletteTextureV3.png");
+                    img_roulette_arrow.Source = GetBitMap("arrowtovintage.png");
+                    img_roulette_horizontal_pillar.Source = GetBitMap("minecraftRoulettehorizontalPillar.png");
+                    img_roulette_vertical_pillar.Source = GetBitMap("minecraftRouletteVerticalPillar.png");
+                    img_roulette_personajeLeft.Source = GetBitMap("d_leftv4.png");
+                    img_roulette_personajeRight.Source = GetBitMap("borodavintagev5.png");
+
+                }
+                if (StreamGame.Name.ToLower() == "warface")
                 {
                     img_main_roulette_texture.Source = GetBitMap("wfRouletteTextureV2.png");   
                     img_roulette_arrow.Source = GetBitMap("arrowWf.png");
@@ -112,7 +123,7 @@ namespace ChatBot_Sharky
         public static async void Start(string userName, int ratelevel, int donationAmount, int rollRate) 
         {
             //rollRate это сколько мы крутим рулетку, за 333р 1 раз, за 1499 5 раз
-            //если 5 раз то, нужно собрать это  в "отряд" и отправить на спавн в майнкрафте одновременно
+            //если 5 раз то, нужно собрать это  в "отряд" и отправить на спавн в майнкрафте/винтажке одновременно
             //так же нужно отображать процесс заполнения отряда в UI
 
             //ratelevel это иксы рулетки, для майна
@@ -187,7 +198,7 @@ namespace ChatBot_Sharky
                     await Voice.VoiceRunAsync($"выпала {selectedWeapon.WeaponName}");
                     
 
-                    if(YouTube.ProfileName == "Damir Live")
+                    if(StreamGame.Name.ToLower() == "minecraft")
                     {
                         //если профиль майнкрафта, отрпавить на выполнение команды на вызов пакости
 
@@ -233,6 +244,50 @@ namespace ChatBot_Sharky
                             }
                         }  
                     }
+                    if (StreamGame.Name.ToLower() == "vintagestory")
+                    {
+                        if (rollRate == 1)
+                        {
+                            await VintageStoryCommand.RouletteVintageStoryCommandRunAsync(selectedWeapon.WeaponName, userName, rateLevel);
+                        }
+
+                        if (rollRate == 5)
+                        {
+                            if (GroupCommands == null)
+                            {
+                                Service.SendMessage($"Формируется Отряд");
+                                WarFaceRouletteWeaponWindow.window.AddWeapon(selectedWeapon);
+                                GroupCommands = new List<GroupCommand>() { new GroupCommand()
+                                { WeaponName = selectedWeapon.WeaponName, UserName = userName, RateLevel = rateLevel } };
+                                // Service.SendMessage($"{selectedWeapon.WeaponName} добавлен в отряд");
+                            }
+                            else
+                            {
+                                GroupCommands.Add(new GroupCommand()
+                                { WeaponName = selectedWeapon.WeaponName, UserName = userName, RateLevel = rateLevel });
+                                WarFaceRouletteWeaponWindow.window.AddWeapon(selectedWeapon);
+                                //Service.SendMessage($"{selectedWeapon.WeaponName} добавлен в отряд");
+
+                                if (GroupCommands.Count == 5)
+                                {
+                                    Service.SendMessage($"Отряд Собран, начинаю вызов.");
+                                    await Task.Delay(3000);
+                                    foreach (var item in GroupCommands)
+                                    {
+                                        await VintageStoryCommand.RouletteVintageStoryCommandRunAsync(item.WeaponName, item.UserName, item.RateLevel);
+                                    }
+
+
+                                    GroupCommands.Clear();
+                                    GroupCommands = null;
+
+                                    SettingMainContext.DelWarFaceWeapon();
+
+                                    //Service.SendMessage($"Отряд вызван, список очищен.");
+                                }
+                            }
+                        }
+                    }
 
                     //время которое рулетка ждет после анимации 
                     //изменил с 6000 на 3000
@@ -241,7 +296,7 @@ namespace ChatBot_Sharky
 
                     //убираем рулетку
                     rouletteCanvas.Opacity = 0;
-                    if (YouTube.ProfileName != "Damir Live")
+                    if (StreamGame.Name.ToLower() == "warface")
                     {
                         //дублируем инфу о том что выпало в рулетке в чатик
                         await StreamPlatform.SendMessageToAllPlatforms($"[Рулетка]: {selectedWeapon.WeaponName}", "all");
@@ -279,7 +334,7 @@ namespace ChatBot_Sharky
             };
             grid_roulette.BeginAnimation(Grid.OpacityProperty, animation);
             WarFaceWeapon selectedWeapon = null;
-            if(RouletteRandomWeapon.Profile != "minecraft")
+            if(RouletteRandomWeapon.Profile == "main" || RouletteRandomWeapon.Profile == "fish")
             {
                 selectedWeapon = RouletteRandomWeapon.GetRandomChallange(donationAmount);
                 if (selectedWeapon == null)
@@ -505,7 +560,162 @@ namespace ChatBot_Sharky
                     currentPosition += 200; // добавляем нужно расстояние для след. элемента, чтобы было не в упор ставим чуть больше ширины объекта
                 }
             }
+            if (RouletteRandomWeapon.Profile == "vintagestory")
+            {
+                selectedWeapon = RouletteRandomWeapon.GetRandomChallange(donationAmount);
+                if (selectedWeapon == null)
+                    return selectedWeapon;
 
+                List<WarFaceWeapon> weaponList = RouletteRandomWeapon.GetRandomListWeapon(selectedWeapon.WeaponName, donationAmount);
+
+                foreach (var item in weaponList)
+                {
+                    Border border = new Border();
+                    border.Background = Brushes.Transparent;
+                    border.BorderBrush = Brushes.Black;
+                    border.Width = 160;
+                    border.Height = 160;
+                    border.VerticalAlignment = VerticalAlignment.Top;
+
+                    BitmapImage bitmapMinecraftRamka = new BitmapImage();
+                    bitmapMinecraftRamka.BeginInit();
+                    string basePath = AppDomain.CurrentDomain.BaseDirectory;
+                    string relativePath = System.IO.Path.Combine(basePath, "MinecraftImages/minecraftRouletteRamkaTexture120x120.png");
+                    bitmapMinecraftRamka.UriSource = new Uri(relativePath, UriKind.Absolute);
+                    bitmapMinecraftRamka.DecodePixelWidth = 300;
+                    bitmapMinecraftRamka.EndInit();
+                    RenderOptions.SetBitmapScalingMode(bitmapMinecraftRamka, BitmapScalingMode.HighQuality);
+
+                    Image imageMinecraftRamka = new Image();
+                    imageMinecraftRamka.Source = bitmapMinecraftRamka;
+                    imageMinecraftRamka.VerticalAlignment = VerticalAlignment.Center;
+                    imageMinecraftRamka.Width = 160;
+                    imageMinecraftRamka.Height = 160;
+                    imageMinecraftRamka.SnapsToDevicePixels = true;
+                    imageMinecraftRamka.Stretch = Stretch.Uniform;
+
+
+                    TextBlock textBlock = new TextBlock();
+                    textBlock.TextAlignment = TextAlignment.Center;
+                    textBlock.Foreground = Brushes.Black;
+                    textBlock.FontWeight = FontWeights.Bold;
+                    textBlock.FontSize = 10;
+                    textBlock.Text = item.WeaponName;
+
+                    BitmapImage bitmapSummon = new BitmapImage();
+                    bitmapSummon.BeginInit();
+                    bitmapSummon.UriSource = item.WeaponUri;
+                    bitmapSummon.DecodePixelWidth = 300;
+                    bitmapSummon.EndInit();
+
+                    Image imageSummon = new Image();
+                    imageSummon.Source = bitmapSummon;
+                    imageSummon.VerticalAlignment = VerticalAlignment.Center;
+                    imageSummon.Width = 120;
+                    imageSummon.Height = 120;
+                    imageSummon.SnapsToDevicePixels = true;
+                    imageSummon.Stretch = Stretch.Uniform;
+
+                    Grid gridImage = new Grid();
+                    gridImage.Children.Add(imageMinecraftRamka);
+                    gridImage.Children.Add(imageSummon);
+
+                    switch (rateLevel)
+                    {
+                        case 1:
+                            break;
+
+
+                        case 2:
+                            BitmapImage bitmapSummonx2 = new BitmapImage();
+                            bitmapSummonx2.BeginInit();
+                            string basePath2 = AppDomain.CurrentDomain.BaseDirectory;
+                            string relativePath2 = System.IO.Path.Combine(basePath2, "MinecraftImages/x2.png");
+                            bitmapSummonx2.UriSource = new Uri(relativePath2, UriKind.Absolute);
+                            bitmapSummonx2.DecodePixelWidth = 300;
+                            bitmapSummonx2.EndInit();
+
+                            Image imageSummonx2 = new Image();
+                            imageSummonx2.Source = bitmapSummonx2;
+                            imageSummonx2.VerticalAlignment = VerticalAlignment.Bottom;
+                            imageSummonx2.HorizontalAlignment = HorizontalAlignment.Right;
+                            imageSummonx2.Width = 100;
+                            imageSummonx2.Height = 100;
+                            imageSummonx2.Margin = new Thickness(0, 0, -15, 0);
+                            imageSummonx2.SnapsToDevicePixels = true;
+                            imageSummonx2.Stretch = Stretch.Uniform;
+                            gridImage.Children.Add(imageSummonx2);
+
+                            break;
+
+
+                        case 4:
+                            BitmapImage bitmapSummonx4 = new BitmapImage();
+                            bitmapSummonx4.BeginInit();
+                            string basePath4 = AppDomain.CurrentDomain.BaseDirectory;
+                            string relativePath4 = System.IO.Path.Combine(basePath4, "MinecraftImages/x4.png");
+                            bitmapSummonx4.UriSource = new Uri(relativePath4, UriKind.Absolute);
+                            bitmapSummonx4.DecodePixelWidth = 300;
+                            bitmapSummonx4.EndInit();
+
+                            Image imageSummonx4 = new Image();
+                            imageSummonx4.Source = bitmapSummonx4;
+                            imageSummonx4.VerticalAlignment = VerticalAlignment.Bottom;
+                            imageSummonx4.HorizontalAlignment = HorizontalAlignment.Right;
+                            imageSummonx4.Width = 100;
+                            imageSummonx4.Height = 100;
+                            imageSummonx4.Margin = new Thickness(0, 0, -15, 0);
+                            imageSummonx4.SnapsToDevicePixels = true;
+                            imageSummonx4.Stretch = Stretch.Uniform;
+                            gridImage.Children.Add(imageSummonx4);
+                            break;
+
+                        case 8:
+                            BitmapImage bitmapSummonx8 = new BitmapImage();
+                            bitmapSummonx8.BeginInit();
+                            string basePath8 = AppDomain.CurrentDomain.BaseDirectory;
+                            string relativePath8 = System.IO.Path.Combine(basePath8, "MinecraftImages/x8.png");
+                            bitmapSummonx8.UriSource = new Uri(relativePath8, UriKind.Absolute);
+                            bitmapSummonx8.DecodePixelWidth = 300;
+                            bitmapSummonx8.EndInit();
+
+                            Image imageSummonx8 = new Image();
+                            imageSummonx8.Source = bitmapSummonx8;
+                            imageSummonx8.VerticalAlignment = VerticalAlignment.Bottom;
+                            imageSummonx8.HorizontalAlignment = HorizontalAlignment.Right;
+                            imageSummonx8.Width = 100;
+                            imageSummonx8.Height = 100;
+                            imageSummonx8.Margin = new Thickness(0, 0, -15, 0);
+                            imageSummonx8.SnapsToDevicePixels = true;
+                            imageSummonx8.Stretch = Stretch.Uniform;
+                            gridImage.Children.Add(imageSummonx8);
+                            break;
+
+
+
+
+                        default:
+                            break;
+                    }
+
+
+
+                    StackPanel stackPanel = new StackPanel();
+                    stackPanel.Orientation = Orientation.Vertical;
+                    stackPanel.HorizontalAlignment = HorizontalAlignment.Center;
+
+                    stackPanel.Children.Add(gridImage);
+                    stackPanel.Children.Add(textBlock);
+                    border.Child = stackPanel;
+
+                    rouletteCanvas.Children.Add(border);
+
+                    Canvas.SetZIndex(border, 1);
+                    Canvas.SetTop(border, -80);
+                    Canvas.SetLeft(border, currentPosition);
+                    currentPosition += 200; // добавляем нужно расстояние для след. элемента, чтобы было не в упор ставим чуть больше ширины объекта
+                }
+            }
             return selectedWeapon;
         }
 

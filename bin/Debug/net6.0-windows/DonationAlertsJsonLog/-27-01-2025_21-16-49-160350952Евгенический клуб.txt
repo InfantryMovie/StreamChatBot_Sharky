@@ -1,0 +1,25 @@
+{
+  "id": 160350952,
+  "name": "Donations",
+  "username": "Евгенический клуб",
+  "message": "Подскажи пожалуйста где купить такой же чит как у тебя менюшка которого 25 кадром появляется иногда",
+  "message_type": "text",
+  "payin_system": {
+    "title": "Faster Payments System"
+  },
+  "amount": 100,
+  "currency": "RUB",
+  "is_shown": 1,
+  "amount_in_user_currency": 100,
+  "recipient_name": "InfantryMovie",
+  "recipient": {
+    "user_id": 30624,
+    "code": "infantrymovie",
+    "name": "InfantryMovie",
+    "avatar": "https://static-cdn.jtvnw.net/jtv_user_pictures/c14d71ce-6a23-44bb-ab29-f377079794e5-profile_image-300x300.png"
+  },
+  "created_at": "2025-01-27 18:16:45",
+  "created_at_ts": 1738001805,
+  "shown_at": "2025-01-27 18:16:49",
+  "shown_at_ts": 1738001809
+}

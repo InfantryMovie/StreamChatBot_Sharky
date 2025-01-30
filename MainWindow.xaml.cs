@@ -98,13 +98,15 @@ namespace ChatBot_Sharky
                 await DbSqlite.LoadFundRaisingToRandomChallengeAsync();
                 await Model.UserFolder.User.ChekBoostySubAsync();
                 YouTube.ProfileName = await DbSqlite.GetCheckedYouTubeProfileName();
-                await DbSqlite.LoadAllDonationThisMounthAsync();
-                await DbSqlite.LoadAllDonationAsync();
                 await Twitch.LoadTwitchAccountConfig();
                 await StreamMessage.LoadRussianDictionaryAsync("russian.txt");
 
+                await DbSqlite.LoadAllDonationThisMounthAsync();
+                //await DbSqlite.LoadAllDonationAsync();
                 await StreamSupport.UpdateTopStreamAsync();
                 await StreamSupport.UpdateTopStreamersAsync();
+
+                await StreamGame.GetName();
             });
 
             Service.SendMessage($"Готов к работе!");

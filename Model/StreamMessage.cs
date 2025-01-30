@@ -187,8 +187,28 @@ namespace ChatBot_Sharky.Model
                 if (MyStream.StartedTime < dateTime)
                 {
                     await BaseCommand.HandleMEssage(streamMessage);
+
+                    switch (StreamGame.Name.ToLower())
+                    {
+
+                        case "warface":
+
+                            break;
+
+                        case "minecraft":
+                            MinecraftCommand.ChekerMinecraftCommand(streamMessage.MessageText.Trim(), streamMessage.ChannelId, streamMessage.PlatformName);
+                            break;
+
+                        case "vintagestory":
+                            VintageStoryCommand.ChekerVintageStoryCommand(streamMessage.MessageText.Trim(), streamMessage.ChannelId, streamMessage.PlatformName);
+                            break;
+
+                        default:
+                            break;
+                    }
+
                     await Server.SendMessage(htmlNewMsg, "new_message");
-                    MinecraftCommand.ChekerMinecraftCommand(streamMessage.MessageText.Trim(), streamMessage.ChannelId, streamMessage.PlatformName);
+                    
                     await CheckingLayout(streamMessage);
                 }
             }

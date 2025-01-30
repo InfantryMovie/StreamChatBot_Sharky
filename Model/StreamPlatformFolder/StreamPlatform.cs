@@ -74,7 +74,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                 {
                     foreach (var item in StreamPlatforms)
                     {
-                        if (!item.IsOnline || item.PlatformName != platformName)
+                        if (!item.IsOnline || item.PlatformName.ToLower() != platformName)
                             continue;
 
                         await item.SendMessage(msg);

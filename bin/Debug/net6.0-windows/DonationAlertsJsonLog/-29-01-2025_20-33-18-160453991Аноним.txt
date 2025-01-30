@@ -1,0 +1,25 @@
+{
+  "id": 160453991,
+  "name": "Donations",
+  "username": "Аноним",
+  "message": "мувик? https://www.youtube.com/watch?v=70YkW7mgMi4&ab_channel=ShinShu",
+  "message_type": "text",
+  "payin_system": {
+    "title": "Faster Payments System"
+  },
+  "amount": 400,
+  "currency": "RUB",
+  "is_shown": 0,
+  "amount_in_user_currency": 400,
+  "recipient_name": "InfantryMovie",
+  "recipient": {
+    "user_id": 30624,
+    "code": "infantrymovie",
+    "name": "InfantryMovie",
+    "avatar": "https://images.live.vkvideo.ru/user/18534456/avatar?change_time=1698603038"
+  },
+  "created_at": "2025-01-29 17:33:17",
+  "created_at_ts": 1738171997,
+  "shown_at": null,
+  "shown_at_ts": null
+}

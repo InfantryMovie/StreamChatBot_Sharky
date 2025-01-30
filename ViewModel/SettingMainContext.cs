@@ -21,6 +21,7 @@ namespace ChatBot_Sharky.ViewModel
         public static RepeatMessageViewModel RepeatMessageViewModel { get; set; } = new RepeatMessageViewModel();
         public static ObservableCollection<RepeatMessageViewModel> RepeatMessages { get; set; } = new ObservableCollection<RepeatMessageViewModel>();
         public static ObservableCollection<MinecraftCommandViewModel> MineCraftCommands { get; set; } = new ObservableCollection<MinecraftCommandViewModel>();
+        public static ObservableCollection<VintageStoryCommandViewModel> VintageStoryCommands { get; set; } = new ObservableCollection<VintageStoryCommandViewModel>();
         public static ObservableCollection<WarFaceWeaponViewModel> SelectedWeapons { get; set; } = new ObservableCollection<WarFaceWeaponViewModel> ();
         public static TopStreamViewModel TopStreams { get; set; } = new TopStreamViewModel();
         public static TopStreamMonthViewModel TopStreamsMonths { get; set; } = new TopStreamMonthViewModel();
@@ -289,6 +290,87 @@ namespace ChatBot_Sharky.ViewModel
                 fundRaising.TargetAmount = amount;
 
             });
+        }
+        public static async Task AddVintageStoryCommandsViewModelAsync(VintageStoryCommand mc)
+        {
+
+            try
+            {
+                await System.Windows.Application.Current.Dispatcher.BeginInvoke(() =>
+                {
+                    VintageStoryCommands.Add(new VintageStoryCommandViewModel()
+                    {
+                        Id = mc.Id,
+                        Name = mc.Name,
+                        Command = mc.Command,
+                        CommandCount = mc.CommandCount,
+                        GroupCommand = mc.GroupCommand == null ? string.Empty : string.Join(",", mc.GroupCommand),
+                        CoolDownTime = mc.CoolDownTime,
+                        DonationCost = mc.DonationCost,
+                        Amount = mc.Amount,
+                        IsCoolDown = mc.IsCoolDown,
+                        Negative = mc.Negative,
+                        Type = mc.Type,
+
+                    });
+
+                });
+
+            }
+            catch (Exception ex)
+            {
+
+                Service.SendMessage($"Ошибка: {ex.Message} в методе SettingMainContext.AddMinecraftCommandsViewModelAsync");
+                Service.AddCrashlog(ex);
+            }
+
+        }
+
+        public static async Task AddVintageStoryCommandsViewModelAsync()
+        {
+            if (VintageStoryCommand.VintageStoryCommands.Count == 0)
+                return;
+
+            try
+            {
+                await System.Windows.Application.Current.Dispatcher.BeginInvoke(() => VintageStoryCommands.Clear());
+
+                var sortedList = VintageStoryCommand.VintageStoryCommands.OrderByDescending(c => c.Amount).ToList();
+
+                foreach (var mc in sortedList)
+                {
+
+                    await System.Windows.Application.Current.Dispatcher.BeginInvoke(() =>
+                    {
+
+                        VintageStoryCommands.Add(new VintageStoryCommandViewModel()
+                        {
+                            Id = mc.Id,
+                            Name = mc.Name,
+                            Command = mc.Command,
+                            CommandCount = mc.CommandCount,
+                            GroupCommand = mc.GroupCommand == null ? string.Empty : string.Join(",", mc.GroupCommand),
+                            CoolDownTime = mc.CoolDownTime,
+                            DonationCost = mc.DonationCost,
+                            Amount = mc.Amount,
+                            IsCoolDown = mc.IsCoolDown,
+                            Negative = mc.Negative,
+                            Type = mc.Type,
+                        });
+
+                    });
+
+
+                }
+
+            }
+            catch (Exception ex)
+            {
+
+                Service.SendMessage($"Ошибка: {ex.Message} в методе SettingMainContext.AddVintageStoryCommandsViewModelAsync");
+                Service.AddCrashlog(ex);
+            }
+
         }
     }
 }

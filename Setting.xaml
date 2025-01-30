@@ -499,6 +499,12 @@
                                     Checked="cb_minecraftSummon_Checked"
                                     Content="Майнкрафт" />
 
+                                <CheckBox
+                                    x:Name="cb_vintageStorySummon"
+                                    Margin="5"
+                                    Checked="cb_vintageStorySummon_Checked"
+                                    Content="VintageStory" />
+
                                 <StackPanel Orientation="Horizontal">
                                     <CheckBox
                                         x:Name="cb_minecraftx1"
@@ -1463,7 +1469,7 @@
                 </Border>
             </TabItem>
 
-            <TabItem Header="Майнкрафт" Style="{StaticResource TabItemStyle}">
+            <TabItem Header="Minecraft" Style="{StaticResource TabItemStyle}">
                 <Border
                     Grid.Row="0"
                     Grid.Column="0"
@@ -1822,6 +1828,438 @@
                                                         <TextBlock Text="Группа команд которые нужно выполнить подряд, указывать через запятую" />
                                                     </TextBox.ToolTip>
                                                 </TextBox>
+
+                                            </WrapPanel>
+
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </StackPanel>
+                </Border>
+            </TabItem>
+
+            <TabItem Header="VintageStory" Style="{StaticResource TabItemStyle}">
+                <Border
+                    Grid.Row="0"
+                    Grid.Column="0"
+                    Margin="5"
+                    Background="#212121"
+                    BorderBrush="LightGray"
+                    BorderThickness="0">
+                    <StackPanel Margin="15" HorizontalAlignment="Center">
+
+                        <Border
+                            Width="1100"
+                            Margin="15"
+                            Background="#414141"
+                            CornerRadius="15">
+                            <Border.Effect>
+                                <DropShadowEffect
+                                    BlurRadius="5"
+                                    Direction="280"
+                                    ShadowDepth="1" />
+                            </Border.Effect>
+                            <WrapPanel Margin="0,10,0,10" HorizontalAlignment="Center">
+
+                                <TextBox
+                                    x:Name="tb_vintageAddName"
+                                    Width="150"
+                                    Height="auto"
+                                    Margin="5"
+                                    Padding="5"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Top"
+                                    materialDesign:HintAssist.Hint="Name"
+                                    FontSize="16"
+                                    Foreground="White"
+                                    Text="{Binding Name}"
+                                    TextWrapping="Wrap">
+                                    <TextBox.ToolTip>
+                                        <TextBlock Text="Название команы для чата" />
+                                    </TextBox.ToolTip>
+                                </TextBox>
+
+                                <TextBox
+                                    x:Name="tb_vintageAddCommand"
+                                    Width="400"
+                                    Height="auto"
+                                    Margin="5"
+                                    Padding="5"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Top"
+                                    materialDesign:HintAssist.Hint="[server]/entity spawn drifter-normal 1"
+                                    FontSize="16"
+                                    TextWrapping="Wrap">
+                                    <TextBox.ToolTip>
+                                        <StackPanel>
+                                            <TextBlock>Команда для Lcon, вводить через префиксы:</TextBlock>
+                                            <TextBlock>200:[chat] -send message to Minecraft chat.</TextBlock>
+                                            <TextBlock>200:[message] -display message for player only.</TextBlock>
+                                            <TextBlock>200:[client] - execute client - side command.</TextBlock>
+                                            <TextBlock>200:[server] - execute server - side command.</TextBlock>
+                                            <TextBlock>пример команды:</TextBlock>
+                                            <TextBlock>[server]/xc summonnamed minecraft:zombie nick</TextBlock>
+                                        </StackPanel>
+                                    </TextBox.ToolTip>
+                                </TextBox>
+
+                                <TextBox
+                                    x:Name="tb_vintageAddCommandCount"
+                                    Width="70"
+                                    Height="auto"
+                                    Margin="5"
+                                    Padding="5"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Top"
+                                    FontSize="16"
+                                    Foreground="White"
+                                    Text="{Binding CommandCount}"
+                                    TextWrapping="Wrap">
+                                    <TextBox.ToolTip>
+                                        <TextBlock Text="Количество повтора команды" />
+                                    </TextBox.ToolTip>
+                                </TextBox>
+
+                                <TextBox
+                                    x:Name="tb_vintageAddAmount"
+                                    Width="70"
+                                    Height="auto"
+                                    Margin="5"
+                                    Padding="5"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Top"
+                                    FontSize="16"
+                                    Foreground="White"
+                                    Text="{Binding Amount}"
+                                    TextWrapping="Wrap">
+                                    <TextBox.ToolTip>
+                                        <TextBlock Text="Стоимость в баллах" />
+                                    </TextBox.ToolTip>
+                                </TextBox>
+
+
+                                <TextBox
+                                    x:Name="tb_vintageAddDonationcost"
+                                    Width="70"
+                                    Height="auto"
+                                    Margin="5"
+                                    Padding="5"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Top"
+                                    FontSize="16"
+                                    Foreground="White"
+                                    Text="{Binding DonationCost}"
+                                    TextWrapping="Wrap">
+                                    <TextBox.ToolTip>
+                                        <TextBlock Text="Стоимость в донате" />
+                                    </TextBox.ToolTip>
+                                </TextBox>
+
+
+                                <TextBox
+                                    x:Name="tb_vintageAddCooldowntime"
+                                    Width="70"
+                                    Height="auto"
+                                    Margin="5"
+                                    Padding="5"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Top"
+                                    FontSize="16"
+                                    Foreground="White"
+                                    Text="{Binding CoolDownTime}"
+                                    TextWrapping="Wrap">
+                                    <TextBox.ToolTip>
+                                        <TextBlock Text="Время отката команды, указывать в секундах" />
+                                    </TextBox.ToolTip>
+                                </TextBox>
+
+
+                                <TextBox
+                                    x:Name="tb_vintageAddType"
+                                    Width="70"
+                                    Height="auto"
+                                    Margin="5"
+                                    Padding="5"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Top"
+                                    FontSize="16"
+                                    Foreground="White"
+                                    Text="{Binding Type}"
+                                    TextWrapping="Wrap">
+                                    <TextBox.ToolTip>
+                                        <TextBlock Text="Тип команды roulette/donate/all" />
+                                    </TextBox.ToolTip>
+                                </TextBox>
+
+                                <TextBox
+                                    x:Name="tb_vintageAddGroupCommand"
+                                    Width="700"
+                                    Height="auto"
+                                    Margin="5"
+                                    Padding="5"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Bottom"
+                                    materialDesign:HintAssist.Hint="Группа команд, пример: [server]/entity spawn drifter-normal 1, [server]/entity spawn drifter-normal 1"
+                                    FontSize="16"
+                                    Foreground="White"
+                                    Text="{Binding GroupCommand}"
+                                    TextWrapping="Wrap">
+                                    <TextBox.ToolTip>
+                                        <TextBlock Text="Группа команд которые нужно выполнить подряд, указывать через запятую" />
+                                    </TextBox.ToolTip>
+                                </TextBox>
+
+                                <Border
+                                    Width="150"
+                                    Margin="5,10,5,5"
+                                    Padding="5"
+                                    Background="#FF313131"
+                                    CornerRadius="10">
+                                    <Button
+                                        x:Name="btn_add_vintageStoryCommand"
+                                        Background="{x:Null}"
+                                        BorderBrush="{x:Null}"
+                                        Click="btn_add_vintageStoryCommand_Click"
+                                        Foreground="White">
+                                        <TextBlock Text="Add" />
+                                    </Button>
+                                </Border>
+
+                            </WrapPanel>
+                        </Border>
+
+                        <ListBox
+                            Width="Auto"
+                            Height="800"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            HorizontalContentAlignment="Center"
+                            ItemsSource="{Binding VintageStoryCommands}"
+                            ScrollViewer.CanContentScroll="False">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <Border
+                                        Width="1100"
+                                        Height="150"
+                                        Margin="0"
+                                        Padding="5"
+                                        HorizontalAlignment="Center"
+                                        Background="#282828"
+                                        CornerRadius="15">
+                                        <Border.Effect>
+                                            <DropShadowEffect
+                                                BlurRadius="5"
+                                                Direction="280"
+                                                ShadowDepth="1" />
+                                        </Border.Effect>
+                                        <StackPanel HorizontalAlignment="Center">
+                                            <WrapPanel
+                                                Margin="2"
+                                                HorizontalAlignment="Center"
+                                                VerticalAlignment="Top">
+                                                <TextBlock
+                                                    x:Name="textBlock_vintage_id"
+                                                    Width="150"
+                                                    Height="auto"
+                                                    Margin="5"
+                                                    Padding="5"
+                                                    HorizontalAlignment="Center"
+                                                    VerticalAlignment="Bottom"
+                                                    materialDesign:HintAssist.Hint="Name"
+                                                    FontSize="16"
+                                                    Foreground="White"
+                                                    Text="{Binding Id}"
+                                                    TextWrapping="Wrap" />
+                                                <TextBox
+                                                    x:Name="textBox_vintage_name"
+                                                    Width="150"
+                                                    Height="auto"
+                                                    Margin="5"
+                                                    Padding="5"
+                                                    HorizontalAlignment="Center"
+                                                    VerticalAlignment="Bottom"
+                                                    materialDesign:HintAssist.Hint="Name"
+                                                    FontSize="16"
+                                                    Foreground="White"
+                                                    PreviewKeyDown="textBox_vintage_name_PreviewKeyDown"
+                                                    Text="{Binding Name}"
+                                                    TextWrapping="Wrap">
+                                                    <TextBox.ToolTip>
+                                                        <TextBlock Text="Название команы для чата" />
+                                                    </TextBox.ToolTip>
+                                                </TextBox>
+                                                <TextBox
+                                                    x:Name="textBox_vintage_command"
+                                                    Width="400"
+                                                    Height="auto"
+                                                    Margin="5"
+                                                    Padding="5"
+                                                    HorizontalAlignment="Center"
+                                                    VerticalAlignment="Bottom"
+                                                    materialDesign:HintAssist.Hint="Command"
+                                                    FontSize="16"
+                                                    Foreground="White"
+                                                    PreviewKeyDown="textBox_vintage_command_PreviewKeyDown"
+                                                    Text="{Binding Command}"
+                                                    TextWrapping="Wrap">
+                                                    <TextBox.ToolTip>
+                                                        <TextBlock Text="Команда для Lcon" />
+                                                    </TextBox.ToolTip>
+                                                </TextBox>
+
+                                                <TextBox
+                                                    x:Name="textBox_vintage_commandCount"
+                                                    Width="70"
+                                                    Height="auto"
+                                                    Margin="5"
+                                                    Padding="5"
+                                                    HorizontalAlignment="Center"
+                                                    VerticalAlignment="Top"
+                                                    materialDesign:HintAssist.Hint="CommandCount"
+                                                    FontSize="16"
+                                                    Foreground="White"
+                                                    PreviewKeyDown="textBox_vintage_commandCount_PreviewKeyDown"
+                                                    Text="{Binding CommandCount}"
+                                                    TextWrapping="Wrap">
+                                                    <TextBox.ToolTip>
+                                                        <TextBlock Text="Количество повтора команды" />
+                                                    </TextBox.ToolTip>
+                                                </TextBox>
+
+                                                <TextBox
+                                                    x:Name="textBox_vintage_amount"
+                                                    Width="70"
+                                                    Height="auto"
+                                                    Margin="5"
+                                                    Padding="5"
+                                                    HorizontalAlignment="Center"
+                                                    VerticalAlignment="Top"
+                                                    materialDesign:HintAssist.Hint="Amount"
+                                                    FontSize="16"
+                                                    Foreground="White"
+                                                    PreviewKeyDown="textBox_vintage_amount_PreviewKeyDown"
+                                                    Text="{Binding Amount}"
+                                                    TextWrapping="Wrap">
+                                                    <TextBox.ToolTip>
+                                                        <TextBlock Text="Стоимость в баллах" />
+                                                    </TextBox.ToolTip>
+                                                </TextBox>
+
+
+                                                <TextBox
+                                                    x:Name="textBox_vintage_donationcost"
+                                                    Width="70"
+                                                    Height="auto"
+                                                    Margin="5"
+                                                    Padding="5"
+                                                    HorizontalAlignment="Center"
+                                                    VerticalAlignment="Top"
+                                                    materialDesign:HintAssist.Hint="DonationCost"
+                                                    FontSize="16"
+                                                    Foreground="White"
+                                                    PreviewKeyDown="textBox_vintage_donationcost_PreviewKeyDown"
+                                                    Text="{Binding DonationCost}"
+                                                    TextWrapping="Wrap">
+                                                    <TextBox.ToolTip>
+                                                        <TextBlock Text="Стоимость в донате" />
+                                                    </TextBox.ToolTip>
+                                                </TextBox>
+
+
+                                                <TextBox
+                                                    x:Name="textBox_vintage_cooldowntime"
+                                                    Width="70"
+                                                    Height="auto"
+                                                    Margin="5"
+                                                    Padding="5"
+                                                    HorizontalAlignment="Center"
+                                                    VerticalAlignment="Top"
+                                                    materialDesign:HintAssist.Hint="CoolDownTime"
+                                                    FontSize="16"
+                                                    Foreground="White"
+                                                    PreviewKeyDown="textBox_vintage_cooldowntime_PreviewKeyDown"
+                                                    Text="{Binding CoolDownTime}"
+                                                    TextWrapping="Wrap">
+                                                    <TextBox.ToolTip>
+                                                        <TextBlock Text="Время отката команды, указывать в секундах" />
+                                                    </TextBox.ToolTip>
+                                                </TextBox>
+
+
+                                                <TextBox
+                                                    x:Name="textBox_vintage_type"
+                                                    Width="70"
+                                                    Height="auto"
+                                                    Margin="5"
+                                                    Padding="5"
+                                                    HorizontalAlignment="Center"
+                                                    VerticalAlignment="Top"
+                                                    materialDesign:HintAssist.Hint="Type"
+                                                    FontSize="16"
+                                                    Foreground="White"
+                                                    PreviewKeyDown="textBox_vintage_type_PreviewKeyDown"
+                                                    Text="{Binding Type}"
+                                                    TextWrapping="Wrap">
+                                                    <TextBox.ToolTip>
+                                                        <TextBlock Text="Тип команды roulette/donate/all" />
+                                                    </TextBox.ToolTip>
+                                                </TextBox>
+
+                                                <TextBox
+                                                    x:Name="textBox_vintage_groupCommand"
+                                                    Width="860"
+                                                    Height="auto"
+                                                    Margin="5"
+                                                    Padding="5"
+                                                    HorizontalAlignment="Center"
+                                                    VerticalAlignment="Bottom"
+                                                    materialDesign:HintAssist.Hint="Группа команд, пример: [server]/entity spawn drifter-normal 1, [server]/entity spawn drifter-normal 1"
+                                                    FontSize="16"
+                                                    Foreground="White"
+                                                    PreviewKeyDown="textBox_vintage_groupCommand_PreviewKeyDown"
+                                                    Text="{Binding GroupCommand}"
+                                                    TextWrapping="Wrap">
+                                                    <TextBox.ToolTip>
+                                                        <TextBlock Text="Группа команд которые нужно выполнить подряд, указывать через запятую" />
+                                                    </TextBox.ToolTip>
+                                                </TextBox>
+
+                                                <TextBox
+                                                    x:Name="textBox_vintage_isnegative"
+                                                    Width="70"
+                                                    Height="auto"
+                                                    Margin="5"
+                                                    Padding="5"
+                                                    HorizontalAlignment="Center"
+                                                    VerticalAlignment="Top"
+                                                    materialDesign:HintAssist.Hint="Type"
+                                                    FontSize="16"
+                                                    Foreground="White"
+                                                    PreviewKeyDown="textBox_vintage_isnegative_PreviewKeyDown"
+                                                    Text="{Binding Negative}"
+                                                    TextWrapping="Wrap">
+                                                    <TextBox.ToolTip>
+                                                        <TextBlock Text="Негативная команда или нет, вводить true/false" />
+                                                    </TextBox.ToolTip>
+                                                </TextBox>
+
+                                                <Border
+                                                    Width="auto"
+                                                    Margin="5,10,5,5"
+                                                    Padding="5"
+                                                    Background="#FF313131"
+                                                    CornerRadius="10">
+                                                    <Button
+                                                        x:Name="btn_testRun_vintageStoryCommand"
+                                                        Background="{x:Null}"
+                                                        BorderBrush="{x:Null}"
+                                                        Click="btn_testRun_vintageStoryCommand_Click"
+                                                        Foreground="White">
+                                                        <TextBlock Text="Test" />
+                                                    </Button>
+                                                </Border>
 
                                             </WrapPanel>
 

@@ -33,6 +33,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
         string UserId { get; set; } //можно узнать при получении токена
         public ClientWebSocket _socket { get; set; }
         string Token { get; set; }
+        public static int MessageCountToRepeat { get; set; }
         string Login { get; set; }
         string Password { get; set; }
         static GoodGame _goodGame { get; set; }
@@ -357,6 +358,8 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                                 false, dateTimeMoscow, vipUser, moderatorImg, vipImg, dedicated, PlatformUrl, "GoodGame", new string[] { PlatformUrl });
 
                         }
+
+                        MessageCountToRepeat++;
 
                         continue;
 

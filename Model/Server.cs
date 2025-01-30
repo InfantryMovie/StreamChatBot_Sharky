@@ -53,12 +53,20 @@ namespace ChatBot_Sharky.Model
                 }
                 catch (Exception ex)
                 {
+                    try
+                    {
+                        // обработка ошибки, например, закрытие соединения
+                        await socket.CloseAsync(WebSocketCloseStatus.NormalClosure, "Connection closed due to error", CancellationToken.None);
+                        webSockets.Remove(socket);
 
-                    // обработка ошибки, например, закрытие соединения
-                    await socket.CloseAsync(WebSocketCloseStatus.NormalClosure, "Connection closed due to error", CancellationToken.None);
-                    webSockets.Remove(socket);
+                    }
+                    catch (Exception ex2)
+                    {
+
+                        Service.SendMessage($"Ошибка {ex2} в Server.Start в первом try/catch");
+                    }
                     Service.AddCrashlog(ex);
-                    Service.SendMessage($"Server chat: socket connection lost: {ex.Message}"); ;
+                    Service.SendMessage($"Server chat: socket connection lost: {ex.Message} в Server.Start"); ;
                 }
             });
 
@@ -105,6 +113,15 @@ namespace ChatBot_Sharky.Model
                             var responseBytes = Encoding.UTF8.GetBytes(jsonResponse);
                             await webSocket.SendAsync(new ArraySegment<byte>(responseBytes), WebSocketMessageType.Text, true, CancellationToken.None);
                             SendMessageMinecraftCommandList(MinecraftCommand.minecraftCommands, "minecraft_command", MinecraftCommand.DeadCountChangeIndex);
+                        }
+                        if (request == "vintagestory_command")
+                        {
+                            // Service.SendMessage($"Server chat: получено сообщение от клиента: {request}");
+                            string[] response = { "connection successful" };
+                            string jsonResponse = JsonConvert.SerializeObject(response);
+                            var responseBytes = Encoding.UTF8.GetBytes(jsonResponse);
+                            await webSocket.SendAsync(new ArraySegment<byte>(responseBytes), WebSocketMessageType.Text, true, CancellationToken.None);
+                            SendMessageVintageStoryCommandList(VintageStoryCommand.VintageStoryCommands, "vintagestory_command", VintageStoryCommand.DeadCountChangeIndex);
                         }
                         if (request == "stream_viewers")
                         {
@@ -221,5 +238,43 @@ namespace ChatBot_Sharky.Model
             }
         }
 
+        public static async Task SendMessageVintageStoryCommandList(List<VintageStoryCommand> commands, string type, int deathCoolDown)
+        {
+            try
+            {
+                if (webSockets.Count == 0)
+                    return;
+
+                foreach (var _socket in webSockets)
+                {
+                    if (_socket == null || _socket.State != WebSocketState.Open)
+                        continue;
+
+                    // Создаем объект, который будет содержать и HtmlStreamMessage, и Type
+                    var combinedObject = new
+                    {
+                        Type = type,
+                        DeathCoolDown = deathCoolDown,
+                        Commands = commands,
+                        
+                    };
+
+                    // Сериализуем комбинированный объект в строку
+                    string combinedJson = JsonConvert.SerializeObject(combinedObject);
+                    var messageBytes = Encoding.UTF8.GetBytes(combinedJson);
+
+                    await _socket.SendAsync(new ArraySegment<byte>(messageBytes), WebSocketMessageType.Text, true, CancellationToken.None);
+
+                }
+
+
+            }
+            catch (Exception ex)
+            {
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"Server chat: ошибка в методе SendMessageVintageStoryCommandList {ex.Message}");
+
+            }
+        }
     }
 }

@@ -1,0 +1,25 @@
+{
+  "id": 160460318,
+  "name": "Donations",
+  "username": "Александр",
+  "message": "Дамир предлагаю 1 на 1 из чата с кем нибудь. Желательно сильного. Победителю 5000р еще раз донатом сделаю.",
+  "message_type": "text",
+  "payin_system": {
+    "title": "Faster Payments System"
+  },
+  "amount": 5000,
+  "currency": "RUB",
+  "is_shown": 1,
+  "amount_in_user_currency": 5000,
+  "recipient_name": "InfantryMovie",
+  "recipient": {
+    "user_id": 30624,
+    "code": "infantrymovie",
+    "name": "InfantryMovie",
+    "avatar": "https://static-cdn.jtvnw.net/jtv_user_pictures/c14d71ce-6a23-44bb-ab29-f377079794e5-profile_image-300x300.png"
+  },
+  "created_at": "2025-01-29 18:46:11",
+  "created_at_ts": 1738176371,
+  "shown_at": "2025-01-29 18:46:11",
+  "shown_at_ts": 1738176371
+}

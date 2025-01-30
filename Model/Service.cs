@@ -15,6 +15,7 @@ using System.Windows.Media;
 using TwitchLib.Api.Helix;
 using TwitchLib.PubSub.Models.Responses.Messages.AutomodCaughtMessage;
 using Typography.OpenFont;
+using Xceed.Wpf.Toolkit.Chart;
 
 namespace ChatBot_Sharky.Model
 {
@@ -76,6 +77,42 @@ namespace ChatBot_Sharky.Model
 
         }
 
+        public static async Task AddStringLog(string log, string platformName)
+        {
+            await SemaphoreSlim.WaitAsync();
+            try
+            {
+                await Task.Run(() =>
+                {
+                    string basePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, platformName + "StringLog");
+                    string date = DateTime.Now.ToString("dd-MM-yyyy_HH-mm-ss");
+                    string validDate = string.Concat(date.Select(c => Path.GetInvalidFileNameChars().Contains(c) ? '_' : c));
+                    string filePath = Path.Combine(basePath, validDate + "-" + ".txt");
+
+                    if (!Directory.Exists(basePath))
+                    {
+                        Directory.CreateDirectory(basePath);
+                    }
+
+                    using (StreamWriter writer = new StreamWriter(filePath, true))
+                    {
+                        writer.WriteLine(log);
+                    }
+                });
+
+
+            }
+            catch (Exception ex)
+            {
+                SendMessage($"ошибка {ex.Message} в методе AddStringLog");
+                AddCrashlog(ex);
+
+            }
+            finally
+            {
+                SemaphoreSlim.Release();
+            }
+        }
         public static async Task AddJsonLog(JToken chat, string platformName, string content)
         {
             await SemaphoreSlim.WaitAsync();

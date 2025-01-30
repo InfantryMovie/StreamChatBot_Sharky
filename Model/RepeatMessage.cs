@@ -1,5 +1,6 @@
 ﻿using ChatBot_Sharky.Model.StreamPlatformFolder;
 using ChatBot_Sharky.ViewModel;
+using MaterialDesignThemes.Wpf;
 using SQLitePCL;
 using System;
 using System.Collections.Generic;
@@ -88,6 +89,7 @@ namespace ChatBot_Sharky.Model
        
         async Task YouTubeRepeatRunAsync()
         {
+            bool isFirstMsg = false;
             await Task.Delay(60000);
             while (IsRun)
             {
@@ -99,14 +101,20 @@ namespace ChatBot_Sharky.Model
                 }
                 else
                 {
+                    if (!isFirstMsg)
+                    {
+                        await StreamPlatform.SendMessageToAllPlatforms(Message, "youtube");
+                        isFirstMsg = true;
+                        continue;
+                    }
                     //если обычных сообщений на стриме меньше 10 с момента последнего сообщения от бота, ждем пока наберутся еще сообщения
-                    if (YouTube.MessageCountToRepeat < 10)
+                    if (YouTube.MessageCountToRepeat < 5)
                     {
 
                         while (true)
                         {
                             await Task.Delay(25000);
-                            if (YouTube.MessageCountToRepeat >= 10)
+                            if (YouTube.MessageCountToRepeat >= 5)
                             {
                                 YouTube.MessageCountToRepeat = 0;
                                 break;
@@ -130,8 +138,62 @@ namespace ChatBot_Sharky.Model
 
             }
         }
+
+        async Task GoodGameRepeatRunAsync()
+        {
+            bool isFirstMsg = false;
+            await Task.Delay(60000);
+            while (IsRun)
+            {
+                var gg = GoodGame.GetGoodGame();
+                if (gg == null || !gg.IsOnline)
+                {
+                    await Task.Delay(Delay * 60 * 1000);
+                    continue;
+                }
+                else
+                {
+                    if(!isFirstMsg)
+                    {
+                        await StreamPlatform.SendMessageToAllPlatforms(Message, "goodgame");
+                        isFirstMsg = true;
+                        continue;
+                    }
+
+                    //если обычных сообщений на стриме меньше 10 с момента последнего сообщения от бота, ждем пока наберутся еще сообщения
+                    if (GoodGame.MessageCountToRepeat < 5)
+                    {
+
+                        while (true)
+                        {
+                            await Task.Delay(25000);
+                            if (GoodGame.MessageCountToRepeat >= 5)
+                            {
+                                GoodGame.MessageCountToRepeat = 0;
+                                break;
+                            }
+                        }
+                    }
+
+                    if (!IsRun)
+                        break;
+
+                    await StreamPlatform.SendMessageToAllPlatforms(Message, "goodgame");
+
+
+                    //Service.SendMessage($"Сообщение \"{Message}\" отправлено.");
+                    GoodGame.MessageCountToRepeat = 0;
+
+
+                    await Task.Delay(Delay * 60 * 1000);
+
+                }
+
+            }
+        }
         async Task VkPlayLiveRepeatRunAsync()
         {
+            bool isFirstMsg = false;
             await Task.Delay(60000);
             while (IsRun)
             {
@@ -144,14 +206,20 @@ namespace ChatBot_Sharky.Model
                 }
                 else
                 {
+                    if (!isFirstMsg)
+                    {
+                        await StreamPlatform.SendMessageToAllPlatforms(Message, "vkplaylive");
+                        isFirstMsg = true;
+                        continue;
+                    }
                     //если обычных сообщений на стриме меньше 10 с момента последнего сообщения от бота, ждем пока наберутся еще сообщения
-                    if (VkPlayLive.MessageCountToRepeat < 10)
+                    if (VkPlayLive.MessageCountToRepeat < 5)
                     {
 
                         while (true)
                         {
                             await Task.Delay(25000);
-                            if (VkPlayLive.MessageCountToRepeat >= 10)
+                            if (VkPlayLive.MessageCountToRepeat >= 5)
                             {
                                 VkPlayLive.MessageCountToRepeat = 0;
                                 break;
@@ -178,6 +246,7 @@ namespace ChatBot_Sharky.Model
         }
         async Task TrovoRepeatRunAsync()
         {
+            bool isFirstMsg = false;
             await Task.Delay(60000);
             while (IsRun)
             {
@@ -189,14 +258,20 @@ namespace ChatBot_Sharky.Model
                 }
                 else
                 {
+                    if (!isFirstMsg)
+                    {
+                        await StreamPlatform.SendMessageToAllPlatforms(Message, "trovo");
+                        isFirstMsg = true;
+                        continue;
+                    }
                     //если обычных сообщений на стриме меньше 10 с момента последнего сообщения от бота, ждем пока наберутся еще сообщения
-                    if (Trovo.MessageCountToRepeat < 10)
+                    if (Trovo.MessageCountToRepeat < 5)
                     {
 
                         while (true)
                         {
                             await Task.Delay(25000);
-                            if (Trovo.MessageCountToRepeat >= 10)
+                            if (Trovo.MessageCountToRepeat >= 5)
                             {
                                 Trovo.MessageCountToRepeat = 0;
                                 break;
@@ -230,8 +305,9 @@ namespace ChatBot_Sharky.Model
                     var youtubeTask = YouTubeRepeatRunAsync();
                     var trovoTask = TrovoRepeatRunAsync();
                     var vkTask = VkPlayLiveRepeatRunAsync();
+                    var ggTask = GoodGameRepeatRunAsync();
 
-                    await Task.WhenAll(youtubeTask, trovoTask, vkTask);
+                    await Task.WhenAll(youtubeTask, trovoTask, vkTask, ggTask);
                 });
             }
             catch (Exception ex)

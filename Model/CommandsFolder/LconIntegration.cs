@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Newtonsoft.Json.Linq;
+using System;
 using System.CodeDom.Compiler;
 using System.Collections.Generic;
 using System.Drawing;
@@ -78,7 +79,7 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                     await ws.ConnectAsync(new Uri("ws://localhost:8115"), cancellationToken);
                     Service.SendMessage("Соединение c lcon установлено");
 
-                    var buffer = new byte[1024 * 4];
+                    var buffer = new byte[1024 * 16];
                     while (ws.State == WebSocketState.Open)
                     {
                         var result = await ws.ReceiveAsync(new ArraySegment<byte>(buffer), cancellationToken);
@@ -86,16 +87,34 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                         {
                             IsConnect = false;
                             await ws.CloseAsync(WebSocketCloseStatus.NormalClosure, string.Empty, cancellationToken);
-                            Service.SendMessage("Соединение закрыто");
+                            Service.SendMessage("Lcon: Соединение закрыто");
                             Socket = null;
+                            Service.SendMessage("попытка переподключения к lcon...");
                             await ReConnect();
                         }
                         else
                         {
                             IsConnect = true;
-
                             var message = Encoding.UTF8.GetString(buffer, 0, result.Count);
+                            var msgJson = "{" + message + "}";
                             Console.WriteLine("Получено сообщение: " + message);
+                            JToken jToken = null;
+                            try
+                            {
+                                jToken = JToken.Parse(msgJson);
+
+                            }
+                            catch (Exception ex)
+                            {
+                                //Service.SendMessage($"Ошибка при парсинге строки {message}");
+                                await Service.AddStringLog(message, "LconIntegrationVintageStory");
+                                
+                            }
+
+                            if(jToken != null)
+                            {
+                                await Service.AddJsonLog(jToken, "LconIntegrationVintageStory", "");
+                            }
 
                             /*
                             200:Welcome to LCon! Have fun!Don't forget to use prefixes with every message you send to me.
@@ -128,16 +147,20 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                     Service.SendMessage($"Ошибка {ex.Message}. В методе LconIntegration.WssConnect");
                     Service.AddCrashlog(ex);
                 }
+
                 await ReConnect();
             }
         }
 
-        public static async Task SendCommandAsync(MinecraftCommand? command, string name, string type, int rateLevel)
+
+        public static async Task SendVintageStoryCommandAsync(VintageStoryCommand? command, string name, string type, int rateLevel)
         {
-            if(_LconIntegration != null)
+            try
             {
+                if (_LconIntegration == null) return;
+
                 string _name = string.Empty;
-                if (string.IsNullOrEmpty(name.Trim()))
+                if (string.IsNullOrEmpty(name))
                 {
                     _name = "Анноним";
                 }
@@ -146,67 +169,102 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                     _name = name.Trim();
                 }
 
-                string resultCommand = "";
-                if(command.Command.Contains("[server]/xc summonnamed"))
+                string comand = command.Command.Replace("nick", Regex.Replace(name, @"[/;’""~\[\]]", "_")).Replace($"{name}", $"\"{name}\"");
+                await _LconIntegration.SendCommandAsync(comand, command.CommandCount, name, command.Name);
+            }
+            catch (Exception ex)
+            {
+
+                Service.SendMessage($"Ошибка {ex.Message}. В методе LconIntegration.SendVintageStoryCommandAsync");
+                Service.AddCrashlog(ex);
+            }
+        }
+            
+
+        
+
+        public static async Task SendMinecraftCommandAsync(MinecraftCommand? command, string name, string type, int rateLevel)
+        {
+            if (_LconIntegration == null) return;
+
+            string _name = string.Empty;
+            if (string.IsNullOrEmpty(name))
+            {
+                _name = "Анноним";
+            }
+            else
+            {
+                _name = name.Trim();
+            }
+
+            string resultCommand = "";
+            if (command.Command.Contains("[server]/xc summonnamed"))
+            {
+                string noDespawnAtribute = " {PersistenceRequired:1b}";
+                if (rateLevel > 1)
                 {
-                    string noDespawnAtribute = " {PersistenceRequired:1b}";
-                    if(rateLevel > 1)
-                    {
-                        resultCommand = command.Command + noDespawnAtribute;
-                    }
-                    else
-                    {
-                        resultCommand = command.Command;
-
-                    }
-
-                    resultCommand = resultCommand.Replace("nick", Regex.Replace(_name, @"[/;’""~\[\]]", "_")).Replace($"{_name}", $"\"{_name}\"");
-
-
-                    if (rateLevel > 1)
-                    {
-                        if (type == "roulette")
-                        {
-                            /* 60 - здоровье,
-                               60 - максимум здоровья,
-                               8 - скорость атаки,
-                               20 - броня,
-                               8 - сила атаки,
-                               0.5 - модификатор скорости */
-                            string buffAtribute = " \"tough2\" \"80,80,8,15,6,0.5\"";
-                            resultCommand += buffAtribute;
-
-                        }
-                    }
-                    else
-                    {
-                        if (type == "roulette")
-                        {
-                            /* 60 - здоровье,
-                               60 - максимум здоровья,
-                               8 - скорость атаки,
-                               20 - броня,
-                               8 - сила атаки,
-                               0.5 - модификатор скорости */
-                            string buffAtribute = " {} \"tough2\" \"80,80,8,15,6,0.5\"";
-                            resultCommand += buffAtribute;
-
-                        }
-                    }
-
-                    
-
+                    resultCommand = command.Command + noDespawnAtribute;
                 }
                 else
                 {
-                    string comand = command.Command.Replace("nick", Regex.Replace(name, @"[/;’""~\[\]]", "_")).Replace($"{name}", $"\"{name}\"");
+                    resultCommand = command.Command;
 
-                    resultCommand = comand;
                 }
-                await _LconIntegration.SendCommandAsync(resultCommand, command.CommandCount, name, command.Name);
+
+                resultCommand = resultCommand.Replace("nick", Regex.Replace(_name, @"[/;’""~\[\]]", "_")).Replace($"{_name}", $"\"{_name}\"");
+
+
+                if (rateLevel > 1)
+                {
+                    if (type == "roulette")
+                    {
+                        /* 60 - здоровье,
+                           60 - максимум здоровья,
+                           8 - скорость атаки,
+                           20 - броня,
+                           8 - сила атаки,
+                           0.5 - модификатор скорости */
+                        string buffAtribute = " \"tough2\" \"80,80,8,15,6,0.5\"";
+                        resultCommand += buffAtribute;
+
+                    }
+                }
+                else
+                {
+                    if (type == "roulette")
+                    {
+                        /* 60 - здоровье,
+                           60 - максимум здоровья,
+                           8 - скорость атаки,
+                           20 - броня,
+                           8 - сила атаки,
+                           0.5 - модификатор скорости */
+                        string buffAtribute = " {} \"tough2\" \"80,80,8,15,6,0.5\"";
+                        resultCommand += buffAtribute;
+
+                    }
+                }
+
+
+
             }
+            else
+            {
+                string comand = command.Command.Replace("nick", Regex.Replace(name, @"[/;’""~\[\]]", "_")).Replace($"{name}", $"\"{name}\"");
+
+                resultCommand = comand;
+            }
+            await _LconIntegration.SendCommandAsync(resultCommand, command.CommandCount, name, command.Name);
+
         }
 
+
+        /// <summary>
+        /// для генерации сундука с лутом в майне
+        /// </summary>
+        /// <param name="commandChest"></param>
+        /// <param name="name"></param>
+        /// <returns></returns>
         public static async Task SendCommandAsync(string commandChest, string name)
         {
             if (_LconIntegration != null)
@@ -215,6 +273,11 @@ namespace ChatBot_Sharky.Model.CommandsFolder
             }
         }
 
+        /// <summary>
+        /// для эффектов в майне
+        /// </summary>
+        /// <param name="effectCommand"></param>
+        /// <returns></returns>
         public static async Task SendEffectCommandAsync(string effectCommand)
         {
             if (_LconIntegration != null)

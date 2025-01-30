@@ -2295,12 +2295,6 @@ namespace ChatBot_Sharky.Model
                         {
                             case "Damir Live":
                                 BaseCommand.LoadMinecraftCommand();
-                                LconIntegration lconIntegration = new LconIntegration();
-                                lconIntegration.Run();
-                                await MinecraftCommand.LoadCommands();
-
-
-
 
                                 break;
 
@@ -2573,6 +2567,117 @@ namespace ChatBot_Sharky.Model
             transaction.Commit();
 
             return true;
+        }
+
+        internal static async Task LoadAllVintageStoryCommandAsync()
+        {
+            using var sqliteConnection = new SqliteConnection(DbName);
+            await sqliteConnection.OpenAsync();
+            using var transaction = sqliteConnection.BeginTransaction();
+            try
+            {
+                using var command = new SqliteCommand();
+                command.Connection = sqliteConnection;
+                command.CommandText = @"SELECT * From VintageStoryCommand";
+                command.Transaction = transaction;
+
+                using (var reader = await command.ExecuteReaderAsync())
+                {
+                    while (reader.Read())
+                    {
+                        VintageStoryCommand cd = new VintageStoryCommand();
+                        cd.Id = reader.GetInt32(0);
+                        cd.Name = reader.GetString(1);
+                        cd.Amount = reader.GetInt32(2);
+                        cd.DonationCost = reader.GetInt32(3);
+                        cd.CoolDownTime = reader.GetInt32(4);
+                        cd.Negative = reader.GetInt32(5) == 0 ? false : true;
+                        cd.Type = reader.GetString(6);
+                        cd.CommandCount = reader.GetInt32(7);
+                        cd.GroupCommand = reader.IsDBNull(8) ? null : reader.GetString(8).Split(',');
+                        cd.Command = reader.IsDBNull(9) ? string.Empty : reader.GetString(9);
+                        VintageStoryCommand.VintageStoryCommands.Add(cd);
+
+                    }
+                }
+
+                await transaction.CommitAsync();
+
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync();
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"Ошибка {ex.Message} в методе DbSqlite.LoadAllVintageStoryCommandAsync");
+            }
+        }
+
+        internal static async Task UpdateVintageStoryCommand(VintageStoryCommand updateCommand)
+        {
+            using var sqliteConnection = new SqliteConnection(DbName);
+            await sqliteConnection.OpenAsync();
+            using var transaction = sqliteConnection.BeginTransaction();
+            try
+            {
+                using var command = new SqliteCommand();
+                command.Connection = sqliteConnection;
+                command.CommandText = $"UPDATE VintageStoryCommand SET Name = @Name, Amount = @Amount, DonationCost = @DonationCost," +
+                    $" CoolDownTime = @CoolDownTime, Negative = @Negative, Type =  @Type, CommandCount = @CommandCount, GroupCommand = @GroupCommand, Command = @Command WHERE Id = @Id";
+                command.Parameters.AddWithValue("@Name", updateCommand.Name);
+                command.Parameters.AddWithValue("@Id", updateCommand.Id);
+                command.Parameters.AddWithValue("@Amount", updateCommand.Amount);
+                command.Parameters.AddWithValue("@DonationCost", updateCommand.DonationCost);
+                command.Parameters.AddWithValue("@CoolDownTime", updateCommand.CoolDownTime);
+                command.Parameters.AddWithValue("@Negative", updateCommand.Negative ? 1 : 0);
+                command.Parameters.AddWithValue("@Type", updateCommand.Type);
+                command.Parameters.AddWithValue("@CommandCount", updateCommand.CommandCount);
+                command.Parameters.AddWithValue("@GroupCommand", updateCommand.GroupCommand == null ? DBNull.Value : string.Join(",", updateCommand.GroupCommand));
+                command.Parameters.AddWithValue("@Command", string.IsNullOrEmpty(updateCommand.Command) ? DBNull.Value : updateCommand.Command);
+                command.Transaction = transaction;
+                await command.ExecuteNonQueryAsync();
+                await transaction.CommitAsync();
+
+                Service.SendMessage($"Команда {updateCommand.Name} обновлена.");
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync();
+                Service.SendMessage($"Ошибка {ex.Message} в методе DbSqlite.UpdateVintageStoryCommand");
+                Service.AddCrashlog(ex);
+            }
+        }
+
+        public static async Task AddVintageStoryCommandAsync(VintageStoryCommand newCommand)
+        {
+            using var sqliteConnection = new SqliteConnection(DbName);
+            await sqliteConnection.OpenAsync();
+            using var transaction = sqliteConnection.BeginTransaction();
+            try
+            {
+                using var command = new SqliteCommand();
+                command.Connection = sqliteConnection;
+                command.CommandText = "INSERT INTO VintageStoryCommand (Name, Amount, DonationCost, CoolDownTime, Negative, Type, CommandCount, GroupCommand, Command) VALUES " +
+                    "(@Name, @Amount, @DonationCost, @CoolDownTime, @Negative, @Type, @CommandCount, @GroupCommand, @Command)";
+                command.Parameters.AddWithValue("@Name", newCommand.Name);
+                command.Parameters.AddWithValue("@Amount", newCommand.Amount);
+                command.Parameters.AddWithValue("@DonationCost", newCommand.DonationCost);
+                command.Parameters.AddWithValue("@CoolDownTime", newCommand.CoolDownTime);
+                command.Parameters.AddWithValue("@Negative", newCommand.Negative ? 1 : 0);
+                command.Parameters.AddWithValue("@Type", newCommand.Type);
+                command.Parameters.AddWithValue("@CommandCount", newCommand.CommandCount);
+                command.Parameters.AddWithValue("@GroupCommand", newCommand.GroupCommand == null ? DBNull.Value : string.Join(",", newCommand.GroupCommand));
+                command.Parameters.AddWithValue("@Command", string.IsNullOrEmpty(newCommand.Command) ? DBNull.Value : newCommand.Command);
+                command.Transaction = transaction;
+                await command.ExecuteNonQueryAsync();
+                await transaction.CommitAsync();
+
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync();
+                Service.SendMessage($"ошибка {ex.Message} в методе DbSqlite.AddVintageStoryCommandAsync");
+                Service.AddCrashlog(ex);
+            }
         }
     }
 }

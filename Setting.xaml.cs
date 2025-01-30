@@ -49,7 +49,8 @@ namespace ChatBot_Sharky
             tb_boostyChangeAccessToken.Text = Boosty.AccessToken == null ? string.Empty : Boosty.AccessToken;
             InitializeYouTubeProfileCheked();
             InitializeMinecraftCommands();
-            
+            InitializeVintageStoryCommands();
+
 
         }
 
@@ -57,6 +58,11 @@ namespace ChatBot_Sharky
         {
             await SettingMainContext.AddMinecraftCommandsViewModelAsync();
            
+        }
+        async void InitializeVintageStoryCommands()
+        {
+            await SettingMainContext.AddVintageStoryCommandsViewModelAsync();
+
         }
         void InitializeYouTubeProfileCheked()
         {
@@ -426,6 +432,7 @@ namespace ChatBot_Sharky
             RouletteRandomWeapon.Profile = "main";
             cb_fishWeapon.IsChecked = false;
             cb_minecraftSummon.IsChecked = false;
+            cb_vintageStorySummon.IsChecked = false;
         }
 
 
@@ -436,6 +443,7 @@ namespace ChatBot_Sharky
             RouletteRandomWeapon.Profile = "fish";
             cb_mainWeapon.IsChecked = false;
             cb_minecraftSummon.IsChecked = false;
+            cb_vintageStorySummon.IsChecked = false;
         }
 
 
@@ -641,6 +649,7 @@ namespace ChatBot_Sharky
             RouletteRandomWeapon.Profile = "minecraft";
             cb_mainWeapon.IsChecked = false;
             cb_fishWeapon.IsChecked = false;
+            cb_vintageStorySummon.IsChecked = false;
         }
 
 
@@ -1260,6 +1269,573 @@ namespace ChatBot_Sharky
                 Service.SendMessage($"Ошибка: {ex.Message} в методе Setting.btn_editFundRaising_Click");
                 Service.AddCrashlog(ex);
             }
+        }
+
+        private void cb_vintageStorySummon_Checked(object sender, RoutedEventArgs e)
+        {
+            RandomChallenge.LoadMinecraftSummon();
+            RouletteRandomWeapon.Profile = "vintagestory";
+            cb_mainWeapon.IsChecked = false;
+            cb_fishWeapon.IsChecked = false;
+            cb_minecraftSummon.IsChecked = false;
+        }
+
+        private async void btn_add_vintageStoryCommand_Click(object sender, RoutedEventArgs e)
+        {
+            string name = tb_vintageAddName.Text;
+            bool negative = true;
+
+            int amount = 0;
+            if (string.IsNullOrEmpty(tb_vintageAddAmount.Text))
+            {
+                MessageBox.Show("Поле Amount не может быть пустым.");
+                return;
+            }
+            else
+            {
+                if (int.TryParse(tb_vintageAddAmount.Text, out int result))
+                {
+                    amount = result;
+                }
+                else
+                {
+                    MessageBox.Show("Поле Amount должно быть заполнено цифрами.");
+                    return;
+                }
+            }
+
+            int donationCost = 0;
+            if (string.IsNullOrEmpty(tb_vintageAddDonationcost.Text))
+            {
+                MessageBox.Show("Поле DonationCost не может быть пустым.");
+                return;
+            }
+            else
+            {
+                if (int.TryParse(tb_vintageAddDonationcost.Text, out int result))
+                {
+                    donationCost = result;
+                }
+                else
+                {
+                    MessageBox.Show("Поле DonationCost должно быть заполнено цифрами.");
+                    return;
+                }
+            }
+
+            int coolDownTime = 0;
+            if (string.IsNullOrEmpty(tb_vintageAddCooldowntime.Text))
+            {
+                MessageBox.Show("Поле CooldownTime не может быть пустым.");
+                return;
+            }
+            else
+            {
+                if (int.TryParse(tb_vintageAddCooldowntime.Text, out int result))
+                {
+                    coolDownTime = result;
+                }
+                else
+                {
+                    MessageBox.Show("Поле CooldownTime должно быть заполнено цифрами.");
+                    return;
+                }
+            }
+
+            string type;
+            if (string.IsNullOrEmpty(tb_vintageAddType.Text))
+            {
+                MessageBox.Show("Поле Type не может быть пустым.");
+                return;
+            }
+            else if (tb_vintageAddType.Text.Contains("all") || tb_vintageAddType.Text.Contains("donate") || tb_vintageAddType.Text.Contains("roulette"))
+            {
+                type = tb_vintageAddType.Text;
+            }
+            else
+            {
+                MessageBox.Show("Поле Type не может быть заполнено только следующими типами: \"donate, roulette, al\".");
+                return;
+
+            }
+
+            string? command = string.Empty;
+            if (!string.IsNullOrEmpty(tb_vintageAddCommand.Text))
+            {
+                command = tb_vintageAddCommand.Text;
+            }
+
+
+            int commandCount = 0;
+            if (string.IsNullOrEmpty(tb_vintageAddCommandCount.Text))
+            {
+                MessageBox.Show("Поле CommandCount не может быть пустым.");
+                return;
+            }
+            else
+            {
+                if (int.TryParse(tb_vintageAddCommandCount.Text, out int result))
+                {
+                    commandCount = result;
+                }
+                else
+                {
+                    MessageBox.Show("Поле CommandCount должно быть заполнено цифрами.");
+                    return;
+                }
+            }
+
+            string[]? groupCommand = string.IsNullOrEmpty(tb_vintageAddGroupCommand.Text) ? null : tb_vintageAddGroupCommand.Text.Split(',');
+
+            var newCommand = new VintageStoryCommand()
+            {
+                Name = name,
+                Amount = amount,
+                DonationCost = donationCost,
+                CoolDownTime = coolDownTime,
+                CoolDown = 0,
+                IsCoolDown = false,
+                Negative = negative,
+                Type = type,
+                CommandCount = commandCount,
+                Command = command,
+                GroupCommand = groupCommand
+            };
+
+            VintageStoryCommand.VintageStoryCommands.Add(newCommand);
+            await SettingMainContext.AddVintageStoryCommandsViewModelAsync(newCommand);
+
+            await DbSqlite.AddVintageStoryCommandAsync(newCommand);
+        }
+
+        private async void textBox_vintage_command_PreviewKeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key == Key.Enter)
+            {
+                if (sender is TextBox tCommand)
+                {
+                    try
+                    {
+                        WrapPanel wrapPanel = tCommand.Parent as WrapPanel;
+                        TextBox tName = wrapPanel.FindName("textBox_vintage_name") as TextBox;
+                        TextBox tCommandCount = wrapPanel.FindName("textBox_vintage_commandCount") as TextBox;
+                        TextBox tAmount = wrapPanel.FindName("textBox_vintage_amount") as TextBox;
+                        TextBox tDonationCost = wrapPanel.FindName("textBox_vintage_donationcost") as TextBox;
+                        TextBox tCooldowntime = wrapPanel.FindName("textBox_vintage_cooldowntime") as TextBox;
+                        TextBox tType = wrapPanel.FindName("textBox_vintage_type") as TextBox;
+                        TextBox tGroupCommand = wrapPanel.FindName("textBox_vintage_groupCommand") as TextBox;
+                        TextBox tIsNegative = wrapPanel.FindName("textBox_vintage_isnegative") as TextBox;
+                        TextBlock tId = wrapPanel.FindName("textBlock_vintage_id") as TextBlock;
+
+                        var comand = new VintageStoryCommand()
+                        {
+                            Id = Convert.ToInt32(tId.Text),
+                            Name = tName.Text,
+                            CommandCount = Convert.ToInt32(tCommandCount.Text),
+                            Amount = Convert.ToInt32(tAmount.Text),
+                            DonationCost = Convert.ToInt32(tDonationCost.Text),
+                            CoolDownTime = Convert.ToInt32(tCooldowntime.Text),
+                            Type = tType.Text,
+                            Command = string.IsNullOrEmpty(tCommand.Text) ? string.Empty : tCommand.Text,
+                            GroupCommand = tGroupCommand.Text.Split(',') == null ? null : tGroupCommand.Text.Split(','),
+                            Negative = tIsNegative.Text.ToLower() == "true" ? true : false
+                        };
+
+                        await comand.UpdateAsync();
+
+                    }
+                    catch (Exception ex)
+                    {
+
+                        Service.SendMessage($"ошибка {ex.Message} в методе textBox_vintage_command_PreviewKeyDown");
+                        Service.AddCrashlog(ex);
+                    }
+                }
+            }
+        }
+
+        private async void textBox_vintage_commandCount_PreviewKeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key == Key.Enter)
+            {
+                if (sender is TextBox tCommandCount)
+                {
+                    try
+                    {
+                        WrapPanel wrapPanel = tCommandCount.Parent as WrapPanel;
+                        TextBox tName = wrapPanel.FindName("textBox_vintage_name") as TextBox;
+                        TextBox tCommand = wrapPanel.FindName("textBox_vintage_command") as TextBox;
+                        TextBox tAmount = wrapPanel.FindName("textBox_vintage_amount") as TextBox;
+                        TextBox tDonationCost = wrapPanel.FindName("textBox_vintage_donationcost") as TextBox;
+                        TextBox tCooldowntime = wrapPanel.FindName("textBox_vintage_cooldowntime") as TextBox;
+                        TextBox tType = wrapPanel.FindName("textBox_vintage_type") as TextBox;
+                        TextBox tGroupCommand = wrapPanel.FindName("textBox_vintage_groupCommand") as TextBox;
+                        TextBox tIsNegative = wrapPanel.FindName("textBox_vintage_isnegative") as TextBox;
+                        TextBlock tId = wrapPanel.FindName("textBlock_vintage_id") as TextBlock;
+
+                        var comand = new VintageStoryCommand()
+                        {
+                            Id = Convert.ToInt32(tId.Text),
+                            Name = tName.Text,
+                            CommandCount = Convert.ToInt32(tCommandCount.Text),
+                            Amount = Convert.ToInt32(tAmount.Text),
+                            DonationCost = Convert.ToInt32(tDonationCost.Text),
+                            CoolDownTime = Convert.ToInt32(tCooldowntime.Text),
+                            Type = tType.Text,
+                            Command = string.IsNullOrEmpty(tCommand.Text) ? string.Empty : tCommand.Text,
+                            GroupCommand = tGroupCommand.Text.Split(',') == null ? null : tGroupCommand.Text.Split(','),
+                            Negative = tIsNegative.Text.ToLower() == "true" ? true : false
+                        };
+
+                        await comand.UpdateAsync();
+
+                    }
+                    catch (Exception ex)
+                    {
+
+                        Service.SendMessage($"ошибка {ex.Message} в методе textBox_vintage_commandCount_PreviewKeyDown");
+                        Service.AddCrashlog(ex);
+                    }
+                }
+            }
+        }
+
+        private async void textBox_vintage_amount_PreviewKeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key == Key.Enter)
+            {
+                if (sender is TextBox tAmount)
+                {
+                    try
+                    {
+                        WrapPanel wrapPanel = tAmount.Parent as WrapPanel;
+                        TextBox tName = wrapPanel.FindName("textBox_vintage_name") as TextBox;
+                        TextBox tCommand = wrapPanel.FindName("textBox_vintage_command") as TextBox;
+                        TextBox tCommandCount = wrapPanel.FindName("textBox_vintage_commandCount") as TextBox;
+                        TextBox tDonationCost = wrapPanel.FindName("textBox_vintage_donationcost") as TextBox;
+                        TextBox tCooldowntime = wrapPanel.FindName("textBox_vintage_cooldowntime") as TextBox;
+                        TextBox tType = wrapPanel.FindName("textBox_vintage_type") as TextBox;
+                        TextBox tGroupCommand = wrapPanel.FindName("textBox_vintage_groupCommand") as TextBox;
+                        TextBox tIsNegative = wrapPanel.FindName("textBox_vintage_isnegative") as TextBox;
+                        TextBlock tId = wrapPanel.FindName("textBlock_vintage_id") as TextBlock;
+
+                        var comand = new VintageStoryCommand()
+                        {
+                            Id = Convert.ToInt32(tId.Text),
+                            Name = tName.Text,
+                            CommandCount = Convert.ToInt32(tCommandCount.Text),
+                            Amount = Convert.ToInt32(tAmount.Text),
+                            DonationCost = Convert.ToInt32(tDonationCost.Text),
+                            CoolDownTime = Convert.ToInt32(tCooldowntime.Text),
+                            Type = tType.Text,
+                            Command = string.IsNullOrEmpty(tCommand.Text) ? string.Empty : tCommand.Text,
+                            GroupCommand = tGroupCommand.Text.Split(',') == null ? null : tGroupCommand.Text.Split(','),
+                            Negative = tIsNegative.Text.ToLower() == "true" ? true : false
+                        };
+
+                        await comand.UpdateAsync();
+
+                    }
+                    catch (Exception ex)
+                    {
+
+                        Service.SendMessage($"ошибка {ex.Message} в методе textBox_vintage_amount_PreviewKeyDown");
+                        Service.AddCrashlog(ex);
+                    }
+                }
+            }
+        }
+
+        private async void textBox_vintage_donationcost_PreviewKeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key == Key.Enter)
+            {
+                if (sender is TextBox tDonationCost)
+                {
+                    try
+                    {
+                        WrapPanel wrapPanel = tDonationCost.Parent as WrapPanel;
+                        TextBox tName = wrapPanel.FindName("textBox_vintage_name") as TextBox;
+                        TextBox tCommand = wrapPanel.FindName("textBox_vintage_command") as TextBox;
+                        TextBox tCommandCount = wrapPanel.FindName("textBox_vintage_commandCount") as TextBox;
+                        TextBox tAmount = wrapPanel.FindName("textBox_vintage_amount") as TextBox;
+                        TextBox tCooldowntime = wrapPanel.FindName("textBox_vintage_cooldowntime") as TextBox;
+                        TextBox tType = wrapPanel.FindName("textBox_vintage_type") as TextBox;
+                        TextBox tGroupCommand = wrapPanel.FindName("textBox_vintage_groupCommand") as TextBox;
+                        TextBox tIsNegative = wrapPanel.FindName("textBox_vintage_isnegative") as TextBox;
+                        TextBlock tId = wrapPanel.FindName("textBlock_vintage_id") as TextBlock;
+
+                        var comand = new VintageStoryCommand()
+                        {
+                            Id = Convert.ToInt32(tId.Text),
+                            Name = tName.Text,
+                            CommandCount = Convert.ToInt32(tCommandCount.Text),
+                            Amount = Convert.ToInt32(tAmount.Text),
+                            DonationCost = Convert.ToInt32(tDonationCost.Text),
+                            CoolDownTime = Convert.ToInt32(tCooldowntime.Text),
+                            Type = tType.Text,
+                            Command = string.IsNullOrEmpty(tCommand.Text) ? string.Empty : tCommand.Text,
+                            GroupCommand = tGroupCommand.Text.Split(',') == null ? null : tGroupCommand.Text.Split(','),
+                            Negative = tIsNegative.Text.ToLower() == "true" ? true : false
+                        };
+
+                        await comand.UpdateAsync();
+
+                    }
+                    catch (Exception ex)
+                    {
+
+                        Service.SendMessage($"ошибка {ex.Message} в методе textBox_vintage_donationcost_PreviewKeyDown");
+                        Service.AddCrashlog(ex);
+                    }
+                }
+            }
+        }
+
+        private async void textBox_vintage_cooldowntime_PreviewKeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key == Key.Enter)
+            {
+                if (sender is TextBox tCooldowntime)
+                {
+                    try
+                    {
+                        WrapPanel wrapPanel = tCooldowntime.Parent as WrapPanel;
+                        TextBox tName = wrapPanel.FindName("textBox_vintage_name") as TextBox;
+                        TextBox tCommand = wrapPanel.FindName("textBox_vintage_command") as TextBox;
+                        TextBox tCommandCount = wrapPanel.FindName("textBox_vintage_commandCount") as TextBox;
+                        TextBox tAmount = wrapPanel.FindName("textBox_vintage_amount") as TextBox;
+                        TextBox tDonationCost = wrapPanel.FindName("textBox_vintage_donationcost") as TextBox;
+                        TextBox tType = wrapPanel.FindName("textBox_vintage_type") as TextBox;
+                        TextBox tGroupCommand = wrapPanel.FindName("textBox_vintage_groupCommand") as TextBox;
+                        TextBox tIsNegative = wrapPanel.FindName("textBox_vintage_isnegative") as TextBox;
+                        TextBlock tId = wrapPanel.FindName("textBlock_vintage_id") as TextBlock;
+
+                        var comand = new VintageStoryCommand()
+                        {
+                            Id = Convert.ToInt32(tId.Text),
+                            Name = tName.Text,
+                            CommandCount = Convert.ToInt32(tCommandCount.Text),
+                            Amount = Convert.ToInt32(tAmount.Text),
+                            DonationCost = Convert.ToInt32(tDonationCost.Text),
+                            CoolDownTime = Convert.ToInt32(tCooldowntime.Text),
+                            Type = tType.Text,
+                            Command = string.IsNullOrEmpty(tCommand.Text) ? string.Empty : tCommand.Text,
+                            GroupCommand = tGroupCommand.Text.Split(',') == null ? null : tGroupCommand.Text.Split(','),
+                            Negative = tIsNegative.Text.ToLower() == "true" ? true : false
+                        };
+
+                        await comand.UpdateAsync();
+
+                    }
+                    catch (Exception ex)
+                    {
+
+                        Service.SendMessage($"ошибка {ex.Message} в методе textBox_vintage_cooldowntime_PreviewKeyDown");
+                        Service.AddCrashlog(ex);
+                    }
+                }
+            }
+        }
+
+        private async void textBox_vintage_type_PreviewKeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key == Key.Enter)
+            {
+                if (sender is TextBox tType)
+                {
+                    try
+                    {
+                        WrapPanel wrapPanel = tType.Parent as WrapPanel;
+                        TextBox tName = wrapPanel.FindName("textBox_vintage_name") as TextBox;
+                        TextBox tCommand = wrapPanel.FindName("textBox_vintage_command") as TextBox;
+                        TextBox tCommandCount = wrapPanel.FindName("textBox_vintage_commandCount") as TextBox;
+                        TextBox tAmount = wrapPanel.FindName("textBox_vintage_amount") as TextBox;
+                        TextBox tDonationCost = wrapPanel.FindName("textBox_vintage_donationcost") as TextBox;
+                        TextBox tCooldowntime = wrapPanel.FindName("textBox_vintage_cooldowntime") as TextBox;
+                        TextBox tGroupCommand = wrapPanel.FindName("textBox_vintage_groupCommand") as TextBox;
+                        TextBox tIsNegative = wrapPanel.FindName("textBox_vintage_isnegative") as TextBox;
+                        TextBlock tId = wrapPanel.FindName("textBlock_vintage_id") as TextBlock;
+
+                        var comand = new VintageStoryCommand()
+                        {
+                            Id = Convert.ToInt32(tId.Text),
+                            Name = tName.Text,
+                            CommandCount = Convert.ToInt32(tCommandCount.Text),
+                            Amount = Convert.ToInt32(tAmount.Text),
+                            DonationCost = Convert.ToInt32(tDonationCost.Text),
+                            CoolDownTime = Convert.ToInt32(tCooldowntime.Text),
+                            Type = tType.Text,
+                            Command = string.IsNullOrEmpty(tCommand.Text) ? string.Empty : tCommand.Text,
+                            GroupCommand = tGroupCommand.Text.Split(',') == null ? null : tGroupCommand.Text.Split(','),
+                            Negative = tIsNegative.Text.ToLower() == "true" ? true : false
+                        };
+
+                        await comand.UpdateAsync();
+
+                    }
+                    catch (Exception ex)
+                    {
+
+                        Service.SendMessage($"ошибка {ex.Message} в методе textBox_vintage_type_PreviewKeyDown");
+                        Service.AddCrashlog(ex);
+                    }
+                }
+            }
+        }
+
+        private async void textBox_vintage_groupCommand_PreviewKeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key == Key.Enter)
+            {
+                if (sender is TextBox tGroupCommand)
+                {
+                    try
+                    {
+                        WrapPanel wrapPanel = tGroupCommand.Parent as WrapPanel;
+                        TextBox tName = wrapPanel.FindName("textBox_vintage_name") as TextBox;
+                        TextBox tCommand = wrapPanel.FindName("textBox_vintage_command") as TextBox;
+                        TextBox tCommandCount = wrapPanel.FindName("textBox_vintage_commandCount") as TextBox;
+                        TextBox tAmount = wrapPanel.FindName("textBox_vintage_amount") as TextBox;
+                        TextBox tDonationCost = wrapPanel.FindName("textBox_vintage_donationcost") as TextBox;
+                        TextBox tCooldowntime = wrapPanel.FindName("textBox_vintage_cooldowntime") as TextBox;
+                        TextBox tType = wrapPanel.FindName("textBox_vintage_type") as TextBox;
+                        TextBox tIsNegative = wrapPanel.FindName("textBox_vintage_isnegative") as TextBox;
+                        TextBlock tId = wrapPanel.FindName("textBlock_vintage_id") as TextBlock;
+
+                        var comand = new VintageStoryCommand()
+                        {
+                            Id = Convert.ToInt32(tId.Text),
+                            Name = tName.Text,
+                            CommandCount = Convert.ToInt32(tCommandCount.Text),
+                            Amount = Convert.ToInt32(tAmount.Text),
+                            DonationCost = Convert.ToInt32(tDonationCost.Text),
+                            CoolDownTime = Convert.ToInt32(tCooldowntime.Text),
+                            Type = tType.Text,
+                            Command = string.IsNullOrEmpty(tCommand.Text) ? string.Empty : tCommand.Text,
+                            GroupCommand = tGroupCommand.Text.Split(',') == null ? null : tGroupCommand.Text.Split(','),
+                            Negative = tIsNegative.Text.ToLower() == "true" ? true : false
+                        };
+
+                        await comand.UpdateAsync();
+
+                    }
+                    catch (Exception ex)
+                    {
+
+                        Service.SendMessage($"ошибка {ex.Message} в методе textBox_vintage_groupCommand_PreviewKeyDown");
+                        Service.AddCrashlog(ex);
+                    }
+                }
+            }
+        }
+
+        private async void textBox_vintage_isnegative_PreviewKeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key == Key.Enter)
+            {
+                if (sender is TextBox tIsNegative)
+                {
+                    try
+                    {
+                        
+                        WrapPanel wrapPanel = tIsNegative.Parent as WrapPanel;
+                        TextBox tName = wrapPanel.FindName("textBox_vintage_name") as TextBox;
+                        TextBox tCommand = wrapPanel.FindName("textBox_vintage_command") as TextBox;
+                        TextBox tCommandCount = wrapPanel.FindName("textBox_vintage_commandCount") as TextBox;
+                        TextBox tAmount = wrapPanel.FindName("textBox_vintage_amount") as TextBox;
+                        TextBox tDonationCost = wrapPanel.FindName("textBox_vintage_donationcost") as TextBox;
+                        TextBox tType = wrapPanel.FindName("textBox_vintage_type") as TextBox;
+                        TextBox tGroupCommand = wrapPanel.FindName("textBox_vintage_groupCommand") as TextBox;
+                        TextBox tCooldowntime = wrapPanel.FindName("textBox_vintage_cooldowntime") as TextBox;
+                        TextBlock tId = wrapPanel.FindName("textBlock_vintage_id") as TextBlock;
+
+                        var comand = new VintageStoryCommand()
+                        {
+                            Id = Convert.ToInt32(tId.Text),
+                            Name = tName.Text,
+                            CommandCount = Convert.ToInt32(tCommandCount.Text),
+                            Amount = Convert.ToInt32(tAmount.Text),
+                            DonationCost = Convert.ToInt32(tDonationCost.Text),
+                            CoolDownTime = Convert.ToInt32(tCooldowntime.Text),
+                            Type = tType.Text,
+                            Command = string.IsNullOrEmpty(tCommand.Text) ? string.Empty : tCommand.Text,
+                            GroupCommand = tGroupCommand.Text.Split(',') == null ? null : tGroupCommand.Text.Split(','),
+                            Negative = tIsNegative.Text.ToLower() == "true" ? true : false
+                        };
+
+                        await comand.UpdateAsync();
+
+                    }
+                    catch (Exception ex)
+                    {
+
+                        Service.SendMessage($"ошибка {ex.Message} в методе textBox_vintage_isnegative_PreviewKeyDown");
+                        Service.AddCrashlog(ex);
+                    }
+                }
+            }
+        }
+
+        private async void textBox_vintage_name_PreviewKeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key == Key.Enter)
+            {
+                if (sender is TextBox tName)
+                {
+                    try
+                    {
+                        
+
+                        WrapPanel wrapPanel = tName.Parent as WrapPanel;
+                        TextBox tCommand = wrapPanel.FindName("textBox_vintage_command") as TextBox;
+                        TextBox tCommandCount = wrapPanel.FindName("textBox_vintage_commandCount") as TextBox;
+                        TextBox tAmount = wrapPanel.FindName("textBox_vintage_amount") as TextBox;
+                        TextBox tDonationCost = wrapPanel.FindName("textBox_vintage_donationcost") as TextBox;
+                        TextBox tType = wrapPanel.FindName("textBox_vintage_type") as TextBox;
+                        TextBox tGroupCommand = wrapPanel.FindName("textBox_vintage_groupCommand") as TextBox;
+                        TextBox tCooldowntime = wrapPanel.FindName("textBox_vintage_cooldowntime") as TextBox;
+                        TextBox tIsNegative = wrapPanel.FindName("textBox_vintage_isnegative") as TextBox;
+                        TextBlock tId = wrapPanel.FindName("textBlock_vintage_id") as TextBlock;
+
+                        var comand = new VintageStoryCommand()
+                        {
+                            Id = Convert.ToInt32(tId.Text),
+                            Name = tName.Text,
+                            CommandCount = Convert.ToInt32(tCommandCount.Text),
+                            Amount = Convert.ToInt32(tAmount.Text),
+                            DonationCost = Convert.ToInt32(tDonationCost.Text),
+                            CoolDownTime = Convert.ToInt32(tCooldowntime.Text),
+                            Type = tType.Text,
+                            Command = string.IsNullOrEmpty(tCommand.Text) ? string.Empty : tCommand.Text,
+                            GroupCommand = tGroupCommand.Text.Split(',') == null ? null : tGroupCommand.Text.Split(','),
+                            Negative = tIsNegative.Text.ToLower() == "true" ? true : false
+                        };
+
+                        await comand.UpdateAsync();
+
+                        
+
+                    }
+                    catch (Exception ex)
+                    {
+
+                        Service.SendMessage($"ошибка {ex.Message} в методе textBox_vintage_isnegative_PreviewKeyDown");
+                        Service.AddCrashlog(ex);
+                    }
+                }
+            }
+        }
+
+        private async void btn_testRun_vintageStoryCommand_Click(object sender, RoutedEventArgs e)
+        {
+            Button btn = sender as Button;
+            VintageStoryCommandViewModel vc = (VintageStoryCommandViewModel)btn.DataContext;
+            await VintageStoryCommand.ChekerVintageStoryCommandInDonation("Test", vc.DonationCost);
+
+
+
+           
         }
     }
 }
