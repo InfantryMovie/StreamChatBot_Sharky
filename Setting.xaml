@@ -1047,6 +1047,15 @@
                             </Button>
                         </Border>
 
+                        <TextBox
+                            x:Name="tb_da_chekMaxDonationNick"
+                            Margin="5"
+                            KeyDown="tb_da_chekMaxDonationNick_KeyDown">
+                            <TextBox.ToolTip>
+                                <TextBlock Text="Введите ник и нажмите Enter! Чтобы проверить сколько человек задонатил за все время" />
+                            </TextBox.ToolTip>
+                        </TextBox>
+
                     </StackPanel>
                 </Border>
             </TabItem>
@@ -1138,6 +1147,12 @@
                                 Background="Gray"
                                 CornerRadius="100" />
                         </StackPanel>
+
+                        <TextBox
+                            x:Name="tb_streamgamename"
+                            Margin="5"
+                            Padding="5"
+                            KeyDown="tb_streamgamename_KeyDown" />
                     </StackPanel>
 
                 </Border>

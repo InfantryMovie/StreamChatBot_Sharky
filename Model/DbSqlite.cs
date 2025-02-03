@@ -2690,7 +2690,7 @@ namespace ChatBot_Sharky.Model
             {
                 SqliteCommand command = new SqliteCommand();
                 command.Connection = sqliteConnection;
-                command.CommandText = "UPDATE  WarFaceTeammate SET UserName = @UserName, UserId = @UserId, UserNick = @UserNick, UserAvatar = @UserAvatar, CountOfRecords = @CountOfRecords";
+                command.CommandText = "UPDATE  WarFaceTeammate SET UserName = @UserName, UserNick = @UserNick, UserAvatar = @UserAvatar, CountOfRecords = @CountOfRecords WHERE UserId = @UserId";
                 command.Parameters.AddWithValue("@UserName", userName);
                 command.Parameters.AddWithValue("@UserId", userId);
                 command.Parameters.AddWithValue("@UserNick", userNick);
@@ -2707,6 +2707,32 @@ namespace ChatBot_Sharky.Model
                 await transaction.RollbackAsync();
                 Service.AddCrashlog(ex);
                 Service.SendMessage($"ошибка {ex.Message} в методе DbSqlite.SqlUpdateTeammateAsync");
+            }
+        }
+
+        public static async Task UpdateUserTotalDonateAllTimeAsync(UserFolder.User user)
+        {
+            using var sqliteConnection = new SqliteConnection(DbName);
+            await sqliteConnection.OpenAsync();
+            using var transaction = sqliteConnection.BeginTransaction();
+            try
+            {
+                SqliteCommand command = new SqliteCommand();
+                command.Connection = sqliteConnection;
+                command.CommandText = $"UPDATE Users SET TotalDonateAllTime = @TotalDonateAllTime WHERE UserId = @UserId";
+                command.Parameters.AddWithValue("@UserId", user.UserId);
+                command.Parameters.AddWithValue("@TotalDonateAllTime", user.TotalDonateAllTime);
+                command.Transaction = transaction;
+                await command.ExecuteNonQueryAsync();
+                await transaction.CommitAsync();
+
+                Service.SendMessage($"Обновилось поле TotalDonateAllTime для пользователя {user.Name}, донат за все время: {user.TotalDonateAllTime}");
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync();
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"ошибка {ex.Message} в методе DbSqlite.UpdateUserTotalDonateAllTimeAsync");
             }
         }
     }

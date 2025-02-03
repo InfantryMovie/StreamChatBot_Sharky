@@ -3,6 +3,7 @@ using ChatBot_Sharky.Model.StreamPlatformFolder;
 using ChatBot_Sharky.Model.VoiceFolder;
 using System;
 using System.Collections.Generic;
+using System.Drawing;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -43,6 +44,30 @@ namespace ChatBot_Sharky.Model.CommandsFolder
             {
                 await DbSqlite.LoadAllVintageStoryCommandAsync();
                 Service.SendMessage($"Все команды для пакостей VintageStory загружены.");
+
+                /*string directoryPathVintagestroySummon = @"C:\Users\Damir\Documents\Project\в разработке\ChatBot_Sharky\bin\Debug\net6.0-windows\VintageStorySummon";
+
+                bool isAllGood = true;
+                foreach (string filePath in Directory.GetFiles(directoryPathVintagestroySummon, "*.png"))
+                {
+                    string summonName;
+                    Uri summonUri;
+                    using (FileStream fs = new FileStream(filePath, FileMode.Open))
+                    using (Bitmap bmp = new Bitmap(fs))
+                    {
+                        summonName = "#" + System.IO.Path.GetFileNameWithoutExtension(filePath);
+                        
+                        if(!VintageStoryCommands.Any(c => c.Name == summonName))
+                        {
+                            isAllGood = false;
+                            Service.SendMessage($"Команда {summonName} для рулетки не найдена");
+                        }
+
+                    }
+                    
+                }
+
+                if(isAllGood) Service.SendMessage($"Все команды для рулетки есть в списке!");*/
 
                 await Server.SendMessageVintageStoryCommandList(VintageStoryCommands, "vintagestory_command", DeathCoolDown);
 
@@ -96,6 +121,7 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                             newTpxCommand.Name = selectedCommand.Name;
                             newTpxCommand.Command = selectedCommand.Command;
                             newTpxCommand.CommandCount = selectedCommand.CommandCount;
+                            newTpxCommand.Type = selectedCommand.Type;
                             string[]comands = selectedCommand.Command.Split(" ");
                             int newTpxCount = Convert.ToInt32(comands[1]) * rateLevel;
                             newTpxCommand.Name = $"#tpx {newTpxCount}";
@@ -105,8 +131,45 @@ namespace ChatBot_Sharky.Model.CommandsFolder
 
                     }
 
+                    VintageStoryCommand newDrifterCommand = null;
+                    if (selectedCommand.Name == "#drifternormal")
+                    {
+                        //выпал самый слабый враг, и чтобы человеку было не грустно делаем рандомный вызов от 1 до 9 дрифтеров!
 
-                    if(newTpxCommand == null)
+                        int newRateForDrifterNormal = Random.Shared.Next(1, 10);
+
+                        newDrifterCommand = new VintageStoryCommand();
+                        newDrifterCommand.Name = selectedCommand.Name;
+                        newDrifterCommand.Command = selectedCommand.Command;
+                        newDrifterCommand.CommandCount = selectedCommand.CommandCount;
+                        newDrifterCommand.Type = selectedCommand.Type;
+                        newDrifterCommand.Command = $"[server]/entity spawn drifter-normal {newRateForDrifterNormal}";
+
+                        Service.SendMessage($"{userName} выбил самый слабый объект в рулетке, давайте ему поможем! Бросаю кубик для рейтов команды..... выпало {newRateForDrifterNormal}");
+                        await Voice.VoiceRunAsync($"{userName} выбил самый слабый объект в рулетке, давайте ему поможем! Бросаю кубик для рейтов команды, , , , выпало {newRateForDrifterNormal}");
+                    }
+
+
+
+                    if(newTpxCommand != null)
+                    {
+                        await LconIntegration.SendVintageStoryCommandAsync(newTpxCommand, userName, "roulette", rateLevel);
+                        TrevogaSound trevogaSound = new TrevogaSound();
+                        trevogaSound.RunSound();
+                    }
+                    else if(newDrifterCommand != null)
+                    {
+                        for (int i = 0; i < rateLevel; i++)
+                        {
+
+                            await LconIntegration.SendVintageStoryCommandAsync(newDrifterCommand, userName, "roulette", rateLevel);
+                            TrevogaSound trevogaSound = new TrevogaSound();
+                            trevogaSound.RunSound();
+                        }
+
+                       
+                    }
+                    else
                     {
                         for (int i = 0; i < rateLevel; i++)
                         {
@@ -120,16 +183,7 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                             }
 
                         }
-
                     }
-                    else
-                    {
-                        
-                        await LconIntegration.SendVintageStoryCommandAsync(newTpxCommand, userName, "roulette", rateLevel);
-                        TrevogaSound trevogaSound = new TrevogaSound();
-                        trevogaSound.RunSound();
-                    }
-
 
                 });
 
@@ -202,13 +256,13 @@ namespace ChatBot_Sharky.Model.CommandsFolder
 
                     if (selectedCommand.GroupCommand == null || selectedCommand.GroupCommand.Length < 2)
                     {
-                        await LconIntegration.SendVintageStoryCommandAsync(selectedCommand, name, "base", 1);
+                        await LconIntegration.SendVintageStoryCommandAsync(selectedCommand, user.Name, "base", 1);
                     }
                     else
                     {
                         foreach (var item in selectedCommand.GroupCommand)
                         {
-                            await LconIntegration.SendCommandAsync(item, name);
+                            await LconIntegration.SendCommandAsync(item, user.Name);
                             //await Task.Delay(1500);
                         }
                     }
@@ -287,7 +341,12 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                     bool negative = selectedCommand.Negative;
                     int coolDown = selectedCommand.CoolDown;
                     string comandName = selectedCommand.Name;
-                    int randomChest = 0;
+
+                    if (selectedCommand.Type.ToLower() == "roulette") // проверка типа команды, если это не donate или all не исполнять команду!
+                    {
+                        Service.SendMessage($"Найдена команда по сумме схожая с донатом: {selectedCommand.Name} но тип у команды {selectedCommand.Type}");
+                        return;
+                    }
 
 
                     if (selectedCommand.GroupCommand == null || selectedCommand.GroupCommand.Length < 2)

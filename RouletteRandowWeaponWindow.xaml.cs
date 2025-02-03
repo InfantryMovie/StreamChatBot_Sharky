@@ -66,12 +66,12 @@ namespace ChatBot_Sharky
                 if (StreamGame.Name.ToLower() == "vintagestory")
                 {
 
-                    img_main_roulette_texture.Source = GetBitMap("minecraftRouletteTextureV3.png");
+                    img_main_roulette_texture.Source = GetBitMap("vintagestoryRouletteTextureV5.png");
                     img_roulette_arrow.Source = GetBitMap("arrowtovintage.png");
-                    img_roulette_horizontal_pillar.Source = GetBitMap("minecraftRoulettehorizontalPillar.png");
-                    img_roulette_vertical_pillar.Source = GetBitMap("minecraftRouletteVerticalPillar.png");
-                    img_roulette_personajeLeft.Source = GetBitMap("d_leftv4.png");
-                    img_roulette_personajeRight.Source = GetBitMap("borodavintagev5.png");
+                    img_roulette_horizontal_pillar.Source = GetBitMap("vintagestoryRoulettehorizontalPillar.png");
+                    img_roulette_vertical_pillar.Source = GetBitMap("vintagestoryV2RouletteVerticalPillar.png");
+                    //img_roulette_personajeLeft.Source = GetBitMap("d_leftv4.png");
+                    //img_roulette_personajeRight.Source = GetBitMap("borodavintagev5.png");
 
                 }
                 if (StreamGame.Name.ToLower() == "warface")
@@ -182,6 +182,11 @@ namespace ChatBot_Sharky
             
             try
             {
+                if(StreamGame.Name.ToLower() == "vintagestory")
+                {
+                    await LconIntegration.SendSystemMessageForRouletteAsync(userName, "roulette");
+                }
+
                 rouletteCanvas.Opacity = 1;
                 double desiredPosition = GetDesiredPosition(selectedWeapon.WeaponName);
 
@@ -246,6 +251,8 @@ namespace ChatBot_Sharky
                     }
                     if (StreamGame.Name.ToLower() == "vintagestory")
                     {
+                        
+
                         if (rollRate == 1)
                         {
                             await VintageStoryCommand.RouletteVintageStoryCommandRunAsync(selectedWeapon.WeaponName, userName, rateLevel);
@@ -580,7 +587,7 @@ namespace ChatBot_Sharky
                     BitmapImage bitmapMinecraftRamka = new BitmapImage();
                     bitmapMinecraftRamka.BeginInit();
                     string basePath = AppDomain.CurrentDomain.BaseDirectory;
-                    string relativePath = System.IO.Path.Combine(basePath, "MinecraftImages/minecraftRouletteRamkaTexture120x120.png");
+                    string relativePath = System.IO.Path.Combine(basePath, "MinecraftImages/vintagestoryRouletteRamkaTexture120x120.png");
                     bitmapMinecraftRamka.UriSource = new Uri(relativePath, UriKind.Absolute);
                     bitmapMinecraftRamka.DecodePixelWidth = 300;
                     bitmapMinecraftRamka.EndInit();

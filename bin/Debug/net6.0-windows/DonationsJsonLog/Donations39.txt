@@ -1,0 +1,844 @@
+{
+  "data": [
+    {
+      "id": 136129007,
+      "name": "Donations",
+      "username": "Владимир Михайлович",
+      "message": "Сколько стоит хлебушек нынче в Москве??",
+      "message_type": "text",
+      "payin_system": {
+        "title": "Bank card EUR"
+      },
+      "amount": 777,
+      "currency": "RUB",
+      "is_shown": 1,
+      "amount_in_user_currency": 777,
+      "recipient_name": "InfantryMovie",
+      "recipient": {
+        "user_id": 30624,
+        "code": "infantrymovie",
+        "name": "InfantryMovie",
+        "avatar": "https://images.live.vkvideo.ru/user/18534456/avatar?change_time=1698603038"
+      },
+      "created_at": "2024-02-07 19:24:23",
+      "created_at_ts": 1707333863,
+      "shown_at": "2024-02-07 19:24:26",
+      "shown_at_ts": 1707333866
+    },
+    {
+      "id": 136127844,
+      "name": "Donations",
+      "username": "Владимир Михайлович",
+      "message": "Кедр-пара, с 20 коробок, не так написал)))",
+      "message_type": "text",
+      "payin_system": {
+        "title": "Bank card EUR"
+      },
+      "amount": 300,
+      "currency": "RUB",
+      "is_shown": 1,
+      "amount_in_user_currency": 300,
+      "recipient_name": "InfantryMovie",
+      "recipient": {
+        "user_id": 30624,
+        "code": "infantrymovie",
+        "name": "InfantryMovie",
+        "avatar": "https://images.live.vkvideo.ru/user/18534456/avatar?change_time=1698603038"
+      },
+      "created_at": "2024-02-07 19:15:53",
+      "created_at_ts": 1707333353,
+      "shown_at": "2024-02-07 19:15:54",
+      "shown_at_ts": 1707333354
+    },
+    {
+      "id": 136127220,
+      "name": "Donations",
+      "username": "Владимир Михайлович",
+      "message": "Да, в игру закинул) я только пару на них вытащил))",
+      "message_type": "text",
+      "payin_system": {
+        "title": "Bank card EUR"
+      },
+      "amount": 300,
+      "currency": "RUB",
+      "is_shown": 1,
+      "amount_in_user_currency": 300,
+      "recipient_name": "InfantryMovie",
+      "recipient": {
+        "user_id": 30624,
+        "code": "infantrymovie",
+        "name": "InfantryMovie",
+        "avatar": "https://images.live.vkvideo.ru/user/18534456/avatar?change_time=1698603038"
+      },
+      "created_at": "2024-02-07 19:10:56",
+      "created_at_ts": 1707333056,
+      "shown_at": "2024-02-07 19:10:58",
+      "shown_at_ts": 1707333058
+    },
+    {
+      "id": 136126846,
+      "name": "Donations",
+      "username": "Владимир Михайлович",
+      "message": "Привет, Дамир! Хорошего стрима! Да-да, я тот один проблемный из той пятёрки розыгрыша 5к руб))",
+      "message_type": "text",
+      "payin_system": {
+        "title": "Bank card EUR"
+      },
+      "amount": 300,
+      "currency": "RUB",
+      "is_shown": 1,
+      "amount_in_user_currency": 300,
+      "recipient_name": "InfantryMovie",
+      "recipient": {
+        "user_id": 30624,
+        "code": "infantrymovie",
+        "name": "InfantryMovie",
+        "avatar": "https://images.live.vkvideo.ru/user/18534456/avatar?change_time=1698603038"
+      },
+      "created_at": "2024-02-07 19:08:01",
+      "created_at_ts": 1707332881,
+      "shown_at": "2024-02-07 19:08:03",
+      "shown_at_ts": 1707332883
+    },
+    {
+      "id": 136125169,
+      "name": "Donations",
+      "username": "Работяга. ТВ official",
+      "message": "Брат пора открывать рубрику подарки от полписчиков, и распаковывать на стриме)))",
+      "message_type": "text",
+      "payin_system": {
+        "title": "bankCardRub"
+      },
+      "amount": 200,
+      "currency": "RUB",
+      "is_shown": 1,
+      "amount_in_user_currency": 200,
+      "recipient_name": "InfantryMovie",
+      "recipient": {
+        "user_id": 30624,
+        "code": "infantrymovie",
+        "name": "InfantryMovie",
+        "avatar": "https://images.live.vkvideo.ru/user/18534456/avatar?change_time=1698603038"
+      },
+      "created_at": "2024-02-07 18:55:16",
+      "created_at_ts": 1707332116,
+      "shown_at": "2024-02-07 18:55:18",
+      "shown_at_ts": 1707332118
+    },
+    {
+      "id": 136123411,
+      "name": "Donations",
+      "username": "_Несус_",
+      "message": "Небольшая плюшечка к чаю)",
+      "message_type": "text",
+      "payin_system": {
+        "title": "bankCardRub"
+      },
+      "amount": 600,
+      "currency": "RUB",
+      "is_shown": 1,
+      "amount_in_user_currency": 600,
+      "recipient_name": "InfantryMovie",
+      "recipient": {
+        "user_id": 30624,
+        "code": "infantrymovie",
+        "name": "InfantryMovie",
+        "avatar": "https://images.live.vkvideo.ru/user/18534456/avatar?change_time=1698603038"
+      },
+      "created_at": "2024-02-07 18:42:27",
+      "created_at_ts": 1707331347,
+      "shown_at": "2024-02-07 18:42:29",
+      "shown_at_ts": 1707331349
+    },
+    {
+      "id": 136117323,
+      "name": "Donations",
+      "username": "_Л_Ё_Ш_К_А_72_",
+      "message": "На шауху)))",
+      "message_type": "text",
+      "payin_system": {
+        "title": "bankCardRub"
+      },
+      "amount": 150,
+      "currency": "RUB",
+      "is_shown": 1,
+      "amount_in_user_currency": 150,
+      "recipient_name": "InfantryMovie",
+      "recipient": {
+        "user_id": 30624,
+        "code": "infantrymovie",
+        "name": "InfantryMovie",
+        "avatar": "https://images.live.vkvideo.ru/user/18534456/avatar?change_time=1698603038"
+      },
+      "created_at": "2024-02-07 17:58:53",
+      "created_at_ts": 1707328733,
+      "shown_at": "2024-02-07 17:58:54",
+      "shown_at_ts": 1707328734
+    },
+    {
+      "id": 136108639,
+      "name": "Donations",
+      "username": "Денис Овчар",
+      "message": "Все равно мой любый ревик р8 потом матеба в свое время разумеется",
+      "message_type": "text",
+      "payin_system": {
+        "title": "bankCardRub"
+      },
+      "amount": 30,
+      "currency": "RUB",
+      "is_shown": 1,
+      "amount_in_user_currency": 30,
+      "recipient_name": "InfantryMovie",
+      "recipient": {
+        "user_id": 30624,
+        "code": "infantrymovie",
+        "name": "InfantryMovie",
+        "avatar": "https://images.live.vkvideo.ru/user/18534456/avatar?change_time=1698603038"
+      },
+      "created_at": "2024-02-07 16:52:44",
+      "created_at_ts": 1707324764,
+      "shown_at": "2024-02-07 16:52:47",
+      "shown_at_ts": 1707324767
+    },
+    {
+      "id": 136099984,
+      "name": "Donations",
+      "username": "Роман ВДВ",
+      "message": "Давай Чапа",
+      "message_type": "text",
+      "payin_system": {
+        "title": "Bank card EUR"
+      },
+      "amount": 10,
+      "currency": "EUR",
+      "is_shown": 1,
+      "amount_in_user_currency": 1021.3083429049,
+      "recipient_name": "InfantryMovie",
+      "recipient": {
+        "user_id": 30624,
+        "code": "infantrymovie",
+        "name": "InfantryMovie",
+        "avatar": "https://images.live.vkvideo.ru/user/18534456/avatar?change_time=1698603038"
+      },
+      "created_at": "2024-02-07 15:34:03",
+      "created_at_ts": 1707320043,
+      "shown_at": "2024-02-07 15:34:04",
+      "shown_at_ts": 1707320044
+    },
+    {
+      "id": 136099412,
+      "name": "Donations",
+      "username": "Роман ВДВ",
+      "message": "Я не могу поменять оружие и броню!В чем прикол?Слетели все моды.",
+      "message_type": "text",
+      "payin_system": {
+        "title": "Bank card EUR"
+      },
+      "amount": 10,
+      "currency": "EUR",
+      "is_shown": 1,
+      "amount_in_user_currency": 1021.3083429049,
+      "recipient_name": "InfantryMovie",
+      "recipient": {
+        "user_id": 30624,
+        "code": "infantrymovie",
+        "name": "InfantryMovie",
+        "avatar": "https://images.live.vkvideo.ru/user/18534456/avatar?change_time=1698603038"
+      },
+      "created_at": "2024-02-07 15:28:47",
+      "created_at_ts": 1707319727,
+      "shown_at": "2024-02-07 15:28:49",
+      "shown_at_ts": 1707319729
+    },
+    {
+      "id": 136098810,
+      "name": "Donations",
+      "username": "Роман ВДВ",
+      "message": "Привет,брат. Удачного стрима!!!!",
+      "message_type": "text",
+      "payin_system": {
+        "title": "Bank card EUR"
+      },
+      "amount": 10,
+      "currency": "EUR",
+      "is_shown": 1,
+      "amount_in_user_currency": 1021.3083429049,
+      "recipient_name": "InfantryMovie",
+      "recipient": {
+        "user_id": 30624,
+        "code": "infantrymovie",
+        "name": "InfantryMovie",
+        "avatar": "https://images.live.vkvideo.ru/user/18534456/avatar?change_time=1698603038"
+      },
+      "created_at": "2024-02-07 15:23:17",
+      "created_at_ts": 1707319397,
+      "shown_at": "2024-02-07 15:23:20",
+      "shown_at_ts": 1707319400
+    },
+    {
+      "id": 136098504,
+      "name": "Donations",
+      "username": "Котик",
+      "message": "Ютуб канал Ренери , подписывайтесь ребят!",
+      "message_type": "text",
+      "payin_system": {
+        "title": "fasterPaymentsSystem"
+      },
+      "amount": 300,
+      "currency": "RUB",
+      "is_shown": 1,
+      "amount_in_user_currency": 300,
+      "recipient_name": "InfantryMovie",
+      "recipient": {
+        "user_id": 30624,
+        "code": "infantrymovie",
+        "name": "InfantryMovie",
+        "avatar": "https://images.live.vkvideo.ru/user/18534456/avatar?change_time=1698603038"
+      },
+      "created_at": "2024-02-07 15:20:15",
+      "created_at_ts": 1707319215,
+      "shown_at": "2024-02-07 15:20:17",
+      "shown_at_ts": 1707319217
+    },
+    {
+      "id": 136080421,
+      "name": "Donations",
+      "username": "test 4124124 кукуцйкй",
+      "message": "",
+      "message_type": "text",
+      "payin_system": null,
+      "amount": 10,
+      "currency": "RUB",
+      "is_shown": 1,
+      "amount_in_user_currency": 10,
+      "recipient_name": "InfantryMovie",
+      "recipient": {
+        "user_id": 30624,
+        "code": "infantrymovie",
+        "name": "InfantryMovie",
+        "avatar": "https://images.live.vkvideo.ru/user/18534456/avatar?change_time=1698603038"
+      },
+      "created_at": "2024-02-07 09:31:41",
+      "created_at_ts": 1707298301,
+      "shown_at": "2024-02-07 09:31:42",
+      "shown_at_ts": 1707298302
+    },
+    {
+      "id": 136051430,
+      "name": "Donations",
+      "username": "Anton35977",
+      "message": "Здорова, Сколько надо крутить коробки чтобы получить золотой ? и сколько вложить надо? Спасибо!",
+      "message_type": "text",
+      "payin_system": {
+        "title": "bankCardRub"
+      },
+      "amount": 70,
+      "currency": "RUB",
+      "is_shown": 1,
+      "amount_in_user_currency": 70,
+      "recipient_name": "InfantryMovie",
+      "recipient": {
+        "user_id": 30624,
+        "code": "infantrymovie",
+        "name": "InfantryMovie",
+        "avatar": "https://images.live.vkvideo.ru/user/18534456/avatar?change_time=1698603038"
+      },
+      "created_at": "2024-02-06 18:44:38",
+      "created_at_ts": 1707245078,
+      "shown_at": "2024-02-06 18:44:39",
+      "shown_at_ts": 1707245079
+    },
+    {
+      "id": 136046696,
+      "name": "Donations",
+      "username": "Денис",
+      "message": "Услышал тебя. Но в любом случае, даже если у меня что-то не получается, я захожу в эту игру чтобы получить удовольствие. Хоть и многие ютьюб блогеры многим не довольны. Но ты классный чувак",
+      "message_type": "text",
+      "payin_system": {
+        "title": "fasterPaymentsSystem"
+      },
+      "amount": 30,
+      "currency": "RUB",
+      "is_shown": 1,
+      "amount_in_user_currency": 30,
+      "recipient_name": "InfantryMovie",
+      "recipient": {
+        "user_id": 30624,
+        "code": "infantrymovie",
+        "name": "InfantryMovie",
+        "avatar": "https://images.live.vkvideo.ru/user/18534456/avatar?change_time=1698603038"
+      },
+      "created_at": "2024-02-06 18:10:02",
+      "created_at_ts": 1707243002,
+      "shown_at": "2024-02-06 18:10:05",
+      "shown_at_ts": 1707243005
+    },
+    {
+      "id": 136046132,
+      "name": "Donations",
+      "username": "Денис",
+      "message": "Я играю уже более 6 лет. И захожу туда раз в неделю. И я забегаю тупо побегать пострелять. Но я не нуб",
+      "message_type": "text",
+      "payin_system": {
+        "title": "fasterPaymentsSystem"
+      },
+      "amount": 30,
+      "currency": "RUB",
+      "is_shown": 1,
+      "amount_in_user_currency": 30,
+      "recipient_name": "InfantryMovie",
+      "recipient": {
+        "user_id": 30624,
+        "code": "infantrymovie",
+        "name": "InfantryMovie",
+        "avatar": "https://images.live.vkvideo.ru/user/18534456/avatar?change_time=1698603038"
+      },
+      "created_at": "2024-02-06 18:05:32",
+      "created_at_ts": 1707242732,
+      "shown_at": "2024-02-06 18:05:33",
+      "shown_at_ts": 1707242733
+    },
+    {
+      "id": 136029283,
+      "name": "Donations",
+      "username": "оДэнчик(уЁбжик)",
+      "message": "Ну рулетку надо так то)",
+      "message_type": "text",
+      "payin_system": {
+        "title": "fasterPaymentsSystem"
+      },
+      "amount": 60,
+      "currency": "RUB",
+      "is_shown": 1,
+      "amount_in_user_currency": 60,
+      "recipient_name": "InfantryMovie",
+      "recipient": {
+        "user_id": 30624,
+        "code": "infantrymovie",
+        "name": "InfantryMovie",
+        "avatar": "https://images.live.vkvideo.ru/user/18534456/avatar?change_time=1698603038"
+      },
+      "created_at": "2024-02-06 15:50:48",
+      "created_at_ts": 1707234648,
+      "shown_at": "2024-02-06 15:50:49",
+      "shown_at_ts": 1707234649
+    },
+    {
+      "id": 136029002,
+      "name": "Donations",
+      "username": "Без_Компромиссов",
+      "message": "Начало. Положено",
+      "message_type": "text",
+      "payin_system": {
+        "title": "fasterPaymentsSystem"
+      },
+      "amount": 333,
+      "currency": "RUB",
+      "is_shown": 1,
+      "amount_in_user_currency": 333,
+      "recipient_name": "InfantryMovie",
+      "recipient": {
+        "user_id": 30624,
+        "code": "infantrymovie",
+        "name": "InfantryMovie",
+        "avatar": "https://images.live.vkvideo.ru/user/18534456/avatar?change_time=1698603038"
+      },
+      "created_at": "2024-02-06 15:47:46",
+      "created_at_ts": 1707234466,
+      "shown_at": "2024-02-06 15:47:48",
+      "shown_at_ts": 1707234468
+    },
+    {
+      "id": 136028638,
+      "name": "Donations",
+      "username": "Александр Паршин",
+      "message": null,
+      "message_type": "text",
+      "payin_system": {
+        "title": "Bank card USD"
+      },
+      "amount": 666,
+      "currency": "RUB",
+      "is_shown": 1,
+      "amount_in_user_currency": 666,
+      "recipient_name": "InfantryMovie",
+      "recipient": {
+        "user_id": 30624,
+        "code": "infantrymovie",
+        "name": "InfantryMovie",
+        "avatar": "https://images.live.vkvideo.ru/user/18534456/avatar?change_time=1698603038"
+      },
+      "created_at": "2024-02-06 15:43:56",
+      "created_at_ts": 1707234236,
+      "shown_at": "2024-02-06 15:43:57",
+      "shown_at_ts": 1707234237
+    },
+    {
+      "id": 135965025,
+      "name": "Donations",
+      "username": "SweetSyrup",
+      "message": "приятного винегрет из-за зомборей",
+      "message_type": "text",
+      "payin_system": {
+        "title": "fasterPaymentsSystem"
+      },
+      "amount": 100,
+      "currency": "RUB",
+      "is_shown": 1,
+      "amount_in_user_currency": 100,
+      "recipient_name": "InfantryMovie",
+      "recipient": {
+        "user_id": 30624,
+        "code": "infantrymovie",
+        "name": "InfantryMovie",
+        "avatar": "https://images.live.vkvideo.ru/user/18534456/avatar?change_time=1698603038"
+      },
+      "created_at": "2024-02-05 16:23:39",
+      "created_at_ts": 1707150219,
+      "shown_at": "2024-02-05 16:23:40",
+      "shown_at_ts": 1707150220
+    },
+    {
+      "id": 135963863,
+      "name": "Donations",
+      "username": "Домик",
+      "message": "БууБля-а-а)",
+      "message_type": "text",
+      "payin_system": {
+        "title": "Bank card USD"
+      },
+      "amount": 666,
+      "currency": "RUB",
+      "is_shown": 1,
+      "amount_in_user_currency": 666,
+      "recipient_name": "InfantryMovie",
+      "recipient": {
+        "user_id": 30624,
+        "code": "infantrymovie",
+        "name": "InfantryMovie",
+        "avatar": "https://images.live.vkvideo.ru/user/18534456/avatar?change_time=1698603038"
+      },
+      "created_at": "2024-02-05 16:13:26",
+      "created_at_ts": 1707149606,
+      "shown_at": "2024-02-05 16:13:30",
+      "shown_at_ts": 1707149610
+    },
+    {
+      "id": 135963195,
+      "name": "Donations",
+      "username": "Император Митрандир",
+      "message": null,
+      "message_type": "text",
+      "payin_system": {
+        "title": "Bank card USD"
+      },
+      "amount": 5,
+      "currency": "USD",
+      "is_shown": 1,
+      "amount_in_user_currency": 489.0535,
+      "recipient_name": "InfantryMovie",
+      "recipient": {
+        "user_id": 30624,
+        "code": "infantrymovie",
+        "name": "InfantryMovie",
+        "avatar": "https://images.live.vkvideo.ru/user/18534456/avatar?change_time=1698603038"
+      },
+      "created_at": "2024-02-05 16:06:59",
+      "created_at_ts": 1707149219,
+      "shown_at": "2024-02-05 16:07:00",
+      "shown_at_ts": 1707149220
+    },
+    {
+      "id": 135735054,
+      "name": "Donations",
+      "username": "teratani",
+      "message": "Давай еще жести и страданий. )",
+      "message_type": "text",
+      "payin_system": {
+        "title": "bankCardRub"
+      },
+      "amount": 1000,
+      "currency": "RUB",
+      "is_shown": 1,
+      "amount_in_user_currency": 1000,
+      "recipient_name": "InfantryMovie",
+      "recipient": {
+        "user_id": 30624,
+        "code": "infantrymovie",
+        "name": "InfantryMovie",
+        "avatar": "https://images.live.vkvideo.ru/user/18534456/avatar?change_time=1698603038"
+      },
+      "created_at": "2024-02-02 19:38:39",
+      "created_at_ts": 1706902719,
+      "shown_at": "2024-02-02 19:38:40",
+      "shown_at_ts": 1706902720
+    },
+    {
+      "id": 135733327,
+      "name": "Donations",
+      "username": "teratani",
+      "message": "И еще разок. )",
+      "message_type": "text",
+      "payin_system": {
+        "title": "bankCardRub"
+      },
+      "amount": 1000,
+      "currency": "RUB",
+      "is_shown": 1,
+      "amount_in_user_currency": 1000,
+      "recipient_name": "InfantryMovie",
+      "recipient": {
+        "user_id": 30624,
+        "code": "infantrymovie",
+        "name": "InfantryMovie",
+        "avatar": "https://images.live.vkvideo.ru/user/18534456/avatar?change_time=1698603038"
+      },
+      "created_at": "2024-02-02 19:27:03",
+      "created_at_ts": 1706902023,
+      "shown_at": "2024-02-02 19:27:07",
+      "shown_at_ts": 1706902027
+    },
+    {
+      "id": 135730663,
+      "name": "Donations",
+      "username": "teratani",
+      "message": "Привет. Хорошего стрима.",
+      "message_type": "text",
+      "payin_system": {
+        "title": "bankCardRub"
+      },
+      "amount": 900,
+      "currency": "RUB",
+      "is_shown": 1,
+      "amount_in_user_currency": 900,
+      "recipient_name": "InfantryMovie",
+      "recipient": {
+        "user_id": 30624,
+        "code": "infantrymovie",
+        "name": "InfantryMovie",
+        "avatar": "https://images.live.vkvideo.ru/user/18534456/avatar?change_time=1698603038"
+      },
+      "created_at": "2024-02-02 19:09:52",
+      "created_at_ts": 1706900992,
+      "shown_at": "2024-02-02 19:09:54",
+      "shown_at_ts": 1706900994
+    },
+    {
+      "id": 135710423,
+      "name": "Donations",
+      "username": "Работяга. ТВ official",
+      "message": "Привет родной рад видеть тебя на этом прекрасном стриме, хорошего вечера",
+      "message_type": "text",
+      "payin_system": {
+        "title": "bankCardRub"
+      },
+      "amount": 100,
+      "currency": "RUB",
+      "is_shown": 1,
+      "amount_in_user_currency": 100,
+      "recipient_name": "InfantryMovie",
+      "recipient": {
+        "user_id": 30624,
+        "code": "infantrymovie",
+        "name": "InfantryMovie",
+        "avatar": "https://images.live.vkvideo.ru/user/18534456/avatar?change_time=1698603038"
+      },
+      "created_at": "2024-02-02 17:05:00",
+      "created_at_ts": 1706893500,
+      "shown_at": "2024-02-02 17:05:03",
+      "shown_at_ts": 1706893503
+    },
+    {
+      "id": 135698026,
+      "name": "Donations",
+      "username": "Император Митрандир",
+      "message": "кхм кхм) на понедельник DAYS GONE ДАМИР 5000 да стоит 1 стрим любой игры)",
+      "message_type": "text",
+      "payin_system": {
+        "title": "Bank card USD"
+      },
+      "amount": 5000,
+      "currency": "RUB",
+      "is_shown": 1,
+      "amount_in_user_currency": 5000,
+      "recipient_name": "InfantryMovie",
+      "recipient": {
+        "user_id": 30624,
+        "code": "infantrymovie",
+        "name": "InfantryMovie",
+        "avatar": "https://images.live.vkvideo.ru/user/18534456/avatar?change_time=1698603038"
+      },
+      "created_at": "2024-02-02 15:38:48",
+      "created_at_ts": 1706888328,
+      "shown_at": "2024-02-02 15:38:49",
+      "shown_at_ts": 1706888329
+    },
+    {
+      "id": 135695219,
+      "name": "Donations",
+      "username": "Елёсик",
+      "message": null,
+      "message_type": "text",
+      "payin_system": {
+        "title": "Bank card USD"
+      },
+      "amount": 150,
+      "currency": "RUB",
+      "is_shown": 1,
+      "amount_in_user_currency": 150,
+      "recipient_name": "InfantryMovie",
+      "recipient": {
+        "user_id": 30624,
+        "code": "infantrymovie",
+        "name": "InfantryMovie",
+        "avatar": "https://images.live.vkvideo.ru/user/18534456/avatar?change_time=1698603038"
+      },
+      "created_at": "2024-02-02 15:16:47",
+      "created_at_ts": 1706887007,
+      "shown_at": "2024-02-02 15:16:48",
+      "shown_at_ts": 1706887008
+    },
+    {
+      "id": 135654508,
+      "name": "Donations",
+      "username": "Никитос",
+      "message": "Сделаем пятёрик тебе",
+      "message_type": "text",
+      "payin_system": {
+        "title": "fasterPaymentsSystem"
+      },
+      "amount": 1200,
+      "currency": "RUB",
+      "is_shown": 1,
+      "amount_in_user_currency": 1200,
+      "recipient_name": "InfantryMovie",
+      "recipient": {
+        "user_id": 30624,
+        "code": "infantrymovie",
+        "name": "InfantryMovie",
+        "avatar": "https://images.live.vkvideo.ru/user/18534456/avatar?change_time=1698603038"
+      },
+      "created_at": "2024-02-01 20:05:11",
+      "created_at_ts": 1706817911,
+      "shown_at": "2024-02-01 20:05:13",
+      "shown_at_ts": 1706817913
+    },
+    {
+      "id": 135639820,
+      "name": "Donations",
+      "username": "teratani",
+      "message": "Жуткую пушку в студию!",
+      "message_type": "text",
+      "payin_system": {
+        "title": "bankCardRub"
+      },
+      "amount": 1000,
+      "currency": "RUB",
+      "is_shown": 1,
+      "amount_in_user_currency": 1000,
+      "recipient_name": "InfantryMovie",
+      "recipient": {
+        "user_id": 30624,
+        "code": "infantrymovie",
+        "name": "InfantryMovie",
+        "avatar": "https://images.live.vkvideo.ru/user/18534456/avatar?change_time=1698603038"
+      },
+      "created_at": "2024-02-01 18:03:29",
+      "created_at_ts": 1706810609,
+      "shown_at": "2024-02-01 18:03:31",
+      "shown_at_ts": 1706810611
+    }
+  ],
+  "links": {
+    "first": "https://www.donationalerts.com/api/v1/alerts/donations?page=1",
+    "last": "https://www.donationalerts.com/api/v1/alerts/donations?page=328",
+    "prev": "https://www.donationalerts.com/api/v1/alerts/donations?page=38",
+    "next": "https://www.donationalerts.com/api/v1/alerts/donations?page=40"
+  },
+  "meta": {
+    "current_page": 39,
+    "from": 1141,
+    "last_page": 328,
+    "links": [
+      {
+        "url": "https://www.donationalerts.com/api/v1/alerts/donations?page=38",
+        "label": "&laquo; Previous",
+        "active": false
+      },
+      {
+        "url": "https://www.donationalerts.com/api/v1/alerts/donations?page=1",
+        "label": "1",
+        "active": false
+      },
+      {
+        "url": "https://www.donationalerts.com/api/v1/alerts/donations?page=2",
+        "label": "2",
+        "active": false
+      },
+      {
+        "url": null,
+        "label": "...",
+        "active": false
+      },
+      {
+        "url": "https://www.donationalerts.com/api/v1/alerts/donations?page=36",
+        "label": "36",
+        "active": false
+      },
+      {
+        "url": "https://www.donationalerts.com/api/v1/alerts/donations?page=37",
+        "label": "37",
+        "active": false
+      },
+      {
+        "url": "https://www.donationalerts.com/api/v1/alerts/donations?page=38",
+        "label": "38",
+        "active": false
+      },
+      {
+        "url": "https://www.donationalerts.com/api/v1/alerts/donations?page=39",
+        "label": "39",
+        "active": true
+      },
+      {
+        "url": "https://www.donationalerts.com/api/v1/alerts/donations?page=40",
+        "label": "40",
+        "active": false
+      },
+      {
+        "url": "https://www.donationalerts.com/api/v1/alerts/donations?page=41",
+        "label": "41",
+        "active": false
+      },
+      {
+        "url": "https://www.donationalerts.com/api/v1/alerts/donations?page=42",
+        "label": "42",
+        "active": false
+      },
+      {
+        "url": null,
+        "label": "...",
+        "active": false
+      },
+      {
+        "url": "https://www.donationalerts.com/api/v1/alerts/donations?page=327",
+        "label": "327",
+        "active": false
+      },
+      {
+        "url": "https://www.donationalerts.com/api/v1/alerts/donations?page=328",
+        "label": "328",
+        "active": false
+      },
+      {
+        "url": "https://www.donationalerts.com/api/v1/alerts/donations?page=40",
+        "label": "Next &raquo;",
+        "active": false
+      }
+    ],
+    "path": "https://www.donationalerts.com/api/v1/alerts/donations",
+    "per_page": 30,
+    "to": 1170,
+    "total": 9829
+  }
+}

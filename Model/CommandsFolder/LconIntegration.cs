@@ -11,6 +11,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
+using System.Windows.Input;
 using System.Xml.Linq;
 
 namespace ChatBot_Sharky.Model.CommandsFolder
@@ -132,6 +133,9 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                                 var sendBuffer = Encoding.UTF8.GetBytes("[system]Sharky Подключился к Lcon!");
                                 await ws.SendAsync(new ArraySegment<byte>(sendBuffer), WebSocketMessageType.Text, true, cancellationToken);
 
+                                sendBuffer = Encoding.UTF8.GetBytes("[message]Sharky Подключился к Lcon!");
+                                await ws.SendAsync(new ArraySegment<byte>(sendBuffer), WebSocketMessageType.Text, true, cancellationToken);
+
                             }
 
                            // Service.SendMessage(message);
@@ -170,7 +174,7 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                 }
 
                 string comand = command.Command.Replace("nick", Regex.Replace(name, @"[/;’""~\[\]]", "_")).Replace($"{name}", $"\"{name}\"");
-                await _LconIntegration.SendCommandAsync(comand, command.CommandCount, name, command.Name);
+                await _LconIntegration.SendCommandAsync(comand, command.CommandCount, name, command.Name, command.Type);
             }
             catch (Exception ex)
             {
@@ -254,7 +258,7 @@ namespace ChatBot_Sharky.Model.CommandsFolder
 
                 resultCommand = comand;
             }
-            await _LconIntegration.SendCommandAsync(resultCommand, command.CommandCount, name, command.Name);
+            await _LconIntegration.SendCommandAsync(resultCommand, command.CommandCount, name, command.Name, command.Type);
 
         }
 
@@ -269,7 +273,7 @@ namespace ChatBot_Sharky.Model.CommandsFolder
         {
             if (_LconIntegration != null)
             {
-                await _LconIntegration.SendCommandAsync(commandChest, 1, name, "#chest");
+                await _LconIntegration.SendCommandAsync(commandChest, 1, name, "#chest", "chest");
             }
         }
 
@@ -286,11 +290,32 @@ namespace ChatBot_Sharky.Model.CommandsFolder
             }
         }
 
-        public async Task SendCommandAsync(string command, int count, string name, string commandName)
+
+        public static async Task SendSystemMessageForRouletteAsync(string name,  string type)
+        {
+            try
+            {
+                //[message] -display message for player only.
+                if (_LconIntegration == null) return;
+
+                await _LconIntegration.SendCommandAsync($"[message]{name} Крутит Рулетку!", 1, name, null, "roulette");
+
+
+            }
+            catch (Exception ex)
+            {
+
+                Service.SendMessage($"Ошибка {ex.Message}. В методе LconIntegration.SendSystemMessageForRouletteAsync");
+                Service.AddCrashlog(ex);
+
+            }
+        }
+
+        public async Task SendCommandAsync(string command, int count, string name, string? commandName, string type)
         {
             //пример ожидаемой команды "[server]/summon minecraft:zombie"
             //в count должна быть цифра больше 0, это нужное кол-во вызовов текущей команды
-            
+
             try
             {
                 if(string.IsNullOrEmpty(command))
@@ -316,8 +341,15 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                     var sendBuffer = Encoding.UTF8.GetBytes(command);
                     await Socket.SendAsync(new ArraySegment<byte>(sendBuffer), WebSocketMessageType.Text, true, _cts.Token);
 
-                    sendBuffer = Encoding.UTF8.GetBytes($"[system]{name} использует {commandName}");
-                    await Socket.SendAsync(new ArraySegment<byte>(sendBuffer), WebSocketMessageType.Text, true, _cts.Token);
+                    if(commandName != null)
+                    {
+                        sendBuffer = Encoding.UTF8.GetBytes($"[system]{name} использует {commandName}");
+                        await Socket.SendAsync(new ArraySegment<byte>(sendBuffer), WebSocketMessageType.Text, true, _cts.Token);
+
+                        sendBuffer = Encoding.UTF8.GetBytes($"[message]{name} использует {commandName}");
+                        await Socket.SendAsync(new ArraySegment<byte>(sendBuffer), WebSocketMessageType.Text, true, _cts.Token);
+                    }
+
                 }
 
 

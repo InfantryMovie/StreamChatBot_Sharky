@@ -21,18 +21,6 @@ namespace ChatBot_Sharky.Model.CommandsFolder
             {
                 //Ожидаемый формат команды !играть ник 2 (значит что записывается сразу на 2 игры), цифры может не быть или может быть 1
 
-
-                /*string nick = message.MessageText.Trim();
-
-                if (nick.StartsWith('#'))
-                {
-                    nick = nick.Substring(nick.IndexOf('#') + 7);
-                }
-                if (nick.StartsWith('!'))
-                {
-                    nick = nick.Substring(nick.IndexOf('!') + 7);
-                }*/
-
                 string[] words = message.MessageText.Trim().Split(" ");
                 if (words.Length < 2) return;
 
@@ -67,11 +55,6 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                     return;
                 }    
 
-                /*if (DateTime.Parse(DateTime.Now.ToString("t")) >= DateTime.Parse("21:00"))
-                {
-                    await StreamPlatform.SendMessageHandler($"@{message.DisplayName} Запись на игру доступна с 18:00 до 21:00 по мск, сейчас {DateTime.Now.ToString("t")}", message.PlatformName);
-                    return;
-                }*/
 
                 if (nick == "" || nick == null)
                 {

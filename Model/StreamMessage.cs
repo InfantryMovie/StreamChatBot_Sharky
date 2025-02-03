@@ -132,9 +132,11 @@ namespace ChatBot_Sharky.Model
             try
             {
                 //if (displayName == "Bot_Sharky" || displayName == "Bot Sharky" || displayName.ToLower() == "infantryman" || displayName.ToLower() == "infantrymovie")
-
+                bool isBot = false;
                 if (displayName == "Bot_Sharky" || displayName == "SharkyBot" || displayName == "Bot Sharky" || displayName.ToLower() == "infantryman")
-                    return;
+                {
+                    isBot = true;
+                }
 
                 // Получить информацию о часовом поясе Москвы
                 TimeZoneInfo moscowTimeZone = TimeZoneInfo.FindSystemTimeZoneById("Europe/Moscow");
@@ -184,10 +186,12 @@ namespace ChatBot_Sharky.Model
 
                 
 
+                if (isBot) return;
+
                 if (MyStream.StartedTime < dateTime)
                 {
-                    await BaseCommand.HandleMEssage(streamMessage);
 
+                    await BaseCommand.HandleMEssage(streamMessage);
                     switch (StreamGame.Name.ToLower())
                     {
 
@@ -232,6 +236,7 @@ namespace ChatBot_Sharky.Model
                 {
                     string msg = $"@{message.DisplayName} возможно ты имел в виду: {translated}";
                     await StreamPlatform.SendMessageHandler(msg, message.PlatformName);
+                    Service.SendMessage($"Пользователь {message.DisplayName} опечатался, возможно имел в виду: {translated}");
                 }
             }
             catch (Exception ex)

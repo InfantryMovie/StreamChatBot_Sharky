@@ -105,6 +105,7 @@ namespace ChatBot_Sharky.Model
                     {
                         await StreamPlatform.SendMessageToAllPlatforms(Message, "youtube");
                         isFirstMsg = true;
+                        await Task.Delay(Delay * 60 * 1000);
                         continue;
                     }
                     //если обычных сообщений на стриме меньше 10 с момента последнего сообщения от бота, ждем пока наберутся еще сообщения
@@ -157,6 +158,7 @@ namespace ChatBot_Sharky.Model
                     {
                         await StreamPlatform.SendMessageToAllPlatforms(Message, "goodgame");
                         isFirstMsg = true;
+                        await Task.Delay(Delay * 60 * 1000);
                         continue;
                     }
 
@@ -210,6 +212,7 @@ namespace ChatBot_Sharky.Model
                     {
                         await StreamPlatform.SendMessageToAllPlatforms(Message, "vkplaylive");
                         isFirstMsg = true;
+                        await Task.Delay(Delay * 60 * 1000);
                         continue;
                     }
                     //если обычных сообщений на стриме меньше 10 с момента последнего сообщения от бота, ждем пока наберутся еще сообщения
@@ -262,6 +265,7 @@ namespace ChatBot_Sharky.Model
                     {
                         await StreamPlatform.SendMessageToAllPlatforms(Message, "trovo");
                         isFirstMsg = true;
+                        await Task.Delay(Delay * 60 * 1000);
                         continue;
                     }
                     //если обычных сообщений на стриме меньше 10 с момента последнего сообщения от бота, ждем пока наберутся еще сообщения

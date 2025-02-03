@@ -142,7 +142,13 @@ namespace ChatBot_Sharky.Model
                     string basePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, platformName + "JsonLog");
                     string date = DateTime.Now.ToString("dd-MM-yyyy_HH-mm-ss");
                     string validDate = fileName + "-" + string.Concat(date.Select(c => Path.GetInvalidFileNameChars().Contains(c) ? '_' : c));
+
                     string filePath = Path.Combine(basePath, validDate + "-" + content + ".txt");
+
+                    if(content.Contains("Donations"))
+                    {
+                        filePath = Path.Combine(basePath, content + ".txt");
+                    }
 
                     if(platformName.ToLower() == "donationalerts")
                     {

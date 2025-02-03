@@ -230,7 +230,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                                                 await mainUser.UpdateBoostyUserAsync(user);
                                                 linkedAccaunt.Score += _correctedAmount;
                                                 await DbSqlite.UpdateUserLinkedAccountAsync(linkedAccaunt);
-                                                User.AddUserScoreForLinkedAccount(linkedAccaunt);
+                                                User.AddUserScoreForLinkedAccount(linkedAccaunt,0,0,0);
                                                 Service.SendMessage($"Boosty: получена поддержка от {mainUser.Name} на сумму {_correctedAmount}");
                                                 if (IsFirstRun)
                                                 {

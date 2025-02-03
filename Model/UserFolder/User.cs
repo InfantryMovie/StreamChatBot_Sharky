@@ -13,6 +13,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using static System.Formats.Asn1.AsnWriter;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement.StartPanel;
 using static System.Windows.Forms.VisualStyles.VisualStyleElement.TaskbarClock;
 
 namespace ChatBot_Sharky.Model.UserFolder
@@ -50,9 +51,77 @@ namespace ChatBot_Sharky.Model.UserFolder
         public string? Gender { get; set; }
         public string? AdditionalInformation { get; set; }
 
+        public static readonly Dictionary<UserRanks, double> RankRates = new Dictionary<UserRanks, double>
+        {
+            { UserRanks.Зритель, 1.0 },
+            { UserRanks.Приятель, 1.15 },
+            { UserRanks.Соратник, 1.30 },
+            { UserRanks.Покравитель, 1.45 },
+            { UserRanks.Опекун, 1.60 },
+            { UserRanks.Меценат, 1.75 },
+            { UserRanks.Филантроп, 1.90 },
+            { UserRanks.Спонсор, 2.05 },
+            { UserRanks.Попечитель, 2.20 },
+            { UserRanks.Инвестор, 2.35 },
+            { UserRanks.Шейх, 2.50 }
+        };
+
+
         public User() : base() 
         {
             
+        }
+
+        public static async Task ChekActualAllDonateFromAllUser()
+        {
+            await Semaphore.WaitAsync();
+            try
+            {
+                Service.SendMessage("Начинаю проверку донатов от всех пользователей!");
+                foreach (var user in Users)
+                {
+
+                    var totalDonateAmount = DonationAlerts.AllDonations
+                        .Where(d => d.Username == user.Name)
+                        .ToList()
+                        .Sum(d => d.Amount);
+
+                    if(user.Name == "ZigTheHedge")
+                    {
+
+                    }
+
+                    if (user.TotalDonateAllTime >= totalDonateAmount) continue;
+
+
+                    user.TotalDonateAllTime = Convert.ToInt32(totalDonateAmount);
+                    await DbSqlite.UpdateUserTotalDonateAllTimeAsync(user);
+                }
+
+            }
+            catch (Exception ex)
+            {
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"Ошибка: {ex.Message}. В методе User.ChekActualAllDonateFromAllUser");
+
+            }
+            finally
+            {
+                Semaphore.Release();
+            }
+
+
+
+        }
+
+        public static double GetRankRate(UserRanks rank)
+        {
+            if (!RankRates.TryGetValue(rank, out var rate))
+            {
+                throw new KeyNotFoundException($"Коэффициент для ранга '{rank}' не найден");
+            }
+
+            return rate;
         }
 
         public async Task ChekReNameUserAync(StreamMessage message)
@@ -372,6 +441,8 @@ namespace ChatBot_Sharky.Model.UserFolder
 
                 await Semaphore.WaitAsync();
 
+                var rankRate = GetRankRate(this.GetRank());
+
                 if (type == "donation" || type == "music")
                 {
                     TotalDonateAllTime += amount;
@@ -386,13 +457,13 @@ namespace ChatBot_Sharky.Model.UserFolder
                 if(string.IsNullOrEmpty(LinkedAccountsId))
                 {
                     //аккаунт не залинкован
-                    Score += amount;
+                    Score += Convert.ToInt32(Math.Round(amount * rankRate));
                     await DbSqlite.EditUserScoreInDonationsAsync(UserId, Score, TotalDonateAllTime, TotalDonateThisStream, MusicDonateCount);
                 }
 
                 Semaphore.Release();
 
-                if (!string.IsNullOrEmpty(LinkedAccountsId))
+                if(!string.IsNullOrEmpty(LinkedAccountsId))
                 {
                     //у юзера есть линк на другие аккаунты, значит нужно прибавить баллы в залинкованный аккаунт
 
@@ -401,9 +472,9 @@ namespace ChatBot_Sharky.Model.UserFolder
                     var linkedAccaunt = await DbSqlite.GetUserLinkedAccountAsync(LinkedAccountsId);
                     if(linkedAccaunt != null) 
                     {
-                        linkedAccaunt.Score += amount;
+                        linkedAccaunt.Score += Convert.ToInt32(Math.Round(amount * rankRate));
                         await DbSqlite.UpdateUserLinkedAccountAsync(linkedAccaunt);
-                        AddUserScoreForLinkedAccount(linkedAccaunt);
+                        AddUserScoreForLinkedAccount(linkedAccaunt, TotalDonateAllTime, TotalDonateThisStream, MusicDonateCount);
                        
                     }
                 }
@@ -420,7 +491,7 @@ namespace ChatBot_Sharky.Model.UserFolder
             
         }
 
-        public static async void AddUserScoreForLinkedAccount(UserLinkedAccount linkedAccaunt)
+        public static async void AddUserScoreForLinkedAccount(UserLinkedAccount linkedAccaunt, int totalDonate, int donateThisStream, int musicDonateCount)
         {
             
             try
@@ -436,6 +507,14 @@ namespace ChatBot_Sharky.Model.UserFolder
                         if (user == null) { continue; }
                         await Semaphore.WaitAsync();
                         user.Score = linkedAccaunt.Score;
+                        if(totalDonate > 0)
+                        {
+                            user.TotalDonateAllTime = totalDonate;
+                            user.TotalDonateThisStream = donateThisStream;
+                            user.MusicDonateCount = musicDonateCount;
+                            await DbSqlite.EditUserScoreInDonationsAsync(user.UserId, user.Score, user.TotalDonateAllTime, user.TotalDonateThisStream, user.MusicDonateCount);
+
+                        }
                         await DbSqlite.EditUserScoreAsync(user.UserId, user.Score);
                         Semaphore.Release();
                     }
@@ -652,6 +731,24 @@ namespace ChatBot_Sharky.Model.UserFolder
 
 
             return user;
+        }
+
+        public UserRanks GetRank()
+        {
+            if(TotalDonateAllTime < 1000)
+            {
+                return UserRanks.Зритель;
+            }
+
+            foreach (var rank in Enum.GetValues<UserRanks>())
+            {
+                if ((int)rank >= TotalDonateAllTime)
+                {
+                    return rank;
+                }
+            }
+
+            throw new ArgumentOutOfRangeException(nameof(TotalDonateAllTime), "Неизвестный уровень поддержки.");
         }
 
         public static async Task<User?> GetUserAsync(string userId)

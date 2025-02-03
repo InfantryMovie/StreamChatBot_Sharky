@@ -335,7 +335,10 @@ namespace ChatBot_Sharky.ViewModel
             {
                 await System.Windows.Application.Current.Dispatcher.BeginInvoke(() => VintageStoryCommands.Clear());
 
-                var sortedList = VintageStoryCommand.VintageStoryCommands.OrderByDescending(c => c.Amount).ToList();
+                var sortedList = VintageStoryCommand.VintageStoryCommands
+                .OrderByDescending(c => c.Type)
+                .ThenBy(t => t.Name.Substring(1))
+                .ToList();
 
                 foreach (var mc in sortedList)
                 {

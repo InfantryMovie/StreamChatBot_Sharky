@@ -3,6 +3,7 @@ using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Drawing;
 using System.IO;
 using System.Linq;
 using System.Net;
@@ -12,11 +13,13 @@ using System.Net.Security;
 using System.Net.WebSockets;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
+using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Documents;
 using System.Windows.Forms;
 using System.Windows.Markup;
+using TwitchLib.Communication.Interfaces;
 using TwitchLib.PubSub.Models.Responses;
 using static ChatBot_Sharky.Model.StreamPlatformFolder.GoodGame;
 using WebSocket = WebSocketSharp.WebSocket;
@@ -44,6 +47,7 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
         public static bool IsRun { get; set; }
         public static bool IsStoped { get; set; }
         static HttpListener listener { get; set; }
+        public static List<DonationJToken> AllDonations { get; set; } = new List<DonationJToken>();
 
         public static WebSocket Sokect { get; set; }
 
@@ -158,7 +162,131 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
             }
         }
 
+        public static async Task GetAllDonations()
+        {
+            
+            string directoryPathAllDonation = @"C:\Users\Damir\Documents\Project\в разработке\ChatBot_Sharky\bin\Debug\net6.0-windows\DonationsJsonLog";
 
+            foreach (string file in Directory.GetFiles(directoryPathAllDonation, "*.txt"))
+            {
+                string jsonContent = await File.ReadAllTextAsync(file);
+                if (!string.IsNullOrEmpty(jsonContent))
+                {
+                    try
+                    {
+                        var token = JToken.Parse(jsonContent);
+                        if (token is JObject obj && obj["data"] is JArray dataArray)
+                        {
+                            foreach (var item in dataArray)
+                            {
+                                var donation = item.ToObject<DonationJToken>();
+                                if (donation != null)
+                                {
+                                    AllDonations.Add(donation);
+                                }
+                            }
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        Console.WriteLine($"Ошибка при чтении файла {file}: {ex.Message}");
+                    }
+                }
+            }
+
+            Service.SendMessage("Список всех донатов загружен!");
+
+
+        }
+
+        public static async Task<System.Text.Json.JsonElement[]> GetAllDonation()
+        {
+            using var client = new HttpClient();
+            client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+            client.DefaultRequestHeaders.Add("Authorization", $"Bearer {DaAccessTokenNew} ");
+            var allDonations = new JsonElement[0];
+            int pageNumber = 1;
+            int maxRequestPerMinute = 60;
+            int reqeuestCounter = 0;
+            int retryAttempts = 10; // Количество попыток повторить запрос в случае ошибки
+            while (true)
+            {
+               
+
+                await Task.Delay(500);
+                reqeuestCounter++;
+                if(reqeuestCounter >= maxRequestPerMinute)
+                {
+                    await Task.Delay(60000);
+                    reqeuestCounter = 0;
+                }
+
+                for (int attempt = 1; attempt <= retryAttempts; attempt++)
+                {
+                    try
+                    {
+                        var response = await client.GetAsync($"https://www.donationalerts.com/api/v1/alerts/donations?page={pageNumber}");
+
+                        if (response.IsSuccessStatusCode)
+                        {
+                            var content = await response.Content.ReadAsStringAsync();
+                            var options = new JsonDocumentOptions { AllowTrailingCommas = true };
+                            using var document = JsonDocument.Parse(content, options);
+
+                            var currentPageDonations = document.RootElement.GetProperty("data").EnumerateArray().ToArray();
+
+                            await Service.AddJsonLog(JToken.Parse(content), "Donations",$"Donations{pageNumber}");
+
+                            allDonations = allDonations.Concat(currentPageDonations).ToArray();
+                            int lastPage = document.RootElement.GetProperty("meta").GetProperty("last_page").GetInt32();
+                            Service.SendMessage($"Загружена страница {pageNumber}/{lastPage}");
+
+                            
+
+                            if (pageNumber >= lastPage)
+                            {
+                                return allDonations; // Завершаем цикл, если достигли последней страницы
+                            }
+
+                            pageNumber++;
+                            break; // Если запрос успешен, переходим к следующей странице
+                        }
+                        else
+                        {
+                            throw new HttpRequestException($"Ошибка: {(int)response.StatusCode} - {response.ReasonPhrase}");
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        if (attempt == retryAttempts)
+                        {
+                            // Если исчерпаны все попытки, выбрасываем исключение
+                            throw new Exception($"Произошла ошибка при загрузке страницы {pageNumber}: {ex.Message}", ex);
+                        }
+                        else
+                        {
+                            // Ожидаем некоторое время перед новой попыткой
+                            await Task.Delay(TimeSpan.FromSeconds(Math.Pow(2, attempt)));
+                        }
+                    }
+                }
+            }
+
+            return allDonations;
+        }
+
+
+       
+
+        public static List<DonationJToken> FilterByUsername(string username)
+        {
+            return AllDonations.Where(d => d.Username == username).ToList();
+        }
+
+        public static decimal CalculateTotalAmount(List<DonationJToken> filteredDonations)
+        {
+            return filteredDonations.Sum(d => d.Amount);
+        }
 
         public static async void ChekNewDonation()
         {
@@ -202,6 +330,8 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                         }
                         catch (Exception ex)
                         {
+                            if (ex.Message == "Error while copying content to a stream") continue;
+
                             Service.AddCrashlog(ex);
                             Service.SendMessage($"Ошибка: {ex.Message} в ChekNewDonation");
                             continue;
@@ -799,6 +929,8 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                 //await GetAccessTokenAsync();
                 DaAccessTokenNew = await File.ReadAllTextAsync("C:/Users/Damir/Documents/Project/в разработке/Keys/DA_ACCESS_TOKEN_NEW.TXT");
                 //GetSocketConnectionToken();
+
+                await DonationAlerts.GetAllDonations();
                 ChekNewDonation();
 
             });
@@ -839,5 +971,17 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
 
         [JsonProperty("refresh_token")]
         public string RefreshToken { get; set; }
+    }
+
+    public class DonationJToken
+    {
+        public long Id { get; set; }
+        public string Username { get; set; }
+        public string Message { get; set; }
+        public string PayinSystem { get; set; }
+        public decimal Amount { get; set; }
+        public string Currency { get; set; }
+        public string RecipientName { get; set; }
+        public DateTime CreatedAt { get; set; }
     }
 }

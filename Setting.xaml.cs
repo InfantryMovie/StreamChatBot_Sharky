@@ -14,6 +14,7 @@ using System.Diagnostics;
 using System.Diagnostics.Metrics;
 using System.IO;
 using System.Linq;
+using System.Net.Http;
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
@@ -32,6 +33,7 @@ using System.Windows.Shapes;
 using System.Windows.Threading;
 using System.Xml.Linq;
 using static System.Net.WebRequestMethods;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement.StartPanel;
 
 namespace ChatBot_Sharky
 {
@@ -1836,6 +1838,43 @@ namespace ChatBot_Sharky
 
 
            
+        }
+
+        private void tb_streamgamename_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key == Key.Enter)
+            {
+                TextBox tb = sender as TextBox;
+                StreamGame.SetName(tb.Text.Trim());
+                
+            }
+
+        }
+
+        private async void tb_da_chekMaxDonationNick_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key == Key.Enter)
+            {
+                TextBox tb = sender as TextBox;
+                //await Model.UserFolder.User.ChekActualAllDonateFromAllUser();
+                try
+                {
+                    //var filteredDonations = DonationAlerts.FilterByUsername(tb.Text);
+                    //decimal totalAmount = DonationAlerts.CalculateTotalAmount(filteredDonations);
+
+                    //Service.SendMessage($"Общая сумма донатов для пользователя \"{tb.Text}\" составляет: {totalAmount}");
+                }
+                catch (JsonException ex)
+                {
+                    Service.SendMessage($"Ошибка парсинга JSON: {ex.Message}");
+                }
+                catch (Exception ex)
+                {
+                    Service.SendMessage($"Произошла ошибка: {ex.Message}");
+                }
+
+               
+            }
         }
     }
 }
