@@ -1,0 +1,25 @@
+{
+  "id": 161298519,
+  "name": "Donations",
+  "username": "Роман ВДВ",
+  "message": "держи",
+  "message_type": "text",
+  "payin_system": {
+    "title": "Bank card - Worldwide"
+  },
+  "amount": 3000,
+  "currency": "RUB",
+  "is_shown": 1,
+  "amount_in_user_currency": 3000,
+  "recipient_name": "InfantryMovie",
+  "recipient": {
+    "user_id": 30624,
+    "code": "infantrymovie",
+    "name": "InfantryMovie",
+    "avatar": "https://sun1-14.userapi.com/s/v1/ig1/QuGk_Wc5-6jQFS0JEivZBKs_vmV9N1xXFAmG7NVC2EXDxzYItlPmu8DNDinQgzcyNN0vukQv.jpg?quality=96&crop=0,48,513,513&as=32x32,48x48,72x72,108x108,160x160,240x240,360x360,480x480&ava=1&cs=200x200"
+  },
+  "created_at": "2025-02-12 18:38:15",
+  "created_at_ts": 1739385495,
+  "shown_at": "2025-02-12 18:38:16",
+  "shown_at_ts": 1739385496
+}

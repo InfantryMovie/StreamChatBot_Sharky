@@ -332,7 +332,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                         string moderatorImg = "";
 
                         if (isModer)
-                            moderatorImg = "Images/moderator.png";
+                            moderatorImg = @"https://i.imgur.com/LcSr5PE.png";
 
 
                         msg = SmileHandler(msg);

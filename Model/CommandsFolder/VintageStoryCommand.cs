@@ -75,10 +75,11 @@ namespace ChatBot_Sharky.Model.CommandsFolder
             }, cts.Token);
         }
 
-        public static async Task RouletteVintageStoryCommandRunAsync(string commandName, string userName, int rateLevel)
+        public static async Task RouletteVintageStoryCommandRunAsync(string commandName, string userName, int rateLevel, double bonusRate, int spinCount)
         {
             // rateLevel Это иксы в рулетке, если rateLevel = 2 это значит х2 от базовой команды
             // если при базовой команде должно было получится 5 зомби, при х2 будет 10, х4 20, х8 40 соответственно
+            // spinCount это сколько осталось спинов, актуально если рулетку крутят 5 раз или больше
             try
             {
                 await Task.Run(async () =>
@@ -88,7 +89,11 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                         return;
                     }
 
-                    commandName = "#" + commandName;
+                    if(!commandName.StartsWith("#"))
+                    {
+                        commandName = "#" + commandName;
+                    }
+
 
 
 
@@ -107,9 +112,26 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                     bool negative = selectedCommand.Negative;
                     int coolDown = selectedCommand.CoolDown;
                     string comandName = selectedCommand.Name;
+                    var command = selectedCommand.Command;
                     int randomChest = 0;
 
                     VintageStoryCommand newTpxCommand = null;   
+
+                    if(bonusRate > 1 && command.Contains("/entity spawn"))
+                    {
+                        //в рулетке выпал монстр
+                        //рулетку крутит зритель с титулом, позволяющий увеличить кол-во монстров в текущем спавне!
+                        //нужно получить текущую команду и увеличить там число спавна монстров!
+
+                        string[] cmd = command.Split(" ");
+                        int newSpawnIndex = (int)Math.Floor(Convert.ToInt32(cmd[cmd.Length -1]) * bonusRate);
+                        newSpawnIndex = newSpawnIndex == 1 ? 2 : newSpawnIndex;
+                        cmd[cmd.Length -1] = newSpawnIndex.ToString();
+                        command = string.Join(" ", cmd);
+                        selectedCommand.Command = command;
+                        Service.SendMessage($"{userName} выкрутил из рулетки {commandName}, но за счет титула получает дополнительный модификатор x{bonusRate} к спавну!");
+                    }
+
 
                     if(selectedCommand.Name.Contains("tpx"))
                     {
@@ -136,7 +158,7 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                     {
                         //выпал самый слабый враг, и чтобы человеку было не грустно делаем рандомный вызов от 1 до 9 дрифтеров!
 
-                        int newRateForDrifterNormal = Random.Shared.Next(1, 10);
+                        int newRateForDrifterNormal = Random.Shared.Next(1, 41);
 
                         newDrifterCommand = new VintageStoryCommand();
                         newDrifterCommand.Name = selectedCommand.Name;
@@ -145,15 +167,27 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                         newDrifterCommand.Type = selectedCommand.Type;
                         newDrifterCommand.Command = $"[server]/entity spawn drifter-normal {newRateForDrifterNormal}";
 
-                        Service.SendMessage($"{userName} выбил самый слабый объект в рулетке, давайте ему поможем! Бросаю кубик для рейтов команды..... выпало {newRateForDrifterNormal}");
-                        await Voice.VoiceRunAsync($"{userName} выбил самый слабый объект в рулетке, давайте ему поможем! Бросаю кубик для рейтов команды, , , , выпало {newRateForDrifterNormal}");
+                        string sendMsg = "";
+                        if(userName.ToLower().Contains("zigthehedge"))
+                        {
+                            sendMsg = $"Зиги опять выбил в рулетке самый плохой вариант, ха-ха-ха, я бы сказал даже бугагашеньки, так уж и быть, давайте ему поможем!" +
+                            $" Бросаю кубик для рейтов команды..... выпало {newRateForDrifterNormal}";
+                        }
+                        else
+                        {
+                            sendMsg = $"{userName} выбил самый слабый объект в рулетке, давайте ему поможем!" +
+                            $" Бросаю кубик для рейтов команды..... выпало {newRateForDrifterNormal}";
+                        }
+                        Service.SendMessage(sendMsg);
+                        await Voice.VoiceRunAsync(sendMsg);
+                        await Task.Delay(7000);
                     }
 
 
 
                     if(newTpxCommand != null)
                     {
-                        await LconIntegration.SendVintageStoryCommandAsync(newTpxCommand, userName, "roulette", rateLevel);
+                        await LconIntegration.SendVintageStoryCommandAsync(newTpxCommand, userName, "roulette", rateLevel, spinCount);
                         TrevogaSound trevogaSound = new TrevogaSound();
                         trevogaSound.RunSound();
                     }
@@ -162,7 +196,7 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                         for (int i = 0; i < rateLevel; i++)
                         {
 
-                            await LconIntegration.SendVintageStoryCommandAsync(newDrifterCommand, userName, "roulette", rateLevel);
+                            await LconIntegration.SendVintageStoryCommandAsync(newDrifterCommand, userName, "roulette", rateLevel, spinCount);
                             TrevogaSound trevogaSound = new TrevogaSound();
                             trevogaSound.RunSound();
                         }
@@ -173,7 +207,7 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                     {
                         for (int i = 0; i < rateLevel; i++)
                         {
-                            await LconIntegration.SendVintageStoryCommandAsync(selectedCommand, userName, "roulette", rateLevel);
+                            await LconIntegration.SendVintageStoryCommandAsync(selectedCommand, userName, "roulette", rateLevel, spinCount);
 
 
                             if (negative)
@@ -230,7 +264,7 @@ namespace ChatBot_Sharky.Model.CommandsFolder
 
                     if (IsDeath && negative)
                     {
-                        await StreamPlatform.SendMessageHandler($"Вы уже убили стримера! все негативные команды для minecraft не доступны еще {300 - DeathCoolDown} секунд ", platform);
+                        await StreamPlatform.SendMessageHandler($"Вы уже убили стримера! все негативные команды не доступны еще {300 - DeathCoolDown} секунд ", platform);
                         return;
                     }
                     if (IsCoolDown)
@@ -256,13 +290,14 @@ namespace ChatBot_Sharky.Model.CommandsFolder
 
                     if (selectedCommand.GroupCommand == null || selectedCommand.GroupCommand.Length < 2)
                     {
-                        await LconIntegration.SendVintageStoryCommandAsync(selectedCommand, user.Name, "base", 1);
+                        await LconIntegration.SendVintageStoryCommandAsync(selectedCommand, user.Name, "base", 1, 1);
                     }
                     else
                     {
                         foreach (var item in selectedCommand.GroupCommand)
                         {
-                            await LconIntegration.SendCommandAsync(item, user.Name);
+                            
+                            await LconIntegration.SendGroupCommandAsync(item, user.Name, selectedCommand.Name);
                             //await Task.Delay(1500);
                         }
                     }
@@ -351,7 +386,7 @@ namespace ChatBot_Sharky.Model.CommandsFolder
 
                     if (selectedCommand.GroupCommand == null || selectedCommand.GroupCommand.Length < 2)
                     {
-                        await LconIntegration.SendVintageStoryCommandAsync(selectedCommand, name, "base", 1);
+                        await LconIntegration.SendVintageStoryCommandAsync(selectedCommand, name, "base", 1,1);
                     }
                     else
                     {

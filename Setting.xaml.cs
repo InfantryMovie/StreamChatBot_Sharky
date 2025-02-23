@@ -403,7 +403,7 @@ namespace ChatBot_Sharky
 
         private void test_start_roulette_window_Click(object sender, RoutedEventArgs e)
         {
-            RouletteRandowWeaponWindow.Start("Test",_rateLevel, _donateAmount,1);
+            RouletteRandowWeaponWindow.Start("lnfantrymanTest",_rateLevel, _donateAmount,1,1);
         }
 
         private void btn_del_weapon_Click(object sender, RoutedEventArgs e)
@@ -1833,11 +1833,7 @@ namespace ChatBot_Sharky
         {
             Button btn = sender as Button;
             VintageStoryCommandViewModel vc = (VintageStoryCommandViewModel)btn.DataContext;
-            await VintageStoryCommand.ChekerVintageStoryCommandInDonation("Test", vc.DonationCost);
-
-
-
-           
+            await VintageStoryCommand.RouletteVintageStoryCommandRunAsync(vc.Name,"Test", 1,0,1);
         }
 
         private void tb_streamgamename_KeyDown(object sender, KeyEventArgs e)
@@ -1875,6 +1871,17 @@ namespace ChatBot_Sharky
 
                
             }
+        }
+
+        private void cb_minecraftx16_Checked(object sender, RoutedEventArgs e)
+        {
+            _rateLevel = 16;
+            cb_minecraftx16.IsChecked = true;
+        }
+
+        private void cb_minecraftx16_Unchecked(object sender, RoutedEventArgs e)
+        {
+            cb_minecraftx16.IsChecked = false;
         }
     }
 }

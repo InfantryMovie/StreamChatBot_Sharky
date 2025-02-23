@@ -133,7 +133,7 @@ namespace ChatBot_Sharky.Model.SoundFolder
 
                     };
                     mediaPlayerBasicSound.Open(new Uri(Path.GetFullPath(fullPath), UriKind.RelativeOrAbsolute));
-                    mediaPlayerBasicSound.Volume = 2;
+                    mediaPlayerBasicSound.Volume = 0.5;
                     mediaPlayerBasicSound.Play();
 
                 });
@@ -188,7 +188,7 @@ namespace ChatBot_Sharky.Model.SoundFolder
                                     IsWork = false;
                                 };
                                 mediaPlayerCommandSound.Open(new Uri(Path.GetFullPath(sound.FullPath), UriKind.RelativeOrAbsolute));
-                                mediaPlayerCommandSound.Volume = 1;
+                                mediaPlayerCommandSound.Volume = 0.5;
                                 mediaPlayerCommandSound.Play();
 
                             });
@@ -210,7 +210,7 @@ namespace ChatBot_Sharky.Model.SoundFolder
                                     IsWork = false;
                                 };
                                 mediaPlayerScreamerSound.Open(new Uri(Path.GetFullPath(sound.FullPath), UriKind.RelativeOrAbsolute));
-                                mediaPlayerScreamerSound.Volume = 1;
+                                mediaPlayerScreamerSound.Volume = 2;
                                 mediaPlayerScreamerSound.Play();
 
                             });

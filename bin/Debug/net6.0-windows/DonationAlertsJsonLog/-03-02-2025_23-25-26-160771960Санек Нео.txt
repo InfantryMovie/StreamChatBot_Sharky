@@ -1,0 +1,25 @@
+{
+  "id": 160771960,
+  "name": "Donations",
+  "username": "Санек Нео",
+  "message": "Привет, Дамир! Не заходил в Варфейс около двух лет, думаю стоит ли сейчас вообще туда соваться или нет. Видел там добавили всякие модификации, а в них черт ногу сломит.",
+  "message_type": "text",
+  "payin_system": {
+    "title": "Bank card RUB"
+  },
+  "amount": 200,
+  "currency": "RUB",
+  "is_shown": 0,
+  "amount_in_user_currency": 200,
+  "recipient_name": "InfantryMovie",
+  "recipient": {
+    "user_id": 30624,
+    "code": "infantrymovie",
+    "name": "InfantryMovie",
+    "avatar": "https://images.live.vkvideo.ru/user/18534456/avatar?change_time=1698603038"
+  },
+  "created_at": "2025-02-03 20:25:26",
+  "created_at_ts": 1738614326,
+  "shown_at": null,
+  "shown_at_ts": null
+}

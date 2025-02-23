@@ -1,0 +1,32 @@
+{
+  "200": {
+    "groupId": 0,
+    "message": "11хgame:drifter-normal заспавнен.",
+    "chattype": 0,
+    "data": null
+  }
+}
+{
+  "200": {
+    "groupId": -2,
+    "message": "donation_test использует #drifternormal",
+    "chattype": 4,
+    "data": null
+  }
+}
+{
+  "200": {
+    "groupId": 0,
+    "message": "3хgame:drifter-tainted заспавнен.",
+    "chattype": 0,
+    "data": null
+  }
+}
+{
+  "200": {
+    "groupId": -2,
+    "message": "donation_test использует #driftertaintedx3",
+    "chattype": 4,
+    "data": null
+  }
+}

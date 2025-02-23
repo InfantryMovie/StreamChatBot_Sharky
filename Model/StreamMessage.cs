@@ -229,6 +229,8 @@ namespace ChatBot_Sharky.Model
             // Проверка, на каком языке сообщение
             try
             {
+                if (message.DisplayName.Contains("ms_yada_kristo")) return;
+
                 if (IsRussian(message.MessageText.ToLower())) return;
 
                 string translated = TranslateToRussian(message.MessageText, engToRusMap);

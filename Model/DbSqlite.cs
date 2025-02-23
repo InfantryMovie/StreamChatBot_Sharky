@@ -21,6 +21,7 @@ using System.Windows.Documents;
 using System.Windows.Forms;
 using System.Xml.Linq;
 using WebSocketSharp;
+using Xceed.Wpf.Toolkit.Chart;
 using static System.Windows.Forms.VisualStyles.VisualStyleElement.StartPanel;
 
 namespace ChatBot_Sharky.Model
@@ -2296,6 +2297,8 @@ namespace ChatBot_Sharky.Model
                         {
                             case "Damir Live":
                                 BaseCommand.LoadMinecraftCommand();
+                                await VintageStoryGroupMonster.LoadAllMonstersAsync();
+                                VintageStoryGroupMonster.GroupMonsterHandlerAsync();
 
                                 break;
 
@@ -2733,6 +2736,327 @@ namespace ChatBot_Sharky.Model
                 await transaction.RollbackAsync();
                 Service.AddCrashlog(ex);
                 Service.SendMessage($"ошибка {ex.Message} в методе DbSqlite.UpdateUserTotalDonateAllTimeAsync");
+            }
+        }
+
+        public static async Task AddVintageStoryTitles()
+        {
+            var titles = VintageStoryTitle.GenerateTitles();
+
+            foreach (var title in titles)
+            {
+                using var sqliteConnection = new SqliteConnection(DbName);
+                await sqliteConnection.OpenAsync();
+                using var transaction = sqliteConnection.BeginTransaction();
+
+                try
+                {
+                    SqliteCommand command = new SqliteCommand();
+                    command.Connection = sqliteConnection;
+                    command.CommandText = @"INSERT INTO VintageStoryTitle (TitleLevel, MonsterName, TitleName, BonusSpawn) 
+                                                  VALUES (@TitleLevel, @MonsterName, @TitleName, @BonusSpawn)";
+                    command.Parameters.AddWithValue("@TitleLevel", title.TitleLevel);
+                    command.Parameters.AddWithValue("@MonsterName", title.MonsterName);
+                    command.Parameters.AddWithValue("@TitleName", title.TitleName);
+                    command.Parameters.AddWithValue("@BonusSpawn", title.BonusSpawn);
+                    command.Transaction = transaction;
+                    await command.ExecuteNonQueryAsync();
+                    await transaction.CommitAsync();
+
+                    Service.SendMessage($"Титул {title.TitleName} добавлен.");
+
+                }
+                catch (Exception ex)
+                {
+
+                    await transaction.RollbackAsync();
+                    Service.AddCrashlog(ex);
+                    Service.SendMessage($"ошибка {ex.Message} в методе DbSqlite.AddVintageStoryTitles");
+                }
+
+            }
+        }
+
+        public static async Task<List<SpinResult>> GetUserRouletteSpinResult(string userId)
+        {
+            List<SpinResult> spinResults = new List<SpinResult>();
+            using var sqliteConnection = new SqliteConnection(DbName);
+            await sqliteConnection.OpenAsync();
+            using var transaction = sqliteConnection.BeginTransaction();
+            try
+            {
+                using (var command = new SqliteCommand())
+                {
+                    command.Connection = sqliteConnection;
+                    command.CommandText = "SELECT * FROM SpinResult WHERE UserId = @UserId";
+                    command.Parameters.AddWithValue("@UserId", userId);
+                    command.Transaction = transaction;
+
+                    SqliteDataReader reader = await command.ExecuteReaderAsync();
+
+                    while (await reader.ReadAsync())
+                    {
+                        var spinResult = new SpinResult();
+                        spinResult.Id = reader.GetInt32(0);
+                        spinResult.UserId = reader.GetString(1);
+                        spinResult.MonsterName = reader.GetString(2);
+                        spinResult.MonsterSpinCount = reader.GetInt32(3);
+                        spinResults.Add(spinResult);
+
+                    }
+
+                    Service.SendMessage($"Получена история спинов пользователя");
+                    await transaction.CommitAsync();
+
+                }
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync();
+                Service.SendMessage($"Ошибка {ex.Message} в методе DbSqlite.GetUserRouletteSpinResult");
+                Service.AddCrashlog(ex);
+
+            }
+
+            return spinResults;
+        }
+
+        public static async Task UpdateUserIForSpinResult(string oldId, string newId)
+        {
+            using var sqliteConnection = new SqliteConnection(DbName);
+            await sqliteConnection.OpenAsync();
+            using var transaction = sqliteConnection.BeginTransaction();
+
+            try
+            {
+                SqliteCommand updateCommand = new SqliteCommand(
+                    $"UPDATE SpinResult SET UserId = '{newId}' WHERE UserId = '{oldId}'",
+                    sqliteConnection,
+                    transaction);
+
+
+                await updateCommand.ExecuteNonQueryAsync();
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync();
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"Ошибка {ex.Message} в методе DbSqlite.UpdateUserIForSpinResult");
+
+            }
+        }
+
+        public static async Task AddUserSpinResultAsync(SpinResult result, string userId)
+        {
+            using var sqliteConnection = new SqliteConnection(DbName);
+            await sqliteConnection.OpenAsync();
+            using var transaction = sqliteConnection.BeginTransaction();
+
+            try
+            {
+                // Проверяем, существует ли запись с таким же UserId и MonsterName
+                SqliteCommand checkCommand = new SqliteCommand(
+                    "SELECT COUNT(*) FROM SpinResult WHERE UserId = @UserId AND MonsterName = @MonsterName",
+                    sqliteConnection,
+                    transaction);
+
+                checkCommand.Parameters.AddWithValue("@UserId", result.UserId);
+                checkCommand.Parameters.AddWithValue("@MonsterName", result.MonsterName);
+
+                int count = Convert.ToInt32(await checkCommand.ExecuteScalarAsync()); ;
+
+                if (count > 0)
+                {
+                    // Обновляем существующую запись
+                    SqliteCommand updateCommand = new SqliteCommand(
+                        "UPDATE SpinResult SET MonsterSpinCount = MonsterSpinCount + 1 WHERE UserId = @UserId AND MonsterName = @MonsterName",
+                        sqliteConnection,
+                        transaction);
+
+                    updateCommand.Parameters.AddWithValue("@UserId", result.UserId);
+                    updateCommand.Parameters.AddWithValue("@MonsterName", result.MonsterName);
+
+                    await updateCommand.ExecuteNonQueryAsync();
+
+                    Service.SendMessage($"Обновлён спин {result.MonsterName} в истории");
+                }
+                else
+                {
+                    // Добавляем новую запись
+                    SqliteCommand insertCommand = new SqliteCommand(
+                        "INSERT INTO SpinResult (UserId, MonsterName, MonsterSpinCount) VALUES (@UserId, @MonsterName, @MonsterSpinCount)",
+                        sqliteConnection,
+                        transaction);
+
+                    insertCommand.Parameters.AddWithValue("@UserId", result.UserId);
+                    insertCommand.Parameters.AddWithValue("@MonsterName", result.MonsterName);
+                    insertCommand.Parameters.AddWithValue("@MonsterSpinCount", result.MonsterSpinCount);
+
+                    await insertCommand.ExecuteNonQueryAsync();
+
+                    Service.SendMessage($"Добавлен спин {result.MonsterName} в историю");
+                }
+
+                await transaction.CommitAsync();
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync();
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"Ошибка {ex.Message} в методе DbSqlite.AddUserSpinResultAsync");
+            }
+        }
+
+        public static async Task<VintageStoryTitle?> GetVintageStoryTitleAsync(int titleLevel, string weaponName)
+        {
+            if (titleLevel == 0) titleLevel = 1;
+            using var sqliteConnection = new SqliteConnection(DbName);
+            await sqliteConnection.OpenAsync();
+            using var transaction = sqliteConnection.BeginTransaction();
+            VintageStoryTitle vintageStoryTitle = null;
+            try
+            {
+                using (var command = new SqliteCommand())
+                {
+                    command.Connection = sqliteConnection;
+                    command.CommandText = "SELECT * FROM VintageStoryTitle WHERE TitleLevel = @TitleLevel AND MonsterName = @MonsterName";
+                    command.Parameters.AddWithValue("@TitleLevel", titleLevel);
+                    command.Parameters.AddWithValue("@MonsterName", weaponName);
+                    command.Transaction = transaction;
+
+                    SqliteDataReader reader = await command.ExecuteReaderAsync();
+
+                    while (await reader.ReadAsync())
+                    {
+                        vintageStoryTitle = new VintageStoryTitle();
+                        vintageStoryTitle.Id = reader.GetInt32(0);
+                        vintageStoryTitle.TitleLevel = reader.GetInt32(1);
+                        vintageStoryTitle.MonsterName = reader.GetString(2);
+                        vintageStoryTitle.TitleName = reader.GetString(3);
+                        vintageStoryTitle.BonusSpawn = reader.GetDouble(4);
+                        Service.SendMessage($"Загрузил титул {vintageStoryTitle.TitleName}");
+                        return vintageStoryTitle;
+
+                    }
+
+                    await transaction.CommitAsync();
+                }
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync();
+                Service.SendMessage($"Ошибка {ex.Message} в методе DbSqlite.GetVintageStoryTitleAsync");
+                Service.AddCrashlog(ex);
+                return null;
+            }
+
+            return vintageStoryTitle;
+        }
+
+        public static async Task AddVintageStoryGroupMonsterAsync(VintageStoryGroupMonster monsters)
+        {
+            using var sqliteConnection = new SqliteConnection(DbName);
+            await sqliteConnection.OpenAsync();
+            using var transaction = sqliteConnection.BeginTransaction();
+
+            try
+            {
+                SqliteCommand insertCommand = new SqliteCommand(
+                        "INSERT INTO VintageStoryGroupMonster (GroupName, Command, GroupImageUrl, IsOn, DonationCost, LastUse) VALUES (@GroupName, @Command, @GroupImageUrl, @IsOn, @DonationCost, @LastUse)",
+                        sqliteConnection,
+                        transaction);
+
+                insertCommand.Parameters.AddWithValue("@GroupName", monsters.GroupName);
+                insertCommand.Parameters.AddWithValue("@Command", string.Join(",", monsters.Command));
+                insertCommand.Parameters.AddWithValue("@GroupImageUrl", monsters.GroupImageUrl);
+                insertCommand.Parameters.AddWithValue("@IsOn", monsters.IsOn);
+                insertCommand.Parameters.AddWithValue("@DonationCost", monsters.DonationCost);
+                insertCommand.Parameters.AddWithValue("@LastUse", monsters.LastUse);
+
+                await insertCommand.ExecuteNonQueryAsync();
+                await transaction.CommitAsync();
+                Service.SendMessage($"Группа монстров {monsters.GroupName} добавлена.");
+            }
+            catch (Exception ex)
+            {
+
+                Service.SendMessage($"Ошибка {ex.Message} в методе DbSqlite.AddVintageStoryGroupMonsterAsync");
+                Service.AddCrashlog(ex);
+            }
+        }
+
+        public static async Task<List<VintageStoryGroupMonster>> LoadVintageStoryGroupMonsterAsync()
+        {
+            using var sqliteConnection = new SqliteConnection(DbName);
+            await sqliteConnection.OpenAsync();
+            using var transaction = sqliteConnection.BeginTransaction();
+            List<VintageStoryGroupMonster> monsters = new List<VintageStoryGroupMonster>();
+            try
+            {
+                using (var command = new SqliteCommand())
+                {
+                    command.Connection = sqliteConnection;
+                    command.CommandText = "SELECT * FROM VintageStoryGroupMonster";
+                    command.Transaction = transaction;
+
+                    SqliteDataReader reader = await command.ExecuteReaderAsync();
+
+                    while (await reader.ReadAsync())
+                    {
+                        var monster = new VintageStoryGroupMonster();
+                        monster.Id = reader.GetInt32(0);
+                        monster.GroupName = reader.GetString(1);
+                        monster.Command = reader.GetString(2).Split(',');
+                        monster.GroupImageUrl = reader.GetString(3);
+                        monster.IsOn = reader.GetInt32(4) > 0 ? true : false;
+                        monster.DonationCost = reader.GetInt32(5);
+                        monster.LastUse = reader.GetString(6);
+                        monsters.Add(monster);
+                    }
+
+                    await transaction.CommitAsync();
+                }
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync();
+                Service.SendMessage($"Ошибка {ex.Message} в методе DbSqlite.LoadVintageStoryGroupMonsterAsync");
+                Service.AddCrashlog(ex);
+                return null;
+            }
+
+            return monsters;
+        }
+
+        public static async Task UpdateVintageStoryGroupMonsterAsync(VintageStoryGroupMonster monsters)
+        {
+            using var sqliteConnection = new SqliteConnection(DbName);
+            await sqliteConnection.OpenAsync();
+            using var transaction = sqliteConnection.BeginTransaction();
+
+            try
+            {
+                SqliteCommand insertCommand = new SqliteCommand(
+                        "UPDATE VintageStoryGroupMonster SET Command=@Command, GroupImageUrl=@GroupImageUrl, IsOn=@IsOn, DonationCost=@DonationCost, LastUse=@LastUse WHERE GroupName = @GroupName",
+                        sqliteConnection,
+                        transaction);
+
+                insertCommand.Parameters.AddWithValue("@GroupName", monsters.GroupName);
+                insertCommand.Parameters.AddWithValue("@Command", string.Join(",", monsters.Command));
+                insertCommand.Parameters.AddWithValue("@GroupImageUrl", monsters.GroupImageUrl);
+                insertCommand.Parameters.AddWithValue("@IsOn", monsters.IsOn);
+                insertCommand.Parameters.AddWithValue("@DonationCost", monsters.DonationCost);
+                insertCommand.Parameters.AddWithValue("@LastUse", monsters.LastUse);
+
+                await insertCommand.ExecuteNonQueryAsync();
+                await transaction.CommitAsync();
+                Service.SendMessage($"Группа монстров {monsters.GroupName} добавлена.");
+            }
+            catch (Exception ex)
+            {
+                transaction.Rollback(); // Откатываем транзакцию в случае ошибки
+                Service.SendMessage($"Ошибка {ex.Message} в методе DbSqlite.UpdateVintageStoryGroupMonsterAsync");
+                Service.AddCrashlog(ex);
             }
         }
     }

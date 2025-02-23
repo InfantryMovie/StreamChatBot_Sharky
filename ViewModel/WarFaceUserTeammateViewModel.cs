@@ -133,6 +133,33 @@ namespace ChatBot_Sharky.ViewModel
             
         }
 
+        public static async Task UpdateTeammate(string userId, int countOfRecords)
+        {
+            await Semaphore.WaitAsync();
+            try
+            {
+                await System.Windows.Application.Current.Dispatcher.InvokeAsync(async () =>
+                {
+                    var user = MainContextViewModel.warFaceUserTeammates.FirstOrDefault(u => u.UserId == userId);
+                    if (user != null)
+                    {
+                        user.CountOfRecords = countOfRecords;
+                    }
+                });
+            }
+            catch (Exception ex)
+            {
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"Ошибка: {ex.Message}. В методе WarFaceUserTeammateViewModel.UpdateTeammate");
+            }
+            finally
+            {
+                Semaphore.Release();
+            }
+
+
+        }
+
         public bool Equals(WarFaceUserTeammateViewModel other) => other.UserId == this.userId;
 
         internal async void Delete()

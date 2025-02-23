@@ -534,6 +534,13 @@
                                         Checked="cb_minecraftx8_Checked"
                                         Content="x8"
                                         Unchecked="cb_minecraftx8_Unchecked" />
+
+                                    <CheckBox
+                                        x:Name="cb_minecraftx16"
+                                        Margin="5"
+                                        Checked="cb_minecraftx16_Checked"
+                                        Content="x16"
+                                        Unchecked="cb_minecraftx16_Unchecked" />
                                 </StackPanel>
                                 <Border
                                     Height="3"

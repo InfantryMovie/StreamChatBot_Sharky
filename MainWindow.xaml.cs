@@ -107,6 +107,15 @@ namespace ChatBot_Sharky
                 await StreamSupport.UpdateTopStreamersAsync();
 
                 await StreamGame.GetName();
+
+              /*string[] commandsLesnayaBanda = new string[] { "[server]/entity spawn bear-female-brown 9", "[server]/entity spawn wolf-male 18", "[server]/entity spawn hyena-male 18" };
+                string[] commandsRoy = new string[] { "[server]/entity spawn locust-corrupt-sawblade 18", "[server]/entity spawn bell-normal 9", "[server]/entity spawn locust-bronze 18", "[server]/entity spawn locust-corrupt 18" };
+                string[] commandsSosedi = new string[] { "[server]/entity spawn theneighbours:tickling 18", "[server]/entity spawn theneighbours:shintorickae 18", "[server]/entity spawn theneighbours:ampel-female 18" };
+                await VintageStoryGroupMonster.CreateGroupMonsterAsync("Лесная Банда", commandsLesnayaBanda, "/VintageStorySummon/GroupMonsters/Лесная Банда.png", 2121);
+                await VintageStoryGroupMonster.CreateGroupMonsterAsync("Рой", commandsRoy, "/VintageStorySummon/GroupMonsters/Рой.png", 2121);
+                await VintageStoryGroupMonster.CreateGroupMonsterAsync("Соседи", commandsSosedi, "/VintageStorySummon/GroupMonsters/Соседи.png", 2121); */
+
+               // await DbSqlite.AddVintageStoryTitles();
             });
 
             Service.SendMessage($"Готов к работе!");

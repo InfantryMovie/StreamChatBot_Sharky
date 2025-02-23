@@ -1,0 +1,25 @@
+{
+  "id": 161565274,
+  "name": "Donations",
+  "username": null,
+  "message": null,
+  "message_type": "text",
+  "payin_system": {
+    "title": "Bank card RUB"
+  },
+  "amount": 300,
+  "currency": "RUB",
+  "is_shown": 1,
+  "amount_in_user_currency": 300,
+  "recipient_name": "InfantryMovie",
+  "recipient": {
+    "user_id": 30624,
+    "code": "infantrymovie",
+    "name": "InfantryMovie",
+    "avatar": "https://static-cdn.jtvnw.net/jtv_user_pictures/c14d71ce-6a23-44bb-ab29-f377079794e5-profile_image-300x300.png"
+  },
+  "created_at": "2025-02-17 19:24:40",
+  "created_at_ts": 1739820280,
+  "shown_at": "2025-02-17 19:24:42",
+  "shown_at_ts": 1739820282
+}

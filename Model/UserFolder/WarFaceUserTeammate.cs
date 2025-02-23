@@ -133,6 +133,35 @@ namespace ChatBot_Sharky.Model.UserFolder
             finally { Semaphore.Release(); }
         }
 
+        public static async Task<WarFaceUserTeammate?> GetTeammate(string userId)
+        {
+            await Semaphore.WaitAsync();
+            WarFaceUserTeammate userTeammate = null;
+            try
+            {
+                if(Teammates.Any(u => u.UserId == userId))
+                {
+                    userTeammate = Teammates.FirstOrDefault(u => u.UserId == userId);
+                }
+                   
+            }
+            catch (Exception ex)
+            {
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"Ошибка {ex.Message} в методе GetTeammate");
+
+            }
+            finally { Semaphore.Release(); }
+
+            return userTeammate;
+        }
+
+        public async Task UpdateAsync()
+        {
+            await WarFaceUserTeammateViewModel.UpdateTeammate(this.UserId, this.CountOfRecords);
+            await DbSqlite.SqlUpdateTeammateAsync(this.UserId, this.UserName, this.UserNick, this.UserAvatar, this.CountOfRecords);
+        }
+
         public static async Task<bool> ChekContainTeammateAsync(string userId)
         {
             bool result = false;

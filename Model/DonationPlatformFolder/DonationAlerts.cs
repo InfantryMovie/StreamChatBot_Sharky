@@ -330,7 +330,7 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                         }
                         catch (Exception ex)
                         {
-                            if (ex.Message == "Error while copying content to a stream") continue;
+                            if (ex.Message.Contains("Error while copying content to a stream")) continue;
 
                             Service.AddCrashlog(ex);
                             Service.SendMessage($"Ошибка: {ex.Message} в ChekNewDonation");

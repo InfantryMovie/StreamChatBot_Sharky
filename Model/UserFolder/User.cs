@@ -56,7 +56,7 @@ namespace ChatBot_Sharky.Model.UserFolder
             { UserRanks.Зритель, 1.0 },
             { UserRanks.Приятель, 1.15 },
             { UserRanks.Соратник, 1.30 },
-            { UserRanks.Покравитель, 1.45 },
+            { UserRanks.Покровитель, 1.45 },
             { UserRanks.Опекун, 1.60 },
             { UserRanks.Меценат, 1.75 },
             { UserRanks.Филантроп, 1.90 },
@@ -672,9 +672,9 @@ namespace ChatBot_Sharky.Model.UserFolder
             user = null;
             try
             {
-                if(Users.Any(u => u.Name == name)) 
+                if(Users.Any(u => u.Name.ToLower() == name.ToLower())) 
                 {
-                    var matchingUsers = Users.Where(u => u.Name == name).ToList();
+                    var matchingUsers = Users.Where(u => u.Name.ToLower() == name.ToLower()).ToList();
                     if (matchingUsers.Count == 1)
                     {
                         user = matchingUsers.FirstOrDefault();
@@ -733,6 +733,137 @@ namespace ChatBot_Sharky.Model.UserFolder
             return user;
         }
 
+        public async Task<(VintageStoryTitle vintageStoryTitle, string msg)> GetUserTitlesInVintageStoryWhisMonsterName(string monsterName)
+        {
+            VintageStoryTitle vintageStoryTitle = null;
+            string msg = string.Empty;
+            try
+            {
+
+                var userSpinResults = await DbSqlite.GetUserRouletteSpinResult(this.LinkedAccountsId == string.Empty ? this.UserId : this.LinkedAccountsId);
+                if (userSpinResults == null)
+                {
+                    return (vintageStoryTitle, $"@{this.Name} Вы еще не крутили рулетку");
+                }
+
+                var currectMonster = userSpinResults.FirstOrDefault(m => m.MonsterName == monsterName);
+                if(currectMonster == null)
+                {
+                    return (vintageStoryTitle, $"@{this.Name} Вы еще не выкручивали из рулетки монстра {monsterName}");
+                }
+
+                //получаем titelevel чтобы по нему узнать титул и бонус
+                int titleLevel = (int)Math.Floor((double)currectMonster.MonsterSpinCount / 10);
+                var title = await DbSqlite.GetVintageStoryTitleAsync(titleLevel, currectMonster.MonsterName);
+                if (title == null)
+                {
+                    return (vintageStoryTitle, $"@{this.Name} Не смог найти подходящий титул");
+                }
+
+                if (currectMonster.MonsterSpinCount < 10 )
+                {
+                    msg = $"@{this.Name} Ближайший возможный титул с монстром {monsterName}: {title.TitleName}, бонус спавн: x{title.BonusSpawn}, осталось спинов: {10 - currectMonster.MonsterSpinCount}";
+                }
+                else
+                {
+                    msg = $"@{this.Name} Ваш титул: {title.TitleName}, бонус к спавну: x{title.BonusSpawn} коллвичество спинов: {currectMonster.MonsterSpinCount}";
+                }
+
+                vintageStoryTitle = title;
+
+            }
+            catch (Exception ex)
+            {
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"Ошибка: {ex.Message} в методе User.GetUserTitlesInVintageStoryWhisMonsterName");
+            }
+
+            return (vintageStoryTitle, msg);
+
+
+
+        }
+
+        public async Task<(List<VintageStoryTitle?> vintageStoryTitle, string msg)> GetUserTitlesInVintageStory()
+        {
+            List<VintageStoryTitle> vintageStoryTitles = null;
+            try
+            {
+                var userSpinResults = await DbSqlite.GetUserRouletteSpinResult(this.LinkedAccountsId == string.Empty? this.UserId : this.LinkedAccountsId);
+
+                if (userSpinResults == null)
+                {
+                    return (vintageStoryTitles, string.Empty);
+                }
+
+                //проверяем есть ли хотя бы 1 монстр которого выкрутили 10 или более раз?
+                var sortedSpinList = userSpinResults.Where(s => s.MonsterSpinCount >= 10).ToList();
+
+                if (sortedSpinList.Count == 0)
+                {
+                    //в данном случае нет ни 1-го монстра который выпал 10 раз, значит и титула не может быть!
+
+                    //проверяем был ли ранее выкручен хоть кто то, если такие есть проверяем ближайшего кондидата с возможным титулом
+                    var maxMonsterSpinResult = userSpinResults.Where(s => s.MonsterSpinCount > 0).MaxBy(m => m.MonsterSpinCount);
+
+                    if (maxMonsterSpinResult == null)
+                    {
+                        //человек ни разу не крутил рулетку, у него ничего нет
+                        return (vintageStoryTitles, string.Empty);
+                    }
+                    else
+                    {
+                        //получаем titelevel чтобы по нему узнать титул и бонус
+                        int titleLevel = (int)Math.Floor((double)maxMonsterSpinResult.MonsterSpinCount / 10);
+                        var title = await DbSqlite.GetVintageStoryTitleAsync(titleLevel, maxMonsterSpinResult.MonsterName);
+                        //что то уже крутил, сообщаем ближайший возможный титул
+                        return (vintageStoryTitles, $"Ближайший возможный титул: {title.TitleName}, нужное кол-во спинов с монстром {title.MonsterName}:  {10 - maxMonsterSpinResult.MonsterSpinCount}");
+                    }
+                }
+
+                //есть как минимум 1 титул, может больше, выводим все титулы юзера
+
+                vintageStoryTitles = new List<VintageStoryTitle>();
+
+                foreach (var item in sortedSpinList)
+                {
+                    //получаем titelevel чтобы по нему узнать титул и бонус
+                    int titleLevel = (int)Math.Floor((double)item.MonsterSpinCount / 10);
+                    var title = await DbSqlite.GetVintageStoryTitleAsync(titleLevel, item.MonsterName);
+                    if (title == null) continue;
+
+                    vintageStoryTitles.Add(new VintageStoryTitle()
+                    {
+                        TitleName = title.TitleName,
+                        TitleLevel = title.TitleLevel,
+                        MonsterName = title.MonsterName,
+                        BonusSpawn = title.BonusSpawn
+                    });
+                }
+            }
+            catch (Exception ex)
+            {
+
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"Ошибка: {ex.Message} в методе User.GetUserTitlesInVintageStory");
+            }
+            
+
+            return (vintageStoryTitles, string.Empty);
+        }
+
+        public UserRanks GetNextRank()
+        {
+            var rank = GetRank();
+            var values = Enum.GetValues(typeof(UserRanks)).Cast<UserRanks>().ToArray();
+            int index = Array.IndexOf(values, rank);
+
+            if (index == values.Length - 1)
+                return rank;
+
+            return values[index + 1];
+        }
+
         public UserRanks GetRank()
         {
             if(TotalDonateAllTime < 1000)
@@ -746,6 +877,11 @@ namespace ChatBot_Sharky.Model.UserFolder
                 {
                     return rank;
                 }
+                else if (rank == UserRanks.Шейх && (int)rank < TotalDonateAllTime)
+                {
+                    return rank;
+                }
+
             }
 
             throw new ArgumentOutOfRangeException(nameof(TotalDonateAllTime), "Неизвестный уровень поддержки.");

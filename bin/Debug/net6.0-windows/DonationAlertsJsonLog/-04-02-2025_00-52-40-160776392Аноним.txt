@@ -1,0 +1,25 @@
+{
+  "id": 160776392,
+  "name": "Donations",
+  "username": null,
+  "message": "+1час стрима",
+  "message_type": "text",
+  "payin_system": {
+    "title": "Bank card RUB"
+  },
+  "amount": 3000,
+  "currency": "RUB",
+  "is_shown": 1,
+  "amount_in_user_currency": 3000,
+  "recipient_name": "InfantryMovie",
+  "recipient": {
+    "user_id": 30624,
+    "code": "infantrymovie",
+    "name": "InfantryMovie",
+    "avatar": "https://images.live.vkvideo.ru/user/18534456/avatar?change_time=1698603038"
+  },
+  "created_at": "2025-02-03 21:52:36",
+  "created_at_ts": 1738619556,
+  "shown_at": "2025-02-03 21:52:39",
+  "shown_at_ts": 1738619559
+}

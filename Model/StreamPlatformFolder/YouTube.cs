@@ -384,6 +384,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
             {
 
                 Service.AddCrashlog(ex);
+                Service.AddCrashlog(ex, "YouTube");
                 Service.SendMessage($"ошибка: {ex.Message}. В методе YouTube.ConnectStream");
             }
         }
@@ -483,8 +484,20 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
 
                 Service.SendMessage($"YouTube: действия текущего токена закончилось.");
                 Service.AddCrashlog(ex);
+                Service.AddCrashlog(ex,"YouTube");
                 await RefreshMainAuthAndTokenAsync();
                 await RefreshBotAuthAndTokenAsync();
+                ConnectStream();
+            }
+            catch (Google.Apis.Auth.OAuth2.Responses.TokenResponseException ex) when (ex.Error.ErrorDescription == "invalid_grant")
+            {
+                Service.SendMessage($"YouTube: токен истек или был отозван. Обновляю токены...");
+                Service.AddCrashlog(ex);
+                Service.AddCrashlog(ex, "YouTube");
+
+                await RefreshMainAuthAndTokenAsync();
+                await RefreshBotAuthAndTokenAsync();
+                ConnectStream();
             }
             catch (Exception ex)
             {
@@ -911,32 +924,6 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                         {
                             MainContextViewModel.YoutubeStat.Viewers = item.Statistics.ConcurrentViewers.ToString();
                             await MainContextViewModel.UpdateStreamViewersAsync(PlatformUrl, Convert.ToInt32(item.Statistics.ConcurrentViewers));
-
-                            /*await System.Windows.Application.Current.Dispatcher.BeginInvoke(() =>
-                            {
-                                if (MainContextViewModel.StreamStats.Any(y => y.LogoUrl == PlatformUrl))
-                                {
-                                    //уже добавлен
-                                    var youtubeStat = MainContextViewModel.StreamStats.FirstOrDefault(y => y.LogoUrl == PlatformUrl);
-                                    if (youtubeStat != null)
-                                    {
-                                        youtubeStat.Viewers = item.Statistics.ConcurrentViewers.ToString();
-                                        
-                                    }
-                                }
-                                else
-                                {
-                                    //еще не добавлен
-                                    MainContextViewModel.StreamStats.Add(new StreamStatViewersVM() { LogoUrl = PlatformUrl, Viewers = item.Statistics.ConcurrentViewers.ToString() });
-                                    
-                                }
-
-                            });*/
-
-
-
-
-
                             await Server.SendMessage(item.Statistics.ConcurrentViewers.ToString(), "youtube_viewers");
                             break;
                         }
@@ -949,12 +936,14 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
             catch (GoogleApiException ex)
             {
                 Service.AddCrashlog(ex);
+                Service.AddCrashlog(ex, "YouTube");
                 Service.SendMessage($"YouTube API ошибка: {ex.Message}. В методе YouTube.StartUpdateYouTubeStat");
             }
             catch (Exception ex)
             {
 
                 Service.AddCrashlog(ex);
+                Service.AddCrashlog(ex, "YouTube");
                 Service.SendMessage($"Ошибка: {ex.Message}. В методе YouTube.StartUpdateYouTubeStat");
             }
             

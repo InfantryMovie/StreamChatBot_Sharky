@@ -1,0 +1,25 @@
+{
+  "id": 160779514,
+  "name": "Donations",
+  "username": null,
+  "message": "Я ровно на одну катку отойду",
+  "message_type": "text",
+  "payin_system": {
+    "title": "Bank card RUB"
+  },
+  "amount": 30,
+  "currency": "RUB",
+  "is_shown": 1,
+  "amount_in_user_currency": 30,
+  "recipient_name": "InfantryMovie",
+  "recipient": {
+    "user_id": 30624,
+    "code": "infantrymovie",
+    "name": "InfantryMovie",
+    "avatar": "https://images.live.vkvideo.ru/user/18534456/avatar?change_time=1698603038"
+  },
+  "created_at": "2025-02-03 23:30:11",
+  "created_at_ts": 1738625411,
+  "shown_at": "2025-02-03 23:30:12",
+  "shown_at_ts": 1738625412
+}

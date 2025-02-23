@@ -1,0 +1,25 @@
+{
+  "id": 160764166,
+  "name": "Donations",
+  "username": null,
+  "message": "Дикий",
+  "message_type": "text",
+  "payin_system": {
+    "title": "Faster Payments System"
+  },
+  "amount": 555,
+  "currency": "RUB",
+  "is_shown": 1,
+  "amount_in_user_currency": 555,
+  "recipient_name": "InfantryMovie",
+  "recipient": {
+    "user_id": 30624,
+    "code": "infantrymovie",
+    "name": "InfantryMovie",
+    "avatar": "https://images.live.vkvideo.ru/user/18534456/avatar?change_time=1698603038"
+  },
+  "created_at": "2025-02-03 18:44:49",
+  "created_at_ts": 1738608289,
+  "shown_at": "2025-02-03 18:44:51",
+  "shown_at_ts": 1738608291
+}

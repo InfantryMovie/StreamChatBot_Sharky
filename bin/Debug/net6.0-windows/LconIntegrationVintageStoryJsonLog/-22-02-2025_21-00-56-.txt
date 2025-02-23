@@ -1,0 +1,48 @@
+{
+  "200": {
+    "groupId": 0,
+    "message": "1хgame:locust-corrupt заспавнен.",
+    "chattype": 0,
+    "data": null
+  }
+}
+{
+  "200": {
+    "groupId": -2,
+    "message": "проверка использует #locustcorrupt (осталось 4 спинов)",
+    "chattype": 4,
+    "data": null
+  }
+}
+{
+  "200": {
+    "groupId": 0,
+    "message": "1хgame:bell-normal заспавнен.",
+    "chattype": 0,
+    "data": null
+  }
+}
+{
+  "200": {
+    "groupId": -2,
+    "message": "проверка использует #bell (осталось 3 спинов)",
+    "chattype": 4,
+    "data": null
+  }
+}
+{
+  "200": {
+    "groupId": 0,
+    "message": "Нет такой команды",
+    "chattype": 1,
+    "data": null
+  }
+}
+{
+  "200": {
+    "groupId": -2,
+    "message": "проверка использует #tpx15000 (осталось 2 спинов)",
+    "chattype": 4,
+    "data": null
+  }
+}

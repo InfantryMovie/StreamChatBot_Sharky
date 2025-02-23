@@ -63,9 +63,19 @@ namespace ChatBot_Sharky.Model.CommandsFolder
         {
             while (!IsConnect)
             {
-                //Service.SendMessage("попытка переподключения к lcon...");
-                await Task.Delay(5000);
-                await WssConnectAsync(_cts.Token);
+                try
+                {
+                    //Service.SendMessage("попытка переподключения к lcon...");
+                    await Task.Delay(5000);
+                    await WssConnectAsync(_cts.Token);
+
+                }
+                catch (Exception ex)
+                {
+                    Service.SendMessage($"Ошибка {ex.Message}. В методе LconIntegration.ReConnect");
+                    Service.AddCrashlog(ex);
+
+                }
             }
         }
         public async Task WssConnectAsync(CancellationToken cancellationToken)
@@ -157,7 +167,7 @@ namespace ChatBot_Sharky.Model.CommandsFolder
         }
 
 
-        public static async Task SendVintageStoryCommandAsync(VintageStoryCommand? command, string name, string type, int rateLevel)
+        public static async Task SendVintageStoryCommandAsync(VintageStoryCommand? command, string name, string type, int rateLevel, int spinCount)
         {
             try
             {
@@ -174,7 +184,7 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                 }
 
                 string comand = command.Command.Replace("nick", Regex.Replace(name, @"[/;’""~\[\]]", "_")).Replace($"{name}", $"\"{name}\"");
-                await _LconIntegration.SendCommandAsync(comand, command.CommandCount, name, command.Name, command.Type);
+                await _LconIntegration.SendCommandAsync(comand, command.CommandCount, name, command.Name, command.Type, spinCount);
             }
             catch (Exception ex)
             {
@@ -258,7 +268,7 @@ namespace ChatBot_Sharky.Model.CommandsFolder
 
                 resultCommand = comand;
             }
-            await _LconIntegration.SendCommandAsync(resultCommand, command.CommandCount, name, command.Name, command.Type);
+            await _LconIntegration.SendCommandAsync(resultCommand, command.CommandCount, name, command.Name, command.Type,1);
 
         }
 
@@ -271,9 +281,38 @@ namespace ChatBot_Sharky.Model.CommandsFolder
         /// <returns></returns>
         public static async Task SendCommandAsync(string commandChest, string name)
         {
-            if (_LconIntegration != null)
+            try
             {
-                await _LconIntegration.SendCommandAsync(commandChest, 1, name, "#chest", "chest");
+                if (_LconIntegration != null)
+                {
+                    await _LconIntegration.SendCommandAsync(commandChest, 1, name, "#chest", "chest",1);
+                }
+
+            }
+            catch (Exception ex)
+            {
+
+                Service.SendMessage($"Ошибка {ex.Message}. В методе LconIntegration.SendCommandAsync");
+                Service.AddCrashlog(ex);
+            }
+        }
+
+
+        public static async Task SendGroupCommandAsync(string command, string name, string commandName)
+        {
+            try
+            {
+                if (_LconIntegration != null)
+                {
+                    await _LconIntegration.SendCommandAsync(command, 1, name, commandName, "chat",1);
+                }
+
+            }
+            catch (Exception ex)
+            {
+
+                Service.SendMessage($"Ошибка {ex.Message}. В методе LconIntegration.SendCommandAsync");
+                Service.AddCrashlog(ex);
             }
         }
 
@@ -291,14 +330,15 @@ namespace ChatBot_Sharky.Model.CommandsFolder
         }
 
 
-        public static async Task SendSystemMessageForRouletteAsync(string name,  string type)
+        public static async Task SendSystemMessageForRouletteAsync(string msg, string name,  string type, int spinCount)
         {
             try
             {
                 //[message] -display message for player only.
                 if (_LconIntegration == null) return;
-
-                await _LconIntegration.SendCommandAsync($"[message]{name} Крутит Рулетку!", 1, name, null, "roulette");
+                //string msg = $"[message]{name} Крутит Рулетку!";
+                //msg += spinCount > 1 ? $"(Осталось спинов: {spinCount - 1})" : "";
+                await _LconIntegration.SendCommandAsync(msg, 1, name, null, "roulette", spinCount);
 
 
             }
@@ -311,7 +351,7 @@ namespace ChatBot_Sharky.Model.CommandsFolder
             }
         }
 
-        public async Task SendCommandAsync(string command, int count, string name, string? commandName, string type)
+        public async Task SendCommandAsync(string command, int count, string name, string? commandName, string type, int spinCount)
         {
             //пример ожидаемой команды "[server]/summon minecraft:zombie"
             //в count должна быть цифра больше 0, это нужное кол-во вызовов текущей команды
@@ -336,18 +376,29 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                     return;
                 }
 
+                
+
                 for (int i = 0; i < count; i++)
                 {
                     var sendBuffer = Encoding.UTF8.GetBytes(command);
                     await Socket.SendAsync(new ArraySegment<byte>(sendBuffer), WebSocketMessageType.Text, true, _cts.Token);
 
+                    await Task.Delay(100);
                     if(commandName != null)
                     {
-                        sendBuffer = Encoding.UTF8.GetBytes($"[system]{name} использует {commandName}");
+                        string msgSystem = $"[system]{name} использует {commandName} ";
+                        sendBuffer = Encoding.UTF8.GetBytes(msgSystem);
                         await Socket.SendAsync(new ArraySegment<byte>(sendBuffer), WebSocketMessageType.Text, true, _cts.Token);
 
-                        sendBuffer = Encoding.UTF8.GetBytes($"[message]{name} использует {commandName}");
-                        await Socket.SendAsync(new ArraySegment<byte>(sendBuffer), WebSocketMessageType.Text, true, _cts.Token);
+                        await Task.Delay(100);
+
+                        if(type.ToLower() == "base")
+                        {
+                            string msgMessage = $"[message]{name} использует {commandName} ";
+                            sendBuffer = Encoding.UTF8.GetBytes(msgMessage);
+                            await Socket.SendAsync(new ArraySegment<byte>(sendBuffer), WebSocketMessageType.Text, true, _cts.Token);
+
+                        }
                     }
 
                 }
@@ -395,13 +446,23 @@ namespace ChatBot_Sharky.Model.CommandsFolder
 
         public void Disconnect()
         {
-            if (_cts != null)
+            try
             {
-                _cts.Cancel();
-                IsConnect = false;
-                Service.SendMessage("Соединение с lcon было разорвано вручную.");
-                Dispose();
+                if (_cts != null)
+                {
+                    _cts.Cancel();
+                    IsConnect = false;
+                    Service.SendMessage("Соединение с lcon было разорвано вручную.");
+                    Dispose();
 
+                }
+
+            }
+            catch (Exception ex)
+            {
+
+                Service.SendMessage($"Ошибка {ex.Message}. В методе LconIntegration.Disconnect");
+                Service.AddCrashlog(ex);
             }
         }
 

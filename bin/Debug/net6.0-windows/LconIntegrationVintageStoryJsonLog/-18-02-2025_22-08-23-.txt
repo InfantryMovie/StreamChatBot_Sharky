@@ -1,0 +1,40 @@
+{
+  "200": {
+    "groupId": -5,
+    "message": "Gained 15 hp through heal",
+    "chattype": 4,
+    "data": null
+  }
+}
+{
+  "200": {
+    "groupId": 0,
+    "message": "<strong>KitsuneLena:</strong> я про верхний и говорю",
+    "chattype": 3,
+    "data": "from: 18568850,withoutPrefix:я про верхний и говорю"
+  }
+}
+{
+  "200": {
+    "groupId": -5,
+    "message": "Lost 16 hp by a corrupt sawblade locust (Creature)",
+    "chattype": 4,
+    "data": null
+  }
+}
+{
+  "200": {
+    "groupId": -6,
+    "message": "You feel the effects of smoking dissipate.",
+    "chattype": 4,
+    "data": null
+  }
+}
+{
+  "200": {
+    "groupId": 0,
+    "message": "Your Death Count is: 237, Your Rank is: 6",
+    "chattype": 4,
+    "data": null
+  }
+}

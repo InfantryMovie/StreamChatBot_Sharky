@@ -29,7 +29,7 @@ namespace ChatBot_Sharky
     /// </summary>
     public partial class UserProfile : Window
     {
-        User _originalUser; // основная модель оригинального Юзера чем профиль открываем
+        User _originalUser; // основная модель оригинального Юзера чей профиль открываем
         UserViewModel _originalUserViewModel; // его же viewModel
 
 
@@ -460,8 +460,8 @@ namespace ChatBot_Sharky
         void FilterUsers(string filter)
         {
             //filter = filter.ToLower();
-            var filtered = MainContextViewModel.Users.Where(user => user.Name.ToLower() == filter.ToLower()).ToList();
-            var boostyUserFiltered = MainContextViewModel.BoostyUsers.Where(user => user.Name.ToLower() == filter.ToLower()).ToList();
+            var filtered = MainContextViewModel.Users.Where(user => user.Name.ToLower().Contains(filter.ToLower())).ToList();
+            var boostyUserFiltered = MainContextViewModel.BoostyUsers.Where(user => user.Name.ToLower().Contains(filter.ToLower())).ToList();
             MainContextViewModel.FiltredUser.FilteredUsers.Clear();
             if (filtered.Count > 0)
             {
@@ -739,8 +739,12 @@ namespace ChatBot_Sharky
                 }
 
 
+                //после всей этой процедуры, запускаем метод который проверит получилось в итоге связать аккаунт?
+                //если да то если у нашего базового юзера история спинов рулетки? если есть меняем там UserId на новый LinkedAccountsId
 
-                
+                await ChekUpdateUserIdForSpinResultAsync(_originalUser);
+
+
 
 
             }
@@ -750,6 +754,34 @@ namespace ChatBot_Sharky
                 Service.SendMessage($"Ошибка: {ex.Message}. btn_linked_Click");
             }
 
+        }
+
+        private async Task ChekUpdateUserIdForSpinResultAsync(User user)
+        {
+            try
+            {
+                if(String.IsNullOrEmpty(user.LinkedAccountsId))
+                {
+                    return;
+                }
+
+                var userPinResul = await DbSqlite.GetUserRouletteSpinResult(user.UserId);
+
+                if (userPinResul == null) return;
+
+                if(userPinResul.Any(u => u.UserId != user.LinkedAccountsId))
+                {
+                    await DbSqlite.UpdateUserIForSpinResult(user.UserId, user.LinkedAccountsId);
+                }
+
+                
+            }
+            catch (Exception ex)
+            {
+
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"Ошибка: {ex.Message}. UserProfile.ChekUpdateUserIdForSpinResultAsync");
+            }
         }
 
         async void btn_openLinkedProfile_Click(object sender, RoutedEventArgs e)
@@ -863,6 +895,38 @@ namespace ChatBot_Sharky
             {
                 Service.AddCrashlog(ex);
                 Service.SendMessage($"Ошибка: {ex.Message} В методе UserProfile.tb_changeGender_KeyDown");
+            }
+        }
+
+
+        private async void btn_spinResultSave_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                Button button = sender as Button;
+                if (button.DataContext is UserViewModel)
+                {
+                    var userView = (UserViewModel)button.DataContext;
+                    if (userView == null)
+                        return;
+
+                    var user = await Model.UserFolder.User.GetUserAsync(userView.UserId);
+                    if (user == null) return;
+
+                    var spinResult = new SpinResult();
+                    spinResult.UserId = user.LinkedAccountsId == string.Empty ? user.UserId : user.LinkedAccountsId;
+                    spinResult.MonsterName = tb_sr_MonsterName.Text.Trim();
+                    spinResult.MonsterSpinCount = Convert.ToInt32(tb_sr_MonsterSpinCount.Text.Trim());
+
+                    await DbSqlite.AddUserSpinResultAsync(spinResult, user.UserId);
+                }
+
+            }
+            catch (Exception ex)
+            {
+
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"Ошибка: {ex.Message} В методе UserProfile.btn_spinResultSave_Click");
             }
         }
     }

@@ -207,7 +207,7 @@ namespace ChatBot_Sharky.Model.FundRaisingFolder
 
 
                             await Voice.VoiceRunAsync(msg333);
-                            await System.Windows.Application.Current.Dispatcher.BeginInvoke(() => { RouletteRandowWeaponWindow.Start("Чатик", 1, 333, 1); });
+                            await System.Windows.Application.Current.Dispatcher.BeginInvoke(() => { RouletteRandowWeaponWindow.Start("Чатик", 1, 333, 1,1); });
                             break;
 
                         case 555:
@@ -219,7 +219,7 @@ namespace ChatBot_Sharky.Model.FundRaisingFolder
                                 msg555 = $"Усилиями чатика, рулетка c пушками из прошлой меты гатова, пришло время напрячься!";
                             }
                             await Voice.VoiceRunAsync(msg555);
-                            await System.Windows.Application.Current.Dispatcher.BeginInvoke(() => { RouletteRandowWeaponWindow.Start("Чатик", 1, 555, 1); });
+                            await System.Windows.Application.Current.Dispatcher.BeginInvoke(() => { RouletteRandowWeaponWindow.Start("Чатик", 1, 555, 1,1); });
                             break;
 
                         case 777:
@@ -231,7 +231,7 @@ namespace ChatBot_Sharky.Model.FundRaisingFolder
                                 msg777 = $"Усилиями чатика, рулетка из старых говно пушек гатова, пришло время страдать!";
                             }
                             await Voice.VoiceRunAsync(msg777);
-                            await System.Windows.Application.Current.Dispatcher.BeginInvoke(() => { RouletteRandowWeaponWindow.Start("Чатик", 1, 777, 1); });
+                            await System.Windows.Application.Current.Dispatcher.BeginInvoke(() => { RouletteRandowWeaponWindow.Start("Чатик", 1, 777, 1,1); });
                             break;
 
                         case 888:
@@ -243,7 +243,7 @@ namespace ChatBot_Sharky.Model.FundRaisingFolder
                                 msg888 = $"Усилиями чатика, рулетка из всех категорий гатова, пришло время удачи!";
                             }
                             await Voice.VoiceRunAsync(msg888);
-                            await System.Windows.Application.Current.Dispatcher.BeginInvoke(() => { RouletteRandowWeaponWindow.Start("Чатик", 1, 888, 1); });
+                            await System.Windows.Application.Current.Dispatcher.BeginInvoke(() => { RouletteRandowWeaponWindow.Start("Чатик", 1, 888, 1,1); });
                             break;
 
                         case 1111:
@@ -255,7 +255,7 @@ namespace ChatBot_Sharky.Model.FundRaisingFolder
                                 msg1111 = $"Усилиями чатика, рулетка из пистолетов гатова, бегите глупцы! Пришло время чпоньков";
                             }
                             await Voice.VoiceRunAsync(msg1111);
-                            await System.Windows.Application.Current.Dispatcher.BeginInvoke(() => { RouletteRandowWeaponWindow.Start("Чатик", 1, 1111, 1); });
+                            await System.Windows.Application.Current.Dispatcher.BeginInvoke(() => { RouletteRandowWeaponWindow.Start("Чатик", 1, 1111, 1,1); });
                             break;
 
                         default:

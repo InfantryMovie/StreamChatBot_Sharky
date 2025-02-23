@@ -17,6 +17,7 @@ namespace ChatBot_Sharky.Model
         private const int Port = 7474;
         private static WebSocket socket;
         private static List<WebSocket> webSockets = new List<WebSocket>();
+        readonly static SemaphoreSlim semaphoreSlim = new SemaphoreSlim(1);
 
         public void Start()
         {
@@ -66,8 +67,10 @@ namespace ChatBot_Sharky.Model
                         Service.SendMessage($"Ошибка {ex2} в Server.Start в первом try/catch");
                     }
                     Service.AddCrashlog(ex);
-                    Service.SendMessage($"Server chat: socket connection lost: {ex.Message} в Server.Start"); ;
+                    Service.SendMessage($"Server: socket connection lost: {ex.Message} в Server.Start"); ;
                 }
+
+                Service.SendMessage("Сервер больше не сервер, перезапускай ботаика !");
             });
 
             thread.Start();
@@ -123,6 +126,15 @@ namespace ChatBot_Sharky.Model
                             await webSocket.SendAsync(new ArraySegment<byte>(responseBytes), WebSocketMessageType.Text, true, CancellationToken.None);
                             SendMessageVintageStoryCommandList(VintageStoryCommand.VintageStoryCommands, "vintagestory_command", VintageStoryCommand.DeadCountChangeIndex);
                         }
+                        if (request == "vintagestory_groupmonster")
+                        {
+                            // Service.SendMessage($"Server chat: получено сообщение от клиента: {request}");
+                            string[] response = { "connection successful" };
+                            string jsonResponse = JsonConvert.SerializeObject(response);
+                            var responseBytes = Encoding.UTF8.GetBytes(jsonResponse);
+                            await webSocket.SendAsync(new ArraySegment<byte>(responseBytes), WebSocketMessageType.Text, true, CancellationToken.None);
+                            SendMessageVintageStoryGroupMonsterList(VintageStoryGroupMonster.Monsters);
+                        }
                         if (request == "stream_viewers")
                         {
                           //Service.SendMessage($"Server chat: получено сообщение от клиента: {request}");
@@ -164,8 +176,97 @@ namespace ChatBot_Sharky.Model
             
         }
 
+        public static async void SendMessageVintageStoryGroupMonster(VintageStoryGroupMonster monster, string type, int timerIndex)
+        {
+            await semaphoreSlim.WaitAsync();
+            try
+            {
+                if (webSockets.Count == 0)
+                    return;
+
+                foreach (var _socket in webSockets)
+                {
+                    if (_socket == null || _socket.State != WebSocketState.Open)
+                        continue;
+
+                    // Создаем объект, который будет содержать и HtmlStreamMessage, и Type
+                    var combinedObject = new
+                    {
+                        Type = type,
+                        GroupMonster = monster,
+                        Timer = timerIndex
+
+                    };
+
+                    // Сериализуем комбинированный объект в строку
+                    string combinedJson = JsonConvert.SerializeObject(combinedObject);
+                    var messageBytes = Encoding.UTF8.GetBytes(combinedJson);
+
+                    await _socket.SendAsync(new ArraySegment<byte>(messageBytes), WebSocketMessageType.Text, true, CancellationToken.None);
+
+                }
+
+
+            }
+            catch (Exception ex)
+            {
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"Server chat: ошибка в методе Server.SendMessageVintageStoryGroupMonster {ex.Message}");
+
+            }
+            finally
+            {
+                semaphoreSlim.Release();
+            }
+        }
+
+        public static async void SendMessageVintageStoryGroupMonsterList(List<VintageStoryGroupMonster> monsters)
+        {
+            await semaphoreSlim.WaitAsync();
+            try
+            {
+                if (webSockets.Count == 0)
+                    return;
+
+                foreach (var _socket in webSockets)
+                {
+                    if (_socket == null || _socket.State != WebSocketState.Open)
+                        continue;
+
+                    // Создаем объект, который будет содержать и HtmlStreamMessage, и Type
+                    var combinedObject = new
+                    {
+                        Type = "vintagestory_groupmonster_select",
+                        GroupMonster = await VintageStoryGroupMonster.GetReadyToSpawnGroupMonster(),
+                        Timer = 0
+
+                    };
+
+                    // Сериализуем комбинированный объект в строку
+                    string combinedJson = JsonConvert.SerializeObject(combinedObject);
+                    var messageBytes = Encoding.UTF8.GetBytes(combinedJson);
+
+                    await _socket.SendAsync(new ArraySegment<byte>(messageBytes), WebSocketMessageType.Text, true, CancellationToken.None);
+
+                }
+
+
+            }
+            catch (Exception ex)
+            {
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"Server chat: ошибка в методе Server.SendMessageVintageStoryGroupMonsterList {ex.Message}");
+
+            }
+            finally
+            {
+                semaphoreSlim.Release();
+            }
+        }
+
         public static async Task SendMessage(object message, string type)
         {
+            await semaphoreSlim.WaitAsync();
             try
             {
                 if (webSockets.Count == 0)
@@ -199,10 +300,12 @@ namespace ChatBot_Sharky.Model
                 Service.SendMessage($"Server chat: ошибка в методе Server.SendMessage {ex.Message}");
 
             }
+            finally { semaphoreSlim.Release(); }
         }
 
         public static async Task SendMessageMinecraftCommandList(List<MinecraftCommand> commands, string type, int neededDeadForNewCommand)
         {
+            await semaphoreSlim.WaitAsync();
             try
             {
                 if (webSockets.Count == 0)
@@ -236,10 +339,12 @@ namespace ChatBot_Sharky.Model
                 Service.SendMessage($"Server chat: ошибка в методе SendMessageMinecraftCommandList {ex.Message}");
 
             }
+            finally { semaphoreSlim.Release(); }
         }
 
         public static async Task SendMessageVintageStoryCommandList(List<VintageStoryCommand> commands, string type, int deathCoolDown)
         {
+            await semaphoreSlim.WaitAsync();
             try
             {
                 if (webSockets.Count == 0)
@@ -274,6 +379,10 @@ namespace ChatBot_Sharky.Model
                 Service.AddCrashlog(ex);
                 Service.SendMessage($"Server chat: ошибка в методе SendMessageVintageStoryCommandList {ex.Message}");
 
+            }
+            finally
+            {
+                semaphoreSlim.Release();
             }
         }
     }

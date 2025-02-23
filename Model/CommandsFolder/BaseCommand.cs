@@ -126,6 +126,12 @@ namespace ChatBot_Sharky.Model.CommandsFolder
             GoodGameCommand gg = new GoodGameCommand();
             await gg.AddCommandAsync();
 
+            VintageStoryTitleCommand vintageStoryTitleCommand = new VintageStoryTitleCommand();
+            await vintageStoryTitleCommand.AddCommandAsync();
+
+            VintageStoryMonsterNameForTitleCommand vintageStoryMonsterNameForTitleCommand = new VintageStoryMonsterNameForTitleCommand();
+            await vintageStoryMonsterNameForTitleCommand.AddCommandAsync();
+
             Service.SendMessage("Команды для игры Minecraft загружены.");
         }
         public static async void LoadWarFaceCommand()

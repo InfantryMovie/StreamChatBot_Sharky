@@ -1,0 +1,82 @@
+﻿<!DOCTYPE html>
+ 
+<html lang="ru">
+ 
+<head>
+    <meta charset="UTF-8"> 
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"> 
+    <title>VintageStory Group Monsters</title>  
+    <link href="https://fonts.googleapis.com/css2?family=Minecraftia&display=swap" rel="stylesheet"> 
+    <style>
+        body {
+            font-family: 'Minecraftia', sans-serif;
+            background: transparent;
+            color: #58ff69;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.9);
+            text-align: center;
+            opacity: 0;
+            animation: fadeIn 1s forwards;
+        }
+
+        .monster-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-top: 20px;
+            position: relative;
+            opacity: 0; /* Изначально невидим */
+            animation: fadeIn 1s forwards; /* Появление объекта */
+        }
+
+        .monster-image {
+            width: 200px;
+            height: auto;
+            margin-bottom: -40px;
+        }
+
+        /* Стиль для удаленного монстра (будет применяться для анимации исчезновения) */   .monster-remove {
+            animation: fadeOut 1s forwards;
+        }
+
+        .info-container {
+            display: flex;
+            justify-content: space-between;
+            width: 200px;
+        }
+
+        .donation-cost {
+
+            font-size: 16px;
+            color: #ffffff;
+        }
+
+        .timer {
+            font-size: 16px;
+            color: #ffffff;
+        }
+
+        @keyframes fadeIn {
+            from
+
+        {
+            opacity: 0;
+        }
+
+        to {
+            opacity: 1;
+        }
+
+        }
+
+        body, .monster-container {
+            opacity: 1; /* Убедимся, что элементы видны после анимации */
+        }
+
+
+    </style> 
+</head> 
+<body>
+    <div id="monsterDisplay" class="monster-container"></div> 
+    <script>let socket;         let reconnectInterval = 5000;         let currentMonster = null; // Храним текущего монстра          function connectWebSocket() {             console.log("[WebSocket] Подключение...");             socket = new WebSocket("ws://localhost:7474/");              socket.onopen = function () {                 console.log("[WebSocket] Подключение установлено");                 socket.send("vintagestory_groupmonster");                 console.log("[WebSocket] Отправка запроса: vintagestory_groupmonster");             };              socket.onmessage = function (event) {                 let data = JSON.parse(event.data);                 console.table("[WebSocket] Получено сообщение: ", data);                  if (data.Type === "vintagestory_groupmonster_select") {                     // Если монстр не был еще отображен, отображаем его с анимацией                     if (!currentMonster) {                         currentMonster = data.GroupMonster;                         displayMonster(data.GroupMonster, data.Timer);                     }                 }                  if (data.Type === "vintagestory_groupmonster_timer") {                     // Обновляем таймер текущего монстра                     updateTimer(data.Timer);                 }                  if (data.Type === "vintagestory_groupmonster_remove") {                     // Убираем монстра с экрана                     clearDisplay();                 }             };              socket.onerror = function (error) {                 console.error("[WebSocket] Ошибка:", error);             };              socket.onclose = function () {                 console.log("[WebSocket] Подключение закрыто, попытка переподключения через " + reconnectInterval / 1000 + " секунд");                 setTimeout(connectWebSocket, reconnectInterval);             };         }          function displayMonster(monster, timerValue) {             let container = document.getElementById("monsterDisplay");              let img = document.createElement("img");             console.table(monster);             console.log("Ссылка картинки: ", monster.GroupImageUrl);                         // Проверка, что ссылка на картинку валидна             if (monster.GroupImageUrl && monster.GroupImageUrl.startsWith('http')) {                 img.src = monster.GroupImageUrl;             } else {                 console.error("Ошибка: Неверный URL изображения монстра.");                 img.src = "https://via.placeholder.com/200"; // Заглушка на случай ошибки             }              img.alt = monster.GroupName;             img.className = "monster-image";              let infoContainer = document.createElement("div");             infoContainer.className = "info-container";              let cost = document.createElement("div");             cost.className = "donation-cost";             cost.textContent = monster.DonationCost + " RUB";              let timer = document.createElement("div");             timer.className = "timer";             timer.id = "monsterTimer";             timer.textContent = formatTime(40 * 60 - timerValue);              infoContainer.appendChild(cost);             infoContainer.appendChild(timer);              // Ставим анимацию появления на весь контейнер             let monsterContainer = document.createElement("div");             monsterContainer.className = "monster-container"; // Класс для анимации появления             monsterContainer.appendChild(img);             monsterContainer.appendChild(infoContainer);              container.appendChild(monsterContainer);         }          function updateTimer(timerValue) {             let timerElement = document.getElementById("monsterTimer");             if (timerElement) {                 let remainingTime = 40 * 60 - timerValue;                 timerElement.textContent = formatTime(remainingTime);             }         }          function clearDisplay() {             let container = document.getElementById("monsterDisplay");             let currentMonsterContainer = container.querySelector(".monster-container");              if (currentMonsterContainer) {                 // Применяем анимацию исчезновения                 currentMonsterContainer.classList.add("monster-remove");                  // Ждем 1 секунду (время анимации) перед тем как удалить элемент                 setTimeout(() => {                     currentMonsterContainer.remove();                     currentMonster = null; // Обнуляем текущего монстра                 }, 1000); // 1000ms = 1 секунда             }         }          function formatTime(seconds) {             let minutes = Math.floor(seconds / 60);             let sec = seconds % 60;             return `${minutes}:${sec < 10 ? '0' : ''}${sec}`;         }          connectWebSocket();</script> 
+</body> 
+</html> 

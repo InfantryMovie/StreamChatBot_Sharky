@@ -2,6 +2,7 @@
 using ChatBot_Sharky.Model.CommandsFolder;
 using ChatBot_Sharky.Model.SoundFolder;
 using ChatBot_Sharky.Model.StreamPlatformFolder;
+using ChatBot_Sharky.Model.UserFolder;
 using ChatBot_Sharky.Model.VoiceFolder;
 using ChatBot_Sharky.ViewModel;
 using MaterialDesignThemes.Wpf;
@@ -10,6 +11,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
@@ -120,7 +122,7 @@ namespace ChatBot_Sharky
 
         
 
-        public static async void Start(string userName, int ratelevel, int donationAmount, int rollRate) 
+        public static async Task Start(string userName, int ratelevel, int donationAmount, int rollRate, int spinCount) 
         {
             //rollRate это сколько мы крутим рулетку, за 333р 1 раз, за 1499 5 раз
             //если 5 раз то, нужно собрать это  в "отряд" и отправить на спавн в майнкрафте/винтажке одновременно
@@ -146,7 +148,8 @@ namespace ChatBot_Sharky
                 if (_rouletteWindow != null)
                 {
                     IsRun = true;
-                    await _rouletteWindow.RunRoulette(_rouletteWindow.InitializeRoulette(ratelevel, donationAmount, rollRate), userName, ratelevel, rollRate);
+                    var weapon = _rouletteWindow.InitializeRoulette(ratelevel, donationAmount, rollRate);
+                    await _rouletteWindow.RunRoulette(weapon.Item1, userName, ratelevel, rollRate, spinCount);
                 }
 
 
@@ -177,14 +180,35 @@ namespace ChatBot_Sharky
             IsRun = false;
 
         }
-        public async Task RunRoulette(WarFaceWeapon selectedWeapon, string userName, int rateLevel, int rollRate)
+
+        string ExtractMonsterName(string input)
+        {
+            if(input.Contains("tpx")) return input;
+
+            const string pattern = @"^(\D+)(?:x\d+)?$";
+
+            Match match = Regex.Match(input, pattern);
+            if (match.Success)
+            {
+                return match.Groups[1].Value;
+            }
+            else
+            {
+                return input; // Если не найдено совпадения, возвращаем оригинальную строку
+            }
+        }
+        public async Task RunRoulette(WarFaceWeapon selectedWeapon, string userName, int rateLevel, int rollRate, int spinCount)
         {
             
             try
             {
                 if(StreamGame.Name.ToLower() == "vintagestory")
                 {
-                    await LconIntegration.SendSystemMessageForRouletteAsync(userName, "roulette");
+                    // await LconIntegration.SendSystemMessageForRouletteAsync(userName, "roulette", spinCount);
+
+                    string msg = $"[message]{userName} Крутит Рулетку! ";
+                    msg += spinCount > 1 ? $"(спинов осталось: {spinCount - 1})" : "";
+                    await LconIntegration.SendSystemMessageForRouletteAsync(msg, userName, "roulette", spinCount);
                 }
 
                 rouletteCanvas.Opacity = 1;
@@ -198,9 +222,12 @@ namespace ChatBot_Sharky
                 // Задаем квадратичную функцию времени (EaseOut)
                 QuadraticEase easingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut };
                 animation.EasingFunction = easingFunction;
+
+                double bonusSpawnFromTitle = 0;
+
                 animation.Completed += async (s, args) => {
                     StopAtDesiredItem(selectedWeapon.WeaponName);
-                    await Voice.VoiceRunAsync($"выпала {selectedWeapon.WeaponName}");
+                    //await Voice.VoiceRunAsync($"выпала {selectedWeapon.WeaponName}");
                     
 
                     if(StreamGame.Name.ToLower() == "minecraft")
@@ -251,11 +278,83 @@ namespace ChatBot_Sharky
                     }
                     if (StreamGame.Name.ToLower() == "vintagestory")
                     {
+                        //получаем, обновляем инфу по тому что выпало в рулетке пользователю!
                         
+                        
+                        var user = await Model.UserFolder.User.GetUserInNameAsync(userName);
+                       
+                        string titleName = string.Empty;
+                        string monsterName = ExtractMonsterName(selectedWeapon.WeaponName);
+                        if (user == null)
+                        {
+                            Service.SendMessage($"Не могу найти пользователя с ником {userName}, или его нет в базе или есть несколько пользователей с таким ником, результат рулетки не будет сохранен в статистику пользователя!");
+                        }
+                        else
+                        {
+                            var userSpinResults = await DbSqlite.GetUserRouletteSpinResult(user.LinkedAccountsId == string.Empty ? user.UserId : user.LinkedAccountsId);
+                            if(userSpinResults == null)
+                            {
+                                //нет истории, добавляем то что выпало!
+                                var spinResult = new SpinResult();
+                                spinResult.UserId = user.LinkedAccountsId == string.Empty ? user.UserId : user.LinkedAccountsId;
+                                spinResult.MonsterName = monsterName;
+                                spinResult.MonsterSpinCount = 1;
+
+                                await DbSqlite.AddUserSpinResultAsync(spinResult, user.UserId);
+                            }
+                            else
+                            {
+                                //что то уже крутил, проверяем есть ли титул? и нужно ли его повысить? добавляем в userSpinResults и сохраняем
+
+                                //список монстров с таким же именем!
+                                var sortedSpin = userSpinResults.Where(s => s.MonsterName == monsterName).FirstOrDefault();
+                                if(sortedSpin != null)
+                                {
+                                    //текущий монстр уже есть в истории
+
+                                    if (sortedSpin.MonsterSpinCount >= 10)
+                                    {
+                                        //текущий монстр уже был, титул должен быть!
+
+                                        //получаем titelevel чтобы по нему узнать титул и бонус
+                                        int titleLevel = (int)Math.Floor((double)sortedSpin.MonsterSpinCount / 10);
+                                        var title = await DbSqlite.GetVintageStoryTitleAsync(titleLevel, monsterName);
+                                        if (title == null)
+                                        {
+                                            //что то пошло не так!
+                                            Service.SendMessage($"Не смог получить титул, хотя ранее зритель уже вызывал этого монстра как минимум 10 раз или больше");
+                                        }
+                                        else
+                                        {
+                                            bonusSpawnFromTitle = title.BonusSpawn;
+                                            titleName = title.TitleName;
+
+                                            //нужна проверка на изменение ранга
+                                            string newTitle = VintageStoryTitle.CheckUpdateTitle((int)Math.Floor((double)sortedSpin.MonsterSpinCount + 1 / 10));
+                                            var currectMonsterName = VintageStoryTitle.GetTitleWhisName(monsterName);
+                                            Service.SendMessage($"У {user.Name} Новый титул: {newTitle} {currectMonsterName}.");
+                                            await Voice.VoiceRunAsync($"У {user.Name} Новый титул: {newTitle} {currectMonsterName}.");
+                                        }
+                                    }
+                                }
+    
+
+                                var spinResult = new SpinResult();
+                                spinResult.UserId = user.LinkedAccountsId == string.Empty ? user.UserId : user.LinkedAccountsId;
+                                spinResult.MonsterName = monsterName;
+                                spinResult.MonsterSpinCount += 1;
+
+                                await DbSqlite.AddUserSpinResultAsync(spinResult, user.UserId);
+                            }
+
+                        }
+
+
+
 
                         if (rollRate == 1)
                         {
-                            await VintageStoryCommand.RouletteVintageStoryCommandRunAsync(selectedWeapon.WeaponName, userName, rateLevel);
+                            await VintageStoryCommand.RouletteVintageStoryCommandRunAsync(selectedWeapon.WeaponName, userName, rateLevel, bonusSpawnFromTitle, 1);
                         }
 
                         if (rollRate == 5)
@@ -267,6 +366,7 @@ namespace ChatBot_Sharky
                                 GroupCommands = new List<GroupCommand>() { new GroupCommand()
                                 { WeaponName = selectedWeapon.WeaponName, UserName = userName, RateLevel = rateLevel } };
                                 // Service.SendMessage($"{selectedWeapon.WeaponName} добавлен в отряд");
+
                             }
                             else
                             {
@@ -274,14 +374,17 @@ namespace ChatBot_Sharky
                                 { WeaponName = selectedWeapon.WeaponName, UserName = userName, RateLevel = rateLevel });
                                 WarFaceRouletteWeaponWindow.window.AddWeapon(selectedWeapon);
                                 //Service.SendMessage($"{selectedWeapon.WeaponName} добавлен в отряд");
+                               
 
                                 if (GroupCommands.Count == 5)
                                 {
                                     Service.SendMessage($"Отряд Собран, начинаю вызов.");
                                     await Task.Delay(3000);
+                                    int spinCount = 5;
                                     foreach (var item in GroupCommands)
                                     {
-                                        await VintageStoryCommand.RouletteVintageStoryCommandRunAsync(item.WeaponName, item.UserName, item.RateLevel);
+                                        await VintageStoryCommand.RouletteVintageStoryCommandRunAsync(item.WeaponName, item.UserName, item.RateLevel, bonusSpawnFromTitle, spinCount);
+                                        spinCount -= 1;
                                     }
 
 
@@ -298,7 +401,14 @@ namespace ChatBot_Sharky
 
                     //время которое рулетка ждет после анимации 
                     //изменил с 6000 на 3000
-                    await Task.Delay(3000);
+
+
+                    //нужно добавить отображение бонуса от титула, если он есть и то что выпало как раз монстр на которого распростроняется этот бонус!
+                    //+ нужно на это событие добавить звук
+
+
+
+                    await Task.Delay(100);
 
 
                     //убираем рулетку
@@ -310,6 +420,9 @@ namespace ChatBot_Sharky
 
                        // WarFaceRouletteWeaponWindow.window.ShowWeapon(selectedWeapon);
                     }
+
+
+
                     ClearRoulette(); 
 
                 };
@@ -330,7 +443,7 @@ namespace ChatBot_Sharky
             }
            
         }
-        public  WarFaceWeapon InitializeRoulette(int rateLevel, int donationAmount, int rollRate)
+        public  (WarFaceWeapon,int) InitializeRoulette(int rateLevel, int donationAmount, int rollRate)
         {
             currentPosition = 0;
             DoubleAnimation animation = new DoubleAnimation
@@ -345,7 +458,7 @@ namespace ChatBot_Sharky
             {
                 selectedWeapon = RouletteRandomWeapon.GetRandomChallange(donationAmount);
                 if (selectedWeapon == null)
-                    return selectedWeapon;
+                    return (selectedWeapon,0);
 
                 List<WarFaceWeapon> weaponList = RouletteRandomWeapon.GetRandomListWeapon(selectedWeapon.WeaponName, donationAmount);
 
@@ -415,7 +528,7 @@ namespace ChatBot_Sharky
             {
                 selectedWeapon = RouletteRandomWeapon.GetRandomChallange(donationAmount);
                 if (selectedWeapon == null)
-                    return selectedWeapon;
+                    return (selectedWeapon,0);
 
                 List<WarFaceWeapon> weaponList = RouletteRandomWeapon.GetRandomListWeapon(selectedWeapon.WeaponName, donationAmount);
 
@@ -571,7 +684,7 @@ namespace ChatBot_Sharky
             {
                 selectedWeapon = RouletteRandomWeapon.GetRandomChallange(donationAmount);
                 if (selectedWeapon == null)
-                    return selectedWeapon;
+                    return (selectedWeapon,0);
 
                 List<WarFaceWeapon> weaponList = RouletteRandomWeapon.GetRandomListWeapon(selectedWeapon.WeaponName, donationAmount);
 
@@ -681,7 +794,7 @@ namespace ChatBot_Sharky
                             BitmapImage bitmapSummonx8 = new BitmapImage();
                             bitmapSummonx8.BeginInit();
                             string basePath8 = AppDomain.CurrentDomain.BaseDirectory;
-                            string relativePath8 = System.IO.Path.Combine(basePath8, "MinecraftImages/x8.png");
+                            string relativePath8 = System.IO.Path.Combine(basePath8, "MinecraftImages/x16.png");
                             bitmapSummonx8.UriSource = new Uri(relativePath8, UriKind.Absolute);
                             bitmapSummonx8.DecodePixelWidth = 300;
                             bitmapSummonx8.EndInit();
@@ -696,6 +809,27 @@ namespace ChatBot_Sharky
                             imageSummonx8.SnapsToDevicePixels = true;
                             imageSummonx8.Stretch = Stretch.Uniform;
                             gridImage.Children.Add(imageSummonx8);
+                            break;
+
+                        case 16:
+                            BitmapImage bitmapSummonx16 = new BitmapImage();
+                            bitmapSummonx16.BeginInit();
+                            string basePath16 = AppDomain.CurrentDomain.BaseDirectory;
+                            string relativePath16 = System.IO.Path.Combine(basePath16, "MinecraftImages/x16.png");
+                            bitmapSummonx16.UriSource = new Uri(relativePath16, UriKind.Absolute);
+                            bitmapSummonx16.DecodePixelWidth = 300;
+                            bitmapSummonx16.EndInit();
+
+                            Image imageSummonx16 = new Image();
+                            imageSummonx16.Source = bitmapSummonx16;
+                            imageSummonx16.VerticalAlignment = VerticalAlignment.Bottom;
+                            imageSummonx16.HorizontalAlignment = HorizontalAlignment.Right;
+                            imageSummonx16.Width = 100;
+                            imageSummonx16.Height = 100;
+                            imageSummonx16.Margin = new Thickness(0, 0, -15, 0);
+                            imageSummonx16.SnapsToDevicePixels = true;
+                            imageSummonx16.Stretch = Stretch.Uniform;
+                            gridImage.Children.Add(imageSummonx16);
                             break;
 
 
@@ -723,7 +857,7 @@ namespace ChatBot_Sharky
                     currentPosition += 200; // добавляем нужно расстояние для след. элемента, чтобы было не в упор ставим чуть больше ширины объекта
                 }
             }
-            return selectedWeapon;
+            return (selectedWeapon, rollRate);
         }
 
         private double GetDesiredPosition(string desiredItem)

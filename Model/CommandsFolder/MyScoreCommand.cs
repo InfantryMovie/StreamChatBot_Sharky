@@ -28,13 +28,33 @@ namespace ChatBot_Sharky.Model.CommandsFolder
 
                 if(message.MessageText.Contains("stat") || message.MessageText.Contains("стат"))
                 {
-                    var rang = user.GetRank();
+                    var rank = user.GetRank();
+                    var nextRank = user.GetNextRank();
 
-                    await StreamPlatform.SendMessageHandler($"@{user.Name} ваш баланс: {user.Score}, Ваш ранг: {rang}, Бонус к баллам: x{User.GetRankRate(user.GetRank())}, Поддержки за все время: {user.TotalDonateAllTime}руб. Баллы начисляются за отправленные вами сообщения и поддержку.", message.PlatformName);
+                    string nextRankInfoMsg = "";
+
+                    if(nextRank != rank)
+                    {
+                        nextRankInfoMsg = $" До следующего ранга {nextRank}: {(int)nextRank - user.TotalDonateAllTime}руб.";
+                    }
+                    else
+                    {
+                        nextRankInfoMsg = " Ваш ранг Максимальный!";
+                    }
+ 
+                    await StreamPlatform.SendMessageHandler($"@{user.Name} ваш баланс: {user.Score}," +
+                        $" Баллы начисляются за отправленные вами сообщения и поддержку.", message.PlatformName);
+
+                    await StreamPlatform.SendMessageHandler($"@{user.Name}" +
+                        $" Ваш ранг: {rank}," +
+                        $" Бонус к баллам: x{User.GetRankRate(user.GetRank())}," +
+                        $" Поддержки за все время: {user.TotalDonateAllTime}руб." +
+                        $"{nextRankInfoMsg}" , message.PlatformName);
                 }
                 else
                 {
-                    await StreamPlatform.SendMessageHandler($"@{user.Name} ваш баланс: {user.Score}, баллы начисляются за отправленные вами сообщения и поддержку.", message.PlatformName);
+                    await StreamPlatform.SendMessageHandler($"@{user.Name} ваш баланс: {user.Score}," +
+                        $" Баллы начисляются за отправленные вами сообщения и поддержку.", message.PlatformName);
                 }
 
             }

@@ -1,5 +1,6 @@
 ﻿using ChatBot_Sharky.Model.StreamPlatformFolder;
 using ChatBot_Sharky.Model.UserFolder;
+using ChatBot_Sharky.ViewModel;
 using System;
 using System.Threading.Tasks;
 
@@ -51,7 +52,32 @@ namespace ChatBot_Sharky.Model.CommandsFolder
 
                 if(await WarFaceUserTeammate.ChekContainTeammateAsync(message.ChannelId))
                 {
-                    await StreamPlatform.SendMessageHandler($"@{message.DisplayName} ты уже записан на игру, если хочешь записаться еще раз попроси Дамира удалить тебя из списка.", message.PlatformName);
+                    //человек уже записан и хочет "продлить"
+
+                    var teammate = await WarFaceUserTeammate.GetTeammate(message.ChannelId);
+                    if (teammate == null) return;
+
+                    bool vip = await VipUser.ChekContainsUser(user.UserId);
+                    if (!vip)
+                    {
+                        if (user.Score < Amount * countOfRecords)
+                        {
+                            await StreamPlatform.SendMessageHandler($"@{user.Name} у тебя не хватает баллов! Стоимость данной команды {200 * countOfRecords} баллов, у тебя же {user.Score}, баллы начисляются за отправленные тобой сообщения и поддержку.", message.PlatformName);
+                            return;
+                        }
+
+                        await user.SubtractUserScoreAsync(Amount * countOfRecords);
+                        teammate.CountOfRecords += countOfRecords;
+                        await teammate.UpdateAsync();
+
+                    }
+                    else
+                    {
+                        teammate.CountOfRecords += countOfRecords;
+                        await teammate.UpdateAsync();
+                    }
+
+
                     return;
                 }    
 

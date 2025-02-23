@@ -23,7 +23,7 @@ namespace ChatBot_Sharky.Model
     {
         public static string BotAvatar { get; set; } = @"https://i.postimg.cc/5tNQgTqP/botIcon.png";
         public static double CurseDollarToRuble { get; set; }
-        public static SemaphoreSlim SemaphoreSlim { get; set; } = new SemaphoreSlim(1,1);
+        static SemaphoreSlim SemaphoreSlim { get; set; } = new SemaphoreSlim(1,1);
 
         public static void RunSound(string path)
         {
@@ -334,6 +334,46 @@ namespace ChatBot_Sharky.Model
 
         }
 
+        public static void AddCrashlog(Exception ex, string platformName)
+        {
+
+            try
+            {
+                Thread thread = new Thread(() =>
+                {
+
+                    string fileName = string.Empty;
+
+                    string logText = ex.ToString();
+                    string basePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, platformName + " Crashlog");
+                    string date = DateTime.Now.ToString("dd-MM-yyyy_HH-mm-ss");
+                    string validDate = string.Concat(date.Select(c => Path.GetInvalidFileNameChars().Contains(c) ? '_' : c));
+                    string filePath = Path.Combine(basePath, validDate + "-" + ".txt");
+
+
+                    if (!Directory.Exists(basePath))
+                    {
+                        Directory.CreateDirectory(basePath);
+                    }
+
+                    using (StreamWriter writer = new StreamWriter(filePath, true))
+                    {
+                        writer.WriteLine(logText);
+                    }
+
+
+                });
+
+                thread.Start();
+
+            }
+            catch (Exception ex2)
+            {
+                Service.SendMessage($"Ошибка: {ex2.Message} в методе AddCrashlog");
+
+            }
+        }
+
         public static void AddCrashlog(Exception ex, string platformName, JToken token, string descrip)
         {
             
@@ -378,8 +418,6 @@ namespace ChatBot_Sharky.Model
                 Service.SendMessage($"Ошибка: {ex2.Message} в методе AddCrashlog");
 
             }
-
-
         }
 
         public static async void SendMessage(string msg)
