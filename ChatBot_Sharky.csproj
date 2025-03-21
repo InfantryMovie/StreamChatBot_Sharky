@@ -40,6 +40,12 @@
     <None Remove="TopStream.png" />
     <None Remove="TopStreamMonth.png" />
     <None Remove="twitch-logo-png-1858.png" />
+    <None Remove="vintagestoryRoulettehorizontalPillar.png" />
+    <None Remove="vintagestoryRouletteTextureV6.png" />
+    <None Remove="vintagestoryRouletteTextureV7.png" />
+    <None Remove="vintagestoryRouletteTextureV8.png" />
+    <None Remove="vintagestoryRouletteVerticalPillar.png" />
+    <None Remove="vintagestoryV2RouletteVerticalPillar.png" />
     <None Remove="vklogo.png" />
     <None Remove="wffon2.png" />
     <None Remove="wfRoulettehorizontalPillar.png" />
@@ -111,6 +117,12 @@
     <Resource Include="TopStream.png" />
     <Resource Include="TopStreamMonth.png" />
     <Resource Include="twitch-logo-png-1858.png" />
+    <Resource Include="vintagestoryRoulettehorizontalPillar.png" />
+    <Resource Include="vintagestoryRouletteTextureV6.png" />
+    <Resource Include="vintagestoryRouletteTextureV7.png" />
+    <Resource Include="vintagestoryRouletteTextureV8.png" />
+    <Resource Include="vintagestoryRouletteVerticalPillar.png" />
+    <Resource Include="vintagestoryV2RouletteVerticalPillar.png" />
     <Resource Include="vklogo.png" />
     <Resource Include="wffon2.png" />
     <Resource Include="wfRoulettehorizontalPillar.png" />

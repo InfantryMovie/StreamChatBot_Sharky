@@ -133,7 +133,7 @@ namespace ChatBot_Sharky.Model.SoundFolder
 
                     };
                     mediaPlayerBasicSound.Open(new Uri(Path.GetFullPath(fullPath), UriKind.RelativeOrAbsolute));
-                    mediaPlayerBasicSound.Volume = 0.5;
+                    mediaPlayerBasicSound.Volume = 0.3;
                     mediaPlayerBasicSound.Play();
 
                 });

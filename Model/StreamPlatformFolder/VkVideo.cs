@@ -269,7 +269,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
 
 
                                 await StreamMessage.AddStreamMessageAsync(update.EventId, firstName +" "+ lastName, photoUrl, senderId.ToString(), false, false, msg,
-                                    false, messageDateTimeMoscow, isVip, @"https://i.ibb.co/bLMhsXy/32-OAq-R1a-M4-I.jpg", "", isDedicated, PlatformUrl, "vkvideo", badges);
+                                    false, messageDateTimeMoscow, isVip, @"https://i.ibb.co/bLMhsXy/32-OAq-R1a-M4-I.jpg", "", isDedicated, PlatformUrl, "vkvideo", badges, false);
 
                                 Service.AddJsonLog(longPollObject, "VkVideo", "");
                             }

@@ -1,4 +1,5 @@
-﻿using System;
+﻿using ChatBot_Sharky.Model;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
@@ -74,6 +75,12 @@ namespace ChatBot_Sharky.ViewModel
         public int CompareTo(RepeatMessageViewModel? other)
         {
             return other.Id.CompareTo(this.Id);
+        }
+
+        public async Task Delete()
+        {
+            RepeatMessage.DeleteRepeatMessage(Id);
+            await SettingMainContext.DeleteRepeatMessageViewModel(this);
         }
     }
 }

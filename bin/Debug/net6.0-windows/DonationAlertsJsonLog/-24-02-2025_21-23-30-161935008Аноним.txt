@@ -1,0 +1,25 @@
+{
+  "id": 161935008,
+  "name": "Donations",
+  "username": null,
+  "message": "Привет какие дела с работой не проходил собеседования еще ?",
+  "message_type": "text",
+  "payin_system": {
+    "title": "Bank card RUB"
+  },
+  "amount": 333,
+  "currency": "RUB",
+  "is_shown": 1,
+  "amount_in_user_currency": 333,
+  "recipient_name": "InfantryMovie",
+  "recipient": {
+    "user_id": 30624,
+    "code": "infantrymovie",
+    "name": "InfantryMovie",
+    "avatar": "https://static-cdn.jtvnw.net/jtv_user_pictures/c14d71ce-6a23-44bb-ab29-f377079794e5-profile_image-300x300.png"
+  },
+  "created_at": "2025-02-24 18:23:28",
+  "created_at_ts": 1740421408,
+  "shown_at": "2025-02-24 18:23:30",
+  "shown_at_ts": 1740421410
+}

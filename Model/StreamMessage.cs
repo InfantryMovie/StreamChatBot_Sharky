@@ -25,6 +25,7 @@ namespace ChatBot_Sharky.Model
         public string ChannelId { get; set; }
 
         public bool IsChatModerator { get; set; }
+        public bool IsSub {get; set;}
 
         public bool IsChatOwner { get; set; }
 
@@ -62,7 +63,7 @@ namespace ChatBot_Sharky.Model
 
         }
         public StreamMessage(string id, string displayName, string profileImageUrl, string channelId, bool isChatModerator, bool isChatOwner, string messageText,
-            bool showTihsMessage, string publishedAt, bool isVipUser, string imageModerator, string imageVip, bool dedicated, string platformUrl, string platformName)
+            bool showTihsMessage, string publishedAt, bool isVipUser, string imageModerator, string imageVip, bool dedicated, string platformUrl, string platformName, bool isSub)
         {
             Id = id;
             DisplayName = displayName;
@@ -79,11 +80,12 @@ namespace ChatBot_Sharky.Model
             Dedicated = dedicated;
             PlatformUrl = platformUrl;
             PlatformName = platformName;
+            IsSub = isSub;
 
         }
 
-      
-        public static async Task<StreamMessage>? GetStreamMessage(string userName, string msg)
+
+         public static async Task<StreamMessage>? GetStreamMessage(string userName, string msg)
         {
             StreamMessage streamMessage = null;
             await Semaphore.WaitAsync();
@@ -126,7 +128,7 @@ namespace ChatBot_Sharky.Model
         }
 
         public static async Task AddStreamMessageAsync(string id, string displayName, string profileImageUrl, string channelId, bool IsChatModerator, bool isChatOwner, string messageText,
-            bool showTihsMessage, DateTime? time, bool isVipUser, string imageModerator, string imageVip, bool dedicated, string platformUrl, string platformName, string[] badges)
+            bool showTihsMessage, DateTime? time, bool isVipUser, string imageModerator, string imageVip, bool dedicated, string platformUrl, string platformName, string[] badges, bool isSub)
         {
             await Semaphore.WaitAsync();
             try
@@ -147,7 +149,7 @@ namespace ChatBot_Sharky.Model
                 DateTime dateTime = moscowTime.DateTime;
 
                 var streamMessage = new StreamMessage(id, displayName, profileImageUrl, channelId, IsChatModerator, isChatOwner, messageText, showTihsMessage, dateTime.ToString("t"),
-                        isVipUser, imageModerator, imageVip, dedicated, platformUrl, platformName);
+                        isVipUser, imageModerator, imageVip, dedicated, platformUrl, platformName, isSub);
 
                 streamMessages.Add(streamMessage);
 

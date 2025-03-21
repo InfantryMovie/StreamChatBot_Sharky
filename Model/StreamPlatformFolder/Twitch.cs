@@ -907,7 +907,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                     msg = ProcessMessageWithEmotes(msg, e.ChatMessage.EmoteSet.Emotes);
                 }
 
-
+                
 
                 MessageCountToRepeat++;
                 MessageToRepeatCount++;
@@ -916,7 +916,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
 
 
                 await StreamMessage.AddStreamMessageAsync(e.ChatMessage.Id, e.ChatMessage.DisplayName, userAvatar, userId, e.ChatMessage.IsModerator, e.ChatMessage.IsBroadcaster, msg,
-                    false, messageDateTimeMoscow, vipUser, @"https://i.ibb.co/bLMhsXy/32-OAq-R1a-M4-I.jpg", "", dedicated, PlatformUrl, "twitch", badges); 
+                    false, messageDateTimeMoscow, vipUser, @"https://i.ibb.co/bLMhsXy/32-OAq-R1a-M4-I.jpg", "", dedicated, PlatformUrl, "twitch", badges, e.ChatMessage.IsSubscriber); 
 
             }
             catch (Exception ex)

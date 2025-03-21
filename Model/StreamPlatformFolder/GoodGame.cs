@@ -302,6 +302,17 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                         string messageId = (string)chat["message_id"];
                         int userRights = (int)chat["user_rights"];
 
+                        var premiums = chat["premiums"]?.ToObject<string[]>();
+                        bool isSub = false;
+
+                        if (premiums != null)
+                        {
+                            if (premiums.Any(p => p == ChannelId.ToString()))
+                            {
+                                isSub = true;
+                            }
+                        }
+
                         //проверка новое ли это сообщение
                         if (await StreamMessage.ChekNewMessageAsync(messageId.ToString()))
                             break;
@@ -355,7 +366,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                         if (newMessage != null && nick != "")
                         {
                             await StreamMessage.AddStreamMessageAsync(messageId.ToString(), nick, userAvatar, userId, isModer, isOwner, msg,
-                                false, dateTimeMoscow, vipUser, moderatorImg, vipImg, dedicated, PlatformUrl, "GoodGame", new string[] { PlatformUrl });
+                                false, dateTimeMoscow, vipUser, moderatorImg, vipImg, dedicated, PlatformUrl, "GoodGame", new string[] { PlatformUrl }, isSub);
 
                         }
 
@@ -420,7 +431,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                             Amount_in_user_currency = amount
                         };
 
-                        await StreamSupport.AddSupport(newDonation.Id, newDonation.Name, "donation", newDonation.Message, newDonation.Amount, newDonation.Amount_in_user_currency, newDonation.Currency, newDonation.Create_At);
+                        await StreamSupport.AddSupport(newDonation.Id, newDonation.Name, "donation", newDonation.Message, newDonation.Amount, newDonation.Amount_in_user_currency, newDonation.Currency, newDonation.Create_At, "GoodGame");
                         KassaSound kassaSound = new KassaSound();
                         await kassaSound.RunSound();
                         Service.SendMessage($"{userName} активировал премиум на GoodGame, суммой {amount} рублей, месяцев подряд: {resub}");
@@ -484,7 +495,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                             Amount_in_user_currency = amount
                         };
 
-                        await StreamSupport.AddSupport(newDonation.Id, newDonation.Name, "donation", newDonation.Message, newDonation.Amount, newDonation.Amount_in_user_currency, newDonation.Currency, newDonation.Create_At);
+                        await StreamSupport.AddSupport(newDonation.Id, newDonation.Name, "donation", newDonation.Message, newDonation.Amount, newDonation.Amount_in_user_currency, newDonation.Currency, newDonation.Create_At, "GoodGame");
                         KassaSound kassaSound = new KassaSound();
                         await kassaSound.RunSound();
                         Service.SendMessage($"{payer} подарил {giftedUsers.Count} сабок, их получили: {sb.ToString()}");
@@ -553,7 +564,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                                     Amount_in_user_currency = amount
                                 };
 
-                                await StreamSupport.AddSupport(newDonation.Id, newDonation.Name, "donation", newDonation.Message, newDonation.Amount, newDonation.Amount_in_user_currency, newDonation.Currency, newDonation.Create_At);
+                                await StreamSupport.AddSupport(newDonation.Id, newDonation.Name, "donation", newDonation.Message, newDonation.Amount, newDonation.Amount_in_user_currency, newDonation.Currency, newDonation.Create_At, "GoodGame");
 
                             }
 
@@ -723,7 +734,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                 var userName = (string)data["userName"] ?? "Анноним";
                 var channelId = (string)data["channel_id"];
                 var amount = (double)data["amount"];
-                var message = (string)data["message"];
+                string message = (string)data["message"];
                 //var is_commission_covered = (bool)data["is_comission_covered"];
 
                 var newDonation = new StreamSupport()
@@ -738,11 +749,12 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                 };
 
 
-                await StreamSupport.AddSupport(newDonation.Id, newDonation.Name, "donation", newDonation.Message, newDonation.Amount, newDonation.Amount_in_user_currency, newDonation.Currency, newDonation.Create_At);
+                await StreamSupport.AddSupport(newDonation.Id, newDonation.Name, "donation", newDonation.Message, newDonation.Amount, newDonation.Amount_in_user_currency, newDonation.Currency, newDonation.Create_At, "GoodGame");
                 KassaSound kassaSound = new KassaSound();
                 await kassaSound.RunSound();
-
-                await Voice.VoiceRunAsync($"Пришел донат с платформы ГудГейм, от {userName} {(int)Math.Round(amount)} рублей");
+                string msgToVoice = $"Пришел донат с платформы ГудГейм, от {userName} {(int)Math.Round(amount)} рублей ";
+                msgToVoice += message == "" ? "" : $"{userName} говорит: {message}";
+                await Voice.VoiceRunAsync(msgToVoice);
             }
             catch (Exception ex)
             {

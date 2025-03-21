@@ -89,7 +89,7 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
 
                             };
 
-                            await StreamSupport.CheckNewSupportAsync(newDonation, "basic");
+                            await StreamSupport.CheckNewSupportAsync(newDonation, "basic", "DonatePay");
 
                         }
                     }
@@ -257,7 +257,7 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
 
                         newDonation.Type = "donation";
 
-                        await StreamSupport.CheckNewSupportAsync(newDonation, "basic");
+                        await StreamSupport.CheckNewSupportAsync(newDonation, "basic", "DonatePay");
                     }
                 }
 

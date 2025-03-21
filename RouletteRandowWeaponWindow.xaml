@@ -40,8 +40,7 @@
             <Image
                 x:Name="img_roulette_personajeRight"
                 Margin="635,10,177,361"
-                RenderTransformOrigin="0.5,0.5"
-                >
+                RenderTransformOrigin="0.5,0.5">
                 <Image.RenderTransform>
                     <TransformGroup>
                         <ScaleTransform />
@@ -55,8 +54,7 @@
             <Image
                 x:Name="img_roulette_personajeLeft"
                 Margin="115,10,508,341"
-                RenderTransformOrigin="0.5,0.5"
-                >
+                RenderTransformOrigin="0.5,0.5">
                 <Image.RenderTransform>
                     <TransformGroup>
                         <ScaleTransform ScaleX="-1" />
@@ -67,10 +65,79 @@
                 </Image.RenderTransform>
             </Image>
 
-            <Image
-                x:Name="img_main_roulette_texture"
-                Margin="0,-122,0,-116"
-                />
+
+            <Image x:Name="img_main_roulette_texture" Margin="0,-122,0,-116" />
+            <TextBlock
+                x:Name="tb_roulette_rate16"
+                Width="45"
+                Margin="865,260,0,0"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                FontSize="25"
+                FontWeight="Bold"
+                Foreground="DarkGray"
+                Text="" />
+            <Grid
+                Width="46"
+                Height="31"
+                Margin="754,260,0,0"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center">
+                <TextBlock
+                    x:Name="tb_roulette_rate8"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    FontSize="25"
+                    FontWeight="Bold"
+                    Foreground="DarkGray"
+                    Text="" />
+
+            </Grid>
+
+            <Grid
+                Width="46"
+                Height="31"
+                Margin="644,260,0,0"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center">
+                <TextBlock
+                    x:Name="tb_roulette_rate4"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    FontSize="25"
+                    FontWeight="Bold"
+                    Foreground="DarkGray"
+                    Text="" />
+
+            </Grid>
+
+            <Grid
+                Width="46"
+                Height="31"
+                Margin="534,260,0,0"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center">
+                <TextBlock
+                    x:Name="tb_roulette_rate2"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    FontSize="25"
+                    FontWeight="Bold"
+                    Foreground="DarkGray"
+                    Text="" />
+
+            </Grid>
+
+            <Grid Width="720" Margin="-275,260,0,0">
+                <TextBlock
+                    x:Name="tb_roulette_userName"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    FontSize="30"
+                    FontWeight="Bold"
+                    Text="" />
+
+            </Grid>
 
 
 
@@ -105,20 +172,12 @@
 
 
 
-                        <Image
-                            x:Name="img_roulette_horizontal_pillar"
-                            Margin="-708,-163,-715,-172"
-                             />
+                        <Image x:Name="img_roulette_horizontal_pillar" Margin="-708,-163,-715,-172" />
 
-                        <Image
-                            x:Name="img_roulette_arrow"
-                            Margin="-670,-128,-715,-172"
-                             />
+                        <Image x:Name="img_roulette_arrow" Margin="-670,-128,-715,-172" />
 
-                        <Image
-                            x:Name="img_roulette_vertical_pillar"
-                            Margin="-708,-173,-715,-172"
-                            />
+                        <Image x:Name="img_roulette_vertical_pillar" Margin="-708,-173,-715,-172" />
+
 
                     </Grid>
                 </Grid>

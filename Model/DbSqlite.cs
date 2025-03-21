@@ -15,6 +15,7 @@ using System.Data;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Security.Cryptography;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Documents;
@@ -128,7 +129,9 @@ namespace ChatBot_Sharky.Model
             {
                 SqliteCommand command = new SqliteCommand();
                 command.Connection = sqliteConnection;
-                command.CommandText = $"UPDATE Users SET UserName ='{userName}' WHERE UserId LIKE '{userId}'";
+                command.CommandText = $"UPDATE Users SET UserName = @UserName WHERE UserId LIKE @UserId";
+                command.Parameters.AddWithValue("@UserName", userName);
+                command.Parameters.AddWithValue("@UserId", userId);
                 command.Transaction = transaction;
                 await command.ExecuteNonQueryAsync();
                 await transaction.CommitAsync();
@@ -1385,6 +1388,7 @@ namespace ChatBot_Sharky.Model
                             support.Create_At = DateTime.Parse(reader.IsDBNull(7) ? string.Empty : reader.GetFieldValue<string>(7));
                             support.Name = reader.IsDBNull(6) ? string.Empty : reader.GetFieldValue<string>(6).Trim();
                             support.Amount_in_user_currency = Convert.ToDouble(reader.GetValue(3), CultureInfo.InvariantCulture);
+                            support.PlatformName = reader.IsDBNull(9) ? string.Empty : reader.GetFieldValue<string>(9);
                             streamSupport.Add(support);
 
                         }
@@ -1399,7 +1403,7 @@ namespace ChatBot_Sharky.Model
                     streamSupport.Reverse();
                     foreach (var support in streamSupport)
                     {
-                        await StreamSupport.CheckNewSupportAsync(support, "db");
+                        await StreamSupport.CheckNewSupportAsync(support, "db", support.PlatformName);
                     }
 
                     
@@ -1453,6 +1457,7 @@ namespace ChatBot_Sharky.Model
                             support.Create_At = DateTime.Parse(reader.IsDBNull(7) ? string.Empty : reader.GetFieldValue<string>(7));
                             support.Name = reader.IsDBNull(6) ? string.Empty : reader.GetFieldValue<string>(6).Trim();
                             support.Amount_in_user_currency = Convert.ToDouble(reader.GetValue(3), CultureInfo.InvariantCulture);
+                            support.PlatformName = reader.IsDBNull(9) ? string.Empty : reader.GetFieldValue<string>(9);
                             streamSupport.Add(support);
 
                         }
@@ -1467,7 +1472,7 @@ namespace ChatBot_Sharky.Model
                     streamSupport.Reverse();
                     foreach (var support in streamSupport)
                     {
-                        await StreamSupport.CheckNewSupportAsync(support, "db");
+                        await StreamSupport.CheckNewSupportAsync(support, "db", support.PlatformName);
                     }
 
                     await StreamSupport.UpdateTopStreamersAsync();
@@ -1596,12 +1601,13 @@ namespace ChatBot_Sharky.Model
             {
                 SqliteCommand command = new SqliteCommand();
                 command.Connection = sqliteConnection;
-                command.CommandText = "INSERT INTO Donation (DonationId, Amount, Amount_in_user_currency, Currency, Message, UserName, Date, Type) VALUES" +
-                " (@DonationId, @Amount, @Amount_in_user_currency, @Currency, @Message, @UserName, @Date, @Type)";
+                command.CommandText = "INSERT INTO Donation (DonationId, Amount, Amount_in_user_currency, Currency, Message, UserName, Date, Type, PlatformName) VALUES" +
+                " (@DonationId, @Amount, @Amount_in_user_currency, @Currency, @Message, @UserName, @Date, @Type, @PlatformName)";
                 command.Parameters.AddWithValue("@DonationId", donation.Id);
                 command.Parameters.AddWithValue("@Amount", donation.Amount);
                 command.Parameters.AddWithValue("@Amount_in_user_currency", donation.Amount_in_user_currency);
                 command.Parameters.AddWithValue("@Currency", donation.Currency);
+                command.Parameters.AddWithValue("@PlatformName", donation.PlatformName);
                 if (donation.Message != null)
                 {
                     command.Parameters.AddWithValue("@Message", donation.Message);
@@ -2836,6 +2842,7 @@ namespace ChatBot_Sharky.Model
 
 
                 await updateCommand.ExecuteNonQueryAsync();
+                await transaction.CommitAsync();
             }
             catch (Exception ex)
             {
@@ -3057,6 +3064,34 @@ namespace ChatBot_Sharky.Model
                 transaction.Rollback(); // Откатываем транзакцию в случае ошибки
                 Service.SendMessage($"Ошибка {ex.Message} в методе DbSqlite.UpdateVintageStoryGroupMonsterAsync");
                 Service.AddCrashlog(ex);
+            }
+        }
+
+        public static async Task DeleteRepeatMessageAsync(int id)
+        {
+            using var sqliteConnection = new SqliteConnection(DbName);
+            await sqliteConnection.OpenAsync();
+            using var transaction = sqliteConnection.BeginTransaction();
+
+            try
+            {
+                SqliteCommand updateCommand = new SqliteCommand(
+                    $"DELETE FROM RepeatMessages WHERE Id = '{id}'",
+                    sqliteConnection,
+                    transaction);
+
+
+                await updateCommand.ExecuteNonQueryAsync();
+                await transaction.CommitAsync();
+
+                Service.SendMessage("Повторяющеся сообщение удалено.");
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync();
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"Ошибка {ex.Message} в методе DbSqlite.DeleteRepeatMessageAsync");
+
             }
         }
     }

@@ -147,7 +147,7 @@
                                 <Grid.Effect>
                                     <DropShadowEffect />
                                 </Grid.Effect>
-                                <local:CustomTextBlock
+                                <local:CustomTextBlockForOnScreemChat
                                     Width="400"
                                     Margin="105,-70,0,0"
                                     HorizontalAlignment="Left"
@@ -158,7 +158,8 @@
                                     Foreground="LightGray"
                                     RenderOptions.BitmapScalingMode="HighQuality"
                                     Text="{Binding UserMessage}"
-                                    TextWrapping="Wrap" />
+                                    TextWrapping="Wrap"
+                                    ViewModel="{Binding}" />
 
                             </Grid>
                         </StackPanel>

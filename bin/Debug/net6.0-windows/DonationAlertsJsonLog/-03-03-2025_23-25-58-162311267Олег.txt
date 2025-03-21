@@ -1,0 +1,25 @@
+{
+  "id": 162311267,
+  "name": "Donations",
+  "username": "Олег",
+  "message": "Привет не хочешь арену брейкаут по играть?",
+  "message_type": "text",
+  "payin_system": {
+    "title": "Bank card RUB"
+  },
+  "amount": 60,
+  "currency": "RUB",
+  "is_shown": 1,
+  "amount_in_user_currency": 60,
+  "recipient_name": "InfantryMovie",
+  "recipient": {
+    "user_id": 30624,
+    "code": "infantrymovie",
+    "name": "InfantryMovie",
+    "avatar": "https://static-cdn.jtvnw.net/jtv_user_pictures/c14d71ce-6a23-44bb-ab29-f377079794e5-profile_image-300x300.png"
+  },
+  "created_at": "2025-03-03 20:25:58",
+  "created_at_ts": 1741033558,
+  "shown_at": "2025-03-03 20:25:59",
+  "shown_at_ts": 1741033559
+}

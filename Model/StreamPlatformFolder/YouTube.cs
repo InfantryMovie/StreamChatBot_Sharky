@@ -609,7 +609,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
 
                     await StreamMessage.AddStreamMessageAsync(item.Id, item.AuthorDetails.DisplayName, avatar, item.AuthorDetails.ChannelId, (bool)item.AuthorDetails.IsChatModerator,
                         (bool)item.AuthorDetails.IsChatOwner, msg, false, item.Snippet.PublishedAt,
-                        vipUser, moderatorImg, vipImg, dedicated, _youTube.PlatformUrl, "youtube", badges.ToArray());
+                        vipUser, moderatorImg, vipImg, dedicated, _youTube.PlatformUrl, "youtube", badges.ToArray(), false);
 
                     MessageCountToRepeat++;
                     _youTube.MessageToRepeatCount++;
@@ -713,7 +713,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
 
                     await StreamMessage.AddStreamMessageAsync(item.Id, item.AuthorDetails.DisplayName, avatar, item.AuthorDetails.ChannelId, (bool)item.AuthorDetails.IsChatModerator,
                         (bool)item.AuthorDetails.IsChatOwner, msg, false, item.Snippet.PublishedAt,
-                        vipUser, moderatorImg, vipImg, dedicated, _youTube.PlatformUrl, "youtube", badges.ToArray());
+                        vipUser, moderatorImg, vipImg, dedicated, _youTube.PlatformUrl, "youtube", badges.ToArray(), false);
 
                     MessageCountToRepeat++;
                     _youTube.MessageToRepeatCount++;

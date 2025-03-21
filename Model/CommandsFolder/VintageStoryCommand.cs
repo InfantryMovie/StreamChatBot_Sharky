@@ -1,6 +1,7 @@
 ﻿using ChatBot_Sharky.Model.SoundFolder;
 using ChatBot_Sharky.Model.StreamPlatformFolder;
 using ChatBot_Sharky.Model.VoiceFolder;
+using Google.Apis.YouTube.v3.Data;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -94,7 +95,10 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                         commandName = "#" + commandName;
                     }
 
-
+                    if(userName.Contains("Sestra)"))
+                    {
+                        userName = "ms_yada_kristo";
+                    }
 
 
                     var selectedCommand = VintageStoryCommands.FirstOrDefault(c => c.Name == commandName);
@@ -115,25 +119,29 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                     var command = selectedCommand.Command;
                     int randomChest = 0;
 
-                    VintageStoryCommand newTpxCommand = null;   
 
-                    if(bonusRate > 1 && command.Contains("/entity spawn"))
+                    VintageStoryCommand newTitleUpdateCommand = null;
+
+                    if (bonusRate > 1 && command.Contains("/entity spawn"))
                     {
                         //в рулетке выпал монстр
                         //рулетку крутит зритель с титулом, позволяющий увеличить кол-во монстров в текущем спавне!
                         //нужно получить текущую команду и увеличить там число спавна монстров!
-
+                        newTitleUpdateCommand = new VintageStoryCommand();
                         string[] cmd = command.Split(" ");
                         int newSpawnIndex = (int)Math.Floor(Convert.ToInt32(cmd[cmd.Length -1]) * bonusRate);
                         newSpawnIndex = newSpawnIndex == 1 ? 2 : newSpawnIndex;
                         cmd[cmd.Length -1] = newSpawnIndex.ToString();
                         command = string.Join(" ", cmd);
-                        selectedCommand.Command = command;
-                        Service.SendMessage($"{userName} выкрутил из рулетки {commandName}, но за счет титула получает дополнительный модификатор x{bonusRate} к спавну!");
+                        newTitleUpdateCommand.Name = selectedCommand.Name;
+                        newTitleUpdateCommand.Command = command;
+                        newTitleUpdateCommand.CommandCount = selectedCommand.CommandCount;
+                        newTitleUpdateCommand.Type = selectedCommand.Type;
+                        Service.SendMessage($"{userName} выкрутил из рулетки {commandName}, но за счет титула получает дополнительный модификатор x{bonusRate} к спавну! Новое кол-во ставна {newSpawnIndex}");
                     }
 
-
-                    if(selectedCommand.Name.Contains("tpx"))
+                    VintageStoryCommand newTpxCommand = null;
+                    if (selectedCommand.Name.Contains("tpx"))
                     {
                         //команда на тп, если есть рейты изменяем тп с учетом рейтов
                         // [server]/tpx 5000 5000 5000
@@ -180,12 +188,46 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                         }
                         Service.SendMessage(sendMsg);
                         await Voice.VoiceRunAsync(sendMsg);
-                        await Task.Delay(7000);
+                        await Task.Delay(9000);
+                    }
+
+                    VintageStoryCommand newWolfCommand = null;
+                    if (selectedCommand.Name.Contains("wolf"))
+                    {
+                        //[server]/entity spawn wolf-male 1
+                        //[server]/entity spawn feverstonewilds:direwolf-male 1
+
+                        if(Random.Shared.Next(1, 3) == 2)
+                        {
+                            //меняем волков на больших
+                            if(newTitleUpdateCommand != null)
+                            {
+                                string[] cmd = newTitleUpdateCommand.Command.Split(" ");
+                                cmd[2] = "feverstonewilds:direwolf-male";
+                                newWolfCommand = new VintageStoryCommand();
+                                newWolfCommand.Name = newTitleUpdateCommand.Name;
+                                newWolfCommand.CommandCount = newTitleUpdateCommand.CommandCount;
+                                newWolfCommand.Command = string.Join(" ", cmd);
+                                newWolfCommand.Type = newTitleUpdateCommand.Type;
+
+                            }
+                            else
+                            {
+                                string[] cmd = selectedCommand.Command.Split(" ");
+                                cmd[2] = "feverstonewilds:direwolf-male";
+                                newWolfCommand = new VintageStoryCommand();
+                                newWolfCommand.Name = selectedCommand.Name;
+                                newWolfCommand.CommandCount = selectedCommand.CommandCount;
+                                newWolfCommand.Command = string.Join(" ", cmd);
+                                newWolfCommand.Type = selectedCommand.Type;
+                            }
+                        }
+                        
+
                     }
 
 
-
-                    if(newTpxCommand != null)
+                    if (newTpxCommand != null)
                     {
                         await LconIntegration.SendVintageStoryCommandAsync(newTpxCommand, userName, "roulette", rateLevel, spinCount);
                         TrevogaSound trevogaSound = new TrevogaSound();
@@ -202,6 +244,26 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                         }
 
                        
+                    }
+                    else if(newWolfCommand != null)
+                    {
+                        for (int i = 0; i < rateLevel; i++)
+                        {
+
+                            await LconIntegration.SendVintageStoryCommandAsync(newWolfCommand, userName, "roulette", rateLevel, spinCount);
+                            TrevogaSound trevogaSound = new TrevogaSound();
+                            trevogaSound.RunSound();
+                        }
+                    }
+                    else if (newTitleUpdateCommand != null)
+                    {
+                        for (int i = 0; i < rateLevel; i++)
+                        {
+
+                            await LconIntegration.SendVintageStoryCommandAsync(newTitleUpdateCommand, userName, "roulette", rateLevel, spinCount);
+                            TrevogaSound trevogaSound = new TrevogaSound();
+                            trevogaSound.RunSound();
+                        }
                     }
                     else
                     {

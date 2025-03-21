@@ -68,7 +68,7 @@ namespace ChatBot_Sharky
                 if (StreamGame.Name.ToLower() == "vintagestory")
                 {
 
-                    img_main_roulette_texture.Source = GetBitMap("vintagestoryRouletteTextureV5.png");
+                    img_main_roulette_texture.Source = GetBitMap("vintagestoryRouletteTextureV8.png");
                     img_roulette_arrow.Source = GetBitMap("arrowtovintage.png");
                     img_roulette_horizontal_pillar.Source = GetBitMap("vintagestoryRoulettehorizontalPillar.png");
                     img_roulette_vertical_pillar.Source = GetBitMap("vintagestoryV2RouletteVerticalPillar.png");
@@ -148,7 +148,7 @@ namespace ChatBot_Sharky
                 if (_rouletteWindow != null)
                 {
                     IsRun = true;
-                    var weapon = _rouletteWindow.InitializeRoulette(ratelevel, donationAmount, rollRate);
+                    var weapon = _rouletteWindow.InitializeRoulette(ratelevel, donationAmount, rollRate, userName);
                     await _rouletteWindow.RunRoulette(weapon.Item1, userName, ratelevel, rollRate, spinCount);
                 }
 
@@ -225,6 +225,85 @@ namespace ChatBot_Sharky
 
                 double bonusSpawnFromTitle = 0;
 
+                //получаем, обновляем инфу по тому что выпало в рулетке пользователю!
+
+                if (userName.Contains("Sestra)")) userName = "ms_yada_kristo";
+
+                var user = await Model.UserFolder.User.GetUserInNameAsync(userName);
+
+                string titleName = string.Empty;
+                string monsterName = ExtractMonsterName(selectedWeapon.WeaponName);
+                if (user == null)
+                {
+                    Service.SendMessage($"Не могу найти пользователя с ником {userName}, или его нет в базе или есть несколько пользователей с таким ником, результат рулетки не будет сохранен в статистику пользователя!");
+                }
+                else
+                {
+                    var userSpinResults = await DbSqlite.GetUserRouletteSpinResult(user.LinkedAccountsId == string.Empty ? user.UserId : user.LinkedAccountsId);
+                    if (userSpinResults == null)
+                    {
+                        //нет истории, добавляем то что выпало!
+                        var spinResult = new SpinResult();
+                        spinResult.UserId = user.LinkedAccountsId == string.Empty ? user.UserId : user.LinkedAccountsId;
+                        spinResult.MonsterName = monsterName;
+                        spinResult.MonsterSpinCount = 1;
+
+                        await DbSqlite.AddUserSpinResultAsync(spinResult, user.UserId);
+                    }
+                    else
+                    {
+                        //что то уже крутил, проверяем есть ли титул? и нужно ли его повысить? добавляем в userSpinResults и сохраняем
+
+                        //список монстров с таким же именем!
+                        var sortedSpin = userSpinResults.Where(s => s.MonsterName == monsterName).FirstOrDefault();
+                        if (sortedSpin != null)
+                        {
+                            //текущий монстр уже есть в истории
+
+                            if (sortedSpin.MonsterSpinCount >= 10)
+                            {
+                                //текущий монстр уже был, титул должен быть!
+
+                                //получаем titelevel чтобы по нему узнать титул и бонус
+                                int titleLevel = (int)Math.Floor((double)sortedSpin.MonsterSpinCount / 10);
+                                var title = await DbSqlite.GetVintageStoryTitleAsync(titleLevel, monsterName);
+                                if (title == null)
+                                {
+                                    //что то пошло не так!
+                                    Service.SendMessage($"Не смог получить титул, хотя ранее зритель уже вызывал этого монстра как минимум 10 раз или больше");
+                                }
+                                else
+                                {
+                                    bonusSpawnFromTitle = title.BonusSpawn;
+                                    titleName = title.TitleName;
+                                    tb_roulette_userName.Text = titleName + " " + userName;
+
+                                    //нужна проверка на изменение ранга
+                                    string newTitle = VintageStoryTitle.CheckUpdateTitle((int)Math.Floor((double)sortedSpin.MonsterSpinCount + 1 / 10));
+                                    if (newTitle != "")
+                                    {
+                                        //новый ранг
+                                        Service.SendMessage($"{user.Name} получает новый титул: {title.TitleName} и получает бонус x{bonusSpawnFromTitle} к спавну {title.MonsterName}");
+                                        await Voice.VoiceRunAsync($"{user.Name} получает новый титул: {title.TitleName} и получает бонус x{bonusSpawnFromTitle} к спавну {title.MonsterName}");
+                                    }
+                                    var currectMonsterName = VintageStoryTitle.GetTitleWhisName(monsterName);
+                                    Service.SendMessage($"{titleName}, {user.Name} использует бонус спавна икс {bonusSpawnFromTitle} для  {title.MonsterName}");
+                                   //await Voice.VoiceRunAsync($"{titleName}, {user.Name} использует бонус спавна икс {bonusSpawnFromTitle} для  {title.MonsterName}");
+                                }
+                            }
+                        }
+
+
+                        var spinResult = new SpinResult();
+                        spinResult.UserId = user.LinkedAccountsId == string.Empty ? user.UserId : user.LinkedAccountsId;
+                        spinResult.MonsterName = monsterName;
+                        spinResult.MonsterSpinCount += 1;
+
+                        await DbSqlite.AddUserSpinResultAsync(spinResult, user.UserId);
+                    }
+
+                }
+
                 animation.Completed += async (s, args) => {
                     StopAtDesiredItem(selectedWeapon.WeaponName);
                     //await Voice.VoiceRunAsync($"выпала {selectedWeapon.WeaponName}");
@@ -278,80 +357,6 @@ namespace ChatBot_Sharky
                     }
                     if (StreamGame.Name.ToLower() == "vintagestory")
                     {
-                        //получаем, обновляем инфу по тому что выпало в рулетке пользователю!
-                        
-                        
-                        var user = await Model.UserFolder.User.GetUserInNameAsync(userName);
-                       
-                        string titleName = string.Empty;
-                        string monsterName = ExtractMonsterName(selectedWeapon.WeaponName);
-                        if (user == null)
-                        {
-                            Service.SendMessage($"Не могу найти пользователя с ником {userName}, или его нет в базе или есть несколько пользователей с таким ником, результат рулетки не будет сохранен в статистику пользователя!");
-                        }
-                        else
-                        {
-                            var userSpinResults = await DbSqlite.GetUserRouletteSpinResult(user.LinkedAccountsId == string.Empty ? user.UserId : user.LinkedAccountsId);
-                            if(userSpinResults == null)
-                            {
-                                //нет истории, добавляем то что выпало!
-                                var spinResult = new SpinResult();
-                                spinResult.UserId = user.LinkedAccountsId == string.Empty ? user.UserId : user.LinkedAccountsId;
-                                spinResult.MonsterName = monsterName;
-                                spinResult.MonsterSpinCount = 1;
-
-                                await DbSqlite.AddUserSpinResultAsync(spinResult, user.UserId);
-                            }
-                            else
-                            {
-                                //что то уже крутил, проверяем есть ли титул? и нужно ли его повысить? добавляем в userSpinResults и сохраняем
-
-                                //список монстров с таким же именем!
-                                var sortedSpin = userSpinResults.Where(s => s.MonsterName == monsterName).FirstOrDefault();
-                                if(sortedSpin != null)
-                                {
-                                    //текущий монстр уже есть в истории
-
-                                    if (sortedSpin.MonsterSpinCount >= 10)
-                                    {
-                                        //текущий монстр уже был, титул должен быть!
-
-                                        //получаем titelevel чтобы по нему узнать титул и бонус
-                                        int titleLevel = (int)Math.Floor((double)sortedSpin.MonsterSpinCount / 10);
-                                        var title = await DbSqlite.GetVintageStoryTitleAsync(titleLevel, monsterName);
-                                        if (title == null)
-                                        {
-                                            //что то пошло не так!
-                                            Service.SendMessage($"Не смог получить титул, хотя ранее зритель уже вызывал этого монстра как минимум 10 раз или больше");
-                                        }
-                                        else
-                                        {
-                                            bonusSpawnFromTitle = title.BonusSpawn;
-                                            titleName = title.TitleName;
-
-                                            //нужна проверка на изменение ранга
-                                            string newTitle = VintageStoryTitle.CheckUpdateTitle((int)Math.Floor((double)sortedSpin.MonsterSpinCount + 1 / 10));
-                                            var currectMonsterName = VintageStoryTitle.GetTitleWhisName(monsterName);
-                                            Service.SendMessage($"У {user.Name} Новый титул: {newTitle} {currectMonsterName}.");
-                                            await Voice.VoiceRunAsync($"У {user.Name} Новый титул: {newTitle} {currectMonsterName}.");
-                                        }
-                                    }
-                                }
-    
-
-                                var spinResult = new SpinResult();
-                                spinResult.UserId = user.LinkedAccountsId == string.Empty ? user.UserId : user.LinkedAccountsId;
-                                spinResult.MonsterName = monsterName;
-                                spinResult.MonsterSpinCount += 1;
-
-                                await DbSqlite.AddUserSpinResultAsync(spinResult, user.UserId);
-                            }
-
-                        }
-
-
-
-
                         if (rollRate == 1)
                         {
                             await VintageStoryCommand.RouletteVintageStoryCommandRunAsync(selectedWeapon.WeaponName, userName, rateLevel, bonusSpawnFromTitle, 1);
@@ -399,16 +404,13 @@ namespace ChatBot_Sharky
                         }
                     }
 
-                    //время которое рулетка ждет после анимации 
-                    //изменил с 6000 на 3000
-
 
                     //нужно добавить отображение бонуса от титула, если он есть и то что выпало как раз монстр на которого распростроняется этот бонус!
                     //+ нужно на это событие добавить звук
 
 
 
-                    await Task.Delay(100);
+                    await Task.Delay(2000);
 
 
                     //убираем рулетку
@@ -443,7 +445,7 @@ namespace ChatBot_Sharky
             }
            
         }
-        public  (WarFaceWeapon,int) InitializeRoulette(int rateLevel, int donationAmount, int rollRate)
+        public  (WarFaceWeapon,int) InitializeRoulette(int rateLevel, int donationAmount, int rollRate, string userName)
         {
             currentPosition = 0;
             DoubleAnimation animation = new DoubleAnimation
@@ -739,97 +741,51 @@ namespace ChatBot_Sharky
                     Grid gridImage = new Grid();
                     gridImage.Children.Add(imageMinecraftRamka);
                     gridImage.Children.Add(imageSummon);
+                    tb_roulette_rate2.Text = "x2";
+                    tb_roulette_rate4.Text = "x4";
+                    tb_roulette_rate8.Text = "x8";
+                    tb_roulette_rate16.Text = "x16";
+
+                    tb_roulette_userName.Text = userName;
 
                     switch (rateLevel)
                     {
                         case 1:
+                            tb_roulette_rate2.Foreground = Brushes.DarkGray;
+                            tb_roulette_rate4.Foreground = Brushes.DarkGray;
+                            tb_roulette_rate8.Foreground = Brushes.DarkGray;
+                            tb_roulette_rate16.Foreground = Brushes.DarkGray;
                             break;
 
 
                         case 2:
-                            BitmapImage bitmapSummonx2 = new BitmapImage();
-                            bitmapSummonx2.BeginInit();
-                            string basePath2 = AppDomain.CurrentDomain.BaseDirectory;
-                            string relativePath2 = System.IO.Path.Combine(basePath2, "MinecraftImages/x2.png");
-                            bitmapSummonx2.UriSource = new Uri(relativePath2, UriKind.Absolute);
-                            bitmapSummonx2.DecodePixelWidth = 300;
-                            bitmapSummonx2.EndInit();
 
-                            Image imageSummonx2 = new Image();
-                            imageSummonx2.Source = bitmapSummonx2;
-                            imageSummonx2.VerticalAlignment = VerticalAlignment.Bottom;
-                            imageSummonx2.HorizontalAlignment = HorizontalAlignment.Right;
-                            imageSummonx2.Width = 100;
-                            imageSummonx2.Height = 100;
-                            imageSummonx2.Margin = new Thickness(0, 0, -15, 0);
-                            imageSummonx2.SnapsToDevicePixels = true;
-                            imageSummonx2.Stretch = Stretch.Uniform;
-                            gridImage.Children.Add(imageSummonx2);
-
+                            tb_roulette_rate2.Foreground = Brushes.Orange;
+                            tb_roulette_rate4.Foreground = Brushes.DarkGray;
+                            tb_roulette_rate8.Foreground = Brushes.DarkGray;
+                            tb_roulette_rate16.Foreground = Brushes.DarkGray;
                             break;
 
 
                         case 4:
-                            BitmapImage bitmapSummonx4 = new BitmapImage();
-                            bitmapSummonx4.BeginInit();
-                            string basePath4 = AppDomain.CurrentDomain.BaseDirectory;
-                            string relativePath4 = System.IO.Path.Combine(basePath4, "MinecraftImages/x4.png");
-                            bitmapSummonx4.UriSource = new Uri(relativePath4, UriKind.Absolute);
-                            bitmapSummonx4.DecodePixelWidth = 300;
-                            bitmapSummonx4.EndInit();
-
-                            Image imageSummonx4 = new Image();
-                            imageSummonx4.Source = bitmapSummonx4;
-                            imageSummonx4.VerticalAlignment = VerticalAlignment.Bottom;
-                            imageSummonx4.HorizontalAlignment = HorizontalAlignment.Right;
-                            imageSummonx4.Width = 100;
-                            imageSummonx4.Height = 100;
-                            imageSummonx4.Margin = new Thickness(0, 0, -15, 0);
-                            imageSummonx4.SnapsToDevicePixels = true;
-                            imageSummonx4.Stretch = Stretch.Uniform;
-                            gridImage.Children.Add(imageSummonx4);
+                            tb_roulette_rate4.Foreground = Brushes.Orange;
+                            tb_roulette_rate2.Foreground = Brushes.DarkGray;
+                            tb_roulette_rate8.Foreground = Brushes.DarkGray;
+                            tb_roulette_rate16.Foreground = Brushes.DarkGray;
                             break;
 
                         case 8:
-                            BitmapImage bitmapSummonx8 = new BitmapImage();
-                            bitmapSummonx8.BeginInit();
-                            string basePath8 = AppDomain.CurrentDomain.BaseDirectory;
-                            string relativePath8 = System.IO.Path.Combine(basePath8, "MinecraftImages/x16.png");
-                            bitmapSummonx8.UriSource = new Uri(relativePath8, UriKind.Absolute);
-                            bitmapSummonx8.DecodePixelWidth = 300;
-                            bitmapSummonx8.EndInit();
-
-                            Image imageSummonx8 = new Image();
-                            imageSummonx8.Source = bitmapSummonx8;
-                            imageSummonx8.VerticalAlignment = VerticalAlignment.Bottom;
-                            imageSummonx8.HorizontalAlignment = HorizontalAlignment.Right;
-                            imageSummonx8.Width = 100;
-                            imageSummonx8.Height = 100;
-                            imageSummonx8.Margin = new Thickness(0, 0, -15, 0);
-                            imageSummonx8.SnapsToDevicePixels = true;
-                            imageSummonx8.Stretch = Stretch.Uniform;
-                            gridImage.Children.Add(imageSummonx8);
+                            tb_roulette_rate8.Foreground = Brushes.Orange;
+                            tb_roulette_rate4.Foreground = Brushes.DarkGray;
+                            tb_roulette_rate2.Foreground = Brushes.DarkGray;
+                            tb_roulette_rate16.Foreground = Brushes.DarkGray;
                             break;
 
                         case 16:
-                            BitmapImage bitmapSummonx16 = new BitmapImage();
-                            bitmapSummonx16.BeginInit();
-                            string basePath16 = AppDomain.CurrentDomain.BaseDirectory;
-                            string relativePath16 = System.IO.Path.Combine(basePath16, "MinecraftImages/x16.png");
-                            bitmapSummonx16.UriSource = new Uri(relativePath16, UriKind.Absolute);
-                            bitmapSummonx16.DecodePixelWidth = 300;
-                            bitmapSummonx16.EndInit();
-
-                            Image imageSummonx16 = new Image();
-                            imageSummonx16.Source = bitmapSummonx16;
-                            imageSummonx16.VerticalAlignment = VerticalAlignment.Bottom;
-                            imageSummonx16.HorizontalAlignment = HorizontalAlignment.Right;
-                            imageSummonx16.Width = 100;
-                            imageSummonx16.Height = 100;
-                            imageSummonx16.Margin = new Thickness(0, 0, -15, 0);
-                            imageSummonx16.SnapsToDevicePixels = true;
-                            imageSummonx16.Stretch = Stretch.Uniform;
-                            gridImage.Children.Add(imageSummonx16);
+                            tb_roulette_rate16.Foreground = Brushes.Orange;
+                            tb_roulette_rate4.Foreground = Brushes.DarkGray;
+                            tb_roulette_rate8.Foreground = Brushes.DarkGray;
+                            tb_roulette_rate2.Foreground = Brushes.DarkGray;
                             break;
 
 

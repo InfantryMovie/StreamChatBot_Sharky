@@ -245,7 +245,7 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
 
 
                                     await StreamSupport.AddSupport(randomNumber.ToString(), firstSong.author, "music_promo",
-                                        $"заказал песню {firstSong.songName}, в очереди {songs.Count} песен.", Convert.ToDouble(firstSong.ammountPayed), Convert.ToDouble(firstSong.ammountPayed), "RUB", date);
+                                        $"заказал песню {firstSong.songName}, в очереди {songs.Count} песен.", Convert.ToDouble(firstSong.ammountPayed), Convert.ToDouble(firstSong.ammountPayed), "RUB", date, "DonateAllOnline");
 
                                     nowPlaying = firstSong;
                                 }
@@ -264,7 +264,7 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
 
 
                                     await StreamSupport.AddSupport(randomNumber.ToString(), firstSong.author, "music",
-                                        $"заказал песню {firstSong.songName}, в очереди {songs.Count} песен.", Convert.ToDouble(firstSong.ammountPayed), Convert.ToDouble(firstSong.ammountPayed), "RUB", date);
+                                        $"заказал песню {firstSong.songName}, в очереди {songs.Count} песен.", Convert.ToDouble(firstSong.ammountPayed), Convert.ToDouble(firstSong.ammountPayed), "RUB", date, "DonateAllOnline");
 
                                     nowPlaying = firstSong;
                                 }

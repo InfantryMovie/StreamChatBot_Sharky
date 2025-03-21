@@ -33,6 +33,7 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
         public double Amount { get; set; }
         public string Currency { get; set; }
         public DateTime Create_At { get; set; }
+        public string PlatformName { get; set; }
         public double Amount_in_user_currency { get; set; }
 
 
@@ -183,14 +184,14 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
 
                 
 
-                foreach (var supporter in topSupportersAllTime)
+                /*foreach (var supporter in topSupportersAllTime)
                 {
                     combinedList.Add(new StreamSupport()
                     {
                         Name = supporter.Name,
                         Amount_in_user_currency = Math.Round(supporter.TotalAmount)
                     });
-                }
+                }*/
 
                 foreach (var supporter in topSupportersThisMonth)
                 {
@@ -250,7 +251,7 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
             finally { Semaphore.Release(); }
         }
 
-        public static async Task AddSupportInDb(string id, string name, string type, string message, double amount, double amount_in_user_currency, string currency, DateTime create_At)
+        public static async Task AddSupportInDb(string id, string name, string type, string message, double amount, double amount_in_user_currency, string currency, DateTime create_At, string platformName)
         {
             var support = new StreamSupport();
             await Semaphore.WaitAsync();
@@ -264,6 +265,7 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                 support.Create_At = create_At;
                 support.Name = name.Trim();
                 support.Amount_in_user_currency = amount_in_user_currency;
+                support.PlatformName = platformName;
 
                 Supports.Insert(0, support);
 
@@ -278,7 +280,7 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
             finally { Semaphore.Release(); }
         }
 
-        public static async Task AddSupport(string id, string name, string type, string message, double amount, double amount_in_user_currency, string currency, DateTime create_At)
+        public static async Task AddSupport(string id, string name, string type, string message, double amount, double amount_in_user_currency, string currency, DateTime create_At, string platformName)
         {
             var support = new StreamSupport();
             await Semaphore.WaitAsync();
@@ -293,6 +295,7 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                 support.Create_At = create_At;
                 support.Name = name.Trim();
                 support.Amount_in_user_currency = amount_in_user_currency;
+                support.PlatformName = platformName;
 
                 Supports.Insert(0,support);
 
@@ -633,14 +636,27 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                             await DbSqlite.AddDonationAsync(support);
                             await BaseFundRaising.GetDonation(support);
 
-                            var user = await User.GetUserInNameAsync(support.Name);
-                            if (user != null)
+                            if(support.Name.Contains("Sestra)"))
                             {
-                                await user.AddUserScoreAsync(Convert.ToInt32(amount_in_user_currency), type);
+                                // яда
+                                var user = await User.GetUserAsync("629347155");
+                                if (user != null)
+                                {
+                                    await user.AddUserScoreAsync(Convert.ToInt32(amount_in_user_currency), type);
+                                }
                             }
                             else
                             {
-                                Service.SendMessage($"Не могу начислить пользователю {support.Name} баллы за {amount_in_user_currency} RUB.");
+                                var user = await User.GetUserInNameAsync(support.Name);
+                                if (user != null)
+                                {
+                                    await user.AddUserScoreAsync(Convert.ToInt32(amount_in_user_currency), type);
+                                }
+                                else
+                                {
+                                    Service.SendMessage($"Не могу начислить пользователю {support.Name} баллы за {amount_in_user_currency} RUB.");
+                                }
+
                             }
 
                         }
@@ -686,14 +702,14 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
             return await Task.FromResult(exist);
         }
 
-        public async static Task CheckNewSupportAsync(StreamSupport donate, string type)
+        public async static Task CheckNewSupportAsync(StreamSupport donate, string type, string platformName)
         {
             
             try
             {
                 if(type == "db")
                 {
-                    await AddSupportInDb(donate.Id, donate.Name, donate.Type, donate.Message, donate.Amount, donate.Amount_in_user_currency, donate.Currency, donate.Create_At);
+                    await AddSupportInDb(donate.Id, donate.Name, donate.Type, donate.Message, donate.Amount, donate.Amount_in_user_currency, donate.Currency, donate.Create_At, platformName);
                     return;
                 }
 
@@ -705,7 +721,7 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
 
                 if(type == "basic")
                 {
-                    await AddSupport(donate.Id, donate.Name, donate.Type, donate.Message, donate.Amount, donate.Amount_in_user_currency, donate.Currency, donate.Create_At);
+                    await AddSupport(donate.Id, donate.Name, donate.Type, donate.Message, donate.Amount, donate.Amount_in_user_currency, donate.Currency, donate.Create_At, platformName);
 
                 }
 

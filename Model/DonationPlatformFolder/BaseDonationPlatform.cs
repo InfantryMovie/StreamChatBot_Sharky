@@ -10,6 +10,7 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
     {
         public string Name { get; set; }
         public string PlatformLogoUrl { get; set; }
+        public string PlatformName { get; set; }
     
 
     }

@@ -73,7 +73,7 @@ namespace ChatBot_Sharky.ViewModel
                 TopStreamsMonths.TopStreamMonths.Clear();
             });
 
-            MainContextViewModel.TopStreamsMonths.Name = "Топ донаты за все время/текущий месяц:    ";
+            MainContextViewModel.TopStreamsMonths.Name = "Топ за месяц:    ";
 
             foreach (var top in topList) 
             {
@@ -141,6 +141,27 @@ namespace ChatBot_Sharky.ViewModel
                 {
 
                     Service.SendMessage($"Ошибка: {ex.Message} в методе SettingMainContext.AddRepeatMessageViewModel");
+                    Service.AddCrashlog(ex);
+                }
+            });
+        }
+
+        public static async Task DeleteRepeatMessageViewModel(RepeatMessageViewModel rM)
+        {
+            if (rM == null)
+                return;
+
+            await System.Windows.Application.Current.Dispatcher.BeginInvoke(() =>
+            {
+                try
+                {
+                    RepeatMessages.Remove(rM);
+
+                }
+                catch (Exception ex)
+                {
+
+                    Service.SendMessage($"Ошибка: {ex.Message} в методе SettingMainContext.DeleteRepeatMessageViewModel");
                     Service.AddCrashlog(ex);
                 }
             });

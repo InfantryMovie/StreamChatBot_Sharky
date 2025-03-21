@@ -128,10 +128,10 @@ namespace ChatBot_Sharky.Model.UserFolder
         public static string CheckUpdateTitle(double titleLevel)
         {
             string titleName = "";
-
             if (titleLevel != (int)titleLevel) return titleName;
 
             int level = (int)Math.Floor(titleLevel);
+            Service.SendMessage($"TitleLevel: {level}");
             if (TitlesLevelAndName.ContainsKey(level))
             {
                 titleName = TitlesLevelAndName[level];

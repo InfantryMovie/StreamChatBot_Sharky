@@ -1133,8 +1133,18 @@ namespace ChatBot_Sharky
 
         private void btn_open_chat_Click(object sender, RoutedEventArgs e)
         {
-             OnScreenChatWindow onScreenChatWindow = new OnScreenChatWindow();
-            onScreenChatWindow.Show();
+            try
+            {
+                OnScreenChatWindow onScreenChatWindow = new OnScreenChatWindow();
+                onScreenChatWindow.Show();
+
+            }
+            catch (Exception ex)
+            {
+
+                Service.SendMessage($"Ошибка {ex.Message} в Setting.btn_open_chat_Click");
+                Service.AddCrashlog(ex);
+            }
         }
 
         private void textBox_vkvideo_communitiName_KeyDown(object sender, KeyEventArgs e)
@@ -1241,7 +1251,7 @@ namespace ChatBot_Sharky
         {
             double amount = Convert.ToDouble(tb_test_donate.Text);
             //AddSupport(string id, string name, string type, string message, double amount, double amount_in_user_currency, string currency, DateTime create_At)
-            await StreamSupport.AddSupport(Random.Shared.Next(1,2567).ToString(), "проверка", "donation", "тестовый донат", amount, amount, "RUB", DateTime.Now);
+            await StreamSupport.AddSupport(Random.Shared.Next(1,2567).ToString(), "проверка", "donation", "тестовый донат", amount, amount, "RUB", DateTime.Now, "Test");
         }
 
         private void btn_webcam_generateHtmlCode_Click(object sender, RoutedEventArgs e)
@@ -1882,6 +1892,28 @@ namespace ChatBot_Sharky
         private void cb_minecraftx16_Unchecked(object sender, RoutedEventArgs e)
         {
             cb_minecraftx16.IsChecked = false;
+        }
+
+        private async void btn_del_repeatMessage_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                Button button = sender as Button;
+                WrapPanel wrapPanel = button.Parent as WrapPanel;
+
+                RepeatMessageViewModel repeatMessage = (RepeatMessageViewModel)button.DataContext;
+
+                if (repeatMessage == null)
+                    return;
+
+
+                repeatMessage.Delete();
+            }
+            catch (Exception ex)
+            {
+
+                Service.SendMessage($"Ошибка: {ex.Message} в методе btn_del_repeatMessage_Click");
+            }
         }
     }
 }

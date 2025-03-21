@@ -759,6 +759,18 @@
                                                 Foreground="White">
                                                 <TextBlock Text="Edit" />
                                             </Button>
+                                            <Button
+                                                x:Name="btn_del_repeatMessage"
+                                                Width="auto"
+                                                Height="auto"
+                                                Margin="5"
+                                                VerticalAlignment="Center"
+                                                Background="#FF212121"
+                                                BorderBrush="{x:Null}"
+                                                Click="btn_del_repeatMessage_Click"
+                                                Foreground="White">
+                                                <TextBlock Text="Delete" />
+                                            </Button>
                                         </WrapPanel>
                                     </Border>
                                 </DataTemplate>

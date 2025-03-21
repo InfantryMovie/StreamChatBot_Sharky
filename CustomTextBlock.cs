@@ -24,15 +24,28 @@ using System.Windows.Media;
 using System.Windows.Media.Animation;
 using WpfAnimatedGif;
 using System.Net;
+using TextBox = Emoji.Wpf.TextBox;
+using ChatBot_Sharky.ViewModel;
+using System.Diagnostics;
 
 
 namespace ChatBot_Sharky
 {
     public class CustomTextBlock : TextBlock
     {
+
+        public static readonly DependencyProperty ViewModelProperty =
+            DependencyProperty.Register(nameof(ViewModel), typeof(StreamMessageViewModel), typeof(CustomTextBlock));
+
         public static readonly DependencyProperty TextProperty =
             DependencyProperty.Register("Text", typeof(string), typeof(CustomTextBlock),
                 new PropertyMetadata(string.Empty, OnTextChanged));
+
+        public StreamMessageViewModel ViewModel
+        {
+            get => (StreamMessageViewModel)GetValue(ViewModelProperty);
+            set => SetValue(ViewModelProperty, value);
+        }
 
         public new string Text
         {
@@ -49,6 +62,10 @@ namespace ChatBot_Sharky
             {
                 return;
             }
+
+
+            
+
             var text = (string)e.NewValue;
             var emojiRegex = new Regex("(?<=:)(\\w+)");
             var matches = emojiRegex.Matches(text);
@@ -56,8 +73,6 @@ namespace ChatBot_Sharky
             if (matches.Count > 0)
             {
                 string chatString = text.Trim();
-                string sPattern = @"(:[A-z\-_0-9]+)|([http\:\/\/|https\:\/\/][\w\.\-=\?\&_А-я]+[^ \n\r]*)";
-                //string[] result = Regex.Split(chatString, sPattern);
                 string[] result = Regex.Split(text, @"(\s+)");
                 try
                 {
@@ -133,37 +148,198 @@ namespace ChatBot_Sharky
                             }
                             else if (YouTube.youtubeEmojis.TryGetValue(item, out string emotePathYouTube))
                             {
-                                var emojiImage = new Image
+                                if(emotePathYouTube.Contains(".png") || emotePathYouTube.Contains(".jpg"))
                                 {
-                                    Source = new BitmapImage(new System.Uri(emotePathYouTube)),
-                                    Width = 40,
-                                    Height = 40,
-                                    VerticalAlignment = VerticalAlignment.Bottom
-                                };
-                                block.Inlines.Add(new InlineUIContainer(emojiImage));
+                                    var emojiImage = new Image
+                                    {
+                                        Source = new BitmapImage(new Uri(emotePathYouTube)),
+                                        Width = 40,
+                                        Height = 40,
+                                        VerticalAlignment = VerticalAlignment.Bottom
+                                    };
+                                    block.Inlines.Add(new InlineUIContainer(emojiImage));
+
+                                }
+                                else if (!emotePathYouTube.Contains(".png") || !emotePathYouTube.Contains(".jpg"))
+                                {
+                                    // Загрузка кадров GIF
+                                    var gifFrames = LoadGifFrames(emotePathYouTube);
+
+                                    // Создание анимации
+                                    if (gifFrames.Count > 0)
+                                    {
+                                        var animation = new ObjectAnimationUsingKeyFrames();
+                                        var totalDuration = TimeSpan.Zero;
+
+                                        foreach (var (frame, delay) in gifFrames)
+                                        {
+                                            var keyFrame = new DiscreteObjectKeyFrame(frame, totalDuration);
+                                            animation.KeyFrames.Add(keyFrame);
+
+                                            // Учитываем задержку между кадрами из GIF
+                                            totalDuration += delay;
+                                        }
+
+                                        // Автоматически устанавливаем размеры изображения под оригинал GIF
+                                        var image = new Image
+                                        {
+                                            Width = 40,
+                                            Height = 40,
+                                        };
+
+                                        Storyboard.SetTarget(animation, image);
+                                        Storyboard.SetTargetProperty(animation, new PropertyPath("Source"));
+
+                                        var storyboard = new Storyboard();
+                                        storyboard.Children.Add(animation);
+                                        storyboard.RepeatBehavior = RepeatBehavior.Forever;
+                                        storyboard.Begin();
+
+                                        block.Inlines.Add(new InlineUIContainer(image));
+                                    }
+                                    else
+                                    {
+                                        var emojiImage = new Image
+                                        {
+                                            Source = new BitmapImage(new System.Uri(emotePathYouTube)),
+                                            Width = 40,
+                                            Height = 40,
+                                            VerticalAlignment = VerticalAlignment.Bottom
+                                        };
+                                        block.Inlines.Add(new InlineUIContainer(emojiImage));
+                                    }
+                                }    
+
+                                   
 
                             }
                             else if (VkPlayLive.Emotes.TryGetValue(item, out string emotePathVkPlayLive))
                             {
-                                var emojiImage = new Image
+                                if (emotePathVkPlayLive.Contains(".png") || emotePathVkPlayLive.Contains(".jpg"))
                                 {
-                                    Source = new BitmapImage(new System.Uri(emotePathVkPlayLive)),
-                                    Width = 40,
-                                    Height = 40,
-                                    VerticalAlignment = VerticalAlignment.Bottom
-                                };
-                                block.Inlines.Add(new InlineUIContainer(emojiImage));
+                                    var emojiImage = new Image
+                                    {
+                                        Source = new BitmapImage(new Uri(emotePathVkPlayLive)),
+                                        Width = 40,
+                                        Height = 40,
+                                        VerticalAlignment = VerticalAlignment.Bottom
+                                    };
+                                    block.Inlines.Add(new InlineUIContainer(emojiImage));
+
+                                }
+                                else if (!emotePathVkPlayLive.Contains(".png") || !emotePathVkPlayLive.Contains(".jpg"))
+                                {
+                                    // Загрузка кадров GIF
+                                    var gifFrames = LoadGifFrames(emotePathVkPlayLive);
+
+                                    // Создание анимации
+                                    if (gifFrames.Count > 0)
+                                    {
+                                        var animation = new ObjectAnimationUsingKeyFrames();
+                                        var totalDuration = TimeSpan.Zero;
+
+                                        foreach (var (frame, delay) in gifFrames)
+                                        {
+                                            var keyFrame = new DiscreteObjectKeyFrame(frame, totalDuration);
+                                            animation.KeyFrames.Add(keyFrame);
+
+                                            // Учитываем задержку между кадрами из GIF
+                                            totalDuration += delay;
+                                        }
+
+                                        // Автоматически устанавливаем размеры изображения под оригинал GIF
+                                        var image = new Image
+                                        {
+                                            Width = 40,
+                                            Height = 40,
+                                        };
+
+                                        Storyboard.SetTarget(animation, image);
+                                        Storyboard.SetTargetProperty(animation, new PropertyPath("Source"));
+
+                                        var storyboard = new Storyboard();
+                                        storyboard.Children.Add(animation);
+                                        storyboard.RepeatBehavior = RepeatBehavior.Forever;
+                                        storyboard.Begin();
+
+                                        block.Inlines.Add(new InlineUIContainer(image));
+                                    }
+                                    else
+                                    {
+                                        var emojiImage = new Image
+                                        {
+                                            Source = new BitmapImage(new System.Uri(emotePathVkPlayLive)),
+                                            Width = 40,
+                                            Height = 40,
+                                            VerticalAlignment = VerticalAlignment.Bottom
+                                        };
+                                        block.Inlines.Add(new InlineUIContainer(emojiImage));
+                                    }
+                                }
                             }
                             else if (Twitch.Emotes.TryGetValue(item, out string emotePathTwitch))
                             {
-                                var emojiImage = new Image
+                                if (emotePathTwitch.Contains(".png") || emotePathTwitch.Contains(".jpg"))
                                 {
-                                    Source = new BitmapImage(new System.Uri(emotePathTwitch)),
-                                    Width = 40,
-                                    Height = 40,
-                                    VerticalAlignment = VerticalAlignment.Bottom
-                                };
-                                block.Inlines.Add(new InlineUIContainer(emojiImage));
+                                    var emojiImage = new Image
+                                    {
+                                        Source = new BitmapImage(new Uri(emotePathTwitch)),
+                                        Width = 40,
+                                        Height = 40,
+                                        VerticalAlignment = VerticalAlignment.Bottom
+                                    };
+                                    block.Inlines.Add(new InlineUIContainer(emojiImage));
+
+                                }
+                                else if (!emotePathTwitch.Contains(".png") || !emotePathTwitch.Contains(".jpg"))
+                                {
+                                    // Загрузка кадров GIF
+                                    var gifFrames = LoadGifFrames(emotePathTwitch);
+
+                                    // Создание анимации
+                                    if (gifFrames.Count > 0)
+                                    {
+                                        var animation = new ObjectAnimationUsingKeyFrames();
+                                        var totalDuration = TimeSpan.Zero;
+
+                                        foreach (var (frame, delay) in gifFrames)
+                                        {
+                                            var keyFrame = new DiscreteObjectKeyFrame(frame, totalDuration);
+                                            animation.KeyFrames.Add(keyFrame);
+
+                                            // Учитываем задержку между кадрами из GIF
+                                            totalDuration += delay;
+                                        }
+
+                                        // Автоматически устанавливаем размеры изображения под оригинал GIF
+                                        var image = new Image
+                                        {
+                                            Width = 40,
+                                            Height = 40,
+                                        };
+
+                                        Storyboard.SetTarget(animation, image);
+                                        Storyboard.SetTargetProperty(animation, new PropertyPath("Source"));
+
+                                        var storyboard = new Storyboard();
+                                        storyboard.Children.Add(animation);
+                                        storyboard.RepeatBehavior = RepeatBehavior.Forever;
+                                        storyboard.Begin();
+
+                                        block.Inlines.Add(new InlineUIContainer(image));
+                                    }
+                                    else
+                                    {
+                                        var emojiImage = new Image
+                                        {
+                                            Source = new BitmapImage(new System.Uri(emotePathTwitch)),
+                                            Width = 40,
+                                            Height = 40,
+                                            VerticalAlignment = VerticalAlignment.Bottom
+                                        };
+                                        block.Inlines.Add(new InlineUIContainer(emojiImage));
+                                    }
+                                }
                             }
                             else if (GoodGame.Emotes.TryGetValue(item, out string emotePathGoodgame))
                             {
@@ -181,27 +357,7 @@ namespace ChatBot_Sharky
                                 }
                                 else if (!emotePathGoodgame.Contains(".png") || !emotePathGoodgame.Contains(".jpg"))
                                 {
-                                    /*var image = new Image 
-                                    {
-                                        MaxWidth = 57,
-                                        MaxHeight = 36,
-                                        VerticalAlignment = VerticalAlignment.Bottom
-                                    };
-
-                                    var bitmapImage = new BitmapImage();
-                                    bitmapImage.BeginInit();
-                                    bitmapImage.CacheOption = BitmapCacheOption.OnLoad;
-                                    bitmapImage.CreateOptions = BitmapCreateOptions.IgnoreImageCache;
-                                    bitmapImage.UriSource = new Uri(emotePathGoodgame);
-                                    bitmapImage.EndInit();
-
-                                    ImageBehavior.SetAnimatedSource(image, bitmapImage);
-                                    ImageBehavior.SetRepeatBehavior(image, new RepeatBehavior(3));
-
-                                    block.Inlines.Add(new InlineUIContainer(image));*/
-
-                                    // Загрузка кадров GIF
-                                    // Загрузка кадров GIF
+                                   
                                     var gifFrames = LoadGifFrames(emotePathGoodgame);
 
                                     // Создание анимации
@@ -276,7 +432,121 @@ namespace ChatBot_Sharky
             }
             else
             {
-                block.Inlines.Add(new Run(text));
+               
+                string[] allWords = text.Split(" ");
+
+                foreach (string word in allWords)
+                {
+                    if (word.StartsWith("https"))
+                    {
+                        if (block.ViewModel != null)
+                        {
+                            
+                            if (block.ViewModel.IsVipUser || block.ViewModel.UserIsAdmin || block.ViewModel.UserIsModerator || block.ViewModel.IsSub)
+                            {
+                                if (word.EndsWith(".jpg") || word.EndsWith(".png") || word.EndsWith(".gif") || word.EndsWith(".jpeg") || word.EndsWith(".bmp") || word.EndsWith(".svg") || word.EndsWith(".webp"))
+                                {
+                                    if (word.EndsWith(".gif"))
+                                    {
+                                        // Загрузка кадров GIF
+                                        var gifFrames = LoadGifFrames(word);
+
+                                        // Создание анимации
+                                        if (gifFrames.Count > 0)
+                                        {
+                                            var animation = new ObjectAnimationUsingKeyFrames();
+                                            var totalDuration = TimeSpan.Zero;
+
+                                            foreach (var (frame, delay) in gifFrames)
+                                            {
+                                                var keyFrame = new DiscreteObjectKeyFrame(frame, totalDuration);
+                                                animation.KeyFrames.Add(keyFrame);
+
+                                                // Учитываем задержку между кадрами из GIF
+                                                totalDuration += delay;
+                                            }
+
+                                            // Автоматически устанавливаем размеры изображения под оригинал GIF
+                                            var image = new Image
+                                            {
+                                                Width = 600,
+                                                Height = 400,
+                                            };
+
+                                            Storyboard.SetTarget(animation, image);
+                                            Storyboard.SetTargetProperty(animation, new PropertyPath("Source"));
+
+                                            var storyboard = new Storyboard();
+                                            storyboard.Children.Add(animation);
+                                            storyboard.RepeatBehavior = RepeatBehavior.Forever;
+                                            storyboard.Begin();
+
+                                            block.Inlines.Add(new InlineUIContainer(image));
+                                        }
+                                        else
+                                        {
+                                            var emojiImage = new Image
+                                            {
+                                                Source = new BitmapImage(new System.Uri(word)),
+                                                Width = 600,
+                                                Height = 400,
+                                                VerticalAlignment = VerticalAlignment.Bottom
+                                            };
+                                            block.Inlines.Add(new InlineUIContainer(emojiImage));
+                                        }
+                                    }
+                                    else
+                                    {
+                                        var emojiImage = new Image
+                                        {
+                                            Source = new BitmapImage(new System.Uri(word)),
+                                            Width = 600,
+                                            Height = 400,
+                                            VerticalAlignment = VerticalAlignment.Top
+                                        };
+                                        block.Inlines.Add(new InlineUIContainer(emojiImage));
+
+                                    }
+                                }
+                                else
+                                {
+                                    /*// Определяем новый стиль для TextBox
+                                    Style style = new Style(typeof(TextBox));
+                                    style.Setters.Add(new Setter(Control.BackgroundProperty, System.Windows.Media.Brushes.Transparent));
+                                    style.Setters.Add(new Setter(Control.BorderBrushProperty, System.Windows.Media.Brushes.Transparent));
+                                    style.Setters.Add(new Setter(Control.ForegroundProperty, System.Windows.Media.Brushes.LightGray));
+                                    style.Setters.Add(new Setter(TextBox.IsReadOnlyProperty, true));
+
+                                    // Применяем стиль к нашему TextBox
+                                    var textBox = new TextBox()
+                                    {
+                                        Style = style,
+                                        Text = word
+                                    };
+                                    block.Inlines.Add(new InlineUIContainer(textBox));*/
+                                    block.Inlines.Add(new Run(word + " "));
+
+                                }
+                            }
+                            else
+                            {
+                                block.Inlines.Add(new Run(word + " "));
+                            }
+                        }
+
+                        
+
+
+                    }
+                    else
+                    {
+                        block.Inlines.Add(new Run(word + " "));
+                    }
+
+
+                }
+
+
             }
 
 
@@ -292,6 +562,7 @@ namespace ChatBot_Sharky
                 // Сохраняем magickImage как BMP, потому что для него не нужно указывать PixelFormat при создании BitmapSource
                 magickImage.Format = MagickFormat.Bmp;
                 magickImage.Write(memoryStream);
+                magickImage.AutoLevel();
                 memoryStream.Position = 0;
 
                 bitmapSource = BitmapFrame.Create(memoryStream, BitmapCreateOptions.PreservePixelFormat, BitmapCacheOption.OnLoad);
@@ -323,19 +594,25 @@ namespace ChatBot_Sharky
         private static List<(BitmapSource Frame, TimeSpan Delay)> LoadGifFrames(string gifPath)
         {
             var frames = new List<(BitmapSource, TimeSpan)>();
+            
             try
             {
-                using (var collection = new MagickImageCollection(gifPath))
+                MagickReadSettings settings = new MagickReadSettings();
+                settings.BackgroundColor = MagickColors.Transparent;
+                using (var collection = new MagickImageCollection(gifPath, settings))
                 {
                     // Определяем размеры исходного изображения из первого кадра
                     int originalWidth = collection[0].Width;
                     int originalHeight = collection[0].Height;
+                    collection.Coalesce();
 
                     foreach (MagickImage frame in collection)
                     {
-                        // Получаем задержку для текущего кадра
-                        var delay = TimeSpan.FromMilliseconds(frame.AnimationDelay * 10); // Перевод из 1/100s в ms
-
+                        
+                           
+                         // Получаем задержку для текущего кадра
+                         var delay = TimeSpan.FromMilliseconds(frame.AnimationDelay * 10); // Перевод из 1/100s в ms
+                        
                         // Преобразуем кадр в BitmapSource
                         var bitmapSource = MagickImageToBitmapSource(frame);
 
@@ -343,6 +620,7 @@ namespace ChatBot_Sharky
                         if (frame.Width != originalWidth || frame.Height != originalHeight)
                         {
                             frame.Resize(originalWidth, originalHeight); // Устанавливаем размеры кадра, чтобы избежать деформации
+                           
                         }
 
                         frames.Add((bitmapSource, delay));

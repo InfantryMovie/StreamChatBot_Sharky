@@ -27,6 +27,7 @@ namespace ChatBot_Sharky.ViewModel
         bool isAdmin;
         bool isBoostySub;
         bool isVipUser;
+        bool isSub;
         string messageDate;
         bool messageDedicated;
         string moderatorAvatar;
@@ -42,6 +43,16 @@ namespace ChatBot_Sharky.ViewModel
             {
                 platformName = value;
                 PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(this.PlatformName)));
+            }
+        }
+
+        public bool IsSub
+        {
+            get { return isSub; }
+            set
+            {
+                isSub = value;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(this.IsSub)));
             }
         }
 
@@ -232,7 +243,7 @@ namespace ChatBot_Sharky.ViewModel
         }
 
         public StreamMessageViewModel(string id, string userMessage, string userName, string createdAt, string userAvatar, string platformAvatar,string platformName, string messageColor,
-            string nickNameColor, bool isModerator, bool isAdmin, bool isVipUser, string messageDate, bool messageDedicated, string moderatorAvatar, string vipAvatar, string userId, string[] badges)
+            string nickNameColor, bool isModerator, bool isAdmin, bool isVipUser, string messageDate, bool messageDedicated, string moderatorAvatar, string vipAvatar, string userId, string[] badges, bool isSub)
         {
             this.Id = id;
             this.UserMessage = userMessage;

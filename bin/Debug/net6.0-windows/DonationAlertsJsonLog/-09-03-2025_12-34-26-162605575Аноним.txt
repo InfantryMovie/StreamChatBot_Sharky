@@ -1,0 +1,25 @@
+{
+  "id": 162605575,
+  "name": "Donations",
+  "username": null,
+  "message": "ты сделал фильтр на трубу и \"рассыпался в комплементах\" в адрес автор, когда разбил фильтр. мне лень авторизовываться. и почему-то долго идут донаты",
+  "message_type": "text",
+  "payin_system": {
+    "title": "Faster Payments System"
+  },
+  "amount": 333,
+  "currency": "RUB",
+  "is_shown": 0,
+  "amount_in_user_currency": 333,
+  "recipient_name": "InfantryMovie",
+  "recipient": {
+    "user_id": 30624,
+    "code": "infantrymovie",
+    "name": "InfantryMovie",
+    "avatar": "https://static-cdn.jtvnw.net/jtv_user_pictures/c14d71ce-6a23-44bb-ab29-f377079794e5-profile_image-300x300.png"
+  },
+  "created_at": "2025-03-09 09:34:24",
+  "created_at_ts": 1741512864,
+  "shown_at": null,
+  "shown_at_ts": null
+}

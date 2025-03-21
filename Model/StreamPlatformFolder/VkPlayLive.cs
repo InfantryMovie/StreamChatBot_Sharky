@@ -299,7 +299,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                                 if (newMessage != null && nick != "")
                                 {
                                     await StreamMessage.AddStreamMessageAsync(messageId.ToString(), nick, newMessage.ProfileImageUrl, userId, isModer, isOwner, message,
-                                        false, dateTimeMoscow, vipUser, moderatorImg, vipImg, dedicated, _vkPlayLiveIcon, "VkPlayLive", _badges.ToArray());
+                                        false, dateTimeMoscow, vipUser, moderatorImg, vipImg, dedicated, _vkPlayLiveIcon, "VkPlayLive", _badges.ToArray(), isVkPlaySub);
 
                                 }
 
@@ -328,7 +328,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                                     else
                                     {
                                         StreamMessage streamMessage = new StreamMessage(messageId.ToString(), nick, newMessage.ProfileImageUrl, userId, isModer, isOwner, message, false, dateTimeMoscow.ToString(),
-                                        vipUser, moderatorImg, vipImg, dedicated, _vkPlayLiveIcon, "VkPlayLive");
+                                        vipUser, moderatorImg, vipImg, dedicated, _vkPlayLiveIcon, "VkPlayLive", isVkPlaySub);
                                         await User.ChekNewUserAsync(streamMessage);
 
                                         var userNew = await User.GetUserInNameAsync(userName.Trim());
@@ -361,7 +361,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                                         raidCount = "0";
                                     }
                                     await Voice.VoiceRunAsync($"{raiderName} начинает рейд с {raidCount} зрителей!");
-                                    await StreamSupport.AddSupport(messageId.ToString(), raiderName, "VkPlayLiveRaid", $"{raiderName} приводит {raidCount} рейдеров", Convert.ToDouble(raidCount), Convert.ToDouble(raidCount), "Рейдеры", DateTime.Now);
+                                    await StreamSupport.AddSupport(messageId.ToString(), raiderName, "VkPlayLiveRaid", $"{raiderName} приводит {raidCount} рейдеров", Convert.ToDouble(raidCount), Convert.ToDouble(raidCount), "Рейдеры", DateTime.Now, "VkPlayLive");
                                     
                                 }
 

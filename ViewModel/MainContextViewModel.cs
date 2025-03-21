@@ -95,13 +95,13 @@ namespace ChatBot_Sharky.ViewModel
                 try
                 {
                     Messages.Add(new StreamMessageViewModel(message.Id, message.MessageText, message.DisplayName, message.PublishedAt, message.ProfileImageUrl, message.PlatformUrl, message.PlatformName, msgColor, nickColor, message.IsChatModerator,
-                    message.IsChatOwner, message.IsVipUser, message.PublishedAt, dedicated, message.ImageModerator, message.ImageVip, message.ChannelId, badges));
+                    message.IsChatOwner, message.IsVipUser, message.PublishedAt, dedicated, message.ImageModerator, message.ImageVip, message.ChannelId, badges, message.IsSub));
 
                     
-                    if(!message.Id.StartsWith("bot_id"))
+                    if(!message.Id.StartsWith("bot_id") &&  !message.DisplayName.Contains("Sharky") && !message.DisplayName.Contains("InfantryMan") && !message.DisplayName.Contains("InfantryMovie"))
                     {
                         MessagesOnScreen.Add(new StreamMessageViewModel(message.Id, message.MessageText, message.DisplayName, message.PublishedAt, message.ProfileImageUrl, message.PlatformUrl, message.PlatformName, msgColor, nickColor, message.IsChatModerator,
-                        message.IsChatOwner, message.IsVipUser, message.PublishedAt, dedicated, message.ImageModerator, message.ImageVip, message.ChannelId, badges));
+                        message.IsChatOwner, message.IsVipUser, message.PublishedAt, dedicated, message.ImageModerator, message.ImageVip, message.ChannelId, badges, message.IsSub));
 
                     }
 
@@ -172,6 +172,7 @@ namespace ChatBot_Sharky.ViewModel
                     Currency = support.Currency,
                     Id = support.Id,
                     Name = support.Name,
+                    PlatformName = support.PlatformName
                 };
 
                 await System.Windows.Application.Current.Dispatcher.BeginInvoke(() => { StreamSupports.Insert(0, view); });

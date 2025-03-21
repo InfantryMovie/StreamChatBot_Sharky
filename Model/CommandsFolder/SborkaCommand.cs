@@ -20,7 +20,7 @@ namespace ChatBot_Sharky.Model.CommandsFolder
         }
         public override async Task Execute(StreamMessage message)
         {
-            await StreamPlatform.SendMessageHandler(@$"@{message.DisplayName}, сборка: https://cwelth.com/files/TheIslands-1.0.zip", message.PlatformName);
+            await StreamPlatform.SendMessageHandler(@$"@{message.DisplayName}, сборка: https://cwelth.com/files/TheIslands-latest.zip", message.PlatformName);
         }
 
 

@@ -382,7 +382,7 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                                 donate.Amount_in_user_currency = Convert.ToDouble((decimal)item["amount_in_user_currency"]);
                                 donate.Type = "donation";
 
-                                await StreamSupport.CheckNewSupportAsync(donate, "basic");
+                                await StreamSupport.CheckNewSupportAsync(donate, "basic", "DonationAlerts");
 
                             }
                             catch (Exception ex)
@@ -480,7 +480,7 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
 
                 foreach (var item in sortedList)
                 {
-                    await StreamSupport.AddSupport(item.Id, item.Name, "donation", item.Message, item.Amount, item.Amount_in_user_currency, item.Currency, item.Create_At);
+                    await StreamSupport.AddSupport(item.Id, item.Name, "donation", item.Message, item.Amount, item.Amount_in_user_currency, item.Currency, item.Create_At, "DonationAlerts");
                 }
 
 
@@ -798,7 +798,7 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                                                 Amount_in_user_currency = amountInUserCurrency
                                             };
 
-                                            await StreamSupport.AddSupport(newDonation.Id, newDonation.Name, "donation", newDonation.Message, newDonation.Amount, newDonation.Amount_in_user_currency, newDonation.Currency, newDonation.Create_At);
+                                            await StreamSupport.AddSupport(newDonation.Id, newDonation.Name, "donation", newDonation.Message, newDonation.Amount, newDonation.Amount_in_user_currency, newDonation.Currency, newDonation.Create_At, "DonationAlerts");
                                         }
                                         catch (Exception ex)
                                         {
@@ -903,7 +903,7 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                             };
 
                             
-                            await StreamSupport.AddSupport(newDonation.Id, newDonation.Name, "donation", newDonation.Message, newDonation.Amount, newDonation.Amount_in_user_currency, newDonation.Currency, newDonation.Create_At);
+                            await StreamSupport.AddSupport(newDonation.Id, newDonation.Name, "donation", newDonation.Message, newDonation.Amount, newDonation.Amount_in_user_currency, newDonation.Currency, newDonation.Create_At, "DonationAlerts");
                            
                         }
                         catch (Exception ex)

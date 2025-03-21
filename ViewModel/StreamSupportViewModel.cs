@@ -20,6 +20,7 @@ namespace ChatBot_Sharky.ViewModel
         string name;
         double amount_in_user_currency;
         string borderColor;
+        string platformName;
 
         public string Id
         {
@@ -31,7 +32,18 @@ namespace ChatBot_Sharky.ViewModel
             }
         }
 
-        
+        public string PlatformName
+        {
+            get { return platformName; }
+            set
+            {
+                platformName = value;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(this.PlatformName)));
+            }
+        }
+
+
+
 
         public string BorderColor
         {

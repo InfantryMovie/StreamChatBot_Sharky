@@ -1,0 +1,25 @@
+{
+  "id": 161988487,
+  "name": "Donations",
+  "username": "Tngineer32",
+  "message": "Мои 5 копеек)",
+  "message_type": "text",
+  "payin_system": {
+    "title": "Faster Payments System"
+  },
+  "amount": 280,
+  "currency": "RUB",
+  "is_shown": 1,
+  "amount_in_user_currency": 280,
+  "recipient_name": "InfantryMovie",
+  "recipient": {
+    "user_id": 30624,
+    "code": "infantrymovie",
+    "name": "InfantryMovie",
+    "avatar": "https://static-cdn.jtvnw.net/jtv_user_pictures/c14d71ce-6a23-44bb-ab29-f377079794e5-profile_image-300x300.png"
+  },
+  "created_at": "2025-02-25 19:24:31",
+  "created_at_ts": 1740511471,
+  "shown_at": "2025-02-25 19:24:33",
+  "shown_at_ts": 1740511473
+}

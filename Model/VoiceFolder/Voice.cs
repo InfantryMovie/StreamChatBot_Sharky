@@ -46,11 +46,12 @@ namespace ChatBot_Sharky.Model.VoiceFolder
 
         static string ReplaceNonAlphanumeric(string input)
         {
-            string pattern = "[^a-zA-Zа-яА-ЯёЁ0-9\\s]";
+            
+            string pattern = @"[^a-zA-Zа-яА-ЯёЁ0-9\s.,]";
             string replacement = "";
             return Regex.Replace(input, pattern, replacement);
-
         }
+
 
         public async static Task<bool> ChekVoiceNeded()
         {
@@ -99,45 +100,55 @@ namespace ChatBot_Sharky.Model.VoiceFolder
 
         public static async Task<bool> YandexTtsAsync(string msg)
         {
-            //Service.SendMessage("Отправляю запрос в YandexTTs");
-            // "ermil_with_tuning", "sasha", "tanya", "levitan", "smoky", "oksana", "zhenya", "tatyana_abramova", "nastya", "omazh", "ermilov", "alyss", "zombie"
             bool result = false;
-            HttpClient http = new HttpClient();
-            string Url = "http://tts.voicetech.yandex.net/tts";
-            FormUrlEncodedContent formFields = new FormUrlEncodedContent(
-                new Dictionary<string, string>()
+            try
+            {
+                //Service.SendMessage("Отправляю запрос в YandexTTs");
+                // "ermil_with_tuning", "sasha", "tanya", "levitan", "smoky", "oksana", "zhenya", "tatyana_abramova", "nastya", "omazh", "ermilov", "alyss", "zombie"
+                HttpClient http = new HttpClient();
+                string Url = "http://tts.voicetech.yandex.net/tts";
+                http.Timeout = TimeSpan.FromSeconds(5);
+                FormUrlEncodedContent formFields = new FormUrlEncodedContent(
+                    new Dictionary<string, string>()
+                    {
+                    { "format", "mp3" },
+                    { "lang", "ru_RU" },
+                    { "speed", "1.0" },
+                    { "emotion", "neutral" },
+                    { "robot", "1" },
+                    { "speaker", "ermil_with_tuning" },
+                    { "text", msg }
+                    }
+                    );
+                Stopwatch stopwatch = Stopwatch.StartNew();
+                var response = http.PostAsync(Url, formFields).Result;
+                if (response.StatusCode == System.Net.HttpStatusCode.OK)
                 {
-                { "format", "mp3" },
-                { "lang", "ru_RU" },
-                { "speed", "1.0" },
-                { "emotion", "neutral" },
-                { "robot", "1" },
-                { "speaker", "ermil_with_tuning" },
-                { "text", msg }
+                    stopwatch.Stop();
+                    Service.SendMessage($"Получен ответ от YandexTTS, за {stopwatch.Elapsed.TotalSeconds} секунд");
+                    var audioContent = await response.Content.ReadAsByteArrayAsync();
+
+                    string fileName = $"./Tts/output_{DateTime.Now:yyyyMMddHHmmssffff}.mp3";
+
+                    System.IO.File.WriteAllBytes(fileName, audioContent);
+                    //Service.SendMessage("Создали файл озвучки от ЯндексТТС");
+                    mediaPlayerQueue.AddTrack(fileName);
+                    //await SoundQueue.RunBasicSound(fileName);
+
+                    result = true;
+                    Console.WriteLine("_______________________________________________________________________________");
                 }
-                );
-            Stopwatch stopwatch = Stopwatch.StartNew();
-            var response = http.PostAsync(Url, formFields).Result;
-            if (response.StatusCode == System.Net.HttpStatusCode.OK)
-            {
-                stopwatch.Stop();
-                Console.WriteLine($"Получен ответ от YandexTTS, за {stopwatch.Elapsed.TotalSeconds} секунд");
-                var audioContent = await response.Content.ReadAsByteArrayAsync();
+                else
+                {
+                    result = false;
+                    Console.WriteLine("Получен ответ от YandexTTS, что то пошло не так:\n " + await response.Content.ReadAsStringAsync());
+                }
 
-                string fileName = $"./Tts/output_{DateTime.Now:yyyyMMddHHmmssffff}.mp3";
-
-                System.IO.File.WriteAllBytes(fileName, audioContent);
-                //Service.SendMessage("Создали файл озвучки от ЯндексТТС");
-                mediaPlayerQueue.AddTrack(fileName);
-                //await SoundQueue.RunBasicSound(fileName);
-
-                result = true;
-                Console.WriteLine("_______________________________________________________________________________");
             }
-            else
+            catch (Exception ex)
             {
-                result = false;
-                Console.WriteLine("Получен ответ от YandexTTS, что то пошло не так:\n " + await response.Content.ReadAsStringAsync());
+
+                return false;
             }
 
             return result;
@@ -152,6 +163,7 @@ namespace ChatBot_Sharky.Model.VoiceFolder
             try
             {
                 msg = ReplaceNonAlphanumeric(msg);
+                msg = PrepareTextForTts(msg);
                 await TextToVoice(msg);
                 
 
@@ -164,25 +176,92 @@ namespace ChatBot_Sharky.Model.VoiceFolder
             finally { Semaphore.Release(); }
         }
 
+        private static string PrepareTextForTts(string input)
+        {
+            // Регулярное выражение для поиска чисел с десятичным знаком
+            var regex = new Regex(@"\d+([.,]\d+)?");
+
+            return regex.Replace(input, match =>
+            {
+                if (match.Value.Contains(','))
+                {
+                    // Если число содержит запятую, заменяем её на точку
+                    var parts = match.Value.Split(',');
+                    var integerPart = parts[0];
+                    var fractionalPart = parts.Length > 1 ? parts[1] : "";
+
+                    return $"{integerPart} {GetCorrectForm(integerPart)} {FormatFraction(fractionalPart)}";
+                }
+
+                if (match.Value.Contains('.'))
+                {
+                    // Если число содержит точку, аналогично
+                    var parts = match.Value.Split('.');
+                    var integerPart = parts[0];
+                    var fractionalPart = parts.Length > 1 ? parts[1] : "";
+
+                    return $"{integerPart} {GetCorrectForm(integerPart)} {FormatFraction(fractionalPart)}";
+                }
+
+                return match.Value;
+            });
+        }
+
+        private static string FormatFraction(string fraction)
+        {
+            switch (fraction.Length)
+            {
+                case 1:
+                    return $"{fraction} десятая";
+                case 2:
+                    return $"{fraction} сотая";
+                case 3:
+                    return $"{fraction} тысячная";
+                default:
+                    return $"{fraction} {GetOrdinalSuffix(fraction.Length)}";
+            }
+        }
+
+        private static string GetOrdinalSuffix(int length)
+        {
+            var lastDigit = length % 10;
+            if (lastDigit == 1 && length % 100 != 11)
+            {
+                return "доля";
+            }
+            else if (lastDigit >= 2 && lastDigit <= 4 && !(length % 100 >= 12 && length % 100 <= 14))
+            {
+                return "доли";
+            }
+            else
+            {
+                return "долей";
+            }
+        }
+
+        private static string GetCorrectForm(string number)
+        {
+            int n = int.Parse(number);
+            if (n % 10 == 1 && n % 100 != 11)
+            {
+                return "целый";
+            }
+            else if ((n % 10 >= 2 && n % 10 <= 4) && !(n % 100 >= 12 && n % 100 <= 14))
+            {
+                return "целых";
+            }
+            else
+            {
+                return "целая";
+            }
+        }
+
         public static async Task TextToVoice(string msg)
         {
             try
             {
-                /*bool jarviceStatus =  await IIElevenLabsTTS(voice);
-                if (jarviceStatus) return;
-
-                if(jarviceStatus)
-                {
-                    return;
-
-                }*/
-                //Service.SendMessage("Зашел в метод TextToVoice");
-                bool yandexTtsStatus = await YandexTtsAsync(msg);
-                if (yandexTtsStatus)
-                {
-
-                }
-                else
+                /*bool jarviceStatus =  await IIElevenLabsTTS(msg);
+                if (!jarviceStatus)
                 {
                     bool status = await ChatGptTtsAsync(msg);
                     if (!status)
@@ -191,7 +270,21 @@ namespace ChatBot_Sharky.Model.VoiceFolder
                         return;
                     }
 
+                }*/
+
+                bool yandexTtsStatus = await YandexTtsAsync(msg);
+                if (!yandexTtsStatus)
+                {
+                    DefaultTTS(msg);
+                    /*bool status = await ChatGptTtsAsync(msg);
+                    if (!status)
+                    {
+                        DefaultTTS(msg);
+                        return;
+                    }*/
+
                 }
+
                 //Service.SendMessage("Вышел из метода TextToVoice");
             }
             catch (Exception ex)
@@ -260,7 +353,9 @@ namespace ChatBot_Sharky.Model.VoiceFolder
             }
         }
 
-        static async Task<bool> IIElevenLabsTTS(VoiceHelper voice)
+
+        //старые параметры VoiceHelper voice
+        static async Task<bool> IIElevenLabsTTS(string msg)
         {
             WorkStatus = true;
             bool result = false;
@@ -269,7 +364,7 @@ namespace ChatBot_Sharky.Model.VoiceFolder
             string url = $"https://api.elevenlabs.io/v1/text-to-speech/{voice_id}";
             var data = new
             {
-                text = "Сэр, " + voice.Message,
+                text = msg,
                 model_id = "eleven_multilingual_v2",
                 voice_settings = new
                 {
@@ -299,7 +394,6 @@ namespace ChatBot_Sharky.Model.VoiceFolder
 
                         await SoundQueue.RunBasicSound(outputFilePath);
                         
-                        voice.Voiced = true;
                         result = true;
 
                     }
@@ -351,26 +445,35 @@ namespace ChatBot_Sharky.Model.VoiceFolder
 
         public static async Task<bool> ChatGptTtsAsync(string msg)
         {
-            //alloy echo fable onyx nova shimmer
-            _voiceName = "onyx";
-
-            var audioContent = TextToSpeech(msg, _voiceName).Result;
-
-            if (audioContent != null)
+            try
             {
+                //alloy echo fable onyx nova shimmer
+                _voiceName = "onyx";
 
-                string fileName = $"./Tts/output_{DateTime.Now:yyyyMMddHHmmssffff}.mp3";
-                System.IO.File.WriteAllBytes(fileName, audioContent);
-                mediaPlayerQueue.AddTrack(fileName);
-                //await SoundQueue.RunBasicSound(fileName);
+                var audioContent = TextToSpeech(msg, _voiceName).Result;
+
+                if (audioContent != null)
+                {
+
+                    string fileName = $"./Tts/output_{DateTime.Now:yyyyMMddHHmmssffff}.mp3";
+                    System.IO.File.WriteAllBytes(fileName, audioContent);
+                    mediaPlayerQueue.AddTrack(fileName);
+                    //await SoundQueue.RunBasicSound(fileName);
 
 
-                return true;
+                    return true;
+                }
+                else
+                {
+                    Console.WriteLine("Не удалось преобразовать текст в речь.");
+                    Service.SendMessage("ChatGptTtsAsync: Не удалось преобразовать текст в речь.");
+                    return false;
+                }
+
             }
-            else
+            catch (Exception ex)
             {
-                Console.WriteLine("Не удалось преобразовать текст в речь.");
-                Service.SendMessage("ChatGptTtsAsync: Не удалось преобразовать текст в речь.");
+
                 return false;
             }
         }

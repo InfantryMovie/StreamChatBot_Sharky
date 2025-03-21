@@ -526,7 +526,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                     await GetScoreForSub(userId, subTier);
 
 
-                    await StreamSupport.AddSupport(messageId, gifterName, "TrovoGirfSub", $"{gifterName} подарил сабку {giftForName}-у {subTier}уровня", amount, amount * Service.CurseDollarToRuble, "USD", DateTime.Now);
+                    await StreamSupport.AddSupport(messageId, gifterName, "TrovoGirfSub", $"{gifterName} подарил сабку {giftForName}-у {subTier}уровня", amount, amount * Service.CurseDollarToRuble, "USD", DateTime.Now, "Trovo");
 
                 }
             }
@@ -640,7 +640,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                     await Voice.VoiceRunAsync($"{name} приводит {viewersCount} рейдеров!");
                     GetScoreForRaid(userId, viewersCount);
 
-                    await StreamSupport.AddSupport(messageId, name, "TrovoRaid", $"{name} приводит {viewersCount} рейдеров", viewersCount, viewersCount, "Рейдеры", DateTime.Now);
+                    await StreamSupport.AddSupport(messageId, name, "TrovoRaid", $"{name} приводит {viewersCount} рейдеров", viewersCount, viewersCount, "Рейдеры", DateTime.Now, "Trovo");
                     /*var newDonation = new StreamDonations()
                     {
                         Id = randomNumber,
@@ -711,7 +711,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
 
 
                     long createdTime = Convert.ToInt64((string)chat["send_time"]);
-                    await StreamSupport.AddSupport(messageId, nickName, "TrovoSub", $"{nickName} оформил сабку {subTier} уровня за {amount} руб", amount, amount, "RUB", DateTime.Now);
+                    await StreamSupport.AddSupport(messageId, nickName, "TrovoSub", $"{nickName} оформил сабку {subTier} уровня за {amount} руб", amount, amount, "RUB", DateTime.Now, "Trovo");
 
                     /*var newDonation = new StreamDonations()
                     {
@@ -766,6 +766,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                     string avatar = (string)chat["avatar"];
                     string messageId = (string)chat["message_id"];
                     string userId = (string)chat["sender_id"].ToString();
+                    
 
                     if (giftCount == 1)
                     {
@@ -776,7 +777,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                         if (valueType.ToLower() == "elixir")
                             borderColor = "#fb61cb";
 
-                        await StreamSupport.AddSupport(messageId, nickName, "TrovoSpell", $"{nickName} отправил {giftName} за {giftValue * giftCount} {valueType}", giftValue * giftCount, giftValue * giftCount, valueType, DateTime.Now);
+                        await StreamSupport.AddSupport(messageId, nickName, "TrovoSpell", $"{nickName} отправил {giftName} за {giftValue * giftCount} {valueType}", giftValue * giftCount, giftValue * giftCount, valueType, DateTime.Now, "Trovo");
 
   
                     }
@@ -792,7 +793,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                         if (valueType.ToLower() == "elixir")
                             borderColor = "#fb61cb";
 
-                        await StreamSupport.AddSupport(messageId, nickName, "TrovoSpell", $"{nickName} отправил {giftCount}x {giftName} за {giftValue * giftCount} {valueType}", giftValue * giftCount, giftValue * giftCount, valueType, DateTime.Now);
+                        await StreamSupport.AddSupport(messageId, nickName, "TrovoSpell", $"{nickName} отправил {giftCount}x {giftName} за {giftValue * giftCount} {valueType}", giftValue * giftCount, giftValue * giftCount, valueType, DateTime.Now, "Trovo");
 
                         
                     }
@@ -834,7 +835,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                                 moderatorImg = "Images/moderator.png";
 
                             StreamMessage newMessage = new StreamMessage(messageId, nickName, avatar, userId, moder, owner, content, false, sendTime,
-                                vipUser, moderatorImg, vipImg, dedicated, @"https://i.ibb.co/QHhcPm2/trovologo.png", "trovo");
+                                vipUser, moderatorImg, vipImg, dedicated, @"https://i.ibb.co/QHhcPm2/trovologo.png", "trovo", false);
 
                             await User.ChekNewUserAsync(newMessage);
 
@@ -996,7 +997,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                             MessageCountToRepeat++;
                             _trovo.MessageToRepeatCount++;
                             await StreamMessage.AddStreamMessageAsync(messageId, nickName, avatar, userId, moder, owner, content,
-                                false, dateTime, vipUser, moderatorImg, vipImg, dedicated, @"https://i.ibb.co/QHhcPm2/trovologo.png", "trovo", badges.ToArray());
+                                false, dateTime, vipUser, moderatorImg, vipImg, dedicated, @"https://i.ibb.co/QHhcPm2/trovologo.png", "trovo", badges.ToArray(), role.Contains("subscriber"));
 
                             return;
                         }
@@ -1006,7 +1007,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                             var parts = content.Split();
                             await Task.Run(() => { AddSmileInMessage(parts, normalEmoteEnabled); });
                             await StreamMessage.AddStreamMessageAsync(messageId, nickName, avatar, userId, moder, owner, content,
-                                false, dateTime, vipUser, moderatorImg, vipImg, dedicated, @"https://i.ibb.co/QHhcPm2/trovologo.png", "trovo", badges.ToArray());
+                                false, dateTime, vipUser, moderatorImg, vipImg, dedicated, @"https://i.ibb.co/QHhcPm2/trovologo.png", "trovo", badges.ToArray(), role.Contains("subscriber"));
 
                         }
 

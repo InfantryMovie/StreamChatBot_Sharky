@@ -85,6 +85,27 @@ namespace ChatBot_Sharky.Model
             }
         }
 
+        public static async void DeleteRepeatMessage(int id)
+        {
+            try
+            {
+                if (!RepeatMessages.Any(m => m.Id == id)) return;
+
+                var message = RepeatMessages.FirstOrDefault(m => m.Id == id);
+                if(message == null) return;
+
+                await DbSqlite.DeleteRepeatMessageAsync(id);
+                RepeatMessages.Remove(message);
+
+            }
+            catch (Exception ex)
+            {
+
+                Service.SendMessage($"Ошибка: {ex.Message} в RepeatMessage.DeleteRepeatMessage");
+                Service.AddCrashlog(ex);
+            }
+        }
+
 
        
         async Task YouTubeRepeatRunAsync()
