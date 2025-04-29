@@ -28,6 +28,8 @@ using System.Windows.Navigation;
 using System.Windows.Shapes;
 using System.Diagnostics;
 using System.Security.Cryptography;
+using TwitchLib.Api.Helix.Models.Charity.GetCharityCampaign;
+using System.IO;
 
 namespace ChatBot_Sharky
 {
@@ -52,6 +54,21 @@ namespace ChatBot_Sharky
 
         }
 
+        async Task DonationSoundTest()
+        {
+            Donation300Sound sound300 = new Donation300Sound();
+            await sound300.RunSound();
+            
+            await Task.Delay(10000);
+
+            Donation2500Sound sound2500 = new Donation2500Sound();
+            await sound2500.RunSound();
+            await Task.Delay(10000);
+            Donation5000Sound sound5000 = new Donation5000Sound();
+            await sound5000.RunSound();
+           
+        }
+
         private async void MainWindow_Loaded(object sender, RoutedEventArgs e)
         {
             mainContext = new MainContextViewModel();
@@ -63,8 +80,7 @@ namespace ChatBot_Sharky
 
             MainContextViewModel.GetRealTimeToView();
 
-            WarFaceRouletteWeaponWindow warfaceWeaponWindow = new WarFaceRouletteWeaponWindow();
-            warfaceWeaponWindow.Show(); 
+            
 
             Server server = new Server();
             server.Start();
@@ -75,7 +91,6 @@ namespace ChatBot_Sharky
 
             await Task.Run(async () =>
             {
-               
                 await StreamSupport.UpdateTopStreamAsync();
                 await StreamSupport.UpdateTopStreamersAsync();
                 await Service.ChekCourseRubleToDollar();
@@ -108,23 +123,29 @@ namespace ChatBot_Sharky
 
                 await StreamGame.GetName();
 
-              /*string[] commandsLesnayaBanda = new string[] { "[server]/entity spawn bear-female-brown 9", "[server]/entity spawn wolf-male 18", "[server]/entity spawn hyena-male 18" };
-                string[] commandsRoy = new string[] { "[server]/entity spawn locust-corrupt-sawblade 18", "[server]/entity spawn bell-normal 9", "[server]/entity spawn locust-bronze 18", "[server]/entity spawn locust-corrupt 18" };
-                string[] commandsSosedi = new string[] { "[server]/entity spawn theneighbours:tickling 18", "[server]/entity spawn theneighbours:shintorickae 18", "[server]/entity spawn theneighbours:ampel-female 18" };
-                await VintageStoryGroupMonster.CreateGroupMonsterAsync("Лесная Банда", commandsLesnayaBanda, "/VintageStorySummon/GroupMonsters/Лесная Банда.png", 2121);
-                await VintageStoryGroupMonster.CreateGroupMonsterAsync("Рой", commandsRoy, "/VintageStorySummon/GroupMonsters/Рой.png", 2121);
-                await VintageStoryGroupMonster.CreateGroupMonsterAsync("Соседи", commandsSosedi, "/VintageStorySummon/GroupMonsters/Соседи.png", 2121); */
+                
 
-               // await DbSqlite.AddVintageStoryTitles();
+                /*string[] commandsLesnayaBanda = new string[] { "[server]/entity spawn bear-female-brown 9", "[server]/entity spawn wolf-male 18", "[server]/entity spawn hyena-male 18" };
+                  string[] commandsRoy = new string[] { "[server]/entity spawn locust-corrupt-sawblade 18", "[server]/entity spawn bell-normal 9", "[server]/entity spawn locust-bronze 18", "[server]/entity spawn locust-corrupt 18" };
+                  string[] commandsSosedi = new string[] { "[server]/entity spawn theneighbours:tickling 18", "[server]/entity spawn theneighbours:shintorickae 18", "[server]/entity spawn theneighbours:ampel-female 18" };
+                  await VintageStoryGroupMonster.CreateGroupMonsterAsync("Лесная Банда", commandsLesnayaBanda, "/VintageStorySummon/GroupMonsters/Лесная Банда.png", 2121);
+                  await VintageStoryGroupMonster.CreateGroupMonsterAsync("Рой", commandsRoy, "/VintageStorySummon/GroupMonsters/Рой.png", 2121);
+                  await VintageStoryGroupMonster.CreateGroupMonsterAsync("Соседи", commandsSosedi, "/VintageStorySummon/GroupMonsters/Соседи.png", 2121); */
+
+                // await DbSqlite.AddVintageStoryTitles();
             });
+
+            WarFaceRouletteWeaponWindow warfaceWeaponWindow = new WarFaceRouletteWeaponWindow();
+            warfaceWeaponWindow.Show();
+
+            CustomTimer customTimer = new CustomTimer();
+            customTimer.Show();
 
             Service.SendMessage($"Готов к работе!");
 
 
-            
-
-
         }
+
 
         private string generateCodeVerifier(int length)
         {

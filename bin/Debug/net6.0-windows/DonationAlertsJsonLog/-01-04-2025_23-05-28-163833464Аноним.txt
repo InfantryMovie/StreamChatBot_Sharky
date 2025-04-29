@@ -1,0 +1,25 @@
+{
+  "id": 163833464,
+  "name": "Donations",
+  "username": null,
+  "message": "На кофеёк)",
+  "message_type": "text",
+  "payin_system": {
+    "title": "Bank card RUB"
+  },
+  "amount": 333,
+  "currency": "RUB",
+  "is_shown": 1,
+  "amount_in_user_currency": 333,
+  "recipient_name": "InfantryMovie",
+  "recipient": {
+    "user_id": 30624,
+    "code": "infantrymovie",
+    "name": "InfantryMovie",
+    "avatar": "https://images.live.vkvideo.ru/user/18534456/avatar?change_time=1698603038"
+  },
+  "created_at": "2025-04-01 20:05:23",
+  "created_at_ts": 1743537923,
+  "shown_at": "2025-04-01 20:05:26",
+  "shown_at_ts": 1743537926
+}

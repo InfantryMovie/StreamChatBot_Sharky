@@ -19,10 +19,10 @@
     </Window.DataContext>
     <Grid x:Name="main_grid" Opacity="0">
         <Image
+            x:Name="img_groupfon"
             Width="830"
             Height="800"
-            PreviewMouseLeftButtonDown="Image_PreviewMouseLeftButtonDown"
-            Source="/groupMinecraftFonv2.png">
+            PreviewMouseLeftButtonDown="Image_PreviewMouseLeftButtonDown">
             <Image.Effect>
                 <DropShadowEffect />
             </Image.Effect>
@@ -45,6 +45,30 @@
                         Color="Black" />
                 </StackPanel.Effect>
             </StackPanel>
+
+            <Grid x:Name="grid_vr">
+                <Image
+                    x:Name="img_vr_1"
+                    Width="140"
+                    Height="140"
+                    Margin="26,335,631,321" />
+                <Image
+                    x:Name="img_vr_2"
+                    Width="140"
+                    Height="140"
+                    Margin="228,335,428,321" />
+                <Image
+                    x:Name="img_vr_3"
+                    Width="140"
+                    Height="140"
+                    Margin="431,335,225,321" />
+                <Image
+                    x:Name="img_vr_4"
+                    Width="140"
+                    Height="140"
+                    Margin="633,335,23,321" />
+            </Grid>
+
         </Grid>
 
     </Grid>

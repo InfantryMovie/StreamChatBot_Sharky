@@ -1,0 +1,25 @@
+{
+  "id": 164138017,
+  "name": "Donations",
+  "username": "Арт Стайл)",
+  "message": "Дамир, как ни крути, какая бы тонкая душевная организация у тебя ни была, все равно все в жизни в бабки упирается😃 поэтому именно огромных доходов!",
+  "message_type": "text",
+  "payin_system": {
+    "title": "Faster Payments System"
+  },
+  "amount": 89,
+  "currency": "RUB",
+  "is_shown": 1,
+  "amount_in_user_currency": 89,
+  "recipient_name": "InfantryMovie",
+  "recipient": {
+    "user_id": 30624,
+    "code": "infantrymovie",
+    "name": "InfantryMovie",
+    "avatar": "https://static-cdn.jtvnw.net/jtv_user_pictures/c14d71ce-6a23-44bb-ab29-f377079794e5-profile_image-300x300.png"
+  },
+  "created_at": "2025-04-07 17:05:55",
+  "created_at_ts": 1744045555,
+  "shown_at": "2025-04-07 17:05:56",
+  "shown_at_ts": 1744045556
+}

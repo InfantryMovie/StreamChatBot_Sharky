@@ -72,8 +72,7 @@ namespace ChatBot_Sharky
                     img_roulette_arrow.Source = GetBitMap("arrowtovintage.png");
                     img_roulette_horizontal_pillar.Source = GetBitMap("vintagestoryRoulettehorizontalPillar.png");
                     img_roulette_vertical_pillar.Source = GetBitMap("vintagestoryV2RouletteVerticalPillar.png");
-                    //img_roulette_personajeLeft.Source = GetBitMap("d_leftv4.png");
-                    //img_roulette_personajeRight.Source = GetBitMap("borodavintagev5.png");
+
 
                 }
                 if (StreamGame.Name.ToLower() == "warface")
@@ -87,6 +86,13 @@ namespace ChatBot_Sharky
 
                 }
 
+                if(StreamGame.Name.ToLower() == "vrising")
+                {
+                    img_main_roulette_texture.Source = GetBitMap("vrisingRouletteTextureV5.png");
+                    img_roulette_arrow.Source = GetBitMap("arrowtovRizing.png");
+                    img_roulette_horizontal_pillar.Source = GetBitMap("wfRoulettehorizontalPillar.png");
+                    img_roulette_vertical_pillar.Source = GetBitMap("vRisingRouletteVerticalPillarV4.png");
+                }
             }
             catch (Exception ex)
             {
@@ -403,6 +409,44 @@ namespace ChatBot_Sharky
                             }
                         }
                     }
+                    if(StreamGame.Name.ToLower() == "vrising")
+                    {
+                        if (rollRate == 4)
+                        {
+                            if (GroupCommands == null)
+                            {
+                                Service.SendMessage($"Формируется Билд");
+                                WarFaceRouletteWeaponWindow.window.AddWeapon(selectedWeapon);
+                                GroupCommands = new List<GroupCommand>() { new GroupCommand()
+                                { WeaponName = selectedWeapon.WeaponName, UserName = userName, RateLevel = rateLevel } };
+                                // Service.SendMessage($"{selectedWeapon.WeaponName} добавлен в отряд");
+
+                            }
+                            else
+                            {
+                                GroupCommands.Add(new GroupCommand()
+                                { WeaponName = selectedWeapon.WeaponName, UserName = userName, RateLevel = rateLevel });
+                                WarFaceRouletteWeaponWindow.window.AddWeapon(selectedWeapon);
+                                //Service.SendMessage($"{selectedWeapon.WeaponName} добавлен в отряд");
+
+
+                                if (GroupCommands.Count == 4)
+                                {
+                                    Service.SendMessage($"Билд Сформирован!");
+                                    await Task.Delay(3000);
+                                    
+                                    GroupCommands.Clear();
+                                    GroupCommands = null;
+
+                                    SettingMainContext.UpdateCustomTimer(@"C:\Users\Damir\Documents\Project\в разработке\ChatBot_Sharky\bin\Debug\net6.0-windows\MinecraftImages\vRisingRandomSkillsIcon.png", 60);
+
+                                    //SettingMainContext.DelWarFaceWeapon();
+
+                                    //Service.SendMessage($"Отряд вызван, список очищен.");
+                                }
+                            }
+                        }
+                    }
 
 
                     //нужно добавить отображение бонуса от титула, если он есть и то что выпало как раз монстр на которого распростроняется этот бонус!
@@ -415,7 +459,7 @@ namespace ChatBot_Sharky
 
                     //убираем рулетку
                     rouletteCanvas.Opacity = 0;
-                    if (StreamGame.Name.ToLower() == "warface")
+                    if (StreamGame.Name.ToLower() == "warface" || StreamGame.Name.ToLower() == "vrising")
                     {
                         //дублируем инфу о том что выпало в рулетке в чатик
                         await StreamPlatform.SendMessageToAllPlatforms($"[Рулетка]: {selectedWeapon.WeaponName}", "all");
@@ -813,6 +857,76 @@ namespace ChatBot_Sharky
                     currentPosition += 200; // добавляем нужно расстояние для след. элемента, чтобы было не в упор ставим чуть больше ширины объекта
                 }
             }
+            if (RouletteRandomWeapon.Profile == "vrisingweapon" || RouletteRandomWeapon.Profile == "vrisingskill")
+            {
+                selectedWeapon = RouletteRandomWeapon.GetRandomVRisingSkill(donationAmount);
+                if (selectedWeapon == null)
+                    return (selectedWeapon, 0);
+
+                List<WarFaceWeapon> weaponList = RouletteRandomWeapon.GetRandomListVRisingWeaponOrSkill(selectedWeapon.WeaponName, donationAmount);
+
+                foreach (var item in weaponList)
+                {
+                    Border border = new Border();
+                    border.Background = Brushes.Transparent;
+                    border.BorderBrush = Brushes.Black;
+                    //border.CornerRadius = new CornerRadius(20);
+                    border.Width = 160;
+                    border.Height = 160;
+                    border.VerticalAlignment = VerticalAlignment.Top;
+
+                    Image imagewfRamka = new Image();
+                    imagewfRamka.Source = GetBitMap("vRisingRouletteRamkaTexture120x120.png");
+                    imagewfRamka.VerticalAlignment = VerticalAlignment.Center;
+                    imagewfRamka.Width = 160;
+                    imagewfRamka.Height = 160;
+                    imagewfRamka.SnapsToDevicePixels = true;
+                    imagewfRamka.Stretch = Stretch.Uniform;
+
+                    StackPanel stackPanel = new StackPanel();
+                    stackPanel.Orientation = Orientation.Vertical;
+                    stackPanel.HorizontalAlignment = HorizontalAlignment.Center;
+
+                    TextBlock textBlock = new TextBlock();
+                    textBlock.TextAlignment = TextAlignment.Center;
+                    textBlock.Foreground = Brushes.Black;
+                    textBlock.FontWeight = FontWeights.Bold;
+                    textBlock.FontSize = 10;
+                    textBlock.Text = item.WeaponName;
+
+                    BitmapImage bitmap = new BitmapImage();
+                    bitmap.BeginInit();
+                    bitmap.UriSource = item.WeaponUri;
+                    bitmap.DecodePixelWidth = 300;
+                    bitmap.EndInit();
+
+                    Image image = new Image();
+                    image.Source = bitmap;
+                    image.VerticalAlignment = VerticalAlignment.Center;
+                    image.Width = 120;
+                    image.Height = 120;
+                    image.SnapsToDevicePixels = true;
+                    image.Stretch = Stretch.Uniform;
+
+                    Grid gridImage = new Grid();
+                    gridImage.Children.Add(imagewfRamka);
+                    gridImage.Children.Add(image);
+
+
+                    stackPanel.Children.Add(gridImage);
+                    stackPanel.Children.Add(textBlock);
+                    border.Child = stackPanel;
+
+                    rouletteCanvas.Children.Add(border);
+
+                    Canvas.SetZIndex(border, 1);
+                    Canvas.SetTop(border, -80);
+                    Canvas.SetLeft(border, currentPosition);
+                    currentPosition += 200; // добавляем нужно расстояние для след. элемента, чтобы было не в упор ставим чуть больше ширины объекта
+
+
+                }
+            }
             return (selectedWeapon, rollRate);
         }
 
@@ -859,6 +973,7 @@ namespace ChatBot_Sharky
                 double offset = GetDesiredPosition(desiredItem); // Добавление смещения
                 TranslateTransform tt = (rouletteCanvas.RenderTransform as TranslateTransform);
                 tt.X = -offset;
+                
             }
             catch (Exception ex)
             {

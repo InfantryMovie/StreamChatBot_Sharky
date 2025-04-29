@@ -27,6 +27,7 @@ using System.Net;
 using TextBox = Emoji.Wpf.TextBox;
 using ChatBot_Sharky.ViewModel;
 using System.Diagnostics;
+using Brushes = System.Windows.Media.Brushes;
 
 
 namespace ChatBot_Sharky
@@ -64,7 +65,7 @@ namespace ChatBot_Sharky
             }
 
 
-            
+
 
             var text = (string)e.NewValue;
             var emojiRegex = new Regex("(?<=:)(\\w+)");
@@ -441,10 +442,9 @@ namespace ChatBot_Sharky
                     {
                         if (block.ViewModel != null)
                         {
-                            
-                            if (block.ViewModel.IsVipUser || block.ViewModel.UserIsAdmin || block.ViewModel.UserIsModerator || block.ViewModel.IsSub)
+                            if (word.EndsWith(".jpg") || word.EndsWith(".png") || word.EndsWith(".gif") || word.EndsWith(".jpeg") || word.EndsWith(".bmp") || word.EndsWith(".svg") || word.EndsWith(".webp"))
                             {
-                                if (word.EndsWith(".jpg") || word.EndsWith(".png") || word.EndsWith(".gif") || word.EndsWith(".jpeg") || word.EndsWith(".bmp") || word.EndsWith(".svg") || word.EndsWith(".webp"))
+                                if (block.ViewModel.IsVipUser || block.ViewModel.UserIsAdmin || block.ViewModel.UserIsModerator || block.ViewModel.IsSub)
                                 {
                                     if (word.EndsWith(".gif"))
                                     {
@@ -510,28 +510,46 @@ namespace ChatBot_Sharky
                                 }
                                 else
                                 {
-                                    /*// Определяем новый стиль для TextBox
-                                    Style style = new Style(typeof(TextBox));
-                                    style.Setters.Add(new Setter(Control.BackgroundProperty, System.Windows.Media.Brushes.Transparent));
-                                    style.Setters.Add(new Setter(Control.BorderBrushProperty, System.Windows.Media.Brushes.Transparent));
-                                    style.Setters.Add(new Setter(Control.ForegroundProperty, System.Windows.Media.Brushes.LightGray));
-                                    style.Setters.Add(new Setter(TextBox.IsReadOnlyProperty, true));
-
-                                    // Применяем стиль к нашему TextBox
-                                    var textBox = new TextBox()
-                                    {
-                                        Style = style,
-                                        Text = word
-                                    };
-                                    block.Inlines.Add(new InlineUIContainer(textBox));*/
                                     block.Inlines.Add(new Run(word + " "));
-
                                 }
+                                
                             }
                             else
                             {
-                                block.Inlines.Add(new Run(word + " "));
+                                TextBox textBox = new TextBox
+                                {
+                                    Width = double.NaN,
+                                    Height = double.NaN,
+                                    Margin = new Thickness(0),
+                                    VerticalContentAlignment = VerticalAlignment.Center,
+                                    Background = new SolidColorBrush(Colors.Transparent),
+                                    BorderBrush = Brushes.Transparent,
+                                    BorderThickness = new Thickness(0),
+                                    FontSize = 16,
+                                    FontWeight = FontWeights.Bold,
+                                    Foreground = Brushes.Black,
+                                    HorizontalScrollBarVisibility = ScrollBarVisibility.Hidden,
+                                    IsReadOnly = true,
+                                    SelectionBrush = Brushes.Orange,
+                                    SelectionOpacity = 0.3,
+                                    TextWrapping = TextWrapping.Wrap,
+                                    VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+                                    Text = word + " ",
+                                    HorizontalAlignment = HorizontalAlignment.Left,
+                                    VerticalAlignment = VerticalAlignment.Center,
+                                };
+
+
+
+
+                                block.Background = Brushes.Transparent;
+                                block.Foreground = Brushes.Transparent;
+
+                                block.HorizontalAlignment = HorizontalAlignment.Left;
+                                block.Inlines.Add(new InlineUIContainer(textBox));
                             }
+
+                            
                         }
 
                         

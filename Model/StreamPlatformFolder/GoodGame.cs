@@ -750,11 +750,41 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
 
 
                 await StreamSupport.AddSupport(newDonation.Id, newDonation.Name, "donation", newDonation.Message, newDonation.Amount, newDonation.Amount_in_user_currency, newDonation.Currency, newDonation.Create_At, "GoodGame");
-                KassaSound kassaSound = new KassaSound();
-                await kassaSound.RunSound();
-                string msgToVoice = $"Пришел донат с платформы ГудГейм, от {userName} {(int)Math.Round(amount)} рублей ";
-                msgToVoice += message == "" ? "" : $"{userName} говорит: {message}";
-                await Voice.VoiceRunAsync(msgToVoice);
+
+                if(amount < 300)
+                {
+                    KassaSound kassaSound = new KassaSound();
+                    await kassaSound.RunSound();
+                }
+                if (amount >= 300 && amount < 2500)
+                {
+                    Donation300Sound sound300 = new Donation300Sound();
+                    await sound300.RunSound();
+                }
+                if (amount >= 2500 && amount < 5000)
+                {
+                    Donation2500Sound sound2500 = new Donation2500Sound();
+                    await sound2500.RunSound();
+                }
+                if (amount >= 5000)
+                {
+                    Donation5000Sound sound5000 = new Donation5000Sound();
+                    await sound5000.RunSound();
+                }
+
+                await Task.Delay(5000);
+
+                if (!string.IsNullOrEmpty(message))
+                {
+                    string msgToVoice = $"{userName} Отправил {(int)Math.Round(amount)} рублей и говорит: {message}";
+                    await Voice.VoiceRunAsync(msgToVoice);
+                }
+                else
+                {
+                    string msgToVoice = $"{userName} Отправил {(int)Math.Round(amount)} рублей.";
+                    await Voice.VoiceRunAsync(msgToVoice);
+                }
+                
             }
             catch (Exception ex)
             {

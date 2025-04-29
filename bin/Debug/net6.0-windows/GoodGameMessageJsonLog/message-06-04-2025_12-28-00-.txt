@@ -1,0 +1,82 @@
+{
+  "type": "message",
+  "data": {
+    "channel_id": "211476",
+    "user_id": 1666217,
+    "user_name": "Nayana",
+    "user_rights": 0,
+    "premium": 0,
+    "premiums": [
+      "211411",
+      "211413"
+    ],
+    "resubs": {
+      "211411": 3,
+      "211413": 2
+    },
+    "staff": 0,
+    "color": "simple",
+    "icon": "ggplus",
+    "role": "",
+    "mobile": 0,
+    "payments": 0,
+    "paymentsAll": {
+      "211411": 1,
+      "211413": 2
+    },
+    "gg_plus_tier": 0,
+    "isStatus": 0,
+    "message_id": 1743931681725,
+    "timestamp": 1743931682,
+    "text": "Дамир и чатик, всем привет!",
+    "regtime": 1735911944,
+    "invites": {
+      "0": 0
+    },
+    "inviteLevels": {
+      "0": 0
+    }
+  }
+}
+{
+  "type": "message",
+  "data": {
+    "channel_id": "211476",
+    "user_id": 1116826,
+    "user_name": "Jon_CS",
+    "user_rights": 0,
+    "premium": 0,
+    "premiums": [
+      "211411",
+      "211413"
+    ],
+    "resubs": {
+      "211411": 3,
+      "211413": 7
+    },
+    "staff": 0,
+    "color": "silver",
+    "icon": "diamond",
+    "role": "",
+    "mobile": 0,
+    "payments": 4,
+    "paymentsAll": {
+      "211411": 8,
+      "211413": 10,
+      "211476": 4,
+      "211637": 4
+    },
+    "gg_plus_tier": 0,
+    "isStatus": 0,
+    "message_id": 1743931682450,
+    "timestamp": 1743931682,
+    "text": "ну нужно железо, и след босс на хлопок",
+    "regtime": 1524325158,
+    "invites": {
+      "0": 0
+    },
+    "inviteLevels": {
+      "0": 0
+    }
+  }
+}

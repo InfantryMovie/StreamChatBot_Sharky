@@ -1444,7 +1444,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                 {
                     string winnerName = (string)chat["content_data"]["activity_ext"]["0"]["content"];
                     Service.SendMessage($"Пользователь {winnerName} победил в коробке!");
-                    await Voice.VoiceRunAsync($"Пользователь {winnerName} победил в коробке!");
+                    //await Voice.VoiceRunAsync($"Пользователь {winnerName} победил в коробке!");
                     return;
                 }
 
@@ -1467,7 +1467,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                     }
 
                     Service.SendMessage($"Пользователи {winners.Trim()} победили в коробке!");
-                    await Voice.VoiceRunAsync($"Пользователи {winners.Trim()} победили в коробке!");
+                   // await Voice.VoiceRunAsync($"Пользователи {winners.Trim()} победили в коробке!");
                     return;
                 }
 
@@ -1477,7 +1477,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                     if (!string.IsNullOrEmpty(nickName))
                     {
                         Service.SendMessage($"Пользователь {nickName} победил спейс босса!");
-                        await Voice.VoiceRunAsync($"Пользователь {nickName} победил спейс босса!");
+                       // await Voice.VoiceRunAsync($"Пользователь {nickName} победил спейс босса!");
                     }
                     return;
                 }
@@ -1553,7 +1553,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                                     }
 
 
-                                    await Voice.VoiceRunAsync($"Арена завершилась нашей победой! Отличились {string.Join(' ', pkWinners)}");
+                                    //await Voice.VoiceRunAsync($"Арена завершилась нашей победой! Отличились {string.Join(' ', pkWinners)}");
                                     return;
                                 }
 
@@ -1574,7 +1574,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                                             }
                                         }
                                     }
-                                    await Voice.VoiceRunAsync($"Арена завершилась поражением! Отличились {string.Join(' ', pkWinners)}");
+                                    //await Voice.VoiceRunAsync($"Арена завершилась поражением! Отличились {string.Join(' ', pkWinners)}");
                                     return;
                                 }
 
@@ -1594,14 +1594,14 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                                 if (titleContent == "First Blood from")
                                 {
                                     Service.SendMessage($"Первую кровь на арене пустил {(string)activity_Ext["username"]["content"]}");
-                                    await Voice.VoiceRunAsync($"Первую кровь на арене пустил {(string)activity_Ext["username"]["content"]}");
+                                   // await Voice.VoiceRunAsync($"Первую кровь на арене пустил {(string)activity_Ext["username"]["content"]}");
                                     return;
                                 }
 
                                 if (titleContent == "Live Arena end in 60 sec")
                                 {
                                     Service.SendMessage("Арена закончится через 60 секунд!");
-                                    await Voice.VoiceRunAsync("Арена закончится через 60 секунд, держим напругу!");
+                                    //await Voice.VoiceRunAsync("Арена закончится через 60 секунд, держим напругу!");
                                     return;
                                 }
                             }
@@ -1613,7 +1613,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                                 {
 
                                     Service.SendMessage($"Противник {(string)activity_Ext["username"]["content"]} прибыл на арену!");
-                                    await Voice.VoiceRunAsync($"Противник {(string)activity_Ext["username"]["content"]}  прибыл на арену! Поднять щиты");
+                                   // await Voice.VoiceRunAsync($"Противник {(string)activity_Ext["username"]["content"]}  прибыл на арену! Поднять щиты");
                                     return;
                                 }
                             }

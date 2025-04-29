@@ -421,48 +421,58 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
 
                     if (partObject != null)
                     {
-                        var objectType = partObject.Properties().First().Name.ToLower();
 
-                        switch (objectType)
+                        try
                         {
-                            case "mention":
-                                var mentionObj = partObject[objectType];
-                                var displayName = (string)mentionObj["nick"];
-                                builder.Append(displayName + " ");
+                            var objectType = partObject.Properties().First().Name.ToLower();
 
-                                break;
-                            case "text":
-                                var textObj = partObject[objectType];
-                                var content = (string)textObj["content"];
-                                content = content.Replace("\n", " ");
+                            switch (objectType)
+                            {
+                                case "mention":
+                                    var mentionObj = partObject[objectType];
+                                    var displayName = (string)mentionObj["nick"];
+                                    builder.Append(displayName + " ");
+
+                                    break;
+                                case "text":
+                                    var textObj = partObject[objectType];
+                                    var content = (string)textObj["content"];
+                                    content = content.Replace("\n", " ");
 
 
-                                builder.Append(content);
+                                    builder.Append(content);
 
-                                break;
-                            case "smile":
-                                var smileObj = partObject[objectType];
-                                var smileName = ":" + (string)smileObj["name"];
-                                var smileId = (string)smileObj["id"];
-                                var largeUrl = (string)smileObj["large_url"];
+                                    break;
+                                case "smile":
+                                    var smileObj = partObject[objectType];
+                                    var smileName = ":" + (string)smileObj["name"];
+                                    var smileId = (string)smileObj["id"];
+                                    var largeUrl = (string)smileObj["large_url"];
 
-                                if (!Emotes.ContainsKey(smileName))
-                                {
-                                    Emotes.Add(smileName, largeUrl);
-                                }
-                                builder.Append(" " + smileName + " ");
+                                    if (!Emotes.ContainsKey(smileName))
+                                    {
+                                        Emotes.Add(smileName, largeUrl);
+                                    }
+                                    builder.Append(" " + smileName + " ");
 
-                                break;
-                            case "link":
-                                var linkObj = partObject[objectType];
-                                string linkContent = (string)linkObj["content"];
+                                    break;
+                                case "link":
+                                    var linkObj = partObject[objectType];
+                                    string linkContent = (string)linkObj["content"];
 
-                                builder.Append(linkContent);
-                                break;
-                            default:
-                                Console.WriteLine("Неизвестный объект");
-                                break;
+                                    builder.Append(linkContent);
+                                    break;
+                                default:
+                                    Console.WriteLine("Неизвестный объект");
+                                    break;
+                            }
                         }
+                        catch (Exception)
+                        {
+
+                            continue;
+                        }
+                        
                     }
                 }
 

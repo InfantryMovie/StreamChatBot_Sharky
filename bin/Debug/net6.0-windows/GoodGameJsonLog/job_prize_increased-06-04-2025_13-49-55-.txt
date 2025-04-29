@@ -1,0 +1,58 @@
+{
+  "type": "job_prize_increased",
+  "data": {
+    "channel_id": 211476,
+    "job": {
+      "id": 16538,
+      "creator": {
+        "obj_key": "9:1116826",
+        "id": 1116826,
+        "nickname": "Jon_CS",
+        "avatar": "/files/avatars/av_1116826_IBgq.jpg",
+        "title": "Jon_CS"
+      },
+      "created": "2025-04-06T13:48:52+03:00",
+      "status": 2,
+      "user": {
+        "obj_key": "9:1659643",
+        "id": 1659643,
+        "nickname": "InfantryMovie",
+        "avatar": "/files/avatars/av_1659643_iJib.jpg",
+        "title": "InfantryMovie"
+      },
+      "title": "Тристан",
+      "description": "Убить тристана с трех попыток",
+      "updated": "2025-04-06T13:49:27+03:00",
+      "started": "2025-04-06T13:49:27+03:00",
+      "donators": [
+        {
+          "id": 1659152,
+          "amount": 1000,
+          "nickname": "ZigTheHedge"
+        },
+        {
+          "id": 1116826,
+          "amount": 333,
+          "nickname": "Jon_CS"
+        },
+        {
+          "id": 934100,
+          "amount": 119.05,
+          "nickname": "Pavelat"
+        }
+      ],
+      "amount": 1452.05,
+      "paid": false,
+      "pin": false,
+      "goal": 0
+    },
+    "user": {
+      "obj_key": "9:1116826",
+      "id": 1116826,
+      "nickname": "Jon_CS",
+      "avatar": "/files/avatars/av_1116826_IBgq.jpg",
+      "title": "Jon_CS"
+    },
+    "amount": "233.00"
+  }
+}

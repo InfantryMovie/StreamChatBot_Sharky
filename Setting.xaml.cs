@@ -652,6 +652,7 @@ namespace ChatBot_Sharky
             cb_mainWeapon.IsChecked = false;
             cb_fishWeapon.IsChecked = false;
             cb_vintageStorySummon.IsChecked = false;
+            cb_vRisingWeapon.IsChecked = false;
         }
 
 
@@ -1290,6 +1291,7 @@ namespace ChatBot_Sharky
             cb_mainWeapon.IsChecked = false;
             cb_fishWeapon.IsChecked = false;
             cb_minecraftSummon.IsChecked = false;
+            cb_vRisingWeapon.IsChecked = false;
         }
 
         private async void btn_add_vintageStoryCommand_Click(object sender, RoutedEventArgs e)
@@ -1914,6 +1916,59 @@ namespace ChatBot_Sharky
 
                 Service.SendMessage($"Ошибка: {ex.Message} в методе btn_del_repeatMessage_Click");
             }
+        }
+
+        private void cb_vRisingWeapon_Checked(object sender, RoutedEventArgs e)
+        {
+            RandomChallenge.LoadMinecraftSummon();
+            RouletteRandomWeapon.Profile = "vrisingweapon";
+            cb_mainWeapon.IsChecked = false;
+            cb_fishWeapon.IsChecked = false;
+            cb_minecraftSummon.IsChecked = false;
+            cb_vintageStorySummon.IsChecked= false;
+        }
+
+
+        private async void cb_vrisingSkills_selected_Checked(object sender, RoutedEventArgs e)
+        {
+            CheckBox cb = sender as CheckBox;
+            var rw = (RouletteWeaponViewModel)cb.DataContext;
+
+            rw.IsSelected = true;
+            await DbSqlite.UpdateSelectRouletteWeapon(new RouletteWeapons() { Id = rw.Id, IsSelected = rw.IsSelected });
+            RouletteRandomWeapon.AddSelectedSkillsInRouletteList(RouletteRandomWeapon._vRisingSkills, rw.WeaponName);
+
+        }
+
+        private async void cb_vrisingSkills_selected_Unchecked(object sender, RoutedEventArgs e)
+        {
+            CheckBox cb = sender as CheckBox;
+            var rw = (RouletteWeaponViewModel)cb.DataContext;
+
+            rw.IsSelected = false;
+            await DbSqlite.UpdateSelectRouletteWeapon(new RouletteWeapons() { Id = rw.Id, IsSelected = rw.IsSelected });
+            RouletteRandomWeapon.RemoveWeaponInRouletteList(RouletteRandomWeapon._vRisingSkills, rw.WeaponName);
+        }
+
+        private async void cb_vrisingWeapon_selected_Checked(object sender, RoutedEventArgs e)
+        {
+            CheckBox cb = sender as CheckBox;
+            var rw = (RouletteWeaponViewModel)cb.DataContext;
+
+            rw.IsSelected = true;
+            await DbSqlite.UpdateSelectRouletteWeapon(new RouletteWeapons() { Id = rw.Id, IsSelected = rw.IsSelected });
+
+            RouletteRandomWeapon.AddSelectedWeaponInRouletteList(RouletteRandomWeapon._vRisingWeapons, rw.WeaponName);
+        }
+
+        private async void cb_vrisingWeapon_selected_Unchecked(object sender, RoutedEventArgs e)
+        {
+            CheckBox cb = sender as CheckBox;
+            var rw = (RouletteWeaponViewModel)cb.DataContext;
+
+            rw.IsSelected = false;
+            await DbSqlite.UpdateSelectRouletteWeapon(new RouletteWeapons() { Id = rw.Id, IsSelected = rw.IsSelected});
+            RouletteRandomWeapon.RemoveWeaponInRouletteList(RouletteRandomWeapon._vRisingWeapons, rw.WeaponName);
         }
     }
 }

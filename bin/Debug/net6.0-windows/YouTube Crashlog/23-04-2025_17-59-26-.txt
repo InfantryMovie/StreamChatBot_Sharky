@@ -1,0 +1,13 @@
+The service youtube has thrown an exception.
+HttpStatusCode is Forbidden.
+Google.Apis.Requests.RequestError
+The user is not enabled for live streaming. [403]
+Errors [
+	Message[The user is not enabled for live streaming.] Location[ - ] Reason[liveStreamingNotEnabled] Domain[youtube.liveBroadcast]
+]
+
+Google.GoogleApiException: The service youtube has thrown an exception. HttpStatusCode is Forbidden. The user is not enabled for live streaming.
+   at Google.Apis.Requests.ClientServiceRequest`1.ParseResponse(HttpResponseMessage response)
+   at Google.Apis.Requests.ClientServiceRequest`1.ExecuteAsync(CancellationToken cancellationToken)
+   at Google.Apis.Requests.ClientServiceRequest`1.ExecuteAsync()
+   at ChatBot_Sharky.Model.StreamPlatformFolder.YouTube.ConnectStream() in C:\Users\Damir\Documents\Project\в разработке\ChatBot_Sharky\Model\StreamPlatformFolder\YouTube.cs:line 335

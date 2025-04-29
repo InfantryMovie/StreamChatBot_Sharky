@@ -15,15 +15,49 @@ using ChatBot_Sharky.ViewModel;
 
 namespace ChatBot_Sharky.Model
 {
+    public class WarFaceWeapon
+    {
+        public string WeaponName { get; set; }
+        public Uri WeaponUri { get; set; }
+    }
+    public class RouletteWeapons
+    {
+        public int Id { get; set; }
+        public string Name { get; set; }
+        public string Path { get; set; }
+        public bool IsSelected { get; set; }
+        public string Type { get; set; }
+        
+    }
+
+    public class VRisingSkill
+    {
+        public int Id { get; set; }
+        public string Name { get; set; }
+        public string Type { get; set; } //basic/ultima/space
+        public string Path { get; set; }
+        public bool IsSelected { get; set; }
+    }
+
     public class RouletteRandomWeapon
     {
         public string SelectedWepon { get; set; }
+
+
+        public static List<VRisingSkill> RandomVRisingSkills { get; set; } = new List<VRisingSkill> { }; // наш список текущего рандомного билда
+        
+        public static List<VRisingSkill> AllVRisingSkills { get; set; } = new List<VRisingSkill> { }; // все скилы
+        public static List<VRisingSkill> AvalibleVRisingSkills { get; set; } = new List<VRisingSkill> { }; // доступные скилы которые еще не попадались в рулетке!
+        public static bool UltimaSkillSelected { get; set; }
+        public static bool SpaceSkillSelected { get; set; }
 
         public static List<string> _selectedWeapons = new List<string>();
         public static List<WarFaceWeapon> _mainWeapon = new List<WarFaceWeapon>();
         public static List<WarFaceWeapon> _fishWeapon = new List<WarFaceWeapon>();
         public static List<WarFaceWeapon> _minecraftSummons = new List<WarFaceWeapon>();
         public static List<WarFaceWeapon> _vintageStorySummons = new List<WarFaceWeapon>();
+        public static List<WarFaceWeapon> _vRisingWeapons = new List<WarFaceWeapon>();
+        public static List<WarFaceWeapon> _vRisingSkills = new List<WarFaceWeapon>();
 
         public static List<WarFaceWeapon> _warface333 = new List<WarFaceWeapon>();
         public static List<WarFaceWeapon> _warface555 = new List<WarFaceWeapon>();
@@ -38,60 +72,61 @@ namespace ChatBot_Sharky.Model
 
 
 
-        public RouletteRandomWeapon(string selectedWeapon) 
+        public RouletteRandomWeapon(string selectedWeapon)
         {
             SelectedWepon = selectedWeapon;
             IsStart = false;
             IsEnd = false;
         }
 
+        public static void RemoveWeaponInRouletteList(List<WarFaceWeapon> list, string weaponName)
+        {
+            var weapon = list.FirstOrDefault(w => w.WeaponName == weaponName);
+            if (weapon != null)
+            {
+                list.Remove(weapon);
+            }
+        }
+
+        public static void AddSelectedWeaponInRouletteList(List<WarFaceWeapon> list, string weaponName)
+        {
+
+            var weapon = SettingMainContext.VRisingWeapons.FirstOrDefault(w => w.WeaponName == weaponName);
+            if (weapon != null)
+            {
+                list.Add(new WarFaceWeapon() { WeaponName = weapon.WeaponName, WeaponUri = weapon.WeaponUri });
+            }
+        }
+
+        public static void AddSelectedSkillsInRouletteList(List<WarFaceWeapon> list, string weaponName)
+        {
+
+            var weapon = SettingMainContext.VRisingSkills.FirstOrDefault(w => w.WeaponName == weaponName);
+            if (weapon != null)
+            {
+                list.Add(new WarFaceWeapon() { WeaponName = weapon.WeaponName, WeaponUri = weapon.WeaponUri });
+            }
+        }
+
         public static async Task LoadAllWeapon()
         {
-            await Task.Run(async () => 
+            await Task.Run(async () =>
             {
                 try
                 {
-                    //------------------ warface
-
                     await LoadWarFaceWeaponInLinst("333", _warface333);
                     await LoadWarFaceWeaponInLinst("555", _warface555);
                     await LoadWarFaceWeaponInLinst("777", _warface777);
                     await LoadWarFaceWeaponInLinst("888", _warface888);
                     await LoadWarFaceWeaponInLinst("1111", _warface1111);
 
-                    //------------------ minecraft
-
-                    string directoryPathMinecraftSummon = @"C:\Users\Damir\Documents\Project\в разработке\ChatBot_Sharky\bin\Debug\net6.0-windows\MinecraftSummon";
-
-                    foreach (string filePath in Directory.GetFiles(directoryPathMinecraftSummon, "*.png"))
-                    {
-                        string summonName;
-                        Uri summonUri;
-                        using (FileStream fs = new FileStream(filePath, FileMode.Open))
-                        using (Bitmap bmp = new Bitmap(fs))
-                        {
-                            summonName = System.IO.Path.GetFileNameWithoutExtension(filePath);
-                            summonUri = new Uri(filePath);
-                        }
-                        _minecraftSummons.Add(new WarFaceWeapon() { WeaponName = summonName, WeaponUri = summonUri });
-                    }
-
-                    //------------------ vintagestroy
-
-                    string directoryPathVintagestroySummon = @"C:\Users\Damir\Documents\Project\в разработке\ChatBot_Sharky\bin\Debug\net6.0-windows\VintageStorySummon";
-
-                    foreach (string filePath in Directory.GetFiles(directoryPathVintagestroySummon, "*.png"))
-                    {
-                        string summonName;
-                        Uri summonUri;
-                        using (FileStream fs = new FileStream(filePath, FileMode.Open))
-                        using (Bitmap bmp = new Bitmap(fs))
-                        {
-                            summonName = System.IO.Path.GetFileNameWithoutExtension(filePath);
-                            summonUri = new Uri(filePath);
-                        }
-                        _vintageStorySummons.Add(new WarFaceWeapon() { WeaponName = summonName, WeaponUri = summonUri });
-                    }
+                    bool mineListResult = await LoadRouletteList(@"C:\Users\Damir\Documents\Project\в разработке\ChatBot_Sharky\bin\Debug\net6.0-windows\MinecraftSummon", _minecraftSummons);
+                    bool vintageStoryListResult = await LoadRouletteList(@"C:\Users\Damir\Documents\Project\в разработке\ChatBot_Sharky\bin\Debug\net6.0-windows\VintageStorySummon", _vintageStorySummons);
+                   // bool vw = await LoadRouletteList(@"C:\Users\Damir\Documents\Project\в разработке\ChatBot_Sharky\bin\Debug\net6.0-windows\VRisingWeapons", _vRisingWeapons);
+                   //bool vs = await LoadRouletteList(@"C:\Users\Damir\Documents\Project\в разработке\ChatBot_Sharky\bin\Debug\net6.0-windows\VRisingSkills", _vRisingSkills);
+                    await LoadRouletteVrisingWeapons();
+                    await LoadRouletteVrisingSkills();
+                    Service.SendMessage("Все объекты для рулетки загружены.");
                 }
                 catch (Exception ex)
                 {
@@ -99,10 +134,104 @@ namespace ChatBot_Sharky.Model
                     Service.SendMessage($"Ошибка {ex.Message}\nВ методе RouletteRandomWeapon.LoadAllWeapon");
                     Service.AddCrashlog(ex);
                 }
-                
+
 
 
             });
+        }
+
+        private static async Task LoadRouletteVrisingSkills()
+        {
+            var skills = await DbSqlite.LoadRouletteWeapons("vrisingskill");
+            if (skills == null || skills.Count == 0) return;
+
+            foreach (var skill in skills)
+            {
+                if (skill.IsSelected)
+                {
+                    _vRisingSkills.Add(new WarFaceWeapon() { WeaponName = skill.Name, WeaponUri = new Uri(skill.Path) });
+                }
+                string type = string.Empty;
+                if (skill.Name.Contains("basic_")) type = "basic";
+                if (skill.Name.Contains("space_")) type = "space";
+                if (skill.Name.Contains("ultima_")) type = "ultima";
+                AllVRisingSkills.Add(new VRisingSkill() { Id = skill.Id, Name = skill.Name, Type = type, Path = skill.Path, IsSelected = skill.IsSelected });
+                AvalibleVRisingSkills.Add(new VRisingSkill() { Id = skill.Id, Name = skill.Name, Type = type, Path = skill.Path });
+
+                SettingMainContext.AddVRisingSkill(skill);
+            }
+        }
+
+        private static async Task LoadRouletteVrisingWeapons()
+        {
+            var weapons = await DbSqlite.LoadRouletteWeapons("vrisingweapon");
+            if (weapons == null || weapons.Count == 0) return;
+
+            foreach (var weapon in weapons)
+            {
+                if (weapon.IsSelected)
+                {
+                    _vRisingWeapons.Add(new WarFaceWeapon() { WeaponName = weapon.Name, WeaponUri = new Uri(weapon.Path) });
+                }
+
+                SettingMainContext.AddVRisingWeapon(weapon);
+            }
+        }
+
+        static async Task<bool> LoadRouletteList(string imgPathFolder, List<WarFaceWeapon> list)
+        {
+            bool isVrisingWeapon = false;
+            bool isVrsingSkill = false;
+
+            if (imgPathFolder.Contains("VRisingWeapons"))
+            {
+                isVrisingWeapon = true;
+            }
+
+
+            if (imgPathFolder.Contains("VRisingSkills"))
+            {
+                isVrsingSkill = true;
+            }
+
+
+            foreach (string filePath in Directory.GetFiles(imgPathFolder, "*.png"))
+            {
+                try
+                {
+                    string summonName;
+                    Uri summonUri;
+                    using (FileStream fs = new FileStream(filePath, FileMode.Open))
+                    using (Bitmap bmp = new Bitmap(fs))
+                    {
+
+                        summonName = System.IO.Path.GetFileNameWithoutExtension(filePath);
+                        summonUri = new Uri(filePath);
+
+                         /*if (isVrisingWeapon)
+                         {
+                             //SettingMainContext.AddVRisingWeapon(new RouletteWeapons() { Name = summonName,  Path = summonUri.ToString(),  });
+                             await DbSqlite.AddRouletteWeaponAsync(summonName, summonUri, "vrisingweapon");
+                         }
+
+                         if (isVrsingSkill)
+                         {
+                             //SettingMainContext.AddVRisingSkill(new RouletteWeapons() { WeaponName = summonName, WeaponUri = summonUri });
+                             await DbSqlite.AddRouletteWeaponAsync(summonName, summonUri, "vrisingskill");
+                         }*/
+
+                    }
+                    list.Add(new WarFaceWeapon() { WeaponName = summonName, WeaponUri = summonUri });
+                }
+                catch (Exception ex)
+                {
+                    Service.SendMessage($"Ошибка: {ex.Message} в LoadRouletteList");
+                }
+
+            }
+
+
+            return true;
         }
 
         static async Task LoadWarFaceWeaponInLinst(string sum, List<WarFaceWeapon> _warfaceList)
@@ -131,8 +260,99 @@ namespace ChatBot_Sharky.Model
 
             }
         }
+        public static List<WarFaceWeapon> GetRandomListVRisingWeaponOrSkill(string selectedWeapon, int donationAmount)
+        {
+            List<WarFaceWeapon> shuffledWeapons = new List<WarFaceWeapon>();
+            WarFaceWeapon selectedWeaponObject = null;
+            switch (donationAmount)
+            {
+                case 555:
 
-        public  static List<WarFaceWeapon> GetRandomListWeapon(string selectedWeapon, int donationAmount)
+                    bool exist = _vRisingWeapons.Any(w => w.WeaponName == selectedWeapon);
+                    if (exist)
+                    {
+                        var weapon = _vRisingWeapons.FirstOrDefault(w => w.WeaponName == selectedWeapon);
+                        selectedWeaponObject = weapon;
+                        SettingMainContext.AddSelectedWeapon(selectedWeaponObject);
+                        //_mainWeapon.Remove(weapon);
+                    }
+
+
+                    //создаем рандомно отсортированный список оружия, где ровно 40 пушек
+
+
+                    while (shuffledWeapons.Count < 40)
+                    {
+
+                        if (shuffledWeapons.Count == 35)
+                        {
+                            if (selectedWeaponObject != null)
+                            {
+                                shuffledWeapons.Add(selectedWeaponObject); // в списке в итоге только 1 пушка на которой должна остановится рулетка
+                                continue;
+                            }
+                        }
+
+                        int randomIndex = Random.Shared.Next(_vRisingWeapons.Count);
+                        WarFaceWeapon randomWeapon = _vRisingWeapons[randomIndex];
+                        if (randomWeapon != selectedWeaponObject)
+                        {
+                            shuffledWeapons.Add(randomWeapon);
+                        }
+                    }
+
+                    break;
+
+                case 1024:
+
+                    bool exist2 = _vRisingSkills.Any(w => w.WeaponName == selectedWeapon);
+                    if (exist2)
+                    {
+                        var weapon = _vRisingSkills.FirstOrDefault(w => w.WeaponName == selectedWeapon);
+                        selectedWeaponObject = weapon;
+                        SettingMainContext.AddSelectedWeapon(selectedWeaponObject);
+                        
+                    }
+                    else
+                    {
+                        Service.SendMessage($"При сборке рулетки {selectedWeapon} не был найден в _vRisingSkills");
+                    }
+
+
+                    //создаем рандомно отсортированный список оружия, где ровно 40 пушек
+
+
+                    while (shuffledWeapons.Count < 40)
+                    {
+
+                        if (shuffledWeapons.Count == 35)
+                        {
+                            if (selectedWeaponObject != null)
+                            {
+                                shuffledWeapons.Add(selectedWeaponObject); // в списке в итоге только 1 пушка на которой должна остановится рулетка
+                                //Service.SendMessage($"Выбранный скилл: {selectedWeaponObject}");
+                                //Service.SendMessage($"Выбранный скилл содержится в списке? {shuffledWeapons.Contains(selectedWeaponObject)}");
+                                continue;
+                            }
+                        }
+
+                        int randomIndex = Random.Shared.Next(_vRisingSkills.Count);
+                        WarFaceWeapon randomWeapon = _vRisingSkills[randomIndex];
+                        if (randomWeapon != selectedWeaponObject)
+                        {
+                            shuffledWeapons.Add(randomWeapon);
+                        }
+                    }
+
+                    break;
+
+                default:
+                    break;
+            }
+
+                    return shuffledWeapons;
+        }
+        public static List<WarFaceWeapon> GetRandomListWeapon(string selectedWeapon, int donationAmount)
         {
             List<WarFaceWeapon> shuffledWeapons = new List<WarFaceWeapon>();
 
@@ -560,6 +780,87 @@ namespace ChatBot_Sharky.Model
 
 
                 }
+                if (RouletteRandomWeapon.Profile == "vrisingweapon")
+                {
+
+                    switch (donationAmount)
+                    {
+                        case 555:
+                            WarFaceWeapon selectedSummonObject = null;
+
+                            bool exist = _vRisingWeapons.Any(w => w.WeaponName == selectedWeapon);
+                            if (exist)
+                            {
+                                var summon = _vRisingWeapons.FirstOrDefault(w => w.WeaponName == selectedWeapon);
+                                selectedSummonObject = summon;
+                                SettingMainContext.AddSelectedWeapon(selectedSummonObject);
+                            }
+
+
+                            //создаем рандомно отсортированный список оружия, где ровно 40 пушек
+
+
+                            while (shuffledWeapons.Count < 40)
+                            {
+                                if (shuffledWeapons.Count == 35)
+                                {
+                                    if (selectedSummonObject != null)
+                                    {
+                                        shuffledWeapons.Add(selectedSummonObject); // в списке в итоге только 1 Объект на которой должна остановится рулетка
+                                        continue;
+                                    }
+                                }
+
+                                int randomIndex = Random.Shared.Next(_vRisingWeapons.Count);
+                                var randomSummon = _vRisingWeapons[randomIndex];
+                                if (randomSummon != selectedSummonObject)
+                                {
+                                    shuffledWeapons.Add(randomSummon);
+                                }
+                            }
+                            break;
+
+                        case 1024:
+                            WarFaceWeapon selectedSummonObject2 = null;
+
+                            bool exist2 = _vRisingSkills.Any(w => w.WeaponName == selectedWeapon);
+                            if (exist2)
+                            {
+                                var summon = _vRisingSkills.FirstOrDefault(w => w.WeaponName == selectedWeapon);
+                                selectedSummonObject2 = summon;
+                                SettingMainContext.AddSelectedWeapon(selectedSummonObject2);
+                            }
+
+
+                            //создаем рандомно отсортированный список оружия, где ровно 40 пушек
+
+
+                            while (shuffledWeapons.Count < 40)
+                            {
+                                if (shuffledWeapons.Count == 35)
+                                {
+                                    if (selectedSummonObject2 != null)
+                                    {
+                                        shuffledWeapons.Add(selectedSummonObject2); // в списке в итоге только 1 Объект на которой должна остановится рулетка
+                                        continue;
+                                    }
+                                }
+
+                                int randomIndex = Random.Shared.Next(_vRisingSkills.Count);
+                                var randomSummon = _vRisingSkills[randomIndex];
+                                if (randomSummon != selectedSummonObject2)
+                                {
+                                    shuffledWeapons.Add(randomSummon);
+                                }
+                            }
+                            break;
+
+                        default:
+                            break;
+                    }
+
+                }
+
             }
             catch (Exception ex)
             {
@@ -568,7 +869,7 @@ namespace ChatBot_Sharky.Model
                 throw;
             }
 
-            
+
 
             return shuffledWeapons;
         }
@@ -576,7 +877,104 @@ namespace ChatBot_Sharky.Model
         public static void CreateRouletteAsync(Canvas rouletteCanvas, double currentPosition)
         {
 
-            
+
+
+
+        }
+
+        public static WarFaceWeapon GetRandomVRisingSkill(int donationAmount)
+        {
+            WarFaceWeapon weapon = null;
+
+            try
+            {
+                if (Profile == "vrisingweapon")
+                {
+                    //скилы не должны повторяться, ульта может быть только 1, выдаваться последней в списке
+                    switch (donationAmount)
+                    {
+                        case 555:
+
+                            weapon = _vRisingWeapons[Random.Shared.Next(_vRisingWeapons.Count)];
+
+                            break;
+
+                        case 1024:
+                            if (RandomVRisingSkills.Count == 4) RandomVRisingSkills.Clear();
+
+                            while (RandomVRisingSkills.Count < 4)
+                            {
+                                var s = AllVRisingSkills[Random.Shared.Next(AllVRisingSkills.Count)];
+                                if (!s.IsSelected) continue;
+
+                                if (!RandomVRisingSkills.Any(rs => rs.Name == s.Name))
+                                {
+                                    //первый пробел, потом 2 обычный и 4й ульта!
+
+                                    if(RandomVRisingSkills.Count == 0)
+                                    {
+                                        if (s.Type != "space") continue;
+
+                                        if (s.Type == "space") SpaceSkillSelected = true;
+
+                                        RandomVRisingSkills.Add(s);
+                                        weapon = new WarFaceWeapon() { WeaponName = s.Name, WeaponUri = new Uri(s.Path) };
+
+                                        var needDelSkil = AvalibleVRisingSkills.FirstOrDefault(d => d.Name == s.Name);
+                                        if (needDelSkil != null) AvalibleVRisingSkills.Remove(needDelSkil);
+
+                                        break;
+
+                                    }
+
+                                    if(RandomVRisingSkills.Count == 1  || RandomVRisingSkills.Count == 2)
+                                    {
+                                        if (s.Type != "basic") continue;
+
+                                        RandomVRisingSkills.Add(s);
+                                        weapon = new WarFaceWeapon() { WeaponName = s.Name, WeaponUri = new Uri(s.Path) };
+
+                                        var needDelSkil = AvalibleVRisingSkills.FirstOrDefault(d => d.Name == s.Name);
+                                        if (needDelSkil != null) AvalibleVRisingSkills.Remove(needDelSkil);
+
+                                        break;
+                                    }
+
+                                    if (RandomVRisingSkills.Count == 3)
+                                    {
+                                        if (s.Type != "ultima") continue;
+                                        if (s.Type == "ultima") UltimaSkillSelected = true;
+
+                                        RandomVRisingSkills.Add(s);
+                                        weapon = new WarFaceWeapon() { WeaponName = s.Name, WeaponUri = new Uri(s.Path) };
+
+                                        var needDelSkil = AvalibleVRisingSkills.FirstOrDefault(d => d.Name == s.Name);
+                                        if (needDelSkil != null) AvalibleVRisingSkills.Remove(needDelSkil);
+
+                                        break;
+                                    }
+                                    break;
+                                }
+
+
+                            }
+                            break;
+
+                        default: break;
+                    }
+                }
+
+
+            }
+            catch (Exception ex)
+            {
+
+                Service.SendMessage($"Ошибка {ex.Message} в RouletteRandomWeapon.GetRandomVRisingSkill");
+                Service.AddCrashlog(ex);
+            }
+
+
+            return weapon;
 
 
         }
@@ -637,6 +1035,22 @@ namespace ChatBot_Sharky.Model
                     }
 
                 }
+                if (Profile == "vrisingweapon")
+                {
+                    switch (donationAmount)
+                    {
+                        case 555:
+                            weapon = _vRisingWeapons[Random.Shared.Next(_vRisingWeapons.Count)];
+                            break;
+
+                        case 1024:
+                            weapon = _vRisingSkills[Random.Shared.Next(_vRisingSkills.Count)];
+                            break;
+
+                        default: break;
+                    }
+                }
+
                 if (Profile == "fish")
                 {
                     weapon = _fishWeapon[Random.Shared.Next(_fishWeapon.Count)];
@@ -656,7 +1070,7 @@ namespace ChatBot_Sharky.Model
                 Service.SendMessage($"Ошибка {ex.Message} в RouletteRandomWeapon.GetRandomChallange");
                 Service.AddCrashlog(ex);
             }
-            
+
 
             return weapon;
 
@@ -664,10 +1078,7 @@ namespace ChatBot_Sharky.Model
         }
     }
 
-    public class WarFaceWeapon
-    {
-        public string WeaponName { get; set; }
-        public Uri WeaponUri { get; set; }
-    }
+
+
 
 }

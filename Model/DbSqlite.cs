@@ -2304,7 +2304,7 @@ namespace ChatBot_Sharky.Model
                             case "Damir Live":
                                 BaseCommand.LoadMinecraftCommand();
                                 await VintageStoryGroupMonster.LoadAllMonstersAsync();
-                                VintageStoryGroupMonster.GroupMonsterHandlerAsync();
+                                //VintageStoryGroupMonster.GroupMonsterHandlerAsync();
 
                                 break;
 
@@ -3092,6 +3092,108 @@ namespace ChatBot_Sharky.Model
                 Service.AddCrashlog(ex);
                 Service.SendMessage($"Ошибка {ex.Message} в методе DbSqlite.DeleteRepeatMessageAsync");
 
+            }
+        }
+
+        internal static async Task AddRouletteWeaponAsync(string summonName, Uri summonUri, string type)
+        {
+            using var sqliteConnection = new SqliteConnection(DbName);
+            await sqliteConnection.OpenAsync();
+            using var transaction = sqliteConnection.BeginTransaction();
+
+            try
+            {
+                SqliteCommand insertCommand = new SqliteCommand(
+                        "INSERT INTO RouletteWeapons (Name, Path, IsSelected, Type) VALUES (@Name, @Path, @IsSelected, @Type)",
+                        sqliteConnection,
+                        transaction);
+
+                insertCommand.Parameters.AddWithValue("@Name", summonName);
+                insertCommand.Parameters.AddWithValue("@Path", summonUri.ToString());
+                insertCommand.Parameters.AddWithValue("@IsSelected", 0);
+                insertCommand.Parameters.AddWithValue("@Type", type);
+
+
+                await insertCommand.ExecuteNonQueryAsync();
+                await transaction.CommitAsync();
+
+            }
+            catch (Exception ex)
+            {
+
+                Service.SendMessage($"Ошибка {ex.Message} в методе DbSqlite.AddRouletteWeaponAsync");
+                Service.AddCrashlog(ex);
+            }
+        }
+
+        internal static async Task<List<RouletteWeapons>?> LoadRouletteWeapons(string type)
+        {
+            using var sqliteConnection = new SqliteConnection(DbName);
+            await sqliteConnection.OpenAsync();
+            using var transaction = sqliteConnection.BeginTransaction();
+            var weapons = new List<RouletteWeapons>();
+            try
+            {
+                using (var command = new SqliteCommand())
+                {
+                    command.Connection = sqliteConnection;
+                    command.CommandText = $"SELECT * FROM RouletteWeapons WHERE Type = @Type ORDER BY IsSelected DESC";
+                    command.Parameters.AddWithValue("@Type", type);
+                    command.Transaction = transaction;
+
+                    SqliteDataReader reader = await command.ExecuteReaderAsync();
+
+                    while (await reader.ReadAsync())
+                    {
+                        var weapon = new RouletteWeapons();
+                        weapon.Id = reader.GetInt32(0);
+                        weapon.Name = reader.GetString(1);
+                        weapon.Path = reader.GetString(2);
+                        weapon.IsSelected = reader.GetInt32(3) == 0 ? false : true;
+                        weapon.Type = reader.GetString(4);
+                        weapons.Add(weapon);
+                    }
+
+                    await transaction.CommitAsync();
+                }
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync();
+                Service.SendMessage($"Ошибка {ex.Message} в методе DbSqlite.LoadVRisingWeaponsAsync");
+                Service.AddCrashlog(ex);
+                return null;
+            }
+
+            return weapons;
+        }
+
+        internal static async Task UpdateSelectRouletteWeapon(RouletteWeapons rw)
+        {
+            using var sqliteConnection = new SqliteConnection(DbName);
+            await sqliteConnection.OpenAsync();
+            using var transaction = sqliteConnection.BeginTransaction();
+
+            try
+            {
+                SqliteCommand insertCommand = new SqliteCommand(
+                        "UPDATE RouletteWeapons SET IsSelected=@IsSelected WHERE Id = @Id",
+                        sqliteConnection,
+                        transaction);
+
+                insertCommand.Parameters.AddWithValue("@IsSelected", rw.IsSelected == true ? 1 : 0);
+                insertCommand.Parameters.AddWithValue("@Id", rw.Id);
+
+
+                await insertCommand.ExecuteNonQueryAsync();
+                await transaction.CommitAsync();
+                Service.SendMessage($"Объект рулетки {rw.Name} обновлен");
+            }
+            catch (Exception ex)
+            {
+                transaction.Rollback(); 
+                Service.SendMessage($"Ошибка {ex.Message} в методе DbSqlite.UpdateSelectRouletteWeapon");
+                Service.AddCrashlog(ex);
             }
         }
     }

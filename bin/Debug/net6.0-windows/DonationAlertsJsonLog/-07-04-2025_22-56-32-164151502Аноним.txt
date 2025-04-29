@@ -1,0 +1,25 @@
+{
+  "id": 164151502,
+  "name": "Donations",
+  "username": null,
+  "message": "Дамирка, смотрю очень и очень давно! В чате не появляюсь к сожалению, интереснее просто понаблюдать) Держи подарочеГг, хоть и небольшой)",
+  "message_type": "text",
+  "payin_system": {
+    "title": "Faster Payments System"
+  },
+  "amount": 150,
+  "currency": "RUB",
+  "is_shown": 1,
+  "amount_in_user_currency": 150,
+  "recipient_name": "InfantryMovie",
+  "recipient": {
+    "user_id": 30624,
+    "code": "infantrymovie",
+    "name": "InfantryMovie",
+    "avatar": "https://static-cdn.jtvnw.net/jtv_user_pictures/c14d71ce-6a23-44bb-ab29-f377079794e5-profile_image-300x300.png"
+  },
+  "created_at": "2025-04-07 19:56:29",
+  "created_at_ts": 1744055789,
+  "shown_at": "2025-04-07 19:56:31",
+  "shown_at_ts": 1744055791
+}

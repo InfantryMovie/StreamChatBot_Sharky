@@ -2,6 +2,7 @@
 using ChatBot_Sharky.Model.CommandsFolder;
 using ChatBot_Sharky.Model.DonationPlatformFolder;
 using ChatBot_Sharky.Model.FundRaisingFolder;
+using ChatBot_Sharky.Model.VoiceFolder;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -23,6 +24,9 @@ namespace ChatBot_Sharky.ViewModel
         public static ObservableCollection<MinecraftCommandViewModel> MineCraftCommands { get; set; } = new ObservableCollection<MinecraftCommandViewModel>();
         public static ObservableCollection<VintageStoryCommandViewModel> VintageStoryCommands { get; set; } = new ObservableCollection<VintageStoryCommandViewModel>();
         public static ObservableCollection<WarFaceWeaponViewModel> SelectedWeapons { get; set; } = new ObservableCollection<WarFaceWeaponViewModel> ();
+        public static ObservableCollection<RouletteWeaponViewModel> VRisingWeapons { get; set; } = new ObservableCollection<RouletteWeaponViewModel>();
+        public static ObservableCollection<RouletteWeaponViewModel> VRisingSkills { get; set; } = new ObservableCollection<RouletteWeaponViewModel>();
+        public static CustomTimerViewModel CustomTimer { get; set; } = new CustomTimerViewModel();
         public static TopStreamViewModel TopStreams { get; set; } = new TopStreamViewModel();
         public static TopStreamMonthViewModel TopStreamsMonths { get; set; } = new TopStreamMonthViewModel();
         public static BoostySubFundViewModel BoostySubFund { get; set; } = new BoostySubFundViewModel();
@@ -50,6 +54,67 @@ namespace ChatBot_Sharky.ViewModel
                    Service.AddCrashlog(ex);
                    Service.SendMessage($"Ошибка: {ex.Message} в методе SettingMainContext.AddFundRaisingViewModelAsync");
                 }
+            });
+        }
+
+        public static async void UpdateCustomTimer(string imgUrl, int timer_minutes)
+        {
+            await Task.Run(async () => 
+            {
+                int totalSecond = timer_minutes * 60;
+                int index = 0;
+                if (CustomTimer.Timer == "" || CustomTimer.Timer == null)
+                {
+                    //первый рапуск таймера
+                    while (index < totalSecond)
+                    {
+                        TimeSpan timeRemaining = TimeSpan.FromSeconds(totalSecond - index);
+
+                        await System.Windows.Application.Current.Dispatcher.BeginInvoke(() =>
+                        {
+                            if(imgUrl != "") CustomTimer.ImgUrl = new Uri(imgUrl).ToString();
+                            CustomTimer.Timer = $"{timeRemaining.Minutes}:{timeRemaining.Seconds:D2}";
+                        });
+
+
+                        index+=1;
+                        await Task.Delay(1000); 
+                    }
+
+                    await Voice.TextToVoice($"Таймер закончился");
+
+                    CustomTimer.Timer = "";
+                    CustomTimer.ImgUrl = "";
+                }
+                else
+                {
+                    //попытка запустить новый таймер пока не закончился предыдущий
+
+                    while(CustomTimer.Timer != "")
+                    {
+                        await Task.Delay(10000);
+                    }
+
+                    while (index < totalSecond)
+                    {
+                        TimeSpan timeRemaining = TimeSpan.FromSeconds(totalSecond - index);
+
+                        await System.Windows.Application.Current.Dispatcher.BeginInvoke(() =>
+                        {
+                            if (imgUrl != "")  CustomTimer.ImgUrl = new Uri(imgUrl).ToString();
+                            CustomTimer.Timer = $"{timeRemaining.Minutes}:{timeRemaining.Seconds:D2}";
+                        });
+
+
+                        index += 1;
+                        await Task.Delay(1000); //обновляем раз в 10 сек
+                    }
+
+                    CustomTimer.Timer = "";
+                    CustomTimer.ImgUrl = "";
+                    await Voice.TextToVoice($"Таймер закончился");
+                }
+               
             });
         }
 
@@ -107,6 +172,8 @@ namespace ChatBot_Sharky.ViewModel
                         WeaponName = weapon.WeaponName,
                         WeaponUri = weapon.WeaponUri,
                     });
+
+                    
                 }
                 catch (Exception ex)
                 {
@@ -117,7 +184,57 @@ namespace ChatBot_Sharky.ViewModel
             });
         }
 
-       
+        public static async void AddVRisingWeapon(RouletteWeapons weapon)
+        {
+            await System.Windows.Application.Current.Dispatcher.BeginInvoke(() =>
+            {
+                try
+                {
+                    VRisingWeapons.Add(new RouletteWeaponViewModel()
+                    {
+                        WeaponName = weapon.Name,
+                        WeaponUri = new Uri(weapon.Path),
+                        IsSelected = weapon.IsSelected,
+                        Id = weapon.Id,
+                        
+                    });
+
+                }
+                catch (Exception ex)
+                {
+
+                    Service.AddCrashlog(ex);
+                    Service.SendMessage($"Ошибка: {ex.Message} в методе SettingMainContext.AddVRisingWeapon");
+                }
+            });
+        }
+
+        public static async void AddVRisingSkill(RouletteWeapons weapon)
+        {
+            await System.Windows.Application.Current.Dispatcher.BeginInvoke(() =>
+            {
+                try
+                {
+                    VRisingSkills.Add(new RouletteWeaponViewModel()
+                    {
+                        WeaponName = weapon.Name,
+                        WeaponUri = new Uri(weapon.Path),
+                        IsSelected = weapon.IsSelected,
+                        Id = weapon.Id
+
+                    });
+
+                }
+                catch (Exception ex)
+                {
+
+                    Service.AddCrashlog(ex);
+                    Service.SendMessage($"Ошибка: {ex.Message} в методе SettingMainContext.AddVRisingSkill");
+                }
+            });
+        }
+
+
         public static async Task AddRepeatMessageViewModel(RepeatMessage rM)
         {
             if (rM == null)
