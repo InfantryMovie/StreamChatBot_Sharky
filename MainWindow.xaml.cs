@@ -138,8 +138,11 @@ namespace ChatBot_Sharky
             WarFaceRouletteWeaponWindow warfaceWeaponWindow = new WarFaceRouletteWeaponWindow();
             warfaceWeaponWindow.Show();
 
-            CustomTimer customTimer = new CustomTimer();
-            customTimer.Show();
+            //CustomTimer customTimer = new CustomTimer();
+            //customTimer.Show();
+
+           // await DbSqlite.AddRouletteWeaponAsync("space_VeilOfStorm", new Uri(@"C:\Users\Damir\Documents\Project\в разработке\ChatBot_Sharky\bin\Debug\net6.0-windows\VRisingSkills\space_VeilOfStorm.png"), "vrisingskill");
+            
 
             Service.SendMessage($"Готов к работе!");
 

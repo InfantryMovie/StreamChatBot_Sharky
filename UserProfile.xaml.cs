@@ -408,6 +408,8 @@ namespace ChatBot_Sharky
 
                     int score = Convert.ToInt32(tb_addScoreForDonate.Text);
                     userView.Score += score;
+                    userView.TotalDonateAllTime += score;
+                    userView.TotalDonateThisStream += score;
 
 
                     var localTime = DateTime.Now;
@@ -430,8 +432,9 @@ namespace ChatBot_Sharky
                         Create_At = localTime,
                         Amount_in_user_currency = amountInUserCurrency
                     };
-
+                    tb_addScoreForDonate.Text = "";
                     await StreamSupport.AddSupport(newDonation.Id, newDonation.Name, userView.UserId, "donation", newDonation.Message, newDonation.Amount, newDonation.Amount_in_user_currency, newDonation.Currency, newDonation.Create_At);
+                    Service.SendMessage($"Ручной ввод доната от {userView.Name} на сумму {score}руб успешно завершен.");
                     textBox.Focus();
                     Keyboard.ClearFocus();
                 }

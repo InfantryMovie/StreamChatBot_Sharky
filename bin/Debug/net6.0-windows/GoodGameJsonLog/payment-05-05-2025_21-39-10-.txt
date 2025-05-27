@@ -1,0 +1,16 @@
+{
+  "type": "payment",
+  "data": {
+    "userId": 0,
+    "userName": "Юра.",
+    "channel_id": "211476",
+    "amount": "555.00",
+    "message": "И возвращаемся к мете",
+    "voice": "",
+    "total": 0,
+    "title": "",
+    "link": "",
+    "gift": 0,
+    "is_commission_covered": true
+  }
+}

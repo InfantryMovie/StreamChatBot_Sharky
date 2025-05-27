@@ -28,6 +28,7 @@ using TextBox = Emoji.Wpf.TextBox;
 using ChatBot_Sharky.ViewModel;
 using System.Diagnostics;
 using Brushes = System.Windows.Media.Brushes;
+using TwitchLib.Communication.Interfaces;
 
 
 namespace ChatBot_Sharky
@@ -440,9 +441,85 @@ namespace ChatBot_Sharky
                 {
                     if (word.StartsWith("https"))
                     {
+                        if(!await IsImageOrGifAsync(word))
+                        {
+                            
+                            Hyperlink hyperLink = new Hyperlink();
+                            hyperLink.NavigateUri = new Uri(word);
+                            hyperLink.Inlines.Add("Ссылка "); 
+                            hyperLink.ToolTip = word;
+                            
+
+                            // Можно задать внешний вид ссылки, например, подчеркивание и синий цвет
+                            hyperLink.RequestNavigate += (sender, e) =>
+                            {
+                                try
+                                {
+                                    Process.Start(new ProcessStartInfo(e.Uri.AbsoluteUri)
+                                    {
+                                        UseShellExecute = true // обязательно установить true, чтобы вызвать оболочку системы
+                                    });
+                                }
+                                catch (Exception ex)
+                                {
+                                    Service.SendMessage($"Ошибка открытия ссылки: {ex.Message}");
+                                }
+                            };
+
+                            // Добавляем гиперссылку в блок
+                            TextBlock textBlock = new TextBlock();
+                            textBlock.Inlines.Add(hyperLink);
+
+                            block.HorizontalAlignment = HorizontalAlignment.Left;
+                            block.Inlines.Add(new InlineUIContainer(textBlock));
+                            continue;
+                        }
                         if (block.ViewModel != null)
                         {
-                            if (word.EndsWith(".jpg") || word.EndsWith(".png") || word.EndsWith(".gif") || word.EndsWith(".jpeg") || word.EndsWith(".bmp") || word.EndsWith(".svg") || word.EndsWith(".webp"))
+                            if (block.ViewModel.IsVipUser || block.ViewModel.UserIsAdmin || block.ViewModel.UserIsModerator || block.ViewModel.IsSub)
+                            {
+                                // Загрузка кадров GIF
+                                var gifFrames = LoadGifFrames(word);
+
+                                // Создание анимации
+                                var animation = new ObjectAnimationUsingKeyFrames();
+                                var totalDuration = TimeSpan.Zero;
+
+                                foreach (var (frame, delay) in gifFrames)
+                                {
+                                    var keyFrame = new DiscreteObjectKeyFrame(frame, totalDuration);
+                                    animation.KeyFrames.Add(keyFrame);
+
+                                    // Учитываем задержку между кадрами из GIF
+                                    totalDuration += delay;
+                                }
+
+                                // Автоматически устанавливаем размеры изображения под оригинал GIF
+                                var image = new Image
+                                {
+                                    Width = 600,
+                                    Height = 400,
+                                    Margin = new Thickness(5),
+                                    VerticalAlignment = VerticalAlignment.Bottom
+                                };
+
+                                Storyboard.SetTarget(animation, image);
+                                Storyboard.SetTargetProperty(animation, new PropertyPath("Source"));
+
+                                var storyboard = new Storyboard();
+                                storyboard.Children.Add(animation);
+                                storyboard.RepeatBehavior = RepeatBehavior.Forever;
+                                storyboard.Begin();
+
+                                block.Inlines.Add(new InlineUIContainer(image));
+
+                            }
+                            else
+                            {
+                                block.Inlines.Add(new Run(word + " "));
+                            }
+
+                            /*if (word.EndsWith(".jpg") || word.EndsWith(".png") || word.EndsWith(".gif") || word.EndsWith(".jpeg") || word.EndsWith(".bmp") || word.EndsWith(".svg") || word.EndsWith(".webp"))
                             {
                                 if (block.ViewModel.IsVipUser || block.ViewModel.UserIsAdmin || block.ViewModel.UserIsModerator || block.ViewModel.IsSub)
                                 {
@@ -512,7 +589,7 @@ namespace ChatBot_Sharky
                                 {
                                     block.Inlines.Add(new Run(word + " "));
                                 }
-                                
+
                             }
                             else
                             {
@@ -547,27 +624,35 @@ namespace ChatBot_Sharky
 
                                 block.HorizontalAlignment = HorizontalAlignment.Left;
                                 block.Inlines.Add(new InlineUIContainer(textBox));
-                            }
+                            }*/
 
-                            
+
                         }
-
-                        
-
-
                     }
                     else
                     {
                         block.Inlines.Add(new Run(word + " "));
                     }
-
-
                 }
-
-
             }
+        }
 
-
+        public static async Task<bool> IsImageOrGifAsync(string url)
+        {
+            try
+            {
+                using (var client = new HttpClient())
+                {
+                    client.Timeout = TimeSpan.FromSeconds(2);
+                    var response = await client.SendAsync(new HttpRequestMessage(HttpMethod.Head, url));
+                    string contentType = response.Content.Headers.ContentType?.MediaType.ToLower() ?? "";
+                    return contentType.StartsWith("image/");
+                } 
+            }
+            catch
+            {
+                return false;
+            }
         }
 
         private static BitmapSource MagickImageToBitmapSource(MagickImage magickImage)

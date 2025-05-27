@@ -57,7 +57,7 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                 if (create_At > MainWindow.StreamUpTime)
                 {
 
-                    if (amount_in_user_currency == 333)
+                    if (amount_in_user_currency == 555 || amount_in_user_currency == 1110 || amount_in_user_currency == 1777 || amount_in_user_currency == 2222)
                     {
                         await System.Windows.Application.Current.Dispatcher.BeginInvoke(() => { RouletteRandowWeaponWindow.Start(name, 1, Convert.ToInt32(amount_in_user_currency),1,1); });
                     }
@@ -306,17 +306,21 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
 
                 if (YouTube.ProfileName != "Damir Live")
                 {
-                    if (amount_in_user_currency == 333 || amount_in_user_currency == 555 || amount_in_user_currency == 777 || amount_in_user_currency == 888 || amount_in_user_currency == 1111)
+                    if (StreamGame.Name.ToLower() == "warface")
                     {
-                        //крутим рулетку 1 раз
-                        await Task.Delay(5000);
-                        await Voice.VoiceRunAsync($"Шельмец  {support.Name} крутит рулетку!");
-                        await System.Windows.Application.Current.Dispatcher.BeginInvoke(() => { RouletteRandowWeaponWindow.Start(name, 1, Convert.ToInt32(amount_in_user_currency), 1,1); });
+                        if (amount_in_user_currency == 555 || amount_in_user_currency == 1110 || amount_in_user_currency == 1777 || amount_in_user_currency == 2222)
+                        {
+                            //крутим рулетку 1 раз
+                            await Task.Delay(5000);
+                            await Voice.VoiceRunAsync($"Шельмец  {support.Name} крутит рулетку!");
+                            await System.Windows.Application.Current.Dispatcher.BeginInvoke(() => { RouletteRandowWeaponWindow.Start(name, 1, Convert.ToInt32(amount_in_user_currency), 1, 1); });
+                        }
                     }
+                        
 
 
 
-                    if (amount_in_user_currency == 1499 || amount_in_user_currency == 2555 || amount_in_user_currency == 3555)
+                    /*if (amount_in_user_currency == 1499 || amount_in_user_currency == 2555 || amount_in_user_currency == 3555)
                     {
                         //крутим рулетку 5 раз
                         await Task.Delay(5000);
@@ -341,14 +345,14 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
 
                         });
 
-                    }
+                    }*/
 
                 }
                 else
                 {
                     if(StreamGame.Name == "vrising")
                     {
-                        if (amount_in_user_currency == 555)
+                        if (amount_in_user_currency == 1333)
                         {
                             //крутим рулетку 1 раз
                             await Task.Delay(5000);

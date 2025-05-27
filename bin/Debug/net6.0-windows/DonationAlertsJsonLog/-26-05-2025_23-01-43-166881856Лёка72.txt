@@ -1,0 +1,25 @@
+{
+  "id": 166881856,
+  "name": "Donations",
+  "username": "Лёка72",
+  "message": "https://youtu.be/DSj4AY7RN4s?si=uMS-KBKHM0fBf-R0",
+  "message_type": "text",
+  "payin_system": {
+    "title": "Bank card RUB"
+  },
+  "amount": 100,
+  "currency": "RUB",
+  "is_shown": 1,
+  "amount_in_user_currency": 100,
+  "recipient_name": "InfantryMovie",
+  "recipient": {
+    "user_id": 30624,
+    "code": "infantrymovie",
+    "name": "InfantryMovie",
+    "avatar": "https://static-cdn.jtvnw.net/jtv_user_pictures/c14d71ce-6a23-44bb-ab29-f377079794e5-profile_image-300x300.png"
+  },
+  "created_at": "2025-05-26 20:01:39",
+  "created_at_ts": 1748289699,
+  "shown_at": "2025-05-26 20:01:41",
+  "shown_at_ts": 1748289701
+}

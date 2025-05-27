@@ -1,0 +1,25 @@
+{
+  "id": 166874751,
+  "name": "Donations",
+  "username": null,
+  "message": "Hi again Damir, this is the clip from your stream when you talked about my message. Please, if you have a moment, take another quick look https://www.youtube.com/watch?v=03m51HKMs-k",
+  "message_type": "text",
+  "payin_system": {
+    "title": "Bank card - Worldwide"
+  },
+  "amount": 5,
+  "currency": "USD",
+  "is_shown": 1,
+  "amount_in_user_currency": 398.554,
+  "recipient_name": "InfantryMovie",
+  "recipient": {
+    "user_id": 30624,
+    "code": "infantrymovie",
+    "name": "InfantryMovie",
+    "avatar": "https://static-cdn.jtvnw.net/jtv_user_pictures/c14d71ce-6a23-44bb-ab29-f377079794e5-profile_image-300x300.png"
+  },
+  "created_at": "2025-05-26 18:25:25",
+  "created_at_ts": 1748283925,
+  "shown_at": "2025-05-26 18:25:29",
+  "shown_at_ts": 1748283929
+}

@@ -1607,7 +1607,7 @@ namespace ChatBot_Sharky.Model
                 command.Parameters.AddWithValue("@Amount", donation.Amount);
                 command.Parameters.AddWithValue("@Amount_in_user_currency", donation.Amount_in_user_currency);
                 command.Parameters.AddWithValue("@Currency", donation.Currency);
-                command.Parameters.AddWithValue("@PlatformName", donation.PlatformName);
+                command.Parameters.AddWithValue("@PlatformName", donation.PlatformName == null ? "Профиль" : donation.PlatformName);
                 if (donation.Message != null)
                 {
                     command.Parameters.AddWithValue("@Message", donation.Message);

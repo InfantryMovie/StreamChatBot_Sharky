@@ -59,11 +59,11 @@ namespace ChatBot_Sharky.Model
         public static List<WarFaceWeapon> _vRisingWeapons = new List<WarFaceWeapon>();
         public static List<WarFaceWeapon> _vRisingSkills = new List<WarFaceWeapon>();
 
-        public static List<WarFaceWeapon> _warface333 = new List<WarFaceWeapon>();
         public static List<WarFaceWeapon> _warface555 = new List<WarFaceWeapon>();
-        public static List<WarFaceWeapon> _warface777 = new List<WarFaceWeapon>();
+        public static List<WarFaceWeapon> _warface1110 = new List<WarFaceWeapon>();
+        public static List<WarFaceWeapon> _warface1777 = new List<WarFaceWeapon>();
         public static List<WarFaceWeapon> _warface888 = new List<WarFaceWeapon>();
-        public static List<WarFaceWeapon> _warface1111 = new List<WarFaceWeapon>();
+        public static List<WarFaceWeapon> _warface2222 = new List<WarFaceWeapon>();
         public static string Profile { get; set; } = "main"; // main / fish / minecraft / vintagestory  
 
         public bool IsStart { get; set; }
@@ -114,11 +114,11 @@ namespace ChatBot_Sharky.Model
             {
                 try
                 {
-                    await LoadWarFaceWeaponInLinst("333", _warface333);
                     await LoadWarFaceWeaponInLinst("555", _warface555);
-                    await LoadWarFaceWeaponInLinst("777", _warface777);
-                    await LoadWarFaceWeaponInLinst("888", _warface888);
-                    await LoadWarFaceWeaponInLinst("1111", _warface1111);
+                    await LoadWarFaceWeaponInLinst("1110", _warface1110);
+                    await LoadWarFaceWeaponInLinst("1777", _warface1777);
+                    ///await LoadWarFaceWeaponInLinst("888", _warface888);
+                    await LoadWarFaceWeaponInLinst("2222", _warface2222);
 
                     bool mineListResult = await LoadRouletteList(@"C:\Users\Damir\Documents\Project\в разработке\ChatBot_Sharky\bin\Debug\net6.0-windows\MinecraftSummon", _minecraftSummons);
                     bool vintageStoryListResult = await LoadRouletteList(@"C:\Users\Damir\Documents\Project\в разработке\ChatBot_Sharky\bin\Debug\net6.0-windows\VintageStorySummon", _vintageStorySummons);
@@ -208,17 +208,17 @@ namespace ChatBot_Sharky.Model
                         summonName = System.IO.Path.GetFileNameWithoutExtension(filePath);
                         summonUri = new Uri(filePath);
 
-                         /*if (isVrisingWeapon)
-                         {
-                             //SettingMainContext.AddVRisingWeapon(new RouletteWeapons() { Name = summonName,  Path = summonUri.ToString(),  });
-                             await DbSqlite.AddRouletteWeaponAsync(summonName, summonUri, "vrisingweapon");
-                         }
+                        /*if (isVrisingWeapon)
+                        {
+                            //SettingMainContext.AddVRisingWeapon(new RouletteWeapons() { Name = summonName,  Path = summonUri.ToString(),  });
+                            await DbSqlite.AddRouletteWeaponAsync(summonName, summonUri, "vrisingweapon");
+                        }
 
-                         if (isVrsingSkill)
-                         {
-                             //SettingMainContext.AddVRisingSkill(new RouletteWeapons() { WeaponName = summonName, WeaponUri = summonUri });
-                             await DbSqlite.AddRouletteWeaponAsync(summonName, summonUri, "vrisingskill");
-                         }*/
+                        if (isVrsingSkill)
+                        {
+                            //SettingMainContext.AddVRisingSkill(new RouletteWeapons() { WeaponName = summonName, WeaponUri = summonUri });
+                            await DbSqlite.AddRouletteWeaponAsync(summonName, summonUri, "vrisingskill");
+                        }*/
 
                     }
                     list.Add(new WarFaceWeapon() { WeaponName = summonName, WeaponUri = summonUri });
@@ -266,7 +266,7 @@ namespace ChatBot_Sharky.Model
             WarFaceWeapon selectedWeaponObject = null;
             switch (donationAmount)
             {
-                case 555:
+                case 1333:
 
                     bool exist = _vRisingWeapons.Any(w => w.WeaponName == selectedWeapon);
                     if (exist)
@@ -365,12 +365,12 @@ namespace ChatBot_Sharky.Model
 
                     switch (donationAmount)
                     {
-                        case 333:
+                        case 555:
 
-                            bool exist = _warface333.Any(w => w.WeaponName == selectedWeapon);
+                            bool exist = _warface555.Any(w => w.WeaponName == selectedWeapon);
                             if (exist)
                             {
-                                var weapon = _warface333.FirstOrDefault(w => w.WeaponName == selectedWeapon);
+                                var weapon = _warface555.FirstOrDefault(w => w.WeaponName == selectedWeapon);
                                 selectedWeaponObject = weapon;
                                 SettingMainContext.AddSelectedWeapon(selectedWeaponObject);
                                 //_mainWeapon.Remove(weapon);
@@ -392,8 +392,8 @@ namespace ChatBot_Sharky.Model
                                     }
                                 }
 
-                                int randomIndex = Random.Shared.Next(_warface333.Count);
-                                WarFaceWeapon randomWeapon = _warface333[randomIndex];
+                                int randomIndex = Random.Shared.Next(_warface555.Count);
+                                WarFaceWeapon randomWeapon = _warface555[randomIndex];
                                 if (randomWeapon != selectedWeaponObject)
                                 {
                                     shuffledWeapons.Add(randomWeapon);
@@ -402,7 +402,7 @@ namespace ChatBot_Sharky.Model
 
                             break;
 
-                        case 1499:
+                        /*case 1499:
 
                             bool exist1499 = _warface333.Any(w => w.WeaponName == selectedWeapon);
                             if (exist1499)
@@ -437,14 +437,14 @@ namespace ChatBot_Sharky.Model
                                 }
                             }
 
-                            break;
+                            break;*/
 
-                        case 555:
+                        case 1110:
 
-                            bool exist555 = _warface555.Any(w => w.WeaponName == selectedWeapon);
+                            bool exist555 = _warface1110.Any(w => w.WeaponName == selectedWeapon);
                             if (exist555)
                             {
-                                var weapon = _warface555.FirstOrDefault(w => w.WeaponName == selectedWeapon);
+                                var weapon = _warface1110.FirstOrDefault(w => w.WeaponName == selectedWeapon);
                                 selectedWeaponObject = weapon;
                                 SettingMainContext.AddSelectedWeapon(selectedWeaponObject);
                             }
@@ -465,8 +465,8 @@ namespace ChatBot_Sharky.Model
                                     }
                                 }
 
-                                int randomIndex = Random.Shared.Next(_warface555.Count);
-                                WarFaceWeapon randomWeapon = _warface555[randomIndex];
+                                int randomIndex = Random.Shared.Next(_warface1110.Count);
+                                WarFaceWeapon randomWeapon = _warface1110[randomIndex];
                                 if (randomWeapon != selectedWeaponObject)
                                 {
                                     shuffledWeapons.Add(randomWeapon);
@@ -475,7 +475,7 @@ namespace ChatBot_Sharky.Model
 
                             break;
 
-                        case 2555:
+                        /*case 2555:
 
                             bool exist2555 = _warface555.Any(w => w.WeaponName == selectedWeapon);
                             if (exist2555)
@@ -509,14 +509,14 @@ namespace ChatBot_Sharky.Model
                                 }
                             }
 
-                            break;
+                            break;*/
 
-                        case 777:
+                        case 1777:
 
-                            bool exist777 = _warface777.Any(w => w.WeaponName == selectedWeapon);
+                            bool exist777 = _warface1777.Any(w => w.WeaponName == selectedWeapon);
                             if (exist777)
                             {
-                                var weapon = _warface777.FirstOrDefault(w => w.WeaponName == selectedWeapon);
+                                var weapon = _warface1777.FirstOrDefault(w => w.WeaponName == selectedWeapon);
                                 selectedWeaponObject = weapon;
                                 SettingMainContext.AddSelectedWeapon(selectedWeaponObject);
                             }
@@ -537,8 +537,8 @@ namespace ChatBot_Sharky.Model
                                     }
                                 }
 
-                                int randomIndex = Random.Shared.Next(_warface777.Count);
-                                WarFaceWeapon randomWeapon = _warface777[randomIndex];
+                                int randomIndex = Random.Shared.Next(_warface1777.Count);
+                                WarFaceWeapon randomWeapon = _warface1777[randomIndex];
                                 if (randomWeapon != selectedWeaponObject)
                                 {
                                     shuffledWeapons.Add(randomWeapon);
@@ -547,7 +547,7 @@ namespace ChatBot_Sharky.Model
 
                             break;
 
-                        case 3555:
+                        /*case 3555:
 
                             bool exist3555 = _warface777.Any(w => w.WeaponName == selectedWeapon);
                             if (exist3555)
@@ -581,9 +581,9 @@ namespace ChatBot_Sharky.Model
                                 }
                             }
 
-                            break;
+                            break;*/
 
-                        case 888:
+                        /*case 888:
 
                             bool exist888 = _warface888.Any(w => w.WeaponName == selectedWeapon);
                             if (exist888)
@@ -617,14 +617,14 @@ namespace ChatBot_Sharky.Model
                                 }
                             }
 
-                            break;
+                            break;*/
 
-                        case 1111:
+                        case 2222:
 
-                            bool exist1111 = _warface1111.Any(w => w.WeaponName == selectedWeapon);
+                            bool exist1111 = _warface2222.Any(w => w.WeaponName == selectedWeapon);
                             if (exist1111)
                             {
-                                var weapon = _warface1111.FirstOrDefault(w => w.WeaponName == selectedWeapon);
+                                var weapon = _warface2222.FirstOrDefault(w => w.WeaponName == selectedWeapon);
                                 selectedWeaponObject = weapon;
                                 SettingMainContext.AddSelectedWeapon(selectedWeaponObject);
                             }
@@ -645,8 +645,8 @@ namespace ChatBot_Sharky.Model
                                     }
                                 }
 
-                                int randomIndex = Random.Shared.Next(_warface1111.Count);
-                                WarFaceWeapon randomWeapon = _warface1111[randomIndex];
+                                int randomIndex = Random.Shared.Next(_warface2222.Count);
+                                WarFaceWeapon randomWeapon = _warface2222[randomIndex];
                                 if (randomWeapon != selectedWeaponObject)
                                 {
                                     shuffledWeapons.Add(randomWeapon);
@@ -785,7 +785,7 @@ namespace ChatBot_Sharky.Model
 
                     switch (donationAmount)
                     {
-                        case 555:
+                        case 888:
                             WarFaceWeapon selectedSummonObject = null;
 
                             bool exist = _vRisingWeapons.Any(w => w.WeaponName == selectedWeapon);
@@ -893,7 +893,7 @@ namespace ChatBot_Sharky.Model
                     //скилы не должны повторяться, ульта может быть только 1, выдаваться последней в списке
                     switch (donationAmount)
                     {
-                        case 555:
+                        case 1333:
 
                             weapon = _vRisingWeapons[Random.Shared.Next(_vRisingWeapons.Count)];
 
@@ -989,44 +989,44 @@ namespace ChatBot_Sharky.Model
                 {
                     switch (donationAmount)
                     {
-                        case 333:
-
-                            weapon = _warface333[Random.Shared.Next(_warface333.Count)];
-                            break;
-
-                        case 1499:
-
-                            weapon = _warface333[Random.Shared.Next(_warface333.Count)];
-                            break;
-
-                        case 2555:
-
-                            weapon = _warface555[Random.Shared.Next(_warface333.Count)];
-                            break;
-
                         case 555:
 
                             weapon = _warface555[Random.Shared.Next(_warface555.Count)];
                             break;
 
-                        case 777:
+                        /*case 1499:
 
-                            weapon = _warface777[Random.Shared.Next(_warface777.Count)];
+                            weapon = _warface333[Random.Shared.Next(_warface333.Count)];
+                            break;*/
+
+                        /*case 2555:
+
+                            weapon = _warface555[Random.Shared.Next(_warface333.Count)];
+                            break;*/
+
+                        case 1110:
+
+                            weapon = _warface1110[Random.Shared.Next(_warface1110.Count)];
                             break;
 
-                        case 3555:
+                        case 1777:
 
-                            weapon = _warface777[Random.Shared.Next(_warface777.Count)];
+                            weapon = _warface1777[Random.Shared.Next(_warface1777.Count)];
                             break;
 
-                        case 888:
+                        /*case 3555:
+
+                            weapon = _warface777[Random.Shared.Next(_warface777.Count)];
+                            break;*/
+
+                        /*case 888:
 
                             weapon = _warface888[Random.Shared.Next(_warface888.Count)];
-                            break;
+                            break;*/
 
-                        case 1111:
+                        case 2222:
 
-                            weapon = _warface1111[Random.Shared.Next(_warface1111.Count)];
+                            weapon = _warface2222[Random.Shared.Next(_warface2222.Count)];
                             break;
 
 

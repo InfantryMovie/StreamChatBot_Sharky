@@ -321,7 +321,7 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                             HttpResponseMessage donationResponse = await httpClient.GetAsync(baseAddress);
                             if (!donationResponse.StatusCode.HasFlag(HttpStatusCode.OK))
                             {
-                                Service.SendMessage($"DA: {donationResponse.StatusCode}");
+                                //Service.SendMessage($"DA: {donationResponse.StatusCode}");
                                 continue;
                             }
 

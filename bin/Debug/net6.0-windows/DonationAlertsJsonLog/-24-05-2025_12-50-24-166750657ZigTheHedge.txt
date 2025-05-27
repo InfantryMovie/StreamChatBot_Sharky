@@ -1,0 +1,25 @@
+{
+  "id": 166750657,
+  "name": "Donations",
+  "username": "ZigTheHedge",
+  "message": "Во имя кольца!",
+  "message_type": "text",
+  "payin_system": {
+    "title": "Faster Payments System"
+  },
+  "amount": 1024,
+  "currency": "RUB",
+  "is_shown": 0,
+  "amount_in_user_currency": 1024,
+  "recipient_name": "InfantryMovie",
+  "recipient": {
+    "user_id": 30624,
+    "code": "infantrymovie",
+    "name": "InfantryMovie",
+    "avatar": "https://static-cdn.jtvnw.net/jtv_user_pictures/c14d71ce-6a23-44bb-ab29-f377079794e5-profile_image-300x300.png"
+  },
+  "created_at": "2025-05-24 09:50:24",
+  "created_at_ts": 1748080224,
+  "shown_at": null,
+  "shown_at_ts": null
+}

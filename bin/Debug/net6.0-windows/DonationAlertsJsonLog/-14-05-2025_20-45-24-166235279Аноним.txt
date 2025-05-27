@@ -1,0 +1,25 @@
+{
+  "id": 166235279,
+  "name": "Donations",
+  "username": null,
+  "message": "Шеф, музычку",
+  "message_type": "text",
+  "payin_system": {
+    "title": "Faster Payments System"
+  },
+  "amount": 150,
+  "currency": "RUB",
+  "is_shown": 0,
+  "amount_in_user_currency": 150,
+  "recipient_name": "InfantryMovie",
+  "recipient": {
+    "user_id": 30624,
+    "code": "infantrymovie",
+    "name": "InfantryMovie",
+    "avatar": "https://static-cdn.jtvnw.net/jtv_user_pictures/c14d71ce-6a23-44bb-ab29-f377079794e5-profile_image-300x300.png"
+  },
+  "created_at": "2025-05-14 17:45:25",
+  "created_at_ts": 1747244725,
+  "shown_at": null,
+  "shown_at_ts": null
+}

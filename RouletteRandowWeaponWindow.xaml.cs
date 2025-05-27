@@ -438,7 +438,7 @@ namespace ChatBot_Sharky
                                     GroupCommands.Clear();
                                     GroupCommands = null;
 
-                                    SettingMainContext.UpdateCustomTimer(@"C:\Users\Damir\Documents\Project\в разработке\ChatBot_Sharky\bin\Debug\net6.0-windows\MinecraftImages\vRisingRandomSkillsIcon.png", 60);
+                                    //SettingMainContext.UpdateCustomTimer(@"C:\Users\Damir\Documents\Project\в разработке\ChatBot_Sharky\bin\Debug\net6.0-windows\MinecraftImages\vRisingRandomSkillsIcon.png", 60);
 
                                     //SettingMainContext.DelWarFaceWeapon();
 

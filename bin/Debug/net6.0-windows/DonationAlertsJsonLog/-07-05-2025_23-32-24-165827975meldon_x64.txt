@@ -1,0 +1,25 @@
+{
+  "id": 165827975,
+  "name": "Donations",
+  "username": "meldon_x64",
+  "message": "Ну ладно без Ленинграда, тогда будем собирать стадионы! У Джони уже собирали)",
+  "message_type": "text",
+  "payin_system": {
+    "title": "Faster Payments System"
+  },
+  "amount": 100,
+  "currency": "RUB",
+  "is_shown": 1,
+  "amount_in_user_currency": 100,
+  "recipient_name": "InfantryMovie",
+  "recipient": {
+    "user_id": 30624,
+    "code": "infantrymovie",
+    "name": "InfantryMovie",
+    "avatar": "https://images.live.vkvideo.ru/user/18534456/avatar?change_time=1698603038"
+  },
+  "created_at": "2025-05-07 20:32:20",
+  "created_at_ts": 1746649940,
+  "shown_at": "2025-05-07 20:32:22",
+  "shown_at_ts": 1746649942
+}

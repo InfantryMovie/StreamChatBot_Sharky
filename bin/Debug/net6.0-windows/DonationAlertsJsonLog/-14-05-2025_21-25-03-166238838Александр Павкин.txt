@@ -1,0 +1,25 @@
+{
+  "id": 166238838,
+  "name": "Donations",
+  "username": "Александр Павкин",
+  "message": "Доброй ночи бро , рубит что то",
+  "message_type": "text",
+  "payin_system": {
+    "title": "Faster Payments System"
+  },
+  "amount": 555,
+  "currency": "RUB",
+  "is_shown": 1,
+  "amount_in_user_currency": 555,
+  "recipient_name": "InfantryMovie",
+  "recipient": {
+    "user_id": 30624,
+    "code": "infantrymovie",
+    "name": "InfantryMovie",
+    "avatar": "https://static-cdn.jtvnw.net/jtv_user_pictures/c14d71ce-6a23-44bb-ab29-f377079794e5-profile_image-300x300.png"
+  },
+  "created_at": "2025-05-14 18:25:02",
+  "created_at_ts": 1747247102,
+  "shown_at": "2025-05-14 18:25:03",
+  "shown_at_ts": 1747247103
+}

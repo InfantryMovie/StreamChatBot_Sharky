@@ -21,7 +21,7 @@ namespace ChatBot_Sharky.Model.CommandsFolder
         public override async Task Execute(StreamMessage message)
         {
             var user = await User.GetUserAsync(message.ChannelId);
-            if (user == null) { return; }
+            if (user == null) return;
 
             if(user.Score < Amount)
             {
@@ -31,8 +31,8 @@ namespace ChatBot_Sharky.Model.CommandsFolder
 
             await user.SubtractUserScoreAsync(Amount);
             await StreamPlatform.SendMessageHandler($"@{user.Name} крутим рулетку для тебя! Осталось баллов: {user.Score}", message.PlatformName);
-            await Voice.VoiceRunAsync($"Шельмец с ником {user.Name} хочет извращений! Крутим рулетку, Дамир - извини!");
-            await System.Windows.Application.Current.Dispatcher.BeginInvoke(() => { RouletteRandowWeaponWindow.Start(user.Name, 1, 333,1,1); });
+            await Voice.VoiceRunAsync($"Шельмец с ником {user.Name} крутит рулетку!");
+            await System.Windows.Application.Current.Dispatcher.BeginInvoke(() => { RouletteRandowWeaponWindow.Start(user.Name, 1, 555,1,1); });
         }
 
 

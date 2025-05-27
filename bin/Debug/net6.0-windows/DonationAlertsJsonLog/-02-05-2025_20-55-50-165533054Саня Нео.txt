@@ -1,0 +1,25 @@
+{
+  "id": 165533054,
+  "name": "Donations",
+  "username": "Саня Нео",
+  "message": "все что я могу сейчас, больше не проси )))",
+  "message_type": "text",
+  "payin_system": {
+    "title": "Faster Payments System"
+  },
+  "amount": 333,
+  "currency": "RUB",
+  "is_shown": 1,
+  "amount_in_user_currency": 333,
+  "recipient_name": "InfantryMovie",
+  "recipient": {
+    "user_id": 30624,
+    "code": "infantrymovie",
+    "name": "InfantryMovie",
+    "avatar": "https://images.live.vkvideo.ru/user/18534456/avatar?change_time=1698603038"
+  },
+  "created_at": "2025-05-02 17:55:46",
+  "created_at_ts": 1746208546,
+  "shown_at": "2025-05-02 17:55:49",
+  "shown_at_ts": 1746208549
+}
