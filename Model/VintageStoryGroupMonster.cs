@@ -123,7 +123,7 @@ namespace ChatBot_Sharky.Model
                         randomGroupMonster.IsOn = true;
                         Server.SendMessageVintageStoryGroupMonster(randomGroupMonster, "vintagestory_groupmonster_select", 0);
                         Service.SendMessage($"Группа монстров: {randomGroupMonster.GroupName} готова для вызова! Стоимость {randomGroupMonster.DonationCost}руб");
-                        await Voice.TextToVoice($"Группа монстров: {randomGroupMonster.GroupName} готова для вызова! Стоимость {randomGroupMonster.DonationCost}руб");
+                        await Voice.TextToVoice($"Группа монстров: {randomGroupMonster.GroupName} готова для вызова! Стоимость {randomGroupMonster.DonationCost}руб", "М");
 
                         //запускаем таймер в течении которого будт доступен вызов группы через донат
                         //дополнительно проверяем не изменилось ли поле IsOn (если придет донат для вызова, очевидно поле мы изменим на false)

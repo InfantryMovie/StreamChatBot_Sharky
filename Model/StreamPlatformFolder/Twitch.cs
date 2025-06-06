@@ -46,8 +46,8 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
         string UserAccessToken { get; set; }
         int UserExpiresIn { get; set; }
         string UserRefreshToken { get; set; }
-        int MessageToRepeatCount { get; set; }
-        int MessageCountToRepeat { get; set; }
+        public static int MessageToRepeatCount { get; set; }
+        public static int MessageCountToRepeat { get; set; }
         public static string OwnerChannelId { get; set; }
         public static string OwnerChannelName { get; set; }
         public static Dictionary<string, string> Emotes { get; set; } = new Dictionary<string, string>();
@@ -115,7 +115,8 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
             _twiClient.OnCommunitySubscription += _twiClient_OnCommunitySubscription;
             _twiClient.OnRaidNotification += _twiClient_OnRaidNotification;
             client.Connect();
-            Service.SendMessage("Twitch: Сonnect");
+            
+
         }
         public void TaskCansel()
         {
@@ -866,6 +867,8 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
             try
             {
                 IsOnline = true;
+                await SendMessage("Шарки подключился и готов к работе!");
+                Service.SendMessage("Twitch: Сonnect");
             }
             catch (Exception ex)
             {
@@ -1131,8 +1134,37 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
         {
             foreach (var item in emotes)
             {
+
                 if(!Emotes.ContainsKey(":" + item.Name))
                 {
+                    //ожидается что все emoticons/ v1 это гифки, по дефолту из апи приходят в статическом виде
+                    //по этому меняем ссылку вручную, КАСТЫЛИЩЕ!
+
+                    if (item.ImageUrl.Contains("emoticons/v1"))
+                    {
+                        if (!item.ImageUrl.EndsWith("/default/dark/2.0"))
+                        {
+                            string[] urlSplit = item.ImageUrl.Split("/");
+                            var v1Index = Array.FindIndex(urlSplit, x => x.Contains("v1"));
+
+                            if (v1Index != -1)
+                            {
+                                urlSplit[v1Index] = "v2";
+                            }
+
+                            var endStringIndex = Array.FindIndex(urlSplit, x => x.Contains("1.0"));  
+
+                            if(endStringIndex != -1)
+                            {
+                                urlSplit[endStringIndex] = "default/dark/2.0";
+                            }
+
+                            string newUrl = string.Join ("/", urlSplit);
+                            Emotes.Add(":" + item.Name, newUrl);
+                            continue;
+                        }
+                    }
+
                     Emotes.Add(":" + item.Name, item.ImageUrl);
                 }
             }

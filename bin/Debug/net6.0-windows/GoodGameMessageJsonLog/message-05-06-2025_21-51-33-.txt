@@ -1,0 +1,80 @@
+{
+  "type": "message",
+  "data": {
+    "channel_id": "211476",
+    "user_id": 1675838,
+    "user_name": "Meldon",
+    "user_rights": 0,
+    "premium": 0,
+    "premiums": [
+      "211411"
+    ],
+    "resubs": {
+      "211411": 2
+    },
+    "staff": 0,
+    "color": "simple",
+    "icon": "ggplus",
+    "role": "",
+    "mobile": 0,
+    "payments": 0,
+    "paymentsAll": {
+      "211413": 1
+    },
+    "gg_plus_tier": 0,
+    "isStatus": 0,
+    "message_id": 1749149494229,
+    "timestamp": 1749149494,
+    "text": "https://c.tenor.com/kfucnth9Q4UAAAAd/tenor.gif",
+    "regtime": 1740836312,
+    "invites": {
+      "0": 0
+    },
+    "inviteLevels": {
+      "0": 0
+    }
+  }
+}
+{
+  "type": "message",
+  "data": {
+    "channel_id": "211476",
+    "user_id": 1659643,
+    "user_name": "InfantryMovie",
+    "user_rights": 20,
+    "premium": 1,
+    "premiums": [
+      "211411",
+      "211413",
+      "211476"
+    ],
+    "resubs": {
+      "211411": 3,
+      "211413": 1,
+      "211476": 7
+    },
+    "staff": 0,
+    "color": "streamer",
+    "icon": "top1",
+    "role": "",
+    "mobile": 0,
+    "payments": 10,
+    "paymentsAll": {
+      "211411": 5,
+      "211413": 2,
+      "211476": 10
+    },
+    "gg_plus_tier": 0,
+    "isStatus": 0,
+    "message_id": 1749149494398,
+    "timestamp": 1749149494,
+    "text": "Рулетка с текущей метой: 555р, прошлой метой 1110р, старые пушки 1777р, пистолеты 2222р https://www.donationalerts.com/r/infantrymovie",
+    "regtime": 1732109740,
+    "invites": {
+      "0": 0
+    },
+    "inviteLevels": {
+      "0": 0
+    }
+  }
+}

@@ -381,6 +381,21 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                             });
                         }
                     }
+                    else if (StreamGame.Name.ToLower() == "eldenring")
+                    {
+                        if (amount_in_user_currency == 1024)
+                        {
+                            //крутим рулетку 1 раз
+                            await Task.Delay(5000);
+                            await Voice.VoiceRunAsync($"Шельмец  {support.Name} крутит рулетку!");
+                            await System.Windows.Application.Current.Dispatcher.BeginInvoke(async () =>
+                            {
+                                RouletteRandowWeaponWindow.Start(name, 1, Convert.ToInt32(amount_in_user_currency), 1, 1);
+                                await Task.Delay(1000);
+
+                            });
+                        }
+                    }
                     else
                     {
                         if (amount_in_user_currency == 333)

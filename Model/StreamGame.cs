@@ -29,6 +29,9 @@ namespace ChatBot_Sharky.Model
             {
                 Name = token.ToString();
 
+                if(Name.ToLower() == "warface") RouletteRandomWeapon.Profile = "main";
+                else  RouletteRandomWeapon.Profile = Name;
+
                 switch (Name.ToLower())
                 {
                     case "minecraft":
@@ -63,6 +66,8 @@ namespace ChatBot_Sharky.Model
         public static void SetName(string newGameName)
         {
             Name = newGameName;
+            if (Name.ToLower() == "warface") RouletteRandomWeapon.Profile = "main";
+            else RouletteRandomWeapon.Profile = Name;
 
             if (!File.Exists(FILE_NAME))
             {

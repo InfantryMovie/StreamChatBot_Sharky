@@ -93,6 +93,14 @@ namespace ChatBot_Sharky
                     img_roulette_horizontal_pillar.Source = GetBitMap("wfRoulettehorizontalPillar.png");
                     img_roulette_vertical_pillar.Source = GetBitMap("vRisingRouletteVerticalPillarV4.png");
                 }
+
+                if (StreamGame.Name.ToLower() == "eldenring")
+                {
+                    img_main_roulette_texture.Source = null;
+                    img_roulette_arrow.Source = GetBitMap("arrowEldenRing.png");
+                    img_roulette_horizontal_pillar.Source = null;
+                    img_roulette_vertical_pillar.Source = null;
+                }
             }
             catch (Exception ex)
             {
@@ -135,7 +143,7 @@ namespace ChatBot_Sharky
             //так же нужно отображать процесс заполнения отряда в UI
 
             //ratelevel это иксы рулетки, для майна
-
+            bool t = IsRun;
             await Semaphore.WaitAsync();
             try
             {
@@ -172,18 +180,41 @@ namespace ChatBot_Sharky
 
 
 
-        void  ClearRoulette()
+        async void  ClearRoulette()
         {
-            currentPosition = 0;
             DoubleAnimation animation = new DoubleAnimation
             {
                 From = 1.0,
                 To = 0.0,
-                Duration = new Duration(TimeSpan.FromSeconds(1))
+                Duration = TimeSpan.FromSeconds(0.5),
+                EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseIn }
             };
-            grid_roulette.BeginAnimation(Grid.OpacityProperty, animation); 
+            grid_roulette.BeginAnimation(Grid.OpacityProperty, animation);
             rouletteCanvas.Children.Clear();
             IsRun = false;
+            //rouletteCanvas.Opacity = 0;
+            /*DoubleAnimation fadeOutAnimation = new DoubleAnimation
+            {
+                To = 0,
+                Duration = TimeSpan.FromSeconds(0.5),
+                EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseIn }
+            };
+
+            fadeOutAnimation.Completed += (s, args) =>
+            {
+                currentPosition = 0;
+                DoubleAnimation animation = new DoubleAnimation
+                {
+                    From = 1.0,
+                    To = 0.0,
+                    Duration = new Duration(TimeSpan.FromSeconds(1))
+                };
+                grid_roulette.BeginAnimation(Grid.OpacityProperty, animation);
+                rouletteCanvas.Children.Clear();
+                IsRun = false;
+            };
+            rouletteCanvas.BeginAnimation(UIElement.OpacityProperty, fadeOutAnimation);*/
+
 
         }
 
@@ -217,7 +248,17 @@ namespace ChatBot_Sharky
                     await LconIntegration.SendSystemMessageForRouletteAsync(msg, userName, "roulette", spinCount);
                 }
 
-                rouletteCanvas.Opacity = 1;
+                //rouletteCanvas.Opacity = 1;
+                /*DoubleAnimation fadeInAnimation = new DoubleAnimation
+                {
+                    To = 1,
+                    Duration = TimeSpan.FromSeconds(0.5),
+                    EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseIn }
+                };
+
+                rouletteCanvas.BeginAnimation(UIElement.OpacityProperty, fadeInAnimation);*/
+
+
                 double desiredPosition = GetDesiredPosition(selectedWeapon.WeaponName);
 
                 DoubleAnimation animation = new DoubleAnimation();
@@ -452,14 +493,7 @@ namespace ChatBot_Sharky
                     //нужно добавить отображение бонуса от титула, если он есть и то что выпало как раз монстр на которого распростроняется этот бонус!
                     //+ нужно на это событие добавить звук
 
-
-
-                    await Task.Delay(2000);
-
-
-                    //убираем рулетку
-                    rouletteCanvas.Opacity = 0;
-                    if (StreamGame.Name.ToLower() == "warface" || StreamGame.Name.ToLower() == "vrising")
+                    if (StreamGame.Name.ToLower() == "warface" || StreamGame.Name.ToLower() == "vrising" || StreamGame.Name.ToLower() == "eldenring")
                     {
                         //дублируем инфу о том что выпало в рулетке в чатик
                         await StreamPlatform.SendMessageToAllPlatforms($"[Рулетка]: {selectedWeapon.WeaponName}", "all");
@@ -468,7 +502,8 @@ namespace ChatBot_Sharky
                     }
 
 
-
+                    //убираем рулетку
+                    await Task.Delay(5000);
                     ClearRoulette(); 
 
                 };
@@ -494,9 +529,9 @@ namespace ChatBot_Sharky
             currentPosition = 0;
             DoubleAnimation animation = new DoubleAnimation
             {
-                From = 0.0,
                 To = 1.0,
-                Duration = new Duration(TimeSpan.FromSeconds(0.5))
+                Duration = TimeSpan.FromSeconds(0.5),
+                EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseIn }
             };
             grid_roulette.BeginAnimation(Grid.OpacityProperty, animation);
             WarFaceWeapon selectedWeapon = null;
@@ -927,6 +962,76 @@ namespace ChatBot_Sharky
 
                 }
             }
+            if (RouletteRandomWeapon.Profile == "eldenring")
+            {
+                selectedWeapon = RouletteRandomWeapon.GetRandomEldenRingWeapon(donationAmount);
+                if (selectedWeapon == null)
+                    return (selectedWeapon, 0);
+
+                List<WarFaceWeapon> weaponList = RouletteRandomWeapon.GetRandomListEldenRingWeapon(selectedWeapon.WeaponName, donationAmount);
+
+                foreach (var item in weaponList)
+                {
+                    Border border = new Border();
+                    border.Background = Brushes.Transparent;
+                    border.BorderBrush = Brushes.Black;
+                    //border.CornerRadius = new CornerRadius(20);
+                    border.Width = 160;
+                    border.Height = 160;
+                    border.VerticalAlignment = VerticalAlignment.Top;
+
+                    Image imagewfRamka = new Image();
+                    imagewfRamka.Source = GetBitMap("EldenRingRouletteRamkaTexture120x120v2.png");
+                    imagewfRamka.VerticalAlignment = VerticalAlignment.Center;
+                    imagewfRamka.Width = 160;
+                    imagewfRamka.Height = 160;
+                    imagewfRamka.SnapsToDevicePixels = true;
+                    imagewfRamka.Stretch = Stretch.Uniform;
+
+                    StackPanel stackPanel = new StackPanel();
+                    stackPanel.Orientation = Orientation.Vertical;
+                    stackPanel.HorizontalAlignment = HorizontalAlignment.Center;
+
+                    TextBlock textBlock = new TextBlock();
+                    textBlock.TextAlignment = TextAlignment.Center;
+                    textBlock.Foreground = Brushes.Black;
+                    textBlock.FontWeight = FontWeights.Bold;
+                    textBlock.FontSize = 10;
+                    textBlock.Text = item.WeaponName;
+
+                    BitmapImage bitmap = new BitmapImage();
+                    bitmap.BeginInit();
+                    bitmap.UriSource = item.WeaponUri;
+                    bitmap.DecodePixelWidth = 300;
+                    bitmap.EndInit();
+
+                    Image image = new Image();
+                    image.Source = bitmap;
+                    image.VerticalAlignment = VerticalAlignment.Center;
+                    image.Width = 120;
+                    image.Height = 120;
+                    image.SnapsToDevicePixels = true;
+                    image.Stretch = Stretch.Uniform;
+
+                    Grid gridImage = new Grid();
+                    gridImage.Children.Add(imagewfRamka);
+                    gridImage.Children.Add(image);
+
+
+                    stackPanel.Children.Add(gridImage);
+                    stackPanel.Children.Add(textBlock);
+                    border.Child = stackPanel;
+
+                    rouletteCanvas.Children.Add(border);
+
+                    Canvas.SetZIndex(border, 1);
+                    Canvas.SetTop(border, -80);
+                    Canvas.SetLeft(border, currentPosition);
+                    currentPosition += 200; // добавляем нужно расстояние для след. элемента, чтобы было не в упор ставим чуть больше ширины объекта
+
+
+                }
+            }
             return (selectedWeapon, rollRate);
         }
 
@@ -973,7 +1078,41 @@ namespace ChatBot_Sharky
                 double offset = GetDesiredPosition(desiredItem); // Добавление смещения
                 TranslateTransform tt = (rouletteCanvas.RenderTransform as TranslateTransform);
                 tt.X = -offset;
-                
+
+                foreach (var element in rouletteCanvas.Children)
+                {
+                    if (element is Border border)
+                    {
+                        StackPanel stackPanel = border.Child as StackPanel;
+                        if (stackPanel != null)
+                        {
+                            foreach (var child in stackPanel.Children)
+                            {
+                                if (child is TextBlock textBlock && textBlock.Text == desiredItem)
+                                {
+                                    // Применим анимацию увеличения размера
+                                    ScaleTransform scaleTransform = new ScaleTransform(1.0, 1.0);
+                                    border.RenderTransformOrigin = new Point(0.5, 0.5);
+                                    border.RenderTransform = scaleTransform;
+
+                                    DoubleAnimation scaleUp = new DoubleAnimation(1.0, 1.3, TimeSpan.FromSeconds(0.3));
+                                    scaleUp.EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut };
+
+                                    scaleTransform.BeginAnimation(ScaleTransform.ScaleXProperty, scaleUp);
+                                    scaleTransform.BeginAnimation(ScaleTransform.ScaleYProperty, scaleUp);
+
+                                    // (опционально) сделать границу более заметной
+                                    //border.BorderThickness = new Thickness(3);
+                                    //border.BorderBrush = Brushes.Gold;
+
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                }
+
+
             }
             catch (Exception ex)
             {

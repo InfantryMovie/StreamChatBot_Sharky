@@ -173,6 +173,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
         public static async void GetChat()
         {
             Service.SendMessage($"VKPLAY: Авторизован");
+            await SendMessageHandler("Шарки подключился и готов к работе!", "VkPlayLive");
             try
             {
                 while (true)
@@ -322,8 +323,8 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                                     var user = await User.GetUserInNameAsync(userName.Trim());
                                     if (user != null)
                                     {
-                                        await user.AddUserScoreAsync(1000,"vk_trade");
-                                        await _vkPlayLive.SendMessage($"@{userName.Trim()} получил 1000 баллов канала.");
+                                        await user.AddUserScoreAsync(250,"vk_trade");
+                                        await _vkPlayLive.SendMessage($"@{userName.Trim()} получил 250 баллов канала.");
                                     }
                                     else
                                     {

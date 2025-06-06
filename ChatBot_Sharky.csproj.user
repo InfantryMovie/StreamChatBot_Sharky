@@ -34,6 +34,9 @@
     <Compile Update="StreamInterfaceWindow.xaml.cs">
       <SubType>Code</SubType>
     </Compile>
+    <Compile Update="StreamNotificationWindow.xaml.cs">
+      <SubType>Code</SubType>
+    </Compile>
     <Compile Update="TopStreamMonthWindow.xaml.cs">
       <SubType>Code</SubType>
     </Compile>
@@ -79,6 +82,9 @@
       <SubType>Designer</SubType>
     </Page>
     <Page Update="StreamInterfaceWindow.xaml">
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Update="StreamNotificationWindow.xaml">
       <SubType>Designer</SubType>
     </Page>
     <Page Update="TopStreamMonthWindow.xaml">

@@ -1970,5 +1970,85 @@ namespace ChatBot_Sharky
             await DbSqlite.UpdateSelectRouletteWeapon(new RouletteWeapons() { Id = rw.Id, IsSelected = rw.IsSelected});
             RouletteRandomWeapon.RemoveWeaponInRouletteList(RouletteRandomWeapon._vRisingWeapons, rw.WeaponName);
         }
+
+        private void tb_add_message_KeyDown(object sender, KeyEventArgs e)
+        {
+            tb_msgCount.Text = (tb_add_message.Text.Length + 1).ToString();
+        }
+
+        private async void cb_eldenRingWeapon_selected_Checked(object sender, RoutedEventArgs e)
+        {
+            CheckBox cb = sender as CheckBox;
+            var rw = (RouletteWeaponViewModel)cb.DataContext;
+
+            rw.IsSelected = true;
+            await DbSqlite.UpdateSelectRouletteWeapon(new RouletteWeapons() { Id = rw.Id, IsSelected = rw.IsSelected });
+
+            RouletteRandomWeapon.AddSelectedEldenRingWeaponInRouletteList(RouletteRandomWeapon._eldenRingWeapons, rw.WeaponName);
+
+            // Получаем отсортированный список
+            var sortedWeapons = SettingMainContext.EldenRingWeapons
+                .OrderByDescending(w => w.IsSelected == true)
+                .ToList();
+
+            // Удаляем существующие элементы из коллекции
+            SettingMainContext.EldenRingWeapons.Clear();
+
+            // Заполняем коллекцию снова отсортированными объектами
+            foreach (var weapon in sortedWeapons)
+            {
+                SettingMainContext.EldenRingWeapons.Add(weapon);
+            }
+        }
+
+        private async void cb_eldenRingWeapon_selected_Unchecked(object sender, RoutedEventArgs e)
+        {
+            CheckBox cb = sender as CheckBox;
+            var rw = (RouletteWeaponViewModel)cb.DataContext;
+
+            rw.IsSelected = false;
+            await DbSqlite.UpdateSelectRouletteWeapon(new RouletteWeapons() { Id = rw.Id, IsSelected = rw.IsSelected });
+            RouletteRandomWeapon.RemoveWeaponInRouletteList(RouletteRandomWeapon._eldenRingWeapons, rw.WeaponName);
+
+            // Получаем отсортированный список
+            var sortedWeapons = SettingMainContext.EldenRingWeapons
+                .OrderByDescending(w => w.IsSelected == true)
+                .ToList();
+
+            // Удаляем существующие элементы из коллекции
+            SettingMainContext.EldenRingWeapons.Clear();
+
+            // Заполняем коллекцию снова отсортированными объектами
+            foreach (var weapon in sortedWeapons)
+            {
+                SettingMainContext.EldenRingWeapons.Add(weapon);
+            }
+        }
+
+        private void tb_eldenRing_search_weapon_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key == Key.Enter)
+            {
+                if (sender is TextBox tb)
+                {
+                    string searchTerm = tb.Text.Trim().ToLower();
+
+                    // Получаем отсортированный список
+                    var sortedWeapons = SettingMainContext.EldenRingWeapons
+                        .OrderByDescending(w => w.WeaponName.ToLower().Contains(searchTerm))
+                        .ThenBy(w => w.WeaponName)
+                        .ToList();
+
+                    // Удаляем существующие элементы из коллекции
+                    SettingMainContext.EldenRingWeapons.Clear();
+
+                    // Заполняем коллекцию снова отсортированными объектами
+                    foreach (var weapon in sortedWeapons)
+                    {
+                        SettingMainContext.EldenRingWeapons.Add(weapon);
+                    }
+                }
+            }
+        }
     }
 }

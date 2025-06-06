@@ -62,9 +62,6 @@ namespace ChatBot_Sharky
                 return;
             }
 
-
-
-
             var text = (string)e.NewValue;
             var emojiRegex = new Regex("(?<=:)(\\w+)");
             var matches = emojiRegex.Matches(text);
@@ -436,118 +433,112 @@ namespace ChatBot_Sharky
 
                 foreach (string word in allWords)
                 {
-                    if (word.StartsWith("https"))
+                    if (word.StartsWith("https://"))
                     {
+                        if (!await IsImageOrGifAsync(word))
+                        {
+
+                            Hyperlink hyperLink = new Hyperlink();
+                            hyperLink.NavigateUri = new Uri(word);
+                            hyperLink.Inlines.Add("Ссылка ");
+                            hyperLink.ToolTip = word;
+
+
+                            // Можно задать внешний вид ссылки, например, подчеркивание и синий цвет
+                            hyperLink.RequestNavigate += (sender, e) =>
+                            {
+                                try
+                                {
+                                    Process.Start(new ProcessStartInfo(e.Uri.AbsoluteUri)
+                                    {
+                                        UseShellExecute = true // обязательно установить true, чтобы вызвать оболочку системы
+                                    });
+                                }
+                                catch (Exception ex)
+                                {
+                                    Service.SendMessage($"Ошибка открытия ссылки: {ex.Message}");
+                                }
+                            };
+
+                            // Добавляем гиперссылку в блок
+                            TextBlock textBlock = new TextBlock();
+                            textBlock.Inlines.Add(hyperLink);
+
+                            block.HorizontalAlignment = HorizontalAlignment.Left;
+                            block.Inlines.Add(new InlineUIContainer(textBlock));
+                            continue;
+                        }
                         if (block.ViewModel != null)
                         {
                             if (block.ViewModel.IsVipUser || block.ViewModel.UserIsAdmin || block.ViewModel.UserIsModerator || block.ViewModel.IsSub)
                             {
-                                if (word.EndsWith(".jpg") || word.EndsWith(".png") || word.EndsWith(".gif") || word.EndsWith(".jpeg") || word.EndsWith(".bmp") || word.EndsWith(".svg") || word.EndsWith(".webp"))
+                                // Загрузка кадров GIF
+                                var gifFrames = LoadGifFrames(word);
+
+                                // Создание анимации
+                                var animation = new ObjectAnimationUsingKeyFrames();
+                                var totalDuration = TimeSpan.Zero;
+
+                                foreach (var (frame, delay) in gifFrames)
                                 {
-                                    if (word.EndsWith(".gif"))
-                                    {
-                                        // Загрузка кадров GIF
-                                        var gifFrames = LoadGifFrames(word);
+                                    var keyFrame = new DiscreteObjectKeyFrame(frame, totalDuration);
+                                    animation.KeyFrames.Add(keyFrame);
 
-                                        // Создание анимации
-                                        if (gifFrames.Count > 0)
-                                        {
-                                            var animation = new ObjectAnimationUsingKeyFrames();
-                                            var totalDuration = TimeSpan.Zero;
-
-                                            foreach (var (frame, delay) in gifFrames)
-                                            {
-                                                var keyFrame = new DiscreteObjectKeyFrame(frame, totalDuration);
-                                                animation.KeyFrames.Add(keyFrame);
-
-                                                // Учитываем задержку между кадрами из GIF
-                                                totalDuration += delay;
-                                            }
-
-                                            // Автоматически устанавливаем размеры изображения под оригинал GIF
-                                            var image = new Image
-                                            {
-                                                Width = 600,
-                                                Height = 400,
-                                            };
-
-                                            Storyboard.SetTarget(animation, image);
-                                            Storyboard.SetTargetProperty(animation, new PropertyPath("Source"));
-
-                                            var storyboard = new Storyboard();
-                                            storyboard.Children.Add(animation);
-                                            storyboard.RepeatBehavior = RepeatBehavior.Forever;
-                                            storyboard.Begin();
-
-                                            block.Inlines.Add(new InlineUIContainer(image));
-                                        }
-                                        else
-                                        {
-                                            var emojiImage = new Image
-                                            {
-                                                Source = new BitmapImage(new System.Uri(word)),
-                                                Width = 600,
-                                                Height = 400,
-                                                VerticalAlignment = VerticalAlignment.Bottom
-                                            };
-                                            block.Inlines.Add(new InlineUIContainer(emojiImage));
-                                        }
-                                    }
-                                    else
-                                    {
-                                        var emojiImage = new Image
-                                        {
-                                            Source = new BitmapImage(new System.Uri(word)),
-                                            Width = 600,
-                                            Height = 400,
-                                            VerticalAlignment = VerticalAlignment.Top
-                                        };
-                                        block.Inlines.Add(new InlineUIContainer(emojiImage));
-
-                                    }
+                                    // Учитываем задержку между кадрами из GIF
+                                    totalDuration += delay;
                                 }
-                                else
+
+                                // Автоматически устанавливаем размеры изображения под оригинал GIF
+                                var image = new Image
                                 {
-                                    /*// Определяем новый стиль для TextBox
-                                    Style style = new Style(typeof(TextBox));
-                                    style.Setters.Add(new Setter(Control.BackgroundProperty, System.Windows.Media.Brushes.Transparent));
-                                    style.Setters.Add(new Setter(Control.BorderBrushProperty, System.Windows.Media.Brushes.Transparent));
-                                    style.Setters.Add(new Setter(Control.ForegroundProperty, System.Windows.Media.Brushes.LightGray));
-                                    style.Setters.Add(new Setter(TextBox.IsReadOnlyProperty, true));
+                                    Width = 600,
+                                    Height = 400,
+                                    Margin = new Thickness(5),
+                                    VerticalAlignment = VerticalAlignment.Bottom
+                                };
 
-                                    // Применяем стиль к нашему TextBox
-                                    var textBox = new TextBox()
-                                    {
-                                        Style = style,
-                                        Text = word
-                                    };
-                                    block.Inlines.Add(new InlineUIContainer(textBox));*/
-                                    block.Inlines.Add(new Run(word + " "));
+                                Storyboard.SetTarget(animation, image);
+                                Storyboard.SetTargetProperty(animation, new PropertyPath("Source"));
 
-                                }
+                                var storyboard = new Storyboard();
+                                storyboard.Children.Add(animation);
+                                storyboard.RepeatBehavior = RepeatBehavior.Forever;
+                                storyboard.Begin();
+
+                                block.Inlines.Add(new InlineUIContainer(image));
+
                             }
                             else
                             {
                                 block.Inlines.Add(new Run(word + " "));
                             }
+
                         }
-
-
-
-
                     }
                     else
                     {
                         block.Inlines.Add(new Run(word + " "));
                     }
-
-
                 }
-
-
             }
+        }
 
-
+        public static async Task<bool> IsImageOrGifAsync(string url)
+        {
+            try
+            {
+                using (var client = new HttpClient())
+                {
+                    client.Timeout = TimeSpan.FromSeconds(1);
+                    var response = await client.SendAsync(new HttpRequestMessage(HttpMethod.Head, url));
+                    string contentType = response.Content.Headers.ContentType?.MediaType.ToLower() ?? "";
+                    return contentType.StartsWith("image/");
+                }
+            }
+            catch
+            {
+                return false;
+            }
         }
 
         private static BitmapSource MagickImageToBitmapSource(MagickImage magickImage)

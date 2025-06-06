@@ -1,0 +1,25 @@
+{
+  "id": 166962552,
+  "name": "Donations",
+  "username": "Гадюка.",
+  "message": "Приветик Дамир. Чатику тоже привет. Удачного стрима.",
+  "message_type": "text",
+  "payin_system": {
+    "title": "Faster Payments System"
+  },
+  "amount": 555,
+  "currency": "RUB",
+  "is_shown": 0,
+  "amount_in_user_currency": 555,
+  "recipient_name": "InfantryMovie",
+  "recipient": {
+    "user_id": 30624,
+    "code": "infantrymovie",
+    "name": "InfantryMovie",
+    "avatar": "https://static-cdn.jtvnw.net/jtv_user_pictures/c14d71ce-6a23-44bb-ab29-f377079794e5-profile_image-300x300.png"
+  },
+  "created_at": "2025-05-28 18:07:31",
+  "created_at_ts": 1748455651,
+  "shown_at": null,
+  "shown_at_ts": null
+}

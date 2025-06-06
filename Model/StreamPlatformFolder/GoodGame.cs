@@ -19,7 +19,9 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
+using System.Windows.Interop;
 using TwitchLib.Api.Helix.Models.Charity.GetCharityCampaign;
+using Typography.OpenFont.Tables;
 using static System.Net.WebRequestMethods;
 using static System.Windows.Forms.VisualStyles.VisualStyleElement.StartPanel;
 using WebSocketState = System.Net.WebSockets.WebSocketState;
@@ -30,18 +32,29 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
     {
         int ChannelId = 211476; //запрос для получения id автоматом, требуется название канала, stream_id и есть ChannelId https://goodgame.ru/api/getchannelstatus?id=lnfantryman&fmt=json 
         //211476 infantrymovie // 5 miker
+
+        int SharkyChannelId { get; set; } = 216149;
+        string UserIdSharky { get; set; }
         string UserId { get; set; } //можно узнать при получении токена
         public ClientWebSocket _socket { get; set; }
+        public ClientWebSocket _socketSharky { get; set; }
         string Token { get; set; }
+        string TokenSharky { get; set; }
         public static int MessageCountToRepeat { get; set; }
         string Login { get; set; }
         string Password { get; set; }
+
+        string LoginSharky { get; set; }
+        string PasswordSharky { get; set; }
         static GoodGame _goodGame { get; set; }
         public static Dictionary<string, string> Emotes { get; set; } = new Dictionary<string, string>();
         CancellationTokenSource _cancellationTokenSource;
         Task _connectionTask;
         bool _isConnected;
         bool _isStop;
+
+        bool _isConnectedSharky;
+        bool _isStopSharky;
         SemaphoreSlim _semaphoreReconnect;
         SemaphoreSlim _semaphoreSendMessage;
         /*
@@ -62,6 +75,8 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
             _goodGame = this;
             _isConnected = false;
             _isStop = false;
+            _isConnectedSharky = false;
+            _isStopSharky = false;
             _semaphoreReconnect = new SemaphoreSlim(1);
             _semaphoreSendMessage = new SemaphoreSlim(1);
 
@@ -172,6 +187,9 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
 
             Login = credentials.Login;
             Password = credentials.Password;
+
+            LoginSharky = credentials.LoginSharky;
+            PasswordSharky = credentials.PasswordSharky;
         }
 
         public async void Run()
@@ -183,6 +201,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
             await Task.Run(() =>
             {
                 ConnectGoodGameChat(_cancellationTokenSource.Token);
+                ConnectSharkyBotGoodGameChat(_cancellationTokenSource.Token);
             }, _cancellationTokenSource.Token);
         }
         async void ReConnect()
@@ -196,6 +215,28 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                     await Task.Delay(3000);
 
                     if (_isConnected) return;
+
+                    Run();
+                }
+            }
+            finally
+            {
+                _semaphoreReconnect.Release();
+            }
+
+        }
+
+        async void ReConnectSharky()
+        {
+            await _semaphoreReconnect.WaitAsync();
+            try
+            {
+                while (!_isConnectedSharky)
+                {
+                    Service.SendMessage($"GoodGame Sharky: Переподключение...");
+                    await Task.Delay(3000);
+
+                    if (_isConnectedSharky) return;
 
                     Run();
                 }
@@ -244,6 +285,43 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
             }
         }
 
+        public async void ConnectSharkyBotGoodGameChat(CancellationToken cancellationToken)
+        {
+            using (var client = new ClientWebSocket())
+            {
+                try
+                {
+                    _socketSharky = client;
+                    Uri serverUri = new Uri("wss://chat-1.goodgame.ru/chat2/");
+                    await client.ConnectAsync(serverUri, CancellationToken.None);
+                    
+                    // Отправка запроса на присоединение к каналу
+                    var joinRequest = new
+                    {
+                        type = "join",
+                        data = new
+                        {
+                            channel_id = ChannelId,
+                            hidden = 0,
+                            mobile = false,
+                            reload = false
+                        }
+                    };
+
+                    string jsonRequest = JsonConvert.SerializeObject(joinRequest);
+                    await SendBotSharkyMessageToSocket(jsonRequest);
+
+                    // Получение сообщений от сервера
+                    await ReceiveSharkyBotMessages(client, cancellationToken);
+                }
+                catch (Exception ex)
+                {
+                    Service.SendMessage($"ошибка {ex.Message} в методе ConnectGoodGameChat");
+                    Service.AddCrashlog(ex);
+                }
+            }
+        }
+
         async Task SendMessageToSocket(string message)
         {
             var bytesToSend = Encoding.UTF8.GetBytes(message);
@@ -254,6 +332,68 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                 await _socket.SendAsync(buffer, WebSocketMessageType.Text, true, CancellationToken.None);
             }
 
+        }
+
+        async Task SendBotSharkyMessageToSocket(string message)
+        {
+            var bytesToSend = Encoding.UTF8.GetBytes(message);
+            var buffer = new ArraySegment<byte>(bytesToSend);
+
+            if (_socketSharky.State == WebSocketState.Open)
+            {
+                await _socketSharky.SendAsync(buffer, WebSocketMessageType.Text, true, CancellationToken.None);
+            }
+
+        }
+
+        async Task ReceiveSharkyBotMessages(ClientWebSocket client, CancellationToken cancellationToken)
+        {
+            var buffer = new ArraySegment<byte>(new byte[65536]);
+
+            while (client.State == WebSocketState.Open && !cancellationToken.IsCancellationRequested)
+            {
+                try
+                {
+                    _isConnectedSharky = true;
+
+                    var result = await client.ReceiveAsync(buffer, CancellationToken.None);
+                    var message = Encoding.UTF8.GetString(buffer.Array, 0, result.Count);
+                    JObject jsonObject = JObject.Parse(message);
+                    string messageType = (string)jsonObject["type"];
+
+                    IsOnline = true;
+
+                    if (messageType == "success_join")
+                    {
+                        Service.SendMessage("GoodGame Sharky: Подключен к чату.");
+                        string token = await GetTokenSharky();
+                        if (token != null)
+                        {
+                            AuthSocketSharky(token, Convert.ToInt64(UserIdSharky));
+                        }
+                        continue;
+                    }
+                    else if (messageType == "welcome")
+                    {
+                        Service.SendMessage("GoodGame Sharky: Подключен к серверу.");
+                        continue;
+                    }
+                    else if (messageType == "success_auth")
+                    {
+                        Service.SendMessage("GoodGame Sharky: Авторизация прошла успешно.");
+                        continue;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Service.SendMessage($"ошибка {ex.Message} в методе GoodGame.ReceiveBotSharkyMessages");
+                    Service.AddCrashlog(ex);
+
+                }
+            }
+
+            //соединение закрыто
+            DisconnectSharky();
         }
 
         async Task ReceiveMessages(ClientWebSocket client, CancellationToken cancellationToken)
@@ -284,6 +424,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                         {
                             AuthSocket(token, Convert.ToInt64(UserId));
                         }
+                        await SendMessage("Шарки подключился и готов к работе!");
                         continue;
                     }
                     else if (messageType == "message")
@@ -436,6 +577,14 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                         await kassaSound.RunSound();
                         Service.SendMessage($"{userName} активировал премиум на GoodGame, суммой {amount} рублей, месяцев подряд: {resub}");
                         await Voice.VoiceRunAsync($"{userName} активировал премиум на GoodGame, суммой {amount} рублей, месяцев подряд: {resub}");
+
+                        string pathToFile = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Logo", "gg.png");
+                         SettingMainContext.AddNotification(new NotificationViewModel()
+                        {
+                            TitleMsg = "Премиум",
+                            MainMsg = $"{userName} активировал премиум на GoodGame, суммой {amount} рублей, месяцев подряд: {resub}"
+                        }, pathToFile);
+
                         continue;
 
                     }
@@ -500,6 +649,12 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                         await kassaSound.RunSound();
                         Service.SendMessage($"{payer} подарил {giftedUsers.Count} сабок, их получили: {sb.ToString()}");
                         await Voice.VoiceRunAsync($"{payer} подарил {giftedUsers.Count} сабок, их получили: {sb.ToString()}");
+                        string pathToFile = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Logo", "gg.png");
+                         SettingMainContext.AddNotification(new NotificationViewModel()
+                        {
+                            TitleMsg = "Подарочный Премиум",
+                            MainMsg = $"{payer} подарил {giftedUsers.Count} сабок, их получили: {sb.ToString()}"
+                        }, pathToFile);
 
                         continue;
                     }
@@ -522,7 +677,12 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                         Service.SendMessage($"Пришло новое задание с GoodGame, от {nickname}, нужно сделать: {title} {description}, за {amount} рублей.");
                         await GameRequest.AddGameRequestAsync(new GameRequest(jobId, $"{title} {description}", userId, nickname, PlatformUrl, "goodgame"));
                         await Voice.VoiceRunAsync($"Пришло новое задание с GoodGame, от {nickname}, нужно сделать: {title} {description}, за {amount} рублей.");
-
+                        string pathToFile = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Logo", "gg.png");
+                         SettingMainContext.AddNotification(new NotificationViewModel()
+                        {
+                            TitleMsg = "Задание на GoodGame",
+                            MainMsg = $"Пришло новое задание с GoodGame, от {nickname}, нужно сделать: {title} {description}, за {amount} рублей."
+                        }, pathToFile);
                         continue;
                     }
                     else if (messageType == "update_job")
@@ -663,6 +823,17 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
 
         }
 
+        void DisconnectSharky()
+        {
+            // Отменяем токен и закрываем соединение без реконнекта
+            _isConnectedSharky = false;
+            _cancellationTokenSource.Cancel();
+            Service.SendMessage($"GoodGame Shark: Соединение потеряно.");
+            //если не ручной стоп, попытка реконнекта
+            if (!_isStopSharky) ReConnectSharky();
+
+        }
+
 
         public void Stop()
         {
@@ -778,11 +949,23 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                 {
                     string msgToVoice = $"{userName} Отправил {(int)Math.Round(amount)} рублей и говорит: {message}";
                     await Voice.VoiceRunAsync(msgToVoice);
+                    string pathToFile = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Logo", "gg.png");
+                     SettingMainContext.AddNotification(new NotificationViewModel()
+                    {
+                        TitleMsg = "Donation",
+                        MainMsg = msgToVoice
+                    }, pathToFile);
                 }
                 else
                 {
                     string msgToVoice = $"{userName} Отправил {(int)Math.Round(amount)} рублей.";
                     await Voice.VoiceRunAsync(msgToVoice);
+                    string pathToFile = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Logo", "gg.png");
+                     SettingMainContext.AddNotification(new NotificationViewModel()
+                    {
+                        TitleMsg = "Донат",
+                        MainMsg = msgToVoice
+                    }, pathToFile);
                 }
                 
             }
@@ -822,6 +1005,36 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                 return Token;
             }
         }
+
+        async Task<string?> GetTokenSharky()
+        {
+            using (var client = new HttpClient())
+            {
+                var url = "https://goodgame.ru/ajax/chatlogin";
+
+                // Создаем содержимое запроса с данными формы
+                var content = new FormUrlEncodedContent(new[]
+                {
+                    new KeyValuePair<string, string>("login", LoginSharky),
+                    new KeyValuePair<string, string>("password", PasswordSharky)
+                });
+
+                HttpResponseMessage response = await client.PostAsync(url, content);
+                response.EnsureSuccessStatusCode();
+                string responseBody = await response.Content.ReadAsStringAsync();
+                var jsonResponse = JObject.Parse(responseBody);
+
+                if (jsonResponse["code"].Value<int>() == 4)
+                {
+
+                    TokenSharky = jsonResponse["token"].Value<string>();
+                    UserIdSharky = jsonResponse["user_id"].Value<string>();
+
+                }
+
+                return TokenSharky;
+            }
+        }
         async void AuthSocket(string token, long userId)
         {
             var authRequest = new
@@ -836,6 +1049,22 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
             };
 
             await SendMessageToSocket(JsonConvert.SerializeObject(authRequest));
+        }
+
+        async void AuthSocketSharky(string token, long userId)
+        {
+            var authRequest = new
+            {
+                type = "auth",
+                data = new
+                {
+                    user_id = userId,
+                    token = token
+
+                }
+            };
+
+            await SendBotSharkyMessageToSocket(JsonConvert.SerializeObject(authRequest));
         }
 
 
@@ -863,15 +1092,15 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                     {
                         channel_id = ChannelId,
                         text = msg,
-                        color = "streamer",
-                        icon = "top1",
+                        color = "moderator",
+                        icon = "staff",
                         role = "",
                         mobile = 0
 
                     }
                 };
 
-                await SendMessageToSocket(JsonConvert.SerializeObject(msgRequest));
+                await SendBotSharkyMessageToSocket(JsonConvert.SerializeObject(msgRequest));
             }
             finally
             {
@@ -983,6 +1212,9 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
         {
             public string Login { get; set; }
             public string Password { get; set; }
+
+            public string LoginSharky { get; set; }
+            public string PasswordSharky { get; set; }
         }
 
         public class Donator

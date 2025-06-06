@@ -11,7 +11,10 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using System.Windows.Markup;
+using System.Windows.Media.Imaging;
+using System.Windows.Media;
 using System.Xml.Linq;
+using static ChatBot_Sharky.Model.DonationPlatformFolder.DonatePay;
 
 namespace ChatBot_Sharky.ViewModel
 {
@@ -26,10 +29,13 @@ namespace ChatBot_Sharky.ViewModel
         public static ObservableCollection<WarFaceWeaponViewModel> SelectedWeapons { get; set; } = new ObservableCollection<WarFaceWeaponViewModel> ();
         public static ObservableCollection<RouletteWeaponViewModel> VRisingWeapons { get; set; } = new ObservableCollection<RouletteWeaponViewModel>();
         public static ObservableCollection<RouletteWeaponViewModel> VRisingSkills { get; set; } = new ObservableCollection<RouletteWeaponViewModel>();
+        public static ObservableCollection<RouletteWeaponViewModel> EldenRingWeapons { get; set; } = new ObservableCollection<RouletteWeaponViewModel>();
+        public static ObservableCollection<NotificationViewModel> Notifications { get; set; } = new ObservableCollection<NotificationViewModel> ();
         public static CustomTimerViewModel CustomTimer { get; set; } = new CustomTimerViewModel();
         public static TopStreamViewModel TopStreams { get; set; } = new TopStreamViewModel();
         public static TopStreamMonthViewModel TopStreamsMonths { get; set; } = new TopStreamMonthViewModel();
         public static BoostySubFundViewModel BoostySubFund { get; set; } = new BoostySubFundViewModel();
+        static bool IsNotificationRun { get; set; } = false;
         public static async Task AddFundRaisingViewModelAsync(BaseFundRaising fundRaising)
         {
             await System.Windows.Application.Current.Dispatcher.BeginInvoke(() =>
@@ -57,6 +63,49 @@ namespace ChatBot_Sharky.ViewModel
             });
         }
 
+        public static async void AddNotification(NotificationViewModel notification, string ImgPath)
+        {
+            await Task.Run(async() =>
+            {
+                while (IsNotificationRun)
+                    await Task.Delay(1000);
+
+            });
+
+            await System.Windows.Application.Current.Dispatcher.BeginInvoke(() =>
+            {
+                try
+                {
+                    
+                    Notifications.Clear();
+                    var uri = new Uri(ImgPath, UriKind.Absolute);
+                    Notifications.Add(new NotificationViewModel()
+                    {
+                        ImageSource = new BitmapImage(uri),
+                        TitleMsg = notification.TitleMsg,
+                        MainMsg = notification.MainMsg,
+
+                    });
+
+                    IsNotificationRun = true;
+                }
+                catch (Exception ex)
+                {
+                    Service.AddCrashlog(ex);
+                    Service.SendMessage($"Ошибка: {ex.Message} в методе SettingMainContext.AddNotification");
+                }
+            });
+
+            await Task.Run(async() => await Task.Delay(15000));
+            StreamNotificationWindow.FadeOutListBox();
+            await Task.Run(async () => await Task.Delay(1000));
+            await System.Windows.Application.Current.Dispatcher.BeginInvoke(() => Notifications.Clear());
+
+            IsNotificationRun = false;
+            StreamNotificationWindow.ListBoxOpacitiOn();
+
+        }
+
         public static async void UpdateCustomTimer(string imgUrl, int timer_minutes)
         {
             await Task.Run(async () => 
@@ -81,7 +130,7 @@ namespace ChatBot_Sharky.ViewModel
                         await Task.Delay(1000); 
                     }
 
-                    await Voice.TextToVoice($"Таймер закончился");
+                    await Voice.TextToVoice($"Таймер закончился", "М");
 
                     CustomTimer.Timer = "";
                     CustomTimer.ImgUrl = "";
@@ -112,7 +161,7 @@ namespace ChatBot_Sharky.ViewModel
 
                     CustomTimer.Timer = "";
                     CustomTimer.ImgUrl = "";
-                    await Voice.TextToVoice($"Таймер закончился");
+                    await Voice.TextToVoice($"Таймер закончился", "М");
                 }
                
             });
@@ -205,6 +254,31 @@ namespace ChatBot_Sharky.ViewModel
 
                     Service.AddCrashlog(ex);
                     Service.SendMessage($"Ошибка: {ex.Message} в методе SettingMainContext.AddVRisingWeapon");
+                }
+            });
+        }
+
+        public static async void AddEldenRingWeapon(RouletteWeapons weapon)
+        {
+            await System.Windows.Application.Current.Dispatcher.BeginInvoke(() =>
+            {
+                try
+                {
+                    EldenRingWeapons.Add(new RouletteWeaponViewModel()
+                    {
+                        WeaponName = weapon.Name,
+                        WeaponUri = new Uri(weapon.Path),
+                        IsSelected = weapon.IsSelected,
+                        Id = weapon.Id,
+
+                    });
+
+                }
+                catch (Exception ex)
+                {
+
+                    Service.AddCrashlog(ex);
+                    Service.SendMessage($"Ошибка: {ex.Message} в методе SettingMainContext.AddEldenRingWeapon");
                 }
             });
         }

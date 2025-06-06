@@ -1,0 +1,25 @@
+{
+  "id": 167056208,
+  "name": "Donations",
+  "username": "Volchonokpg",
+  "message": null,
+  "message_type": "text",
+  "payin_system": {
+    "title": "Faster Payments System"
+  },
+  "amount": 555,
+  "currency": "RUB",
+  "is_shown": 1,
+  "amount_in_user_currency": 555,
+  "recipient_name": "InfantryMovie",
+  "recipient": {
+    "user_id": 30624,
+    "code": "infantrymovie",
+    "name": "InfantryMovie",
+    "avatar": "https://static-cdn.jtvnw.net/jtv_user_pictures/c14d71ce-6a23-44bb-ab29-f377079794e5-profile_image-300x300.png"
+  },
+  "created_at": "2025-05-30 19:11:29",
+  "created_at_ts": 1748632289,
+  "shown_at": "2025-05-30 19:11:30",
+  "shown_at_ts": 1748632290
+}

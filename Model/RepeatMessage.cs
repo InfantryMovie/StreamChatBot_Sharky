@@ -4,6 +4,7 @@ using MaterialDesignThemes.Wpf;
 using SQLitePCL;
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading;
@@ -125,6 +126,12 @@ namespace ChatBot_Sharky.Model
                     if (!isFirstMsg)
                     {
                         await StreamPlatform.SendMessageToAllPlatforms(Message, "youtube");
+                        string pathToFile = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Logo", "sharkyBotLogoBig.png");
+                        SettingMainContext.AddNotification(new NotificationViewModel()
+                        {
+                            TitleMsg = "Важно!",
+                            MainMsg = Message
+                        }, pathToFile);
                         isFirstMsg = true;
                         await Task.Delay(Delay * 60 * 1000);
                         continue;
@@ -149,7 +156,12 @@ namespace ChatBot_Sharky.Model
 
                     await StreamPlatform.SendMessageToAllPlatforms(Message, "youtube");
 
-
+                    string pathToFile2 = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Logo", "sharkyBotLogoBig.png");
+                     SettingMainContext.AddNotification(new NotificationViewModel()
+                    {
+                        TitleMsg = "Важно!",
+                        MainMsg = Message
+                    }, pathToFile2);
                     //Service.SendMessage($"Сообщение \"{Message}\" отправлено.");
                     YouTube.MessageCountToRepeat = 0;
 
@@ -178,6 +190,12 @@ namespace ChatBot_Sharky.Model
                     if(!isFirstMsg)
                     {
                         await StreamPlatform.SendMessageToAllPlatforms(Message, "goodgame");
+                        string pathToFile1 = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Logo", "sharkyBotLogoBig.png");
+                        SettingMainContext.AddNotification(new NotificationViewModel()
+                        {
+                            TitleMsg = "Важно!",
+                            MainMsg = Message
+                        }, pathToFile1);
                         isFirstMsg = true;
                         await Task.Delay(Delay * 60 * 1000);
                         continue;
@@ -202,10 +220,68 @@ namespace ChatBot_Sharky.Model
                         break;
 
                     await StreamPlatform.SendMessageToAllPlatforms(Message, "goodgame");
+                    string pathToFile2 = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Logo", "sharkyBotLogoBig.png");
+                    SettingMainContext.AddNotification(new NotificationViewModel()
+                    {
+                        TitleMsg = "Важно!",
+                        MainMsg = Message
+                    }, pathToFile2);
 
 
                     //Service.SendMessage($"Сообщение \"{Message}\" отправлено.");
                     GoodGame.MessageCountToRepeat = 0;
+
+
+                    await Task.Delay(Delay * 60 * 1000);
+
+                }
+
+            }
+        }
+
+        async Task TwitchRepeatRunAsync()
+        {
+            bool isFirstMsg = false;
+            await Task.Delay(60000);
+            while (IsRun)
+            {
+                var tw = Twitch.GetTwitch();
+                if (tw == null || !tw.IsOnline)
+                {
+                    await Task.Delay(Delay * 60 * 1000);
+                    continue;
+                }
+                else
+                {
+                    if (!isFirstMsg)
+                    {
+                        await StreamPlatform.SendMessageToAllPlatforms(Message, "twitch");
+                        isFirstMsg = true;
+                        await Task.Delay(Delay * 60 * 1000);
+                        continue;
+                    }
+
+                    //если обычных сообщений на стриме меньше 10 с момента последнего сообщения от бота, ждем пока наберутся еще сообщения
+                    if (Twitch.MessageCountToRepeat < 5)
+                    {
+
+                        while (true)
+                        {
+                            await Task.Delay(25000);
+                            if (Twitch.MessageCountToRepeat >= 5)
+                            {
+                                Twitch.MessageCountToRepeat = 0;
+                                break;
+                            }
+                        }
+                    }
+
+                    if (!IsRun)
+                        break;
+
+                    await StreamPlatform.SendMessageToAllPlatforms(Message, "twitch");
+
+                    Twitch.MessageCountToRepeat = 0;
 
 
                     await Task.Delay(Delay * 60 * 1000);
@@ -331,8 +407,9 @@ namespace ChatBot_Sharky.Model
                     var trovoTask = TrovoRepeatRunAsync();
                     var vkTask = VkPlayLiveRepeatRunAsync();
                     var ggTask = GoodGameRepeatRunAsync();
+                    var twTask = TwitchRepeatRunAsync();
 
-                    await Task.WhenAll(youtubeTask, trovoTask, vkTask, ggTask);
+                    await Task.WhenAll(youtubeTask, trovoTask, vkTask, ggTask, twTask);
                 });
             }
             catch (Exception ex)

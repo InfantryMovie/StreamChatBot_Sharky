@@ -58,6 +58,7 @@ namespace ChatBot_Sharky.Model
         public static List<WarFaceWeapon> _vintageStorySummons = new List<WarFaceWeapon>();
         public static List<WarFaceWeapon> _vRisingWeapons = new List<WarFaceWeapon>();
         public static List<WarFaceWeapon> _vRisingSkills = new List<WarFaceWeapon>();
+        public static List<WarFaceWeapon> _eldenRingWeapons = new List<WarFaceWeapon>();
 
         public static List<WarFaceWeapon> _warface555 = new List<WarFaceWeapon>();
         public static List<WarFaceWeapon> _warface1110 = new List<WarFaceWeapon>();
@@ -98,6 +99,16 @@ namespace ChatBot_Sharky.Model
             }
         }
 
+        public static void AddSelectedEldenRingWeaponInRouletteList(List<WarFaceWeapon> list, string weaponName)
+        {
+
+            var weapon = SettingMainContext.EldenRingWeapons.FirstOrDefault(w => w.WeaponName == weaponName);
+            if (weapon != null)
+            {
+                list.Add(new WarFaceWeapon() { WeaponName = weapon.WeaponName, WeaponUri = weapon.WeaponUri });
+            }
+        }
+
         public static void AddSelectedSkillsInRouletteList(List<WarFaceWeapon> list, string weaponName)
         {
 
@@ -122,10 +133,12 @@ namespace ChatBot_Sharky.Model
 
                     bool mineListResult = await LoadRouletteList(@"C:\Users\Damir\Documents\Project\в разработке\ChatBot_Sharky\bin\Debug\net6.0-windows\MinecraftSummon", _minecraftSummons);
                     bool vintageStoryListResult = await LoadRouletteList(@"C:\Users\Damir\Documents\Project\в разработке\ChatBot_Sharky\bin\Debug\net6.0-windows\VintageStorySummon", _vintageStorySummons);
-                   // bool vw = await LoadRouletteList(@"C:\Users\Damir\Documents\Project\в разработке\ChatBot_Sharky\bin\Debug\net6.0-windows\VRisingWeapons", _vRisingWeapons);
-                   //bool vs = await LoadRouletteList(@"C:\Users\Damir\Documents\Project\в разработке\ChatBot_Sharky\bin\Debug\net6.0-windows\VRisingSkills", _vRisingSkills);
+                    //bool eldenRingWeaponListResul = await LoadRouletteList(@"C:\Users\Damir\Documents\Project\в разработке\ChatBot_Sharky\bin\Debug\net6.0-windows\EldenRingImg", _eldenRingWeapons);
+                    //bool vw = await LoadRouletteList(@"C:\Users\Damir\Documents\Project\в разработке\ChatBot_Sharky\bin\Debug\net6.0-windows\VRisingWeapons", _vRisingWeapons);
+                    //bool vs = await LoadRouletteList(@"C:\Users\Damir\Documents\Project\в разработке\ChatBot_Sharky\bin\Debug\net6.0-windows\VRisingSkills", _vRisingSkills);
                     await LoadRouletteVrisingWeapons();
                     await LoadRouletteVrisingSkills();
+                    await LoadRouletteEldenRingWeapons();
                     Service.SendMessage("Все объекты для рулетки загружены.");
                 }
                 catch (Exception ex)
@@ -178,21 +191,36 @@ namespace ChatBot_Sharky.Model
             }
         }
 
+        private static async Task LoadRouletteEldenRingWeapons()
+        {
+            var weapons = await DbSqlite.LoadRouletteWeapons("eldenringweapon");
+            if (weapons == null || weapons.Count == 0) return;
+
+            foreach (var weapon in weapons)
+            {
+                if (weapon.IsSelected)
+                {
+                    _eldenRingWeapons.Add(new WarFaceWeapon() { WeaponName = weapon.Name, WeaponUri = new Uri(weapon.Path) });
+                }
+
+                SettingMainContext.AddEldenRingWeapon(weapon);
+            }
+        }
+
         static async Task<bool> LoadRouletteList(string imgPathFolder, List<WarFaceWeapon> list)
         {
             bool isVrisingWeapon = false;
             bool isVrsingSkill = false;
+            bool isEldenRingWeapon = false;
 
-            if (imgPathFolder.Contains("VRisingWeapons"))
-            {
-                isVrisingWeapon = true;
-            }
+            if (imgPathFolder.Contains("VRisingWeapons")) isVrisingWeapon = true;
 
 
-            if (imgPathFolder.Contains("VRisingSkills"))
-            {
-                isVrsingSkill = true;
-            }
+            if (imgPathFolder.Contains("VRisingSkills")) isVrsingSkill = true;
+
+
+            if (imgPathFolder.Contains("EldenRingImg")) isEldenRingWeapon = true;
+            
 
 
             foreach (string filePath in Directory.GetFiles(imgPathFolder, "*.png"))
@@ -218,6 +246,13 @@ namespace ChatBot_Sharky.Model
                         {
                             //SettingMainContext.AddVRisingSkill(new RouletteWeapons() { WeaponName = summonName, WeaponUri = summonUri });
                             await DbSqlite.AddRouletteWeaponAsync(summonName, summonUri, "vrisingskill");
+                        }
+
+                        if (isEldenRingWeapon)
+                        {
+                            //SettingMainContext.AddVRisingSkill(new RouletteWeapons() { WeaponName = summonName, WeaponUri = summonUri });
+                            await DbSqlite.AddRouletteWeaponAsync(summonName, summonUri, "eldenringweapon");
+                            Service.SendMessage($"[Roulette] {summonName} добавлен.");
                         }*/
 
                     }
@@ -351,6 +386,56 @@ namespace ChatBot_Sharky.Model
             }
 
                     return shuffledWeapons;
+        }
+
+        public static List<WarFaceWeapon> GetRandomListEldenRingWeapon(string selectedWeapon, int donationAmount)
+        {
+            List<WarFaceWeapon> shuffledWeapons = new List<WarFaceWeapon>();
+            WarFaceWeapon selectedWeaponObject = null;
+            switch (donationAmount)
+            {
+                case 1024:
+
+                    bool exist = _eldenRingWeapons.Any(w => w.WeaponName == selectedWeapon);
+                    if (exist)
+                    {
+                        var weapon = _eldenRingWeapons.FirstOrDefault(w => w.WeaponName == selectedWeapon);
+                        selectedWeaponObject = weapon;
+                        SettingMainContext.AddSelectedWeapon(selectedWeaponObject);
+                        //_mainWeapon.Remove(weapon);
+                    }
+
+
+                    //создаем рандомно отсортированный список оружия, где ровно 40 пушек
+
+
+                    while (shuffledWeapons.Count < 40)
+                    {
+
+                        if (shuffledWeapons.Count == 35)
+                        {
+                            if (selectedWeaponObject != null)
+                            {
+                                shuffledWeapons.Add(selectedWeaponObject); // в списке в итоге только 1 пушка на которой должна остановится рулетка
+                                continue;
+                            }
+                        }
+
+                        int randomIndex = Random.Shared.Next(_eldenRingWeapons.Count);
+                        WarFaceWeapon randomWeapon = _eldenRingWeapons[randomIndex];
+                        if (randomWeapon != selectedWeaponObject)
+                        {
+                            shuffledWeapons.Add(randomWeapon);
+                        }
+                    }
+
+                    break;
+
+                default:
+                    break;
+            }
+
+            return shuffledWeapons;
         }
         public static List<WarFaceWeapon> GetRandomListWeapon(string selectedWeapon, int donationAmount)
         {
@@ -958,6 +1043,40 @@ namespace ChatBot_Sharky.Model
 
 
                             }
+                            break;
+
+                        default: break;
+                    }
+                }
+
+
+            }
+            catch (Exception ex)
+            {
+
+                Service.SendMessage($"Ошибка {ex.Message} в RouletteRandomWeapon.GetRandomVRisingSkill");
+                Service.AddCrashlog(ex);
+            }
+
+
+            return weapon;
+
+
+        }
+
+        public static WarFaceWeapon GetRandomEldenRingWeapon(int donationAmount)
+        {
+            WarFaceWeapon weapon = null;
+
+            try
+            {
+                if (Profile == "eldenring")
+                {
+                    switch (donationAmount)
+                    {
+
+                        case 1024:
+                            weapon = _eldenRingWeapons[Random.Shared.Next(_eldenRingWeapons.Count)];
                             break;
 
                         default: break;

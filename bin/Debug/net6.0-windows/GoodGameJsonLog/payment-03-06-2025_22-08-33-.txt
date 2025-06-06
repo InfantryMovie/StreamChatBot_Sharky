@@ -1,0 +1,16 @@
+{
+  "type": "payment",
+  "data": {
+    "userId": 0,
+    "userName": "Рома",
+    "channel_id": "211476",
+    "amount": "1001.00",
+    "message": "Дамир Салам, поиграй пожалуйста с новой пушкой на инжа ",
+    "voice": "",
+    "total": 0,
+    "title": "",
+    "link": "",
+    "gift": 0,
+    "is_commission_covered": true
+  }
+}

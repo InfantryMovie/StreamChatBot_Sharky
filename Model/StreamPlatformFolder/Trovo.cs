@@ -18,6 +18,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Input;
 using System.Windows.Threading;
+using TwitchLib.Client.Models;
 using TwitchLib.PubSub.Models.Responses.Messages.AutomodCaughtMessage;
 using WebSocketSharp;
 using static System.Net.WebRequestMethods;
@@ -1303,6 +1304,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                         {
                             //Обработка успешного Auth запроса
                             Service.SendMessage("Trovo: Auth запрос был успешен.");
+                            SendMessageHandler("Шарки подключился и готов к работе!", "trovo");
                             RunPingPongMessage(ws, gap);
 
                         }

@@ -270,6 +270,7 @@ namespace ChatBot_Sharky.Model
                     {
                         try
                         {
+                            httpClient.Timeout = TimeSpan.FromSeconds(1);
                             string apiKey = "d6f399e5f1a150012e69c937";
                             string url = $"https://v6.exchangerate-api.com/v6/{apiKey}/latest/USD";
                             HttpResponseMessage response = await httpClient.GetAsync(url);
@@ -300,12 +301,12 @@ namespace ChatBot_Sharky.Model
                 }
             });
         }
-        public static void AddCrashlog(Exception ex)
+        public static async void AddCrashlog(Exception ex)
         {
             // данный метод должен записывать краш логи в txt файл
             try
             {
-                Thread thread = new Thread(() =>
+                await Task.Run(() => 
                 {
                     string logText = ex.ToString();
                     string basePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "crashlog");
@@ -319,10 +320,7 @@ namespace ChatBot_Sharky.Model
                     {
                         writer.WriteLine(logText);
                     }
-                
                 });
-
-                thread.Start();
 
             }
             catch (Exception ex2)
@@ -444,7 +442,7 @@ namespace ChatBot_Sharky.Model
         {
             var proxy = new WebProxy("http://185.49.124.204:1431", false)
             {
-                Credentials = new NetworkCredential("user173254", "afcvj4") // если прокси требует аутентификации
+                Credentials = new NetworkCredential("user173254", "afcvj4") 
             };
 
             var httpClientHandler = new HttpClientHandler

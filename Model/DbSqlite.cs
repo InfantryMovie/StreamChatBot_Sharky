@@ -2507,9 +2507,18 @@ namespace ChatBot_Sharky.Model
             {
                 SqliteCommand command = new SqliteCommand();
                 command.Connection = sqliteConnection;
-                command.CommandText = $"UPDATE Users SET Gender = @Gender WHERE UserId = @UserId";
+                if (string.IsNullOrEmpty(user.LinkedAccountsId))
+                {
+                    command.CommandText = $"UPDATE Users SET Gender = @Gender WHERE UserId = @UserId";
+                    command.Parameters.AddWithValue("@UserId", user.UserId);
+                }
+                else
+                {
+                    command.CommandText = $"UPDATE Users SET Gender = @Gender WHERE LinkedAccountsId = @LinkedAccountsId";
+                    command.Parameters.AddWithValue("@LinkedAccountsId", user.LinkedAccountsId);
+                }
+                
                 command.Parameters.AddWithValue("@Gender", user.Gender);
-                command.Parameters.AddWithValue("@UserId", user.UserId);
                 command.Transaction = transaction;
                 await command.ExecuteNonQueryAsync();
 

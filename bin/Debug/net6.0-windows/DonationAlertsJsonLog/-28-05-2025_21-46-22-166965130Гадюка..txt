@@ -1,0 +1,25 @@
+{
+  "id": 166965130,
+  "name": "Donations",
+  "username": "Гадюка.",
+  "message": "Ещё музыки. https://youtu.be/sIS8le9n9MY?si=DZyprxwderlu-h4n",
+  "message_type": "text",
+  "payin_system": {
+    "title": "Faster Payments System"
+  },
+  "amount": 110,
+  "currency": "RUB",
+  "is_shown": 1,
+  "amount_in_user_currency": 110,
+  "recipient_name": "InfantryMovie",
+  "recipient": {
+    "user_id": 30624,
+    "code": "infantrymovie",
+    "name": "InfantryMovie",
+    "avatar": "https://static-cdn.jtvnw.net/jtv_user_pictures/c14d71ce-6a23-44bb-ab29-f377079794e5-profile_image-300x300.png"
+  },
+  "created_at": "2025-05-28 18:46:19",
+  "created_at_ts": 1748457979,
+  "shown_at": "2025-05-28 18:46:21",
+  "shown_at_ts": 1748457981
+}

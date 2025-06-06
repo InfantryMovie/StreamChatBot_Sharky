@@ -19,6 +19,8 @@ using Newtonsoft.Json.Linq;
 using Google.Apis.Auth.OAuth2.Responses;
 using System.Security.Cryptography;
 using Jose;
+using ChatBot_Sharky.Model.UserFolder;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 
 namespace ChatBot_Sharky.Model.VoiceFolder
@@ -98,13 +100,19 @@ namespace ChatBot_Sharky.Model.VoiceFolder
         }
 
 
-        public static async Task<bool> YandexTtsAsync(string msg)
+        public static async Task<bool> YandexTtsAsync(string msg, string gender)
         {
             bool result = false;
             try
             {
                 //Service.SendMessage("Отправляю запрос в YandexTTs");
                 // "ermil_with_tuning", "sasha", "tanya", "levitan", "smoky", "oksana", "zhenya", "tatyana_abramova", "nastya", "omazh", "ermilov", "alyss", "zombie"
+                string speaker = "";
+                if (gender == "М") speaker = "ermil_with_tuning";
+                else speaker = "oksana";
+                
+                if(gender == "") speaker = "ermil_with_tuning";
+
                 HttpClient http = new HttpClient();
                 string Url = "http://tts.voicetech.yandex.net/tts";
                 http.Timeout = TimeSpan.FromSeconds(5);
@@ -116,7 +124,7 @@ namespace ChatBot_Sharky.Model.VoiceFolder
                     { "speed", "1.0" },
                     { "emotion", "neutral" },
                     { "robot", "1" },
-                    { "speaker", "ermil_with_tuning" },
+                    { "speaker", speaker },
                     { "text", msg }
                     }
                     );
@@ -125,7 +133,7 @@ namespace ChatBot_Sharky.Model.VoiceFolder
                 if (response.StatusCode == System.Net.HttpStatusCode.OK)
                 {
                     stopwatch.Stop();
-                    Service.SendMessage($"Получен ответ от YandexTTS, за {stopwatch.Elapsed.TotalSeconds} секунд");
+                    //Service.SendMessage($"Получен ответ от YandexTTS, за {stopwatch.Elapsed.TotalSeconds} секунд");
                     var audioContent = await response.Content.ReadAsByteArrayAsync();
 
                     string fileName = $"./Tts/output_{DateTime.Now:yyyyMMddHHmmssffff}.mp3";
@@ -162,9 +170,20 @@ namespace ChatBot_Sharky.Model.VoiceFolder
             await Semaphore.WaitAsync();
             try
             {
+                string[] msgs = msg.Split(" ");
+                msg = RemoveLink(msg);
+                string userName = msgs[0].Replace("@", "");
+                var user = await User.GetUserInNameAsync(userName);
+                string gender = "";
+                if (user == null) gender = "М";
+                else
+                {
+                    if (string.IsNullOrEmpty(user.Gender)) gender = "М";
+                    else gender = user.Gender;
+                }
                 msg = ReplaceNonAlphanumeric(msg);
                 msg = PrepareTextForTts(msg);
-                await TextToVoice(msg);
+                await TextToVoice(msg, gender);
                 
 
             }
@@ -174,6 +193,20 @@ namespace ChatBot_Sharky.Model.VoiceFolder
                 Service.SendMessage($"ошибка: {ex.Message}. В методе VoiceRunAsync");
             }
             finally { Semaphore.Release(); }
+        }
+
+        static string RemoveLink(string msg)
+        {
+
+            if (!msg.Contains("https://")) return msg;
+
+            string[] msgs = msg.Split(" ");
+            int index = Array.FindIndex(msgs, x => x.Contains("https://"));
+            var link = msgs[index];
+            link = " ";
+            msgs[index] = link;
+
+            return string.Join(" ", msgs);
         }
 
         private static string PrepareTextForTts(string input)
@@ -256,7 +289,7 @@ namespace ChatBot_Sharky.Model.VoiceFolder
             }
         }
 
-        public static async Task TextToVoice(string msg)
+        public static async Task TextToVoice(string msg, string gender)
         {
             try
             {
@@ -272,7 +305,7 @@ namespace ChatBot_Sharky.Model.VoiceFolder
 
                 }*/
 
-                bool yandexTtsStatus = await YandexTtsAsync(msg);
+                bool yandexTtsStatus = await YandexTtsAsync(msg, gender);
                 if (!yandexTtsStatus)
                 {
                     DefaultTTS(msg);
@@ -294,7 +327,7 @@ namespace ChatBot_Sharky.Model.VoiceFolder
             }
         }
 
-        public static async Task TextToVoice(VoiceHelper voice)
+        public static async Task TextToVoice(VoiceHelper voice, string gender)
         {
             try
             {
@@ -309,7 +342,7 @@ namespace ChatBot_Sharky.Model.VoiceFolder
 
                 var v = new Voice();
                 Service.SendMessage("Зашел в метод TextToVoice");
-                bool yandexTtsStatus = await YandexTtsAsync(voice.Message);
+                bool yandexTtsStatus = await YandexTtsAsync(voice.Message, gender);
                 if(yandexTtsStatus)
                 {
                     voice.Voiced = true;

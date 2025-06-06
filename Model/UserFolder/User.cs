@@ -1128,6 +1128,33 @@ namespace ChatBot_Sharky.Model.UserFolder
             try
             {
                 Gender = text;
+                var userIndex = Users.IndexOf(this);
+                var user = Users[userIndex];
+                user.Gender = text;
+                Users[userIndex] = user;
+
+                if(!string.IsNullOrEmpty(this.LinkedAccountsId))
+                {
+                    Dictionary<string,int> usersDictionary = new Dictionary<string, int>();
+                    var users = Users.Where( u => u.LinkedAccountsId == this.LinkedAccountsId ).ToList();
+                    foreach (var item in users)
+                    {
+                        if(!usersDictionary.ContainsKey(item.UserId))
+                        {
+                            usersDictionary.Add(item.UserId, Users.IndexOf(item));
+                        }
+                    }
+
+                    foreach (var item in usersDictionary) 
+                    {
+                        var _user = Users[item.Value];
+                        _user.Gender = text;
+                        Users[item.Value] = _user;
+                    }
+
+                }
+
+
                 await DbSqlite.EditUserGenderAsync(this);
 
             }

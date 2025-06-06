@@ -8,6 +8,9 @@ using ChatBot_Sharky.Model;
 using ChatBot_Sharky.Model.UserFolder;
 using System.IO;
 using ChatBot_Sharky.Model.VoiceFolder;
+using ChatBot_Sharky.ViewModel;
+using System.Drawing;
+using System.Security.Policy;
 
 namespace ChatBot_Sharky.Model.CommandsFolder
 {
@@ -65,6 +68,11 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                     _msg = $"{name} говорит " + _msg;
                     await Server.SendMessage(message, "pochta");
                     await Voice.VoiceRunAsync(_msg);
+                    string pathToFile = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Logo", "sharkyBotLogoBig.png");
+                    SettingMainContext.AddNotification(new NotificationViewModel() { 
+                        TitleMsg = "Почта",
+                        MainMsg = _msg
+                    }, message.ProfileImageUrl);
                 }
                 else
                 {
@@ -101,12 +109,19 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                         name = message.DisplayName;
                     }
 
-
+                    _msg = $"{name} говорит " + _msg;
                     await user.SubtractUserScoreAsync(150);
                     await DbSqlite.EditUserScoreAsync(user.UserId, user.Score);
 
                     await Server.SendMessage(message, "pochta");
-                    await Voice.VoiceRunAsync(new string($"{name} говорит " + _msg));
+                    await Voice.VoiceRunAsync(_msg);
+
+                    string pathToFile = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Logo", "sharkyBotLogoBig.png");
+                    SettingMainContext.AddNotification(new NotificationViewModel()
+                    {
+                        TitleMsg = "Почта",
+                        MainMsg = _msg
+                    }, message.ProfileImageUrl);
 
                 }
             }

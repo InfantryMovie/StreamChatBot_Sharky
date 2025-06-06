@@ -453,6 +453,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
              */
             try
             {
+                await SendMessage("Шарки подключился и готов к работе!");
                 while (!_cancellationTokenSource.IsCancellationRequested)
                 {   
                     await Task.Delay(5000, _cancellationTokenSource.Token);
@@ -743,6 +744,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                     }
                     else
                     {
+                        sb.Append(" ");
                         index = 1;
                     }
                 }

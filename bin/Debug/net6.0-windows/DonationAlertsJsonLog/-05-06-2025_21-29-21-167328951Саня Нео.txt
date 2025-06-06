@@ -1,0 +1,25 @@
+{
+  "id": 167328951,
+  "name": "Donations",
+  "username": "Саня Нео",
+  "message": "музычку в студию  https://www.youtube.com/watch?v=gSWNxz_3PnA",
+  "message_type": "text",
+  "payin_system": {
+    "title": "Faster Payments System"
+  },
+  "amount": 150,
+  "currency": "RUB",
+  "is_shown": 1,
+  "amount_in_user_currency": 150,
+  "recipient_name": "InfantryMovie",
+  "recipient": {
+    "user_id": 30624,
+    "code": "infantrymovie",
+    "name": "InfantryMovie",
+    "avatar": "https://images.live.vkvideo.ru/user/18534456/avatar?change_time=1698603038"
+  },
+  "created_at": "2025-06-05 18:29:18",
+  "created_at_ts": 1749148158,
+  "shown_at": "2025-06-05 18:29:20",
+  "shown_at_ts": 1749148160
+}

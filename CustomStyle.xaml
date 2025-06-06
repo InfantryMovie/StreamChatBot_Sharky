@@ -14,6 +14,7 @@
         <Setter Property="ScrollViewer.CanContentScroll" Value="False" />
         <Setter Property="ItemContainerStyle">
             <Setter.Value>
+                <!-- Анимация с прозрачностью
                 <Style TargetType="ListBoxItem">
                     <Setter Property="Opacity" Value="0" />
                     <Style.Triggers>
@@ -24,12 +25,97 @@
                                         Storyboard.TargetProperty="Opacity"
                                         From="0"
                                         To="1"
+                                        Duration="0:0:1" />
+                                </Storyboard>
+                            </BeginStoryboard>
+                        </EventTrigger>
+                        <EventTrigger RoutedEvent="Unloaded">
+                            <BeginStoryboard>
+                                <Storyboard>
+                                    <DoubleAnimation
+                                        Storyboard.TargetProperty="Opacity"
+                                        From="1"
+                                        To="0"
+                                        Duration="0:0:1" />
+                                </Storyboard>
+                            </BeginStoryboard>
+                        </EventTrigger>
+
+                    </Style.Triggers>
+                </Style>-->
+
+                <!-- Анимация Упругость
+                <Style TargetType="ListBoxItem">
+                    <Setter Property="Opacity" Value="1" />
+                    <Setter Property="RenderTransformOrigin" Value="0.5,0.5" />
+                    <Setter Property="RenderTransform">
+                        <Setter.Value>
+                            <TranslateTransform X="0" Y="0" />
+                        </Setter.Value>
+                    </Setter>
+                    <Style.Triggers>
+                        <EventTrigger RoutedEvent="Loaded">
+                            <BeginStoryboard>
+                                <Storyboard>
+                                    <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.Y)">
+                                        <EasingDoubleKeyFrame KeyTime="0:0:0.1" Value="-20" />
+                                        <EasingDoubleKeyFrame KeyTime="0:0:0.2" Value="10" />
+                                        <EasingDoubleKeyFrame KeyTime="0:0:0.3" Value="0" />
+                                    </DoubleAnimationUsingKeyFrames>
+                                </Storyboard>
+                            </BeginStoryboard>
+                        </EventTrigger>
+                        <EventTrigger RoutedEvent="Unloaded">
+                            <BeginStoryboard>
+                                <Storyboard>
+                                    <DoubleAnimation
+                                        Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.Y)"
+                                        From="0"
+                                        To="-10"
                                         Duration="0:0:0.3" />
+                                    <DoubleAnimation
+                                        BeginTime="0:0:0.2"
+                                        Storyboard.TargetProperty="Opacity"
+                                        From="1"
+                                        To="0"
+                                        Duration="0:0:0.1" />
+                                </Storyboard>
+                            </BeginStoryboard>
+                        </EventTrigger>
+                    </Style.Triggers>
+                </Style>-->
+
+                <Style TargetType="ListBoxItem">
+                    <Setter Property="RenderTransformOrigin" Value="0.5,0.5" />
+                    <Setter Property="Opacity" Value="0" />
+                    <Setter Property="RenderTransform">
+                        <Setter.Value>
+                            <RotateTransform Angle="-45" />
+                        </Setter.Value>
+                    </Setter>
+                    <Style.Triggers>
+                        <EventTrigger RoutedEvent="Loaded">
+                            <BeginStoryboard>
+                                <Storyboard>
+                                    <!--  Анимация прозрачности  -->
+                                    <DoubleAnimation
+                                        Storyboard.TargetProperty="Opacity"
+                                        From="0"
+                                        To="1"
+                                        Duration="0:0:0.3" />
+                                    <!--  Анимация rotate  -->
+                                    <DoubleAnimation
+                                        Storyboard.TargetProperty="(UIElement.RenderTransform).(RotateTransform.Angle)"
+                                        From="-5"
+                                        To="0"
+                                        Duration="0:0:0.5" />
                                 </Storyboard>
                             </BeginStoryboard>
                         </EventTrigger>
                     </Style.Triggers>
                 </Style>
+
+
             </Setter.Value>
         </Setter>
         <Setter Property="Template">
