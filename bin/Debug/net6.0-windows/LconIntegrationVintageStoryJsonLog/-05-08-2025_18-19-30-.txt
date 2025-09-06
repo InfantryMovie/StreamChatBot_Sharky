@@ -1,0 +1,21 @@
+{
+  "200": "literal{§cYou are dead now. Death count is: 1. Your rank is: 1}"
+}
+{
+  "200": "literal{§fTop 5 deaths on server:}"
+}
+{
+  "200": "literal{§1[->] Owner - lnfantryMan~ - §l1}"
+}
+{
+  "200": "translation{key='death.attack.arrow', args=[literal{}[style={clickEvent=ClickEvent{action=SUGGEST_COMMAND, value='/tell lnfantryMan '},hoverEvent=HoverEvent{action=<action show_entity>, value='net.minecraft.network.chat.HoverEvent$EntityTooltipInfo@1504526e'},insertion=lnfantryMan}, siblings=[literal{}[siblings=[literal{Owner - }[style={color=gold}], literal{}[style={color=gold}, siblings=[literal{lnfantryMan}]], literal{~}[style={color=gold}]]]]], translation{key='entity.minecraft.skeleton', args=[]}[style={hoverEvent=HoverEvent{action=<action show_entity>, value='net.minecraft.network.chat.HoverEvent$EntityTooltipInfo@e3c28f48'},insertion=2ccaa429-5d2b-4273-b92b-0c19e15ca5fa}]]}"
+}
+{
+  "200": "translation{key='tombstone.message.new_grave', args=[]}"
+}
+{
+  "200": "literal{}"
+}
+{
+  "200": "translation{key='chat.type.advancement.task', args=[literal{}[style={clickEvent=ClickEvent{action=SUGGEST_COMMAND, value='/tell lnfantryMan '},hoverEvent=HoverEvent{action=<action show_entity>, value='net.minecraft.network.chat.HoverEvent$EntityTooltipInfo@1504526e'},insertion=lnfantryMan}, siblings=[literal{}[siblings=[literal{Owner - }[style={color=gold}], literal{}[style={color=gold}, siblings=[literal{lnfantryMan}]], literal{~}[style={color=gold}]]]]], translation{key='chat.square_brackets', args=[translation{key='tombstone.advancement.first_grave.title', args=[]}[style={hoverEvent=HoverEvent{action=<action show_text>, value='translation{key='tombstone.advancement.first_grave.title', args=[]}[style={color=green}, siblings=[literal{\n}, translation{key='tombstone.advancement.first_grave.desc', args=[]}[style={}]]]'}}]]}[style={color=green,clickEvent=ClickEvent{action=RUN_COMMAND, value='advopen tombstone:adventure/first_grave'}}]]}"
+}

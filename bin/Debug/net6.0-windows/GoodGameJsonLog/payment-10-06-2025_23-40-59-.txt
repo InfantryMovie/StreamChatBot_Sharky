@@ -1,0 +1,16 @@
+{
+  "type": "payment",
+  "data": {
+    "userId": 0,
+    "userName": "Волков Андрей",
+    "channel_id": "211476",
+    "amount": "100.00",
+    "message": "четвертый донат",
+    "voice": "",
+    "total": 0,
+    "title": "",
+    "link": "",
+    "gift": 0,
+    "is_commission_covered": false
+  }
+}

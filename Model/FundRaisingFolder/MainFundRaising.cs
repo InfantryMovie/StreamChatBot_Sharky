@@ -227,5 +227,63 @@ namespace ChatBot_Sharky.Model.FundRaisingFolder
             }
             finally { Semaphore.Release(); }
         }
+
+        internal async Task UpdateCurrentAmount(int id, int currentAmount)
+        {
+            await Semaphore.WaitAsync();
+            try
+            {
+
+                if (!FundRaisings.Any(f => f.Id == id))
+                {
+                    Service.SendMessage($"Сбор с id \"{id}\" не найден.");
+                    return;
+                }
+
+                var fundRaising = FundRaisings.FirstOrDefault(f => f.Id == id);
+                if (fundRaising != null)
+                {
+                    fundRaising.CurrentAmount = currentAmount;
+                    await DbSqlite.MainFundRaisingUpdateAsync((MainFundRaising)fundRaising);
+                    SettingMainContext.UpdateCurrentAmountFundRaisingAsync(id, currentAmount);
+                }
+            }
+            catch (Exception ex)
+            {
+                Service.SendMessage($"Ошибка: {ex.Message}. В методе MainFundRaising.UpdateCurrentAmount");
+                Service.AddCrashlog(ex);
+
+            }
+            finally { Semaphore.Release(); }
+        }
+
+        internal async Task UpdateName(int id, string text)
+        {
+            await Semaphore.WaitAsync();
+            try
+            {
+
+                if (!FundRaisings.Any(f => f.Id == id))
+                {
+                    Service.SendMessage($"Сбор с id \"{id}\" не найден.");
+                    return;
+                }
+
+                var fundRaising = FundRaisings.FirstOrDefault(f => f.Id == id);
+                if (fundRaising != null)
+                {
+                    fundRaising.Name = text;
+                    await DbSqlite.MainFundRaisingUpdateAsync((MainFundRaising)fundRaising);
+                    SettingMainContext.UpdateNameFundRaisingAsync(id, text);
+                }
+            }
+            catch (Exception ex)
+            {
+                Service.SendMessage($"Ошибка: {ex.Message}. В методе MainFundRaising.UpdateName");
+                Service.AddCrashlog(ex);
+
+            }
+            finally { Semaphore.Release(); }
+        }
     }
 }

@@ -211,6 +211,32 @@ namespace ChatBot_Sharky.ViewModel
 
         }
 
+        internal async Task UpdateNameAsync(string text)
+        {
+            var fundRaising = await MainFundRaising.GetFundRaising(Id);
+            if (fundRaising != null)
+            {
+                await fundRaising.UpdateName(Id, text);
+
+                Service.SendMessage($"Для сбора {Name}, изменили название на {text}");
+                return;
+            }
+        }
+
+        internal async Task UpdateCurrentAmountAsync(int currentAmount)
+        {
+
+            var fundRaising = await MainFundRaising.GetFundRaising(Id);
+            if (fundRaising != null)
+            {
+                await fundRaising.UpdateCurrentAmount(Id, currentAmount);
+
+                Service.SendMessage($"Для сбора {Name}, установлен параметр currentAmount на {currentAmount}");
+                return;
+            }
+            
+        }
+
         public async void EnableDonation()
         {
             IsDonationEnabled = true;
@@ -237,5 +263,7 @@ namespace ChatBot_Sharky.ViewModel
             SettingMainContext.FundRaisings.Remove(this);
 
         }
+
+        
     }
 }

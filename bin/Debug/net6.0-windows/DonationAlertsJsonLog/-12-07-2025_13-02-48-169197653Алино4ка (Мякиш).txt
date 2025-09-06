@@ -1,0 +1,25 @@
+{
+  "id": 169197653,
+  "name": "Donations",
+  "username": "Алино4ка (Мякиш)",
+  "message": "Самое время вернуться на арену к Могу, глубоко под столицей и потрогать комнату где его была проекция и поискать секретки",
+  "message_type": "text",
+  "payin_system": {
+    "title": "Faster Payments System"
+  },
+  "amount": 145,
+  "currency": "RUB",
+  "is_shown": 1,
+  "amount_in_user_currency": 145,
+  "recipient_name": "InfantryMovie",
+  "recipient": {
+    "user_id": 30624,
+    "code": "infantrymovie",
+    "name": "InfantryMovie",
+    "avatar": "https://static-cdn.jtvnw.net/jtv_user_pictures/c14d71ce-6a23-44bb-ab29-f377079794e5-profile_image-300x300.png"
+  },
+  "created_at": "2025-07-12 10:02:45",
+  "created_at_ts": 1752314565,
+  "shown_at": "2025-07-12 10:02:47",
+  "shown_at_ts": 1752314567
+}

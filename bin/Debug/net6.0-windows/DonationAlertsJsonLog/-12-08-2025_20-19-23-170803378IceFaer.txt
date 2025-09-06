@@ -1,0 +1,25 @@
+{
+  "id": 170803378,
+  "name": "Donations",
+  "username": "IceFaer",
+  "message": "Не ну сидеть в домике не интересно)))",
+  "message_type": "text",
+  "payin_system": {
+    "title": "Bank card RUB"
+  },
+  "amount": 1499,
+  "currency": "RUB",
+  "is_shown": 1,
+  "amount_in_user_currency": 1499,
+  "recipient_name": "InfantryMovie",
+  "recipient": {
+    "user_id": 30624,
+    "code": "infantrymovie",
+    "name": "InfantryMovie",
+    "avatar": "https://static-cdn.jtvnw.net/jtv_user_pictures/c14d71ce-6a23-44bb-ab29-f377079794e5-profile_image-300x300.png"
+  },
+  "created_at": "2025-08-12 17:19:14",
+  "created_at_ts": 1755019154,
+  "shown_at": "2025-08-12 17:19:16",
+  "shown_at_ts": 1755019156
+}

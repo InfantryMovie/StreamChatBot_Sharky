@@ -1,0 +1,25 @@
+{
+  "id": 171664873,
+  "name": "Donations",
+  "username": "Хранитель",
+  "message": "Что-то тихо. https://www.youtube.com/watch?v=NI1wg0PcHN8",
+  "message_type": "text",
+  "payin_system": {
+    "title": "Faster Payments System"
+  },
+  "amount": 333,
+  "currency": "RUB",
+  "is_shown": 0,
+  "amount_in_user_currency": 333,
+  "recipient_name": "InfantryMovie",
+  "recipient": {
+    "user_id": 30624,
+    "code": "infantrymovie",
+    "name": "InfantryMovie",
+    "avatar": null
+  },
+  "created_at": "2025-08-30 12:37:19",
+  "created_at_ts": 1756557439,
+  "shown_at": null,
+  "shown_at_ts": null
+}

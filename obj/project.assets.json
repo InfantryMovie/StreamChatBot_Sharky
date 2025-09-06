@@ -7810,5 +7810,107 @@
         "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\8.0.403\\RuntimeIdentifierGraph.json"
       }
     }
-  }
+  },
+  "logs": [
+    {
+      "code": "NU1902",
+      "level": "Warning",
+      "warningLevel": 1,
+      "message": "У пакета \"Magick.NET-Q16-AnyCPU\" 13.10.0 есть известная уязвимость https://github.com/advisories/GHSA-6hgw-6x87-578x (уровень серьезности: средний уровень)",
+      "libraryId": "Magick.NET-Q16-AnyCPU",
+      "targetGraphs": [
+        "net6.0-windows7.0"
+      ]
+    },
+    {
+      "code": "NU1903",
+      "level": "Warning",
+      "warningLevel": 1,
+      "message": "У пакета \"Magick.NET-Q16-AnyCPU\" 13.10.0 есть известная уязвимость https://github.com/advisories/GHSA-9ccg-6pjw-x645 (уровень серьезности: высокий уровень)",
+      "libraryId": "Magick.NET-Q16-AnyCPU",
+      "targetGraphs": [
+        "net6.0-windows7.0"
+      ]
+    },
+    {
+      "code": "NU1901",
+      "level": "Warning",
+      "warningLevel": 1,
+      "message": "У пакета \"Magick.NET-Q16-AnyCPU\" 13.10.0 есть известная уязвимость https://github.com/advisories/GHSA-cfh4-9f7v-fhrc (уровень серьезности: низкий уровень)",
+      "libraryId": "Magick.NET-Q16-AnyCPU",
+      "targetGraphs": [
+        "net6.0-windows7.0"
+      ]
+    },
+    {
+      "code": "NU1903",
+      "level": "Warning",
+      "warningLevel": 1,
+      "message": "У пакета \"Magick.NET-Q16-AnyCPU\" 13.10.0 есть известная уязвимость https://github.com/advisories/GHSA-cjc8-g9w8-chfw (уровень серьезности: высокий уровень)",
+      "libraryId": "Magick.NET-Q16-AnyCPU",
+      "targetGraphs": [
+        "net6.0-windows7.0"
+      ]
+    },
+    {
+      "code": "NU1901",
+      "level": "Warning",
+      "warningLevel": 1,
+      "message": "У пакета \"Magick.NET-Q16-AnyCPU\" 13.10.0 есть известная уязвимость https://github.com/advisories/GHSA-fh55-q5pj-pxgw (уровень серьезности: низкий уровень)",
+      "libraryId": "Magick.NET-Q16-AnyCPU",
+      "targetGraphs": [
+        "net6.0-windows7.0"
+      ]
+    },
+    {
+      "code": "NU1901",
+      "level": "Warning",
+      "warningLevel": 1,
+      "message": "У пакета \"Magick.NET-Q16-AnyCPU\" 13.10.0 есть известная уязвимость https://github.com/advisories/GHSA-hm4x-r5hc-794f (уровень серьезности: низкий уровень)",
+      "libraryId": "Magick.NET-Q16-AnyCPU",
+      "targetGraphs": [
+        "net6.0-windows7.0"
+      ]
+    },
+    {
+      "code": "NU1903",
+      "level": "Warning",
+      "warningLevel": 1,
+      "message": "У пакета \"Magick.NET-Q16-AnyCPU\" 13.10.0 есть известная уязвимость https://github.com/advisories/GHSA-mxvv-97wh-cfmm (уровень серьезности: высокий уровень)",
+      "libraryId": "Magick.NET-Q16-AnyCPU",
+      "targetGraphs": [
+        "net6.0-windows7.0"
+      ]
+    },
+    {
+      "code": "NU1903",
+      "level": "Warning",
+      "warningLevel": 1,
+      "message": "У пакета \"Magick.NET-Q16-AnyCPU\" 13.10.0 есть известная уязвимость https://github.com/advisories/GHSA-qh3h-j545-h8c9 (уровень серьезности: высокий уровень)",
+      "libraryId": "Magick.NET-Q16-AnyCPU",
+      "targetGraphs": [
+        "net6.0-windows7.0"
+      ]
+    },
+    {
+      "code": "NU1903",
+      "level": "Warning",
+      "warningLevel": 1,
+      "message": "У пакета \"Magick.NET-Q16-AnyCPU\" 13.10.0 есть известная уязвимость https://github.com/advisories/GHSA-qp29-wxp5-wh82 (уровень серьезности: высокий уровень)",
+      "libraryId": "Magick.NET-Q16-AnyCPU",
+      "targetGraphs": [
+        "net6.0-windows7.0"
+      ]
+    },
+    {
+      "code": "NU1903",
+      "level": "Warning",
+      "warningLevel": 1,
+      "message": "У пакета \"Magick.NET-Q16-AnyCPU\" 13.10.0 есть известная уязвимость https://github.com/advisories/GHSA-vmhh-8rxq-fp9g (уровень серьезности: высокий уровень)",
+      "libraryId": "Magick.NET-Q16-AnyCPU",
+      "targetGraphs": [
+        "net6.0-windows7.0"
+      ]
+    }
+  ]
 }

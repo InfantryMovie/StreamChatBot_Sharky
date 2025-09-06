@@ -25,6 +25,7 @@ namespace ChatBot_Sharky.Model.CommandsFolder
 {
     public class MinecraftCommand
     {
+        public static string BuffCommand { get; set; }
         public static bool IsTimeOutMineCommand { get; set; }
         public static int DeadCountChangeIndex { get; set; } = 0;
         public static int LostDeadCoolDawn { get; set; } = 0;
@@ -46,6 +47,8 @@ namespace ChatBot_Sharky.Model.CommandsFolder
 
         static SemaphoreSlim Semaphore { get; set; } = new SemaphoreSlim(1,1);
 
+
+   
         public static async Task LoadCommands()
         {
             await Task.Factory.StartNew(async () =>
@@ -96,10 +99,8 @@ namespace ChatBot_Sharky.Model.CommandsFolder
 
                     var selectedCommand = minecraftCommands.FirstOrDefault(c => c.Name == commandName);
 
-                    if (selectedCommand == null)
-                    {
-                        return;
-                    }
+                    if (selectedCommand == null) return;
+
 
                     var effects = new[]
                     {
@@ -121,6 +122,7 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                     int donationCost = selectedCommand.DonationCost;
                     int coolDownTime = selectedCommand.CoolDownTime;
                     bool IsCoolDown = selectedCommand.IsCoolDown;
+                    int comandCount = selectedCommand.CommandCount;
                     bool negative = selectedCommand.Negative;
                     int coolDown = selectedCommand.CoolDown;
                     string comandName = selectedCommand.Name;
@@ -389,8 +391,12 @@ namespace ChatBot_Sharky.Model.CommandsFolder
 
                     var selectedCommand = minecraftCommands.FirstOrDefault(c => c.DonationCost == donationAmount);
 
-                    if (selectedCommand == null)
+                    if (selectedCommand == null) return;
+             
+
+                    if (selectedCommand.Type != "donate")
                     {
+                        Service.SendMessage($"Пришел донат на сумму: {donationAmount}, selectedCommand.Type: {selectedCommand.Type}, дальше не проверяю в ChekerMinecraftCommandInDonation");
                         return;
                     }
 
@@ -446,7 +452,7 @@ namespace ChatBot_Sharky.Model.CommandsFolder
             }
         }
 
-        public static async void ChekValidCommand(CancellationToken cancellationToken)
+        public static async void ChekMyDeathAndValidCommand(CancellationToken cancellationToken)
         {
             //данный метод должен проверять убили меня в майнкрафте или нет, если убили то на 5 минут запретить комманды для майна
             //чтобы у меня была передышка
@@ -556,14 +562,14 @@ namespace ChatBot_Sharky.Model.CommandsFolder
             {
                 try
                 {
-                    bool fileExist = File.Exists(@"C:\CurseForge\Instances\Treehouse In a Concrete Jungle\95.84.209.227_5565_deathcounter.txt");
+                    bool fileExist = File.Exists(@"C:\Users\Damir\curseforge\minecraft\Instances\Monumental Experience\InfantryMovie LP_deathcounter.txt");
                     if (fileExist == false)
                     {
 
                     }
                     else
                     {
-                        string filepath = @"C:\CurseForge\Instances\Treehouse In a Concrete Jungle\95.84.209.227_5565_deathcounter.txt";
+                        string filepath = @"C:\Users\Damir\curseforge\minecraft\Instances\Monumental Experience\InfantryMovie LP_deathcounter.txt";
                         string stringCount = File.ReadAllText(filepath);
                         deathCount = Convert.ToInt32(stringCount);
                         return await Task.FromResult(deathCount);

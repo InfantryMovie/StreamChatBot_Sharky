@@ -132,6 +132,12 @@ namespace ChatBot_Sharky.Model.CommandsFolder
             VintageStoryMonsterNameForTitleCommand vintageStoryMonsterNameForTitleCommand = new VintageStoryMonsterNameForTitleCommand();
             await vintageStoryMonsterNameForTitleCommand.AddCommandAsync();
 
+            RouletteRandonWeaponCommand rouletteRandonWeaponCommand = new RouletteRandonWeaponCommand();
+            await rouletteRandonWeaponCommand.AddCommandAsync();
+
+            GenderCommand genderCommand = new GenderCommand();
+            await genderCommand.AddCommandAsync();
+
             Service.SendMessage("Команды для игры Minecraft загружены.");
         }
         public static async void LoadWarFaceCommand()
@@ -203,6 +209,9 @@ namespace ChatBot_Sharky.Model.CommandsFolder
 
             GoodGameCommand gg = new GoodGameCommand();
             await gg.AddCommandAsync();
+
+            GenderCommand genderCommand = new GenderCommand();
+            await genderCommand.AddCommandAsync();
 
             Service.SendMessage("Команды для игры WarFace загружены.");
         }

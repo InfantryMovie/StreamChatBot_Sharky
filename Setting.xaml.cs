@@ -2050,5 +2050,28 @@ namespace ChatBot_Sharky
                 }
             }
         }
+
+        private async void tb_mine_hp_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key != Key.Enter) return;
+
+            string hp = string.Empty;
+            string maxhp = string.Empty;
+            string attackSpeed = string.Empty;
+            string armor = string.Empty;
+            string attackPower = string.Empty;
+            string speed = string.Empty;
+
+            hp = tb_mine_hp.Text.Trim();
+            maxhp = tb_mine_maxhp.Text.Trim();
+            attackSpeed = tb_mine_attackSpeed.Text.Trim();
+            armor = tb_mine_armor.Text.Trim();
+            attackPower = tb_mine_attackPower.Text.Trim();
+            speed = tb_mine_speed.Text.Trim();
+
+            MinecraftCommand.BuffCommand = $" \"tough2\" \"{hp},{maxhp},{attackSpeed},{armor},{attackPower},{speed}\""; ;
+
+            await DbSqlite.UpdateMinecraftBuffRateAsync(hp, maxhp, attackSpeed, armor, attackPower, speed);
+        }
     }
 }

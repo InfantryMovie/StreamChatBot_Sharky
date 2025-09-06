@@ -1,0 +1,40 @@
+{
+  "type": "message",
+  "data": {
+    "channel_id": "211476",
+    "user_id": 1666089,
+    "user_name": "VermakIon",
+    "user_rights": 0,
+    "premium": 1,
+    "premiums": [
+      "211411",
+      "211476"
+    ],
+    "resubs": {
+      "211411": 3,
+      "211476": 3
+    },
+    "staff": 0,
+    "color": "premium-personal",
+    "icon": "none",
+    "role": "",
+    "mobile": 0,
+    "payments": 1,
+    "paymentsAll": {
+      "211411": 3,
+      "211476": 1
+    },
+    "gg_plus_tier": 0,
+    "isStatus": 0,
+    "message_id": 1754419882530,
+    "timestamp": 1754419883,
+    "text": "https://m.media-amazon.com/images/M/MV5BNmYyNmVmZjYtNzBiOS00MTU1LWI3NzgtMDNmM2E2OTQ2MTU5XkEyXkFqcGdeQXVyNjA0Mzc0MzI@._V1_.jpg",
+    "regtime": 1735836060,
+    "invites": {
+      "0": 0
+    },
+    "inviteLevels": {
+      "0": 0
+    }
+  }
+}

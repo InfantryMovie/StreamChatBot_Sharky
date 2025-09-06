@@ -1,0 +1,25 @@
+{
+  "id": 168466023,
+  "name": "Donations",
+  "username": "соник_хед",
+  "message": "Как говориться, чтобы дожить до зп) Здарова, Дамир. Удачного стрима!",
+  "message_type": "text",
+  "payin_system": {
+    "title": "Faster Payments System"
+  },
+  "amount": 666,
+  "currency": "RUB",
+  "is_shown": 1,
+  "amount_in_user_currency": 666,
+  "recipient_name": "InfantryMovie",
+  "recipient": {
+    "user_id": 30624,
+    "code": "infantrymovie",
+    "name": "InfantryMovie",
+    "avatar": "https://static-cdn.jtvnw.net/jtv_user_pictures/c14d71ce-6a23-44bb-ab29-f377079794e5-profile_image-300x300.png"
+  },
+  "created_at": "2025-06-27 18:04:50",
+  "created_at_ts": 1751047490,
+  "shown_at": "2025-06-27 18:04:52",
+  "shown_at_ts": 1751047492
+}

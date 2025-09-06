@@ -1,0 +1,43 @@
+{
+  "type": "message",
+  "data": {
+    "channel_id": "211476",
+    "user_id": 1659643,
+    "user_name": "InfantryMovie",
+    "user_rights": 20,
+    "premium": 1,
+    "premiums": [
+      "211411",
+      "211413",
+      "211476"
+    ],
+    "resubs": {
+      "211411": 3,
+      "211413": 1,
+      "211476": 7
+    },
+    "staff": 0,
+    "color": "streamer",
+    "icon": "ggplus",
+    "role": "",
+    "mobile": 0,
+    "payments": 10,
+    "paymentsAll": {
+      "211411": 5,
+      "211413": 2,
+      "211476": 10
+    },
+    "gg_plus_tier": 0,
+    "isStatus": 0,
+    "message_id": 1749226514630,
+    "timestamp": 1749226515,
+    "text": "https://images.steamusercontent.com/ugc/52453354080448818/543783B601D5A853E3F50907B9722A314DFD92B6/?imw=512&amp;imh=320&amp;ima=fit&amp;impolicy=Letterbox&amp;imcolor=%23000000&amp;letterbox=true",
+    "regtime": 1732109740,
+    "invites": {
+      "0": 0
+    },
+    "inviteLevels": {
+      "0": 0
+    }
+  }
+}

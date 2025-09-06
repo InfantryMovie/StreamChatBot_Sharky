@@ -1,0 +1,25 @@
+{
+  "id": 168311632,
+  "name": "Donations",
+  "username": "Пчелинцев",
+  "message": "повышаю до 150, оставшиеся две катки!",
+  "message_type": "text",
+  "payin_system": {
+    "title": "Faster Payments System"
+  },
+  "amount": 400,
+  "currency": "RUB",
+  "is_shown": 1,
+  "amount_in_user_currency": 400,
+  "recipient_name": "InfantryMovie",
+  "recipient": {
+    "user_id": 30624,
+    "code": "infantrymovie",
+    "name": "InfantryMovie",
+    "avatar": "https://static-cdn.jtvnw.net/jtv_user_pictures/c14d71ce-6a23-44bb-ab29-f377079794e5-profile_image-300x300.png"
+  },
+  "created_at": "2025-06-24 17:51:30",
+  "created_at_ts": 1750787490,
+  "shown_at": "2025-06-24 17:51:31",
+  "shown_at_ts": 1750787491
+}

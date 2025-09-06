@@ -1,0 +1,3 @@
+{
+  "200": "translation{key='commands.effect.give.success.single', args=[translation{key='effect.minecraft.wither', args=[]}, literal{}[style={clickEvent=ClickEvent{action=SUGGEST_COMMAND, value='/tell lnfantryMan '},hoverEvent=HoverEvent{action=<action show_entity>, value='net.minecraft.network.chat.HoverEvent$EntityTooltipInfo@17ff41ef'},insertion=lnfantryMan}, siblings=[literal{}[siblings=[literal{Member - }[style={color=green}], literal{}[style={color=green}, siblings=[literal{lnfantryMan}]], literal{~}[style={color=green}]]]]], 120]}"
+}

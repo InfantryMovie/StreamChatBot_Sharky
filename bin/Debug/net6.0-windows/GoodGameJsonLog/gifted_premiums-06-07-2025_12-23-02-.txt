@@ -1,0 +1,42 @@
+{
+  "type": "gifted_premiums",
+  "data": {
+    "channel_id": 211476,
+    "title": "Премиум на 90 дней на канал InfantryMovie",
+    "payer": "ZigTheHedge",
+    "payerId": 1659152,
+    "users": [
+      {
+        "baninfo": false,
+        "banned": false,
+        "hidden": false,
+        "id": 1690936,
+        "name": "koshka_lapyshka",
+        "username": "koshka_lapyshka",
+        "avatar": "1690936_fEFa.jpg",
+        "payments": 0,
+        "premium": 1,
+        "premiums": [
+          "211411",
+          "211476"
+        ],
+        "resubs": {
+          "211411": 2,
+          "211476": 2
+        },
+        "rights": 0,
+        "staff": 0,
+        "regtime": 1751721503,
+        "ggPlusTier": 0,
+        "role": "",
+        "invites": {
+          "0": 0
+        },
+        "inviteLevels": {
+          "0": 0
+        }
+      }
+    ],
+    "subPeriod": 1
+  }
+}

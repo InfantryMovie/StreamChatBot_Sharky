@@ -341,6 +341,23 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                                     }
                                 }
 
+                                if (newMessage.MessageText.Contains("оформил подписку") && newMessage.DisplayName == "ChatBot")
+                                {
+                                    string[] msg = newMessage.MessageText.Split(' ');
+
+                                    string userName = "";
+                                    foreach (var word in msg)
+                                    {
+                                        if (word == "оформил")
+                                            break;
+
+                                        userName += word + " ";
+                                    }
+
+                                    string subLvl = msg[msg.Length - 1];
+                                    Service.SendMessage($"VkPlayLive: {userName} оформил подписку {subLvl}");
+                                }    
+
                                 if (newMessage.MessageText.Contains("начинает на вас рейд") && newMessage.DisplayName == "ChatBot")
                                 {
                                     string[] msg = newMessage.MessageText.Split(' ');

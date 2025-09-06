@@ -1,0 +1,25 @@
+{
+  "id": 167907746,
+  "name": "Donations",
+  "username": "Прометей",
+  "message": "Привет дамир, смотрю тебя с 2к16 всех благ тебе. что сейчас в мете вф? 8-16",
+  "message_type": "text",
+  "payin_system": {
+    "title": "Faster Payments System"
+  },
+  "amount": 100,
+  "currency": "RUB",
+  "is_shown": 1,
+  "amount_in_user_currency": 100,
+  "recipient_name": "InfantryMovie",
+  "recipient": {
+    "user_id": 30624,
+    "code": "infantrymovie",
+    "name": "InfantryMovie",
+    "avatar": "https://images.live.vkvideo.ru/user/18534456/avatar?change_time=1698603038"
+  },
+  "created_at": "2025-06-16 18:32:03",
+  "created_at_ts": 1750098723,
+  "shown_at": "2025-06-16 18:32:04",
+  "shown_at_ts": 1750098724
+}

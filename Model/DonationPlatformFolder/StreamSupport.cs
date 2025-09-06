@@ -668,6 +668,8 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
 
                 }
 
+                
+
                 if (support.Name != "test")
                 {
                     if (type != "music_promo")
@@ -695,6 +697,7 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                             
 
                             await DbSqlite.AddDonationAsync(support);
+                            if (message.StartsWith("Премиум на GoodGame, месяцев подряд")) return;
                             await BaseFundRaising.GetDonation(support);
 
                             if(support.Name.Contains("Sestra)"))

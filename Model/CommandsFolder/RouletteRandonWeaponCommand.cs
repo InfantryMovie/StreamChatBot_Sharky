@@ -32,7 +32,13 @@ namespace ChatBot_Sharky.Model.CommandsFolder
             await user.SubtractUserScoreAsync(Amount);
             await StreamPlatform.SendMessageHandler($"@{user.Name} крутим рулетку для тебя! Осталось баллов: {user.Score}", message.PlatformName);
             await Voice.VoiceRunAsync($"Шельмец с ником {user.Name} крутит рулетку!");
-            await System.Windows.Application.Current.Dispatcher.BeginInvoke(() => { RouletteRandowWeaponWindow.Start(user.Name, 1, 555,1,1); });
+
+            int amount = 0;
+            if (StreamGame.Name.ToLower() == "warface") amount = 555;
+            if (StreamGame.Name.ToLower() == "minecraft") amount = 333;
+
+
+            await System.Windows.Application.Current.Dispatcher.BeginInvoke(() => { RouletteRandowWeaponWindow.Start(user.Name, 1, amount, 1,1); });
         }
 
 

@@ -123,7 +123,10 @@ namespace ChatBot_Sharky
 
                 await StreamGame.GetName();
 
-                
+                await DbSqlite.LoadMinecraftBuffRateAsync();
+                SettingMainContext.MinecraftBuffRate.LoadRateToViewModel();
+
+
 
                 /*string[] commandsLesnayaBanda = new string[] { "[server]/entity spawn bear-female-brown 9", "[server]/entity spawn wolf-male 18", "[server]/entity spawn hyena-male 18" };
                   string[] commandsRoy = new string[] { "[server]/entity spawn locust-corrupt-sawblade 18", "[server]/entity spawn bell-normal 9", "[server]/entity spawn locust-bronze 18", "[server]/entity spawn locust-corrupt 18" };
@@ -200,8 +203,17 @@ namespace ChatBot_Sharky
 
         private void CheckBox_youtubeConnect_Checked(object sender, RoutedEventArgs e)
         {
-            YouTube.StartYouTube();
-            CheckBox_youtubeConnect.IsChecked = true;
+            try
+            {
+                YouTube.StartYouTube();
+                CheckBox_youtubeConnect.IsChecked = true;
+            }
+            catch (Exception ex)
+            {
+
+                Service.SendMessage($"При попытки подключиться к YouTube произошла ошибка: {ex.Message} в  CheckBox_youtubeConnect_Checked");
+            }
+            
 
         }
 
@@ -334,6 +346,7 @@ namespace ChatBot_Sharky
         private void CheckBox_donationPayConnect_Indeterminate(object sender, RoutedEventArgs e)
         {
             DonatePay.IsCanseled = true;
+            DonatePay.Stop();
         }
 
         private void CheckBox_donationPayConnect_Unchecked(object sender, RoutedEventArgs e)

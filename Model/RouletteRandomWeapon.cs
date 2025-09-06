@@ -1098,7 +1098,7 @@ namespace ChatBot_Sharky.Model
 
         }
 
-        public static WarFaceWeapon GetRandomChallange(int donationAmount)
+        public static WarFaceWeapon GetRandomChallange(int donationAmount, int rollRate)
         {
             WarFaceWeapon weapon = null;
 
@@ -1176,7 +1176,15 @@ namespace ChatBot_Sharky.Model
                 }
                 if (Profile == "minecraft")
                 {
-                    weapon = _minecraftSummons[Random.Shared.Next(_minecraftSummons.Count)];
+                    if (rollRate == 1)
+                    {
+                        weapon = _minecraftSummons[Random.Shared.Next(_minecraftSummons.Count)];
+                    }
+                    else if (rollRate == 5) 
+                    {
+                        weapon = _minecraftSummons[Random.Shared.Next(_minecraftSummons.Count)];
+                    }
+                    
                 }
                 if (Profile == "vintagestory")
                 {

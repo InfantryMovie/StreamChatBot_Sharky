@@ -31,8 +31,8 @@
             <RowDefinition Height="2*" />
             <RowDefinition Height="501*" />
             <RowDefinition Height="9*" />
-            <RowDefinition Height="469*" />
-            <RowDefinition Height="83*" />
+            <RowDefinition Height="496*" />
+            <RowDefinition Height="56*" />
         </Grid.RowDefinitions>
 
         <Grid
@@ -252,14 +252,7 @@
                                             VerticalAlignment="Top"
                                             Background="{Binding BorderColor}"
                                             CornerRadius="5" />
-                                        <TextBlock
-                                            Margin="0,15,11,0"
-                                            HorizontalAlignment="Right"
-                                            VerticalAlignment="Top"
-                                            FontSize="10"
-                                            Foreground="LightGray"
-                                            Text="{Binding Created_at}"
-                                            TextWrapping="Wrap" />
+
                                         <StackPanel Margin="0,10,0,0">
 
                                             <WrapPanel>
@@ -303,6 +296,8 @@
                                                     Foreground="LightGray"
                                                     Text="{Binding Currency}" />
 
+
+
                                             </WrapPanel>
 
                                             <emoji:TextBlock
@@ -312,6 +307,15 @@
                                                 FontSize="16"
                                                 Foreground="LightGray"
                                                 Text="{Binding Message}"
+                                                TextWrapping="Wrap" />
+
+                                            <TextBlock
+                                                Margin="5"
+                                                HorizontalAlignment="Right"
+                                                VerticalAlignment="Top"
+                                                FontSize="10"
+                                                Foreground="LightGray"
+                                                Text="{Binding Created_at}"
                                                 TextWrapping="Wrap" />
 
                                         </StackPanel>
@@ -597,10 +601,10 @@
             x:Name="gridStat"
             Grid.Row="4"
             Grid.Column="2"
-            Width="auto"
+            Width="534"
             Height="45"
-            Margin="5,5,11,5"
-            HorizontalAlignment="Right"
+            Margin="707,-11,0,0"
+            HorizontalAlignment="Left"
             VerticalAlignment="Center">
             <Border Background="LightGray" CornerRadius="10">
                 <WrapPanel
@@ -741,16 +745,16 @@
             Grid.Row="4"
             Grid.Column="0"
             Grid.ColumnSpan="2"
-            Width="auto"
-            Height="auto"
-            Margin="11,5,5,5"
+            Width="644"
+            Height="36"
+            Margin="11,-11,0,0"
             HorizontalAlignment="Left"
             VerticalAlignment="Center">
             <Border
                 Padding="2"
                 Background="LightGray"
                 CornerRadius="10">
-                <StackPanel VerticalAlignment="Center" Orientation="Horizontal">
+                <WrapPanel VerticalAlignment="Center" Orientation="Horizontal">
                     <CheckBox
                         x:Name="CheckBox_youtubeConnect"
                         Margin="2"
@@ -927,7 +931,7 @@
                         Content="Настройки"
                         FontSize="16"
                         FontWeight="DemiBold"
-                        Foreground="Gray" />
+                        Foreground="Black" />
 
                     <TextBlock
                         VerticalAlignment="Center"
@@ -946,7 +950,7 @@
                         FontWeight="DemiBold"
                         Foreground="Gray" />
 
-                </StackPanel>
+                </WrapPanel>
             </Border>
         </Grid>
 

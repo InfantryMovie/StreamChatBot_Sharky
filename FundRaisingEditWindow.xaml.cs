@@ -36,11 +36,23 @@ namespace ChatBot_Sharky
 
         private void tb_edit_nameFundRaising_KeyDown(object sender, KeyEventArgs e)
         {
-            
+            if (e.Key != Key.Enter) return;
+
+            try
+            {
+                fundRaisingViewModel.UpdateNameAsync(tb_edit_nameFundRaising.Text);
+            }
+            catch (Exception ex)
+            {
+                Service.SendMessage($"Ошибка {ex.Message}. в FundRaisingEditWindow.tb_edit_nameFundRaising_KeyDown");
+                Service.AddCrashlog(ex);
+            }
         }
 
         private void tb_edit_targetAmountFundRaising_KeyDown(object sender, KeyEventArgs e)
         {
+            if (e.Key != Key.Enter) return;
+
             try
             {
                 fundRaisingViewModel.UpdateTargetAmount(Convert.ToInt32(tb_edit_targetAmountFundRaising.Text.Trim()));
@@ -54,7 +66,17 @@ namespace ChatBot_Sharky
 
         private void tb_edit_currentAmountFundRaising_KeyDown(object sender, KeyEventArgs e)
         {
+            if (e.Key != Key.Enter) return;
 
+            try
+            {
+                fundRaisingViewModel.UpdateCurrentAmountAsync(Convert.ToInt32(tb_edit_currentAmountFundRaising.Text.Trim()));
+            }
+            catch (Exception ex)
+            {
+                Service.SendMessage($"Ошибка {ex.Message}. в FundRaisingEditWindow.tb_edit_currentAmountFundRaising_KeyDown");
+                Service.AddCrashlog(ex);
+            }
         }
     }
 }

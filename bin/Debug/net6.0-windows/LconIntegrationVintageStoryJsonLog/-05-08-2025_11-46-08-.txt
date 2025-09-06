@@ -1,0 +1,9 @@
+{
+  "200": "translation{key='commands.effect.give.success.single', args=[translation{key='effect.minecraft.hunger', args=[]}, literal{}[style={clickEvent=ClickEvent{action=SUGGEST_COMMAND, value='/tell lnfantryMan '},hoverEvent=HoverEvent{action=<action show_entity>, value='net.minecraft.network.chat.HoverEvent$EntityTooltipInfo@17ff41ef'},insertion=lnfantryMan}, siblings=[literal{}[siblings=[literal{Member - }[style={color=green}], literal{}[style={color=green}, siblings=[literal{lnfantryMan}]], literal{~}[style={color=green}]]]]], 180]}"
+}
+{
+  "200": "translation{key='commands.effect.give.success.single', args=[translation{key='effect.minecraft.mining_fatigue', args=[]}, literal{}[style={clickEvent=ClickEvent{action=SUGGEST_COMMAND, value='/tell lnfantryMan '},hoverEvent=HoverEvent{action=<action show_entity>, value='net.minecraft.network.chat.HoverEvent$EntityTooltipInfo@17ff41ef'},insertion=lnfantryMan}, siblings=[literal{}[siblings=[literal{Member - }[style={color=green}], literal{}[style={color=green}, siblings=[literal{lnfantryMan}]], literal{~}[style={color=green}]]]]], 120]}"
+}
+{
+  "200": "translation{key='commands.give.success.single', args=[1, translation{key='chat.square_brackets', args=[empty[siblings=[translation{key='item.minecraft.spruce_boat', args=[]}]]]}[style={color=white,hoverEvent=HoverEvent{action=<action show_item>, value='net.minecraft.network.chat.HoverEvent$ItemStackInfo@bd212cdd'}}], literal{}[style={clickEvent=ClickEvent{action=SUGGEST_COMMAND, value='/tell lnfantryMan '},hoverEvent=HoverEvent{action=<action show_entity>, value='net.minecraft.network.chat.HoverEvent$EntityTooltipInfo@17ff41ef'},insertion=lnfantryMan}, siblings=[literal{}[siblings=[literal{Member - }[style={color=green}], literal{}[style={color=green}, siblings=[literal{lnfantryMan}]], literal{~}[style={color=green}]]]]]]}"
+}

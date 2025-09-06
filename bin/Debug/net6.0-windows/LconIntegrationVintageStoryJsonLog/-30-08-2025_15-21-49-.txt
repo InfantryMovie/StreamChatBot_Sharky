@@ -1,0 +1,24 @@
+{
+  "200": "translation{key='tooltip.pickletweaks.your_item_is_broken', args=[translation{key='misc.apotheosis.affix_name.three', args=[translation{key='affix.apotheotic_additions:sword/attribute/pixie', args=[]}[style={}], translation{key='item.eidolon.silver_sword', args=[]}, translation{key='affix.apotheosis:sword/attribute/lacerating.suffix', args=[]}[style={}]]}[style={color=#33FF33}]]}"
+}
+{
+  "200": "translation{key='tooltip.pickletweaks.your_item_is_broken', args=[translation{key='misc.apotheosis.affix_name.three', args=[translation{key='affix.apotheotic_additions:sword/attribute/pixie', args=[]}[style={}], translation{key='item.eidolon.silver_sword', args=[]}, translation{key='affix.apotheosis:sword/attribute/lacerating.suffix', args=[]}[style={}]]}[style={color=#33FF33}]]}"
+}
+{
+  "200": "literal{§cYou are dead now. Death count is: 202. Your rank is: 1}"
+}
+{
+  "200": "literal{§fTop 5 deaths on server:}"
+}
+{
+  "200": "literal{§1[->] Owner - lnfantryMan~ - §l202}"
+}
+{
+  "200": "translation{key='death.attack.mob', args=[literal{}[style={clickEvent=ClickEvent{action=SUGGEST_COMMAND, value='/tell lnfantryMan '},hoverEvent=HoverEvent{action=<action show_entity>, value='net.minecraft.network.chat.HoverEvent$EntityTooltipInfo@8e955de5'},insertion=lnfantryMan}, siblings=[literal{}[siblings=[literal{Owner - }[style={color=gold}], literal{}[style={color=gold}, siblings=[literal{lnfantryMan}]], literal{~}[style={color=gold}]]]]], literal{Хранитель}[style={hoverEvent=HoverEvent{action=<action show_entity>, value='net.minecraft.network.chat.HoverEvent$EntityTooltipInfo@79d7962f'},insertion=c1929589-2387-45c9-9fb4-8c1b8ef1ebdd}]]}"
+}
+{
+  "200": "translation{key='tombstone.message.new_grave', args=[]}"
+}
+{
+  "200": "literal{}"
+}

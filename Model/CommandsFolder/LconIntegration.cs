@@ -42,7 +42,7 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                 {
                     try
                     {
-                        ///MinecraftCommand.ChekValidCommand(_cts.Token);
+                        MinecraftCommand.ChekMyDeathAndValidCommand(_cts.Token);
                         await WssConnectAsync(_cts.Token);
 
                     }
@@ -215,15 +215,7 @@ namespace ChatBot_Sharky.Model.CommandsFolder
             if (command.Command.Contains("[server]/xc summonnamed"))
             {
                 string noDespawnAtribute = " {PersistenceRequired:1b}";
-                if (rateLevel > 1)
-                {
-                    resultCommand = command.Command + noDespawnAtribute;
-                }
-                else
-                {
-                    resultCommand = command.Command;
-
-                }
+                resultCommand = command.Command + noDespawnAtribute;
 
                 resultCommand = resultCommand.Replace("nick", Regex.Replace(_name, @"[/;’""~\[\]]", "_")).Replace($"{_name}", $"\"{_name}\"");
 
@@ -238,8 +230,9 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                            20 - броня,
                            8 - сила атаки,
                            0.5 - модификатор скорости */
-                        string buffAtribute = " \"tough2\" \"80,80,8,15,6,0.5\"";
-                        resultCommand += buffAtribute;
+
+                        string buffAtribute = " \"tough2\" \"40,40,8,4,6,0.5\"";
+                        resultCommand += MinecraftCommand.BuffCommand;
 
                     }
                 }
@@ -253,14 +246,12 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                            20 - броня,
                            8 - сила атаки,
                            0.5 - модификатор скорости */
-                        string buffAtribute = " {} \"tough2\" \"80,80,8,15,6,0.5\"";
-                        resultCommand += buffAtribute;
+
+                        string buffAtribute = " \"tough2\" \"40,40,8,4,6,0.5\"";
+                        resultCommand += MinecraftCommand.BuffCommand;
 
                     }
                 }
-
-
-
             }
             else
             {
@@ -383,25 +374,48 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                     var sendBuffer = Encoding.UTF8.GetBytes(command);
                     await Socket.SendAsync(new ArraySegment<byte>(sendBuffer), WebSocketMessageType.Text, true, _cts.Token);
 
-                    await Task.Delay(100);
+                    //await Task.Delay(100);
                     if(commandName != null)
                     {
-                        string msgSystem = $"[system]{name} использует {commandName} ";
-                        sendBuffer = Encoding.UTF8.GetBytes(msgSystem);
-                        await Socket.SendAsync(new ArraySegment<byte>(sendBuffer), WebSocketMessageType.Text, true, _cts.Token);
-
-                        await Task.Delay(100);
-
-                        if(type.ToLower() == "base")
+                        string msgSystem = "";
+                        if (command.Contains("tp"))
                         {
+                             msgSystem = $"[system]{name} использует TP ";
+                            sendBuffer = Encoding.UTF8.GetBytes(msgSystem);
+                            await Socket.SendAsync(new ArraySegment<byte>(sendBuffer), WebSocketMessageType.Text, true, _cts.Token);
+
                             string msgMessage = $"[message]{name} использует {commandName} ";
                             sendBuffer = Encoding.UTF8.GetBytes(msgMessage);
+
+                        }
+                        else if (command.Contains("chest"))
+                        {
+                            msgSystem = $"[system]{name} использует #chest";
+                            sendBuffer = Encoding.UTF8.GetBytes(msgSystem);
+                            await Socket.SendAsync(new ArraySegment<byte>(sendBuffer), WebSocketMessageType.Text, true, _cts.Token);
+
+                            string msgMessage = $"[message]{name} использует {commandName} ";
+                            sendBuffer = Encoding.UTF8.GetBytes(msgMessage);
+                        }
+                        else
+                        {
+                             
+                        }
+
+                        
+
+                        //await Task.Delay(100);
+
+                        if (type.ToLower() == "base")
+                        {
+                            
                             await Socket.SendAsync(new ArraySegment<byte>(sendBuffer), WebSocketMessageType.Text, true, _cts.Token);
 
                         }
                     }
 
                 }
+                
 
 
             }

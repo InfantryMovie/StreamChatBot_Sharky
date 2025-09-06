@@ -1,0 +1,16 @@
+{
+  "type": "payment",
+  "data": {
+    "userId": 0,
+    "userName": "Волков Андрей",
+    "channel_id": "211476",
+    "amount": "300.00",
+    "message": "Шаурму и Юльке тоже тогда)",
+    "voice": "",
+    "total": 0,
+    "title": "",
+    "link": "",
+    "gift": 0,
+    "is_commission_covered": false
+  }
+}

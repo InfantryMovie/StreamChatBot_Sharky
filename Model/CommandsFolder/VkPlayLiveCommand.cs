@@ -11,7 +11,8 @@ namespace ChatBot_Sharky.Model.CommandsFolder
     {
         public VkPlayLiveCommand()
         {
-            Name = new string[] { "!вкплей", "#вкплей", "!вкплейлайв", "#вкплейлайв", "!vkplay", "#vkplay", "!vkplaylive", "#vkplaylive"  };
+            Name = new string[] { "!вкплей", "#вкплей", "!вкплейлайв", "#вкплейлайв", "!vkplay", "#vkplay", "!vkplaylive",
+                "#vkplaylive", "!вквидео", "#вквидео", "!vkvideo", "#vkvideo"  };
             Delay = 30;
             IsRun = false;
             Amount = 0;

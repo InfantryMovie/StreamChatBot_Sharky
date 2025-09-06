@@ -549,7 +549,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                         var user = await User.GetUserAsync(userId);
                         if (user == null) continue;
 
-                        await user.AddUserScoreAsync(Convert.ToInt32(amount), "donation");
+                        //await user.AddUserScoreAsync(Convert.ToInt32(amount), "donation");
                         user.IsSub = true;
 
                         var isVip = await VipUser.ChekContainsUser(userId);

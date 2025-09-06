@@ -57,11 +57,15 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
 
         static async Task ReStartStream()
         {
+            Service.SendMessage("Переподключаюсь к YouTube...");
+            await Task.Delay(5000);
             _cancellationTokenSource = new CancellationTokenSource();
             try
             {
                 await Task.Run(async () =>
                 {
+                    YouTube youTube = new YouTube();
+                    _youTube = youTube;
                     await _youTube.MainAuth();
                     await _youTube.SharkyAuth();
                     await _youTube.ConnectStream(); // запускаем новые циклы
@@ -377,6 +381,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
 
                 StartUpdateYouTubeStat();
                 ConnectChat();
+                await SendMessage("Шарки подключился и готов к работе!");
                 //GetLiveChatMessagesAsync(LiveChatId);
 
             }
@@ -453,7 +458,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
              */
             try
             {
-                await SendMessage("Шарки подключился и готов к работе!");
+                
                 while (!_cancellationTokenSource.IsCancellationRequested)
                 {   
                     await Task.Delay(5000, _cancellationTokenSource.Token);
@@ -504,6 +509,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
             {
                 Service.AddCrashlog(ex);
                 Service.SendMessage($"ошибка {ex.Message} в методе YouTube.ConnectChat");
+                ConnectChat();
 
             }
         }
@@ -633,6 +639,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
 
                 foreach (var item in messages)
                 {
+
                     if (await StreamMessage.ChekNewMessageAsync(item.Id.ToString()))
                         continue;
 
@@ -947,6 +954,8 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                 Service.AddCrashlog(ex);
                 Service.AddCrashlog(ex, "YouTube");
                 Service.SendMessage($"Ошибка: {ex.Message}. В методе YouTube.StartUpdateYouTubeStat");
+
+                StartUpdateYouTubeStat();
             }
             
         }

@@ -3205,6 +3205,87 @@ namespace ChatBot_Sharky.Model
                 Service.AddCrashlog(ex);
             }
         }
+
+        internal static async Task UpdateMinecraftBuffRateAsync(string hp, string maxhp, string attackSpeed, string armor, string attackPower, string speed)
+        {
+            using var sqliteConnection = new SqliteConnection(DbName);
+            await sqliteConnection.OpenAsync();
+            using var transaction = sqliteConnection.BeginTransaction();
+
+            try
+            {
+                SqliteCommand insertCommand = new SqliteCommand(
+                        "UPDATE MinecraftBuffRate SET Hp=@Hp, MaxHp=@MaxHp, AttackSpeed=@AttackSpeed, Armor=@Armor, AttackPower=@AttackPower, Speed=@Speed",
+                        sqliteConnection,
+                        transaction);
+
+                insertCommand.Parameters.AddWithValue("@Hp", hp);
+                insertCommand.Parameters.AddWithValue("@MaxHp", maxhp);
+                insertCommand.Parameters.AddWithValue("@AttackSpeed", attackSpeed);
+                insertCommand.Parameters.AddWithValue("@Armor", armor);
+                insertCommand.Parameters.AddWithValue("@AttackPower", attackPower);
+                insertCommand.Parameters.AddWithValue("@Speed", speed);
+
+
+
+                await insertCommand.ExecuteNonQueryAsync();
+                await transaction.CommitAsync();
+                Service.SendMessage($"Модификаторы бафов обновлены:  \"tough2\" \"{hp},{maxhp},{attackSpeed},{armor},{attackPower},{speed}\" ");
+            }
+            catch (Exception ex)
+            {
+                transaction.Rollback();
+                Service.SendMessage($"Ошибка {ex.Message} в методе DbSqlite.UpdateMinecraftBuffRateAsync");
+                Service.AddCrashlog(ex);
+            }
+        }
+
+        internal static async Task LoadMinecraftBuffRateAsync()
+        {
+            using var sqliteConnection = new SqliteConnection(DbName);
+            await sqliteConnection.OpenAsync();
+            using var transaction = sqliteConnection.BeginTransaction();
+            var weapons = new List<RouletteWeapons>();
+            try
+            {
+                using (var command = new SqliteCommand())
+                {
+                    command.Connection = sqliteConnection;
+                    command.CommandText = $"SELECT * FROM MinecraftBuffRate";
+                    command.Transaction = transaction;
+
+                    SqliteDataReader reader = await command.ExecuteReaderAsync();
+                    string hp = string.Empty;
+                    string maxhp = string.Empty;
+                    string attackSpeed = string.Empty;
+                    string armor = string.Empty;
+                    string attackPower = string.Empty;
+                    string speed = string.Empty;
+                    while (await reader.ReadAsync())
+                    {
+
+                        hp = reader.GetString(1);
+                        maxhp = reader.GetString(2);
+                        attackSpeed = reader.GetString(3);
+                        armor = reader.GetString(4);
+                        attackPower = reader.GetString(5);
+                        speed = reader.GetString(6);
+
+                        MinecraftCommand.BuffCommand = $" \"tough2\" \"{hp},{maxhp},{attackSpeed},{armor},{attackPower},{speed}\""; ;
+
+                    }
+
+                    await transaction.CommitAsync();
+                }
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync();
+                Service.SendMessage($"Ошибка {ex.Message} в методе DbSqlite.LoadMinecraftBuffRateAsync");
+                Service.AddCrashlog(ex);
+
+            }
+        }
     }
 }
 

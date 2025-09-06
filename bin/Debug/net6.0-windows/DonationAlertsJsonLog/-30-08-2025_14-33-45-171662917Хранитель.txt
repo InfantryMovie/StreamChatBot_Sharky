@@ -1,0 +1,25 @@
+{
+  "id": 171662917,
+  "name": "Donations",
+  "username": "Хранитель",
+  "message": "https://www.youtube.com/watch?v=wfCPm0_fago",
+  "message_type": "text",
+  "payin_system": {
+    "title": "Faster Payments System"
+  },
+  "amount": 3650,
+  "currency": "RUB",
+  "is_shown": 1,
+  "amount_in_user_currency": 3650,
+  "recipient_name": "InfantryMovie",
+  "recipient": {
+    "user_id": 30624,
+    "code": "infantrymovie",
+    "name": "InfantryMovie",
+    "avatar": null
+  },
+  "created_at": "2025-08-30 11:33:41",
+  "created_at_ts": 1756553621,
+  "shown_at": "2025-08-30 11:33:42",
+  "shown_at_ts": 1756553622
+}

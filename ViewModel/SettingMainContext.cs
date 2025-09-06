@@ -15,6 +15,7 @@ using System.Windows.Media.Imaging;
 using System.Windows.Media;
 using System.Xml.Linq;
 using static ChatBot_Sharky.Model.DonationPlatformFolder.DonatePay;
+using TwitchLib.Api.Helix.Models.Charity.GetCharityCampaign;
 
 namespace ChatBot_Sharky.ViewModel
 {
@@ -31,6 +32,7 @@ namespace ChatBot_Sharky.ViewModel
         public static ObservableCollection<RouletteWeaponViewModel> VRisingSkills { get; set; } = new ObservableCollection<RouletteWeaponViewModel>();
         public static ObservableCollection<RouletteWeaponViewModel> EldenRingWeapons { get; set; } = new ObservableCollection<RouletteWeaponViewModel>();
         public static ObservableCollection<NotificationViewModel> Notifications { get; set; } = new ObservableCollection<NotificationViewModel> ();
+        public static MinecraftBuffRateViewModel MinecraftBuffRate { get; set; } = new MinecraftBuffRateViewModel();
         public static CustomTimerViewModel CustomTimer { get; set; } = new CustomTimerViewModel();
         public static TopStreamViewModel TopStreams { get; set; } = new TopStreamViewModel();
         public static TopStreamMonthViewModel TopStreamsMonths { get; set; } = new TopStreamMonthViewModel();
@@ -586,6 +588,28 @@ namespace ChatBot_Sharky.ViewModel
                 Service.AddCrashlog(ex);
             }
 
+        }
+
+        internal static async Task UpdateCurrentAmountFundRaisingAsync(int id, int currentAmount)
+        {
+            await System.Windows.Application.Current.Dispatcher.BeginInvoke(() =>
+            {
+                var fundRaising = FundRaisings.FirstOrDefault(x => x.Id == id);
+                if (fundRaising == null) return;
+                fundRaising.CurrentAmount = currentAmount;
+
+            });
+        }
+
+        internal static async Task UpdateNameFundRaisingAsync(int id, string text)
+        {
+            await System.Windows.Application.Current.Dispatcher.BeginInvoke(() =>
+            {
+                var fundRaising = FundRaisings.FirstOrDefault(x => x.Id == id);
+                if (fundRaising == null) return;
+                fundRaising.Name = text;
+
+            });
         }
     }
 }

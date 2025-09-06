@@ -121,7 +121,7 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                 _wssToken = await GetTokenAsync();
                 _wssId = await GetWssIdAsync();
 
-                var ws = new WebSocketSharp.WebSocket("wss://centrifugo.donatepay.ru:43002/connection/websocket");
+                var ws = new WebSocketSharp.WebSocket("wss://centrifugo.donatepay.ru:443/connection/websocket");
                 _socket = ws;
                 ws.OnMessage += OnMessage;
                 ws.OnClose += OnClose;
@@ -277,7 +277,7 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
         {
             Console.WriteLine($"Соединение закрыто. Код: {e.Code}, Причина: {e.Reason}");
             Service.SendMessage($"DonatePay: Соединение закрыто. Код: {e.Code}, Причина: {e.Reason}");
-            if(!IsCanseled)
+            if(IsCanseled)
             {
                 Connect();
             }
@@ -379,6 +379,12 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
             }
 
             return result;
+        }
+
+        public static void Stop()
+        {
+            _socket.Close();
+            Service.SendMessage("DonatePay остановлен.");
         }
 
         public class Notification

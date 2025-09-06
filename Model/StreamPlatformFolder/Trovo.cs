@@ -561,7 +561,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                     string userId = (string)chat["sender_id"].ToString();
 
                     Service.SendMessage($"{name} подписался на канал");
-                    await GetScoreForFollow(userId);
+                    //await GetScoreForFollow(userId);
                 }
             }
             catch (Exception ex)
@@ -1436,7 +1436,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                 if (content.Contains("has just created a Treasure Box"))
                 {
                     string boxCreaterName = (string)chat["content_data"]["activity_ext"]["title"]["content"];
-                    Service.SendMessage($"Пользователь {boxCreaterName} создал коробку на Трово");
+                   // Service.SendMessage($"Пользователь {boxCreaterName} создал коробку на Трово");
 
 
                     return;
@@ -1445,7 +1445,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                 if (content.Contains("Treasure Box has been unleashed! The winner is"))
                 {
                     string winnerName = (string)chat["content_data"]["activity_ext"]["0"]["content"];
-                    Service.SendMessage($"Пользователь {winnerName} победил в коробке!");
+                    //Service.SendMessage($"Пользователь {winnerName} победил в коробке!");
                     //await Voice.VoiceRunAsync($"Пользователь {winnerName} победил в коробке!");
                     return;
                 }
@@ -1468,7 +1468,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                         winnersCount++;
                     }
 
-                    Service.SendMessage($"Пользователи {winners.Trim()} победили в коробке!");
+                    //Service.SendMessage($"Пользователи {winners.Trim()} победили в коробке!");
                    // await Voice.VoiceRunAsync($"Пользователи {winners.Trim()} победили в коробке!");
                     return;
                 }
@@ -1478,7 +1478,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                     string nickName = (string)chat["nick_name"];
                     if (!string.IsNullOrEmpty(nickName))
                     {
-                        Service.SendMessage($"Пользователь {nickName} победил спейс босса!");
+                        //Service.SendMessage($"Пользователь {nickName} победил спейс босса!");
                        // await Voice.VoiceRunAsync($"Пользователь {nickName} победил спейс босса!");
                     }
                     return;
@@ -1491,7 +1491,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
 
                     string name = (string)activityExt["user_name"]["content"];
                     string pts = (string)activityExt["pts"]["content"];
-                    Service.SendMessage($"Пользователь {name} использует бустер на {pts} очков.");
+                    //Service.SendMessage($"Пользователь {name} использует бустер на {pts} очков.");
                     return;
                 }
 
@@ -1503,7 +1503,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                     string name = (string)activityExt["name"]["content"];
                     string starLevel = (string)activityExt["level"]["content"];
 
-                    Service.SendMessage($"{name} повысил свой звездный уровень до {starLevel}");
+                   // Service.SendMessage($"{name} повысил свой звездный уровень до {starLevel}");
 
                     return;
                 }
@@ -1517,8 +1517,11 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                 if (activity_Ext == null) return;
 
                 var botName = (string)activity_Ext["nickname"]["content"];
+                
+
                 if(botName != null)
                 {
+                    
                     if(botName == "Arena Bot")
                     {
                         var avatar = (string)activity_Ext["avatar"];
@@ -1537,7 +1540,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                             {
                                if (avatar == "PK_Win")
                                 {
-                                    Service.SendMessage($"Арена завершилась нашей победой! Отличились {string.Join(' ', pkWinners)}");
+                                    /*Service.SendMessage($"Арена завершилась нашей победой! Отличились {string.Join(' ', pkWinners)}");
 
                                     var at = chat["content_data"]["at"];
                                     if(at != null)
@@ -1552,7 +1555,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                                                 await StreamPlatform.SendMessageToAllPlatforms($"{user.Name} получает 1000 баллов за активность на арене", "all");
                                             }
                                         }
-                                    }
+                                    }*/
 
 
                                     //await Voice.VoiceRunAsync($"Арена завершилась нашей победой! Отличились {string.Join(' ', pkWinners)}");
@@ -1561,7 +1564,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
 
                                 if (avatar == "PK_Lose")
                                 {
-                                    Service.SendMessage($"Арена завершилась поражением! Отличились {string.Join(' ', pkWinners)}");
+                                    /*Service.SendMessage($"Арена завершилась поражением! Отличились {string.Join(' ', pkWinners)}");
                                     var at = chat["content_data"]["at"];
                                     if (at != null)
                                     {
@@ -1575,18 +1578,18 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                                                 await StreamPlatform.SendMessageToAllPlatforms($"{user.Name} получает 300 баллов за активность на арене", "all");
                                             }
                                         }
-                                    }
+                                    }*/
                                     //await Voice.VoiceRunAsync($"Арена завершилась поражением! Отличились {string.Join(' ', pkWinners)}");
                                     return;
                                 }
 
                             }
                         }
-
+    
 
                         if (avatar == "LiveArena")
                         {
-                            if (activity_Ext["title"] == null) return;
+                           /* if (activity_Ext["title"] == null) return;
 
                             if (activity_Ext["title"]["content"] == null) return;
 
@@ -1619,11 +1622,14 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                                     return;
                                 }
                             }
-
+                           */
                             return;
                         }
                     }  
-                }
+
+                } 
+
+
             }
             catch (Exception ex)
             {

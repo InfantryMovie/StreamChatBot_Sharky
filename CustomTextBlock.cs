@@ -431,98 +431,106 @@ namespace ChatBot_Sharky
             }
             else
             {
-               
-                string[] allWords = text.Split(" ");
-
-                foreach (string word in allWords)
+                try
                 {
-                    if (word.StartsWith("https://"))
+                    string[] allWords = text.Split(" ");
+
+                    foreach (string word in allWords)
                     {
-                        if(!await IsImageOrGifAsync(word))
+                        if (word.StartsWith("https://"))
                         {
-                            
-                            Hyperlink hyperLink = new Hyperlink();
-                            hyperLink.NavigateUri = new Uri(word);
-                            hyperLink.Inlines.Add("Ссылка "); 
-                            hyperLink.ToolTip = word;
-                            
-
-                            // Можно задать внешний вид ссылки, например, подчеркивание и синий цвет
-                            hyperLink.RequestNavigate += (sender, e) =>
+                            if (!await IsImageOrGifAsync(word))
                             {
-                                try
+
+                                Hyperlink hyperLink = new Hyperlink();
+                                hyperLink.NavigateUri = new Uri(word);
+                                hyperLink.Inlines.Add("Ссылка ");
+                                hyperLink.ToolTip = word;
+
+
+                                // Можно задать внешний вид ссылки, например, подчеркивание и синий цвет
+                                hyperLink.RequestNavigate += (sender, e) =>
                                 {
-                                    Process.Start(new ProcessStartInfo(e.Uri.AbsoluteUri)
+                                    try
                                     {
-                                        UseShellExecute = true // обязательно установить true, чтобы вызвать оболочку системы
-                                    });
-                                }
-                                catch (Exception ex)
-                                {
-                                    Service.SendMessage($"Ошибка открытия ссылки: {ex.Message}");
-                                }
-                            };
-
-                            // Добавляем гиперссылку в блок
-                            TextBlock textBlock = new TextBlock();
-                            textBlock.Inlines.Add(hyperLink);
-
-                            block.HorizontalAlignment = HorizontalAlignment.Left;
-                            block.Inlines.Add(new InlineUIContainer(textBlock));
-                            continue;
-                        }
-                        if (block.ViewModel != null)
-                        {
-                            if (block.ViewModel.IsVipUser || block.ViewModel.UserIsAdmin || block.ViewModel.UserIsModerator || block.ViewModel.IsSub)
-                            {
-                                // Загрузка кадров GIF
-                                var gifFrames = LoadGifFrames(word);
-
-                                // Создание анимации
-                                var animation = new ObjectAnimationUsingKeyFrames();
-                                var totalDuration = TimeSpan.Zero;
-
-                                foreach (var (frame, delay) in gifFrames)
-                                {
-                                    var keyFrame = new DiscreteObjectKeyFrame(frame, totalDuration);
-                                    animation.KeyFrames.Add(keyFrame);
-
-                                    // Учитываем задержку между кадрами из GIF
-                                    totalDuration += delay;
-                                }
-
-                                // Автоматически устанавливаем размеры изображения под оригинал GIF
-                                var image = new Image
-                                {
-                                    Width = 600,
-                                    Height = 400,
-                                    Margin = new Thickness(5),
-                                    VerticalAlignment = VerticalAlignment.Bottom
+                                        Process.Start(new ProcessStartInfo(e.Uri.AbsoluteUri)
+                                        {
+                                            UseShellExecute = true // обязательно установить true, чтобы вызвать оболочку системы
+                                        });
+                                    }
+                                    catch (Exception ex)
+                                    {
+                                        Service.SendMessage($"Ошибка открытия ссылки: {ex.Message}");
+                                    }
                                 };
 
-                                Storyboard.SetTarget(animation, image);
-                                Storyboard.SetTargetProperty(animation, new PropertyPath("Source"));
+                                // Добавляем гиперссылку в блок
+                                TextBlock textBlock = new TextBlock();
+                                textBlock.Inlines.Add(hyperLink);
 
-                                var storyboard = new Storyboard();
-                                storyboard.Children.Add(animation);
-                                storyboard.RepeatBehavior = RepeatBehavior.Forever;
-                                storyboard.Begin();
-
-                                block.Inlines.Add(new InlineUIContainer(image));
-
+                                block.HorizontalAlignment = HorizontalAlignment.Left;
+                                block.Inlines.Add(new InlineUIContainer(textBlock));
+                                continue;
                             }
-                            else
+                            if (block.ViewModel != null)
                             {
-                                block.Inlines.Add(new Run(word + " "));
-                            }
+                                if (block.ViewModel.IsVipUser || block.ViewModel.UserIsAdmin || block.ViewModel.UserIsModerator || block.ViewModel.IsSub)
+                                {
+                                    // Загрузка кадров GIF
+                                    var gifFrames = LoadGifFrames(word);
 
+                                    // Создание анимации
+                                    var animation = new ObjectAnimationUsingKeyFrames();
+                                    var totalDuration = TimeSpan.Zero;
+
+                                    foreach (var (frame, delay) in gifFrames)
+                                    {
+                                        var keyFrame = new DiscreteObjectKeyFrame(frame, totalDuration);
+                                        animation.KeyFrames.Add(keyFrame);
+
+                                        // Учитываем задержку между кадрами из GIF
+                                        totalDuration += delay;
+                                    }
+
+                                    // Автоматически устанавливаем размеры изображения под оригинал GIF
+                                    var image = new Image
+                                    {
+                                        Width = 600,
+                                        Height = 400,
+                                        Margin = new Thickness(5),
+                                        VerticalAlignment = VerticalAlignment.Bottom
+                                    };
+
+                                    Storyboard.SetTarget(animation, image);
+                                    Storyboard.SetTargetProperty(animation, new PropertyPath("Source"));
+
+                                    var storyboard = new Storyboard();
+                                    storyboard.Children.Add(animation);
+                                    storyboard.RepeatBehavior = RepeatBehavior.Forever;
+                                    storyboard.Begin();
+
+                                    block.Inlines.Add(new InlineUIContainer(image));
+
+                                }
+                                else
+                                {
+                                    block.Inlines.Add(new Run(word + " "));
+                                }
+
+                            }
+                        }
+                        else
+                        {
+                            block.Inlines.Add(new Run(word + " "));
                         }
                     }
-                    else
-                    {
-                        block.Inlines.Add(new Run(word + " "));
-                    }
                 }
+                catch 
+                {
+                    
+
+                }
+                
             }
         }
 

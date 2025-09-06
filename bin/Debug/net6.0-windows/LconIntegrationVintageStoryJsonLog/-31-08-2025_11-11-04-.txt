@@ -1,0 +1,15 @@
+{
+  "200": "translation{key='tombstone.message.increase_of', args=[translation{key='tombstone.message.your_knowledge', args=[]}, 2]}"
+}
+{
+  "200": "translation{key='chat.type.advancement.task', args=[literal{}[style={clickEvent=ClickEvent{action=SUGGEST_COMMAND, value='/tell lnfantryMan '},hoverEvent=HoverEvent{action=<action show_entity>, value='net.minecraft.network.chat.HoverEvent$EntityTooltipInfo@5a58adf2'},insertion=lnfantryMan}, siblings=[literal{}[siblings=[literal{Owner - }[style={color=gold}], literal{}[style={color=gold}, siblings=[literal{lnfantryMan}]], literal{~}[style={color=gold}]]]]], translation{key='chat.square_brackets', args=[translation{key='tombstone.advancement.create_familiar_receptacle.title', args=[]}[style={hoverEvent=HoverEvent{action=<action show_text>, value='translation{key='tombstone.advancement.create_familiar_receptacle.title', args=[]}[style={color=green}, siblings=[literal{\n}, translation{key='tombstone.advancement.create_familiar_receptacle.desc', args=[]}[style={}]]]'}}]]}[style={color=green,clickEvent=ClickEvent{action=RUN_COMMAND, value='advopen tombstone:adventure/create_familiar_receptacle'}}]]}"
+}
+{
+  "200": "translation{key='tombstone.message.increase_of', args=[translation{key='tombstone.message.your_knowledge', args=[]}, 5]}"
+}
+{
+  "200": "translation{key='tombstone.message.watcher_knowledge.progress', args=[]}"
+}
+{
+  "200": "translation{key='tombstone.message.tomb_raider.success', args=[]}"
+}

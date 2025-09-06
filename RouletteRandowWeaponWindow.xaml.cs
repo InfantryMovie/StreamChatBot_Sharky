@@ -39,6 +39,8 @@ namespace ChatBot_Sharky
         private double currentPosition { get; set; } = 0;
         static bool IsRun { get; set; }
 
+        public static string FirstCommandNameInGroupSpawn { get; set; }
+
         static List<GroupCommand>? GroupCommands { get; set; } = null;
         public RouletteRandowWeaponWindow()
         {
@@ -57,9 +59,9 @@ namespace ChatBot_Sharky
                 if(StreamGame.Name.ToLower() == "minecraft")
                 {
 
-                    img_main_roulette_texture.Source = GetBitMap("minecraftRouletteTextureV3.png");
+                    img_main_roulette_texture.Source = GetBitMap("minecraftRouletteTextureV4.png");
                     img_roulette_arrow.Source = GetBitMap("arrowToSword.png");
-                    img_roulette_horizontal_pillar.Source = GetBitMap("minecraftRoulettehorizontalPillar.png");
+                    //img_roulette_horizontal_pillar.Source = GetBitMap("minecraftRoulettehorizontalPillar.png");
                     img_roulette_vertical_pillar.Source = GetBitMap("minecraftRouletteVerticalPillar.png");
                     img_roulette_personajeLeft.Source = GetBitMap("Скелет_прицеливается.png");
                     img_roulette_personajeRight.Source = GetBitMap("borodamine.png");
@@ -239,7 +241,7 @@ namespace ChatBot_Sharky
             
             try
             {
-                if(StreamGame.Name.ToLower() == "vintagestory")
+                if(StreamGame.Name.ToLower() == "vintagestory" || StreamGame.Name.ToLower() == "minecraft")
                 {
                     // await LconIntegration.SendSystemMessageForRouletteAsync(userName, "roulette", spinCount);
 
@@ -273,80 +275,83 @@ namespace ChatBot_Sharky
                 double bonusSpawnFromTitle = 0;
 
                 //получаем, обновляем инфу по тому что выпало в рулетке пользователю!
-
-                if (userName.Contains("Sestra)")) userName = "ms_yada_kristo";
-
-                var user = await Model.UserFolder.User.GetUserInNameAsync(userName);
-
-                string titleName = string.Empty;
-                string monsterName = ExtractMonsterName(selectedWeapon.WeaponName);
-                if (user == null)
+                if (StreamGame.Name.ToLower() == "vintagestory")
                 {
-                    Service.SendMessage($"Не могу найти пользователя с ником {userName}, или его нет в базе или есть несколько пользователей с таким ником, результат рулетки не будет сохранен в статистику пользователя!");
-                }
-                else
-                {
-                    var userSpinResults = await DbSqlite.GetUserRouletteSpinResult(user.LinkedAccountsId == string.Empty ? user.UserId : user.LinkedAccountsId);
-                    if (userSpinResults == null)
+                    if (userName.Contains("Sestra)")) userName = "ms_yada_kristo";
+
+                    var user = await Model.UserFolder.User.GetUserInNameAsync(userName);
+
+                    string titleName = string.Empty;
+                    string monsterName = ExtractMonsterName(selectedWeapon.WeaponName);
+                    if (user == null)
                     {
-                        //нет истории, добавляем то что выпало!
-                        var spinResult = new SpinResult();
-                        spinResult.UserId = user.LinkedAccountsId == string.Empty ? user.UserId : user.LinkedAccountsId;
-                        spinResult.MonsterName = monsterName;
-                        spinResult.MonsterSpinCount = 1;
-
-                        await DbSqlite.AddUserSpinResultAsync(spinResult, user.UserId);
+                        Service.SendMessage($"Не могу найти пользователя с ником {userName}, или его нет в базе или есть несколько пользователей с таким ником, результат рулетки не будет сохранен в статистику пользователя!");
                     }
                     else
                     {
-                        //что то уже крутил, проверяем есть ли титул? и нужно ли его повысить? добавляем в userSpinResults и сохраняем
-
-                        //список монстров с таким же именем!
-                        var sortedSpin = userSpinResults.Where(s => s.MonsterName == monsterName).FirstOrDefault();
-                        if (sortedSpin != null)
+                        var userSpinResults = await DbSqlite.GetUserRouletteSpinResult(user.LinkedAccountsId == string.Empty ? user.UserId : user.LinkedAccountsId);
+                        if (userSpinResults == null)
                         {
-                            //текущий монстр уже есть в истории
+                            //нет истории, добавляем то что выпало!
+                            var spinResult = new SpinResult();
+                            spinResult.UserId = user.LinkedAccountsId == string.Empty ? user.UserId : user.LinkedAccountsId;
+                            spinResult.MonsterName = monsterName;
+                            spinResult.MonsterSpinCount = 1;
 
-                            if (sortedSpin.MonsterSpinCount >= 10)
+                            await DbSqlite.AddUserSpinResultAsync(spinResult, user.UserId);
+                        }
+                        else
+                        {
+                            //что то уже крутил, проверяем есть ли титул? и нужно ли его повысить? добавляем в userSpinResults и сохраняем
+
+                            //список монстров с таким же именем!
+                            var sortedSpin = userSpinResults.Where(s => s.MonsterName == monsterName).FirstOrDefault();
+                            if (sortedSpin != null)
                             {
-                                //текущий монстр уже был, титул должен быть!
+                                //текущий монстр уже есть в истории
 
-                                //получаем titelevel чтобы по нему узнать титул и бонус
-                                int titleLevel = (int)Math.Floor((double)sortedSpin.MonsterSpinCount / 10);
-                                var title = await DbSqlite.GetVintageStoryTitleAsync(titleLevel, monsterName);
-                                if (title == null)
+                                if (sortedSpin.MonsterSpinCount >= 10)
                                 {
-                                    //что то пошло не так!
-                                    Service.SendMessage($"Не смог получить титул, хотя ранее зритель уже вызывал этого монстра как минимум 10 раз или больше");
-                                }
-                                else
-                                {
-                                    bonusSpawnFromTitle = title.BonusSpawn;
-                                    titleName = title.TitleName;
-                                    tb_roulette_userName.Text = titleName + " " + userName;
+                                    //текущий монстр уже был, титул должен быть!
 
-                                    //нужна проверка на изменение ранга
-                                    string newTitle = VintageStoryTitle.CheckUpdateTitle((int)Math.Floor((double)sortedSpin.MonsterSpinCount + 1 / 10));
-                                    if (newTitle != "")
+                                    //получаем titelevel чтобы по нему узнать титул и бонус
+                                    int titleLevel = (int)Math.Floor((double)sortedSpin.MonsterSpinCount / 10);
+                                    var title = await DbSqlite.GetVintageStoryTitleAsync(titleLevel, monsterName);
+                                    if (title == null)
                                     {
-                                        //новый ранг
-                                        Service.SendMessage($"{user.Name} получает новый титул: {title.TitleName} и получает бонус x{bonusSpawnFromTitle} к спавну {title.MonsterName}");
-                                        await Voice.VoiceRunAsync($"{user.Name} получает новый титул: {title.TitleName} и получает бонус x{bonusSpawnFromTitle} к спавну {title.MonsterName}");
+                                        //что то пошло не так!
+                                        Service.SendMessage($"Не смог получить титул, хотя ранее зритель уже вызывал этого монстра как минимум 10 раз или больше");
                                     }
-                                    var currectMonsterName = VintageStoryTitle.GetTitleWhisName(monsterName);
-                                    Service.SendMessage($"{titleName}, {user.Name} использует бонус спавна икс {bonusSpawnFromTitle} для  {title.MonsterName}");
-                                   //await Voice.VoiceRunAsync($"{titleName}, {user.Name} использует бонус спавна икс {bonusSpawnFromTitle} для  {title.MonsterName}");
+                                    else
+                                    {
+                                        bonusSpawnFromTitle = title.BonusSpawn;
+                                        titleName = title.TitleName;
+                                        tb_roulette_userName.Text = titleName + " " + userName;
+
+                                        //нужна проверка на изменение ранга
+                                        string newTitle = VintageStoryTitle.CheckUpdateTitle((int)Math.Floor((double)sortedSpin.MonsterSpinCount + 1 / 10));
+                                        if (newTitle != "")
+                                        {
+                                            //новый ранг
+                                            Service.SendMessage($"{user.Name} получает новый титул: {title.TitleName} и получает бонус x{bonusSpawnFromTitle} к спавну {title.MonsterName}");
+                                            await Voice.VoiceRunAsync($"{user.Name} получает новый титул: {title.TitleName} и получает бонус x{bonusSpawnFromTitle} к спавну {title.MonsterName}");
+                                        }
+                                        var currectMonsterName = VintageStoryTitle.GetTitleWhisName(monsterName);
+                                        Service.SendMessage($"{titleName}, {user.Name} использует бонус спавна икс {bonusSpawnFromTitle} для  {title.MonsterName}");
+                                       //await Voice.VoiceRunAsync($"{titleName}, {user.Name} использует бонус спавна икс {bonusSpawnFromTitle} для  {title.MonsterName}");
+                                    }
                                 }
                             }
+
+
+                            var spinResult = new SpinResult();
+                            spinResult.UserId = user.LinkedAccountsId == string.Empty ? user.UserId : user.LinkedAccountsId;
+                            spinResult.MonsterName = monsterName;
+                            spinResult.MonsterSpinCount += 1;
+
+                            await DbSqlite.AddUserSpinResultAsync(spinResult, user.UserId);
                         }
 
-
-                        var spinResult = new SpinResult();
-                        spinResult.UserId = user.LinkedAccountsId == string.Empty ? user.UserId : user.LinkedAccountsId;
-                        spinResult.MonsterName = monsterName;
-                        spinResult.MonsterSpinCount += 1;
-
-                        await DbSqlite.AddUserSpinResultAsync(spinResult, user.UserId);
                     }
 
                 }
@@ -367,10 +372,12 @@ namespace ChatBot_Sharky
 
                         if(rollRate == 5)
                         {
+                            
                             if (GroupCommands == null)
                             {
                                 Service.SendMessage($"Формируется Отряд");
                                 WarFaceRouletteWeaponWindow.window.AddWeapon(selectedWeapon);
+                                
                                 GroupCommands = new List<GroupCommand>() { new GroupCommand() 
                                 { WeaponName = selectedWeapon.WeaponName, UserName = userName, RateLevel = rateLevel } };
                                // Service.SendMessage($"{selectedWeapon.WeaponName} добавлен в отряд");
@@ -394,7 +401,7 @@ namespace ChatBot_Sharky
 
                                     GroupCommands.Clear();
                                     GroupCommands = null;
-
+                                    FirstCommandNameInGroupSpawn = string.Empty;
                                     SettingMainContext.DelWarFaceWeapon();
 
                                     //Service.SendMessage($"Отряд вызван, список очищен.");
@@ -537,7 +544,7 @@ namespace ChatBot_Sharky
             WarFaceWeapon selectedWeapon = null;
             if(RouletteRandomWeapon.Profile == "main" || RouletteRandomWeapon.Profile == "fish")
             {
-                selectedWeapon = RouletteRandomWeapon.GetRandomChallange(donationAmount);
+                selectedWeapon = RouletteRandomWeapon.GetRandomChallange(donationAmount, rollRate);
                 if (selectedWeapon == null)
                     return (selectedWeapon,0);
 
@@ -607,7 +614,17 @@ namespace ChatBot_Sharky
             }
             if (RouletteRandomWeapon.Profile == "minecraft")
             {
-                selectedWeapon = RouletteRandomWeapon.GetRandomChallange(donationAmount);
+
+                if(rollRate == 5)
+                {
+
+                }
+                else
+                {
+
+                }
+
+                selectedWeapon = RouletteRandomWeapon.GetRandomChallange(donationAmount, rollRate);
                 if (selectedWeapon == null)
                     return (selectedWeapon,0);
 
@@ -665,7 +682,61 @@ namespace ChatBot_Sharky
                     gridImage.Children.Add(imageMinecraftRamka);
                     gridImage.Children.Add(imageSummon);
 
+                    tb_roulette_rate2.Text = "x2";
+                    tb_roulette_rate4.Text = "x4";
+                    tb_roulette_rate8.Text = "x8";
+                    tb_roulette_rate16.Text = "x16";
+
+                    tb_roulette_userName.Text = userName;
+
                     switch (rateLevel)
+                    {
+                        case 1:
+                            tb_roulette_rate2.Foreground = Brushes.DarkGray;
+                            tb_roulette_rate4.Foreground = Brushes.DarkGray;
+                            tb_roulette_rate8.Foreground = Brushes.DarkGray;
+                            tb_roulette_rate16.Foreground = Brushes.DarkGray;
+                            break;
+
+
+                        case 2:
+
+                            tb_roulette_rate2.Foreground = Brushes.Orange;
+                            tb_roulette_rate4.Foreground = Brushes.DarkGray;
+                            tb_roulette_rate8.Foreground = Brushes.DarkGray;
+                            tb_roulette_rate16.Foreground = Brushes.DarkGray;
+                            break;
+
+
+                        case 4:
+                            tb_roulette_rate4.Foreground = Brushes.Orange;
+                            tb_roulette_rate2.Foreground = Brushes.DarkGray;
+                            tb_roulette_rate8.Foreground = Brushes.DarkGray;
+                            tb_roulette_rate16.Foreground = Brushes.DarkGray;
+                            break;
+
+                        case 8:
+                            tb_roulette_rate8.Foreground = Brushes.Orange;
+                            tb_roulette_rate4.Foreground = Brushes.DarkGray;
+                            tb_roulette_rate2.Foreground = Brushes.DarkGray;
+                            tb_roulette_rate16.Foreground = Brushes.DarkGray;
+                            break;
+
+                        case 16:
+                            tb_roulette_rate16.Foreground = Brushes.Orange;
+                            tb_roulette_rate4.Foreground = Brushes.DarkGray;
+                            tb_roulette_rate8.Foreground = Brushes.DarkGray;
+                            tb_roulette_rate2.Foreground = Brushes.DarkGray;
+                            break;
+
+
+
+
+                        default:
+                            break;
+                    }
+
+                    /*switch (rateLevel)
                     {
                         case 1:
                             break;
@@ -741,7 +812,7 @@ namespace ChatBot_Sharky
 
                         default:
                             break;
-                    }
+                    }*/
 
                    
 
@@ -763,7 +834,7 @@ namespace ChatBot_Sharky
             }
             if (RouletteRandomWeapon.Profile == "vintagestory")
             {
-                selectedWeapon = RouletteRandomWeapon.GetRandomChallange(donationAmount);
+                selectedWeapon = RouletteRandomWeapon.GetRandomChallange(donationAmount, rollRate);
                 if (selectedWeapon == null)
                     return (selectedWeapon,0);
 

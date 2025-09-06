@@ -1,0 +1,13 @@
+The service youtube has thrown an exception.
+HttpStatusCode is ServiceUnavailable.
+Google.Apis.Requests.RequestError
+Visibility check was unavailable. Please retry the request and contact support if the problem persists [503]
+Errors [
+	Message[Visibility check was unavailable. Please retry the request and contact support if the problem persists] Location[ - ] Reason[backendError] Domain[global]
+]
+
+Google.GoogleApiException: The service youtube has thrown an exception. HttpStatusCode is ServiceUnavailable. Visibility check was unavailable. Please retry the request and contact support if the problem persists
+   at Google.Apis.Requests.ClientServiceRequest`1.ParseResponse(HttpResponseMessage response)
+   at Google.Apis.Requests.ClientServiceRequest`1.ExecuteAsync(CancellationToken cancellationToken)
+   at Google.Apis.Requests.ClientServiceRequest`1.ExecuteAsync()
+   at ChatBot_Sharky.Model.StreamPlatformFolder.YouTube.StartUpdateYouTubeStat() in C:\Users\Damir\Documents\Project\в разработке\ChatBot_Sharky\Model\StreamPlatformFolder\YouTube.cs:line 904

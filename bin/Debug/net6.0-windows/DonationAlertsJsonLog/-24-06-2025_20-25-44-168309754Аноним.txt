@@ -1,0 +1,25 @@
+{
+  "id": 168309754,
+  "name": "Donations",
+  "username": null,
+  "message": "Привет Дамир ,не пойми меня не правильно но почему ты не откладывал деньги когда были заработки хорошие до войны ,200-300к пару лет назад ,как говорится что посеешь то и пожнешь",
+  "message_type": "text",
+  "payin_system": {
+    "title": "Bank card - Worldwide"
+  },
+  "amount": 2,
+  "currency": "EUR",
+  "is_shown": 0,
+  "amount_in_user_currency": 179.67251864601,
+  "recipient_name": "InfantryMovie",
+  "recipient": {
+    "user_id": 30624,
+    "code": "infantrymovie",
+    "name": "InfantryMovie",
+    "avatar": "https://static-cdn.jtvnw.net/jtv_user_pictures/c14d71ce-6a23-44bb-ab29-f377079794e5-profile_image-300x300.png"
+  },
+  "created_at": "2025-06-24 17:25:43",
+  "created_at_ts": 1750785943,
+  "shown_at": null,
+  "shown_at_ts": null
+}
