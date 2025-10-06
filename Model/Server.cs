@@ -220,6 +220,50 @@ namespace ChatBot_Sharky.Model
             }
         }
 
+        public static async void SendMessageMinecraftGroupMonster(MinecraftGroupMonster monster, string type, int timerIndex)
+        {
+            await semaphoreSlim.WaitAsync();
+            try
+            {
+                if (webSockets.Count == 0)
+                    return;
+
+                foreach (var _socket in webSockets)
+                {
+                    if (_socket == null || _socket.State != WebSocketState.Open)
+                        continue;
+
+                    // Создаем объект, который будет содержать и HtmlStreamMessage, и Type
+                    var combinedObject = new
+                    {
+                        Type = type,
+                        GroupMonster = monster,
+                        Timer = timerIndex
+
+                    };
+
+                    // Сериализуем комбинированный объект в строку
+                    string combinedJson = JsonConvert.SerializeObject(combinedObject);
+                    var messageBytes = Encoding.UTF8.GetBytes(combinedJson);
+
+                    await _socket.SendAsync(new ArraySegment<byte>(messageBytes), WebSocketMessageType.Text, true, CancellationToken.None);
+
+                }
+
+
+            }
+            catch (Exception ex)
+            {
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"Server chat: ошибка в методе Server.SendMessageMinecraftGroupMonster {ex.Message}");
+
+            }
+            finally
+            {
+                semaphoreSlim.Release();
+            }
+        }
+
         public static async void SendMessageVintageStoryGroupMonsterList(List<VintageStoryGroupMonster> monsters)
         {
             await semaphoreSlim.WaitAsync();

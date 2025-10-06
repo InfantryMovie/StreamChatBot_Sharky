@@ -32,6 +32,7 @@ using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
 using System.Windows.Threading;
 using System.Xml.Linq;
+using Microsoft.Win32;
 using static System.Net.WebRequestMethods;
 using static System.Windows.Forms.VisualStyles.VisualStyleElement.StartPanel;
 
@@ -775,7 +776,7 @@ namespace ChatBot_Sharky
                 Type = type,
                 CommandCount = commandCount,
                 Command = command,
-                GroupCommand = groupCommand
+                GroupCommand = groupCommand,
             };
 
             MinecraftCommand.minecraftCommands.Add(newCommand);
@@ -2073,5 +2074,172 @@ namespace ChatBot_Sharky
 
             await DbSqlite.UpdateMinecraftBuffRateAsync(hp, maxhp, attackSpeed, armor, attackPower, speed);
         }
+
+
+
+        private async void btn_add_minecraftMercenaries_Click(object sender, RoutedEventArgs e)
+        {
+            var name = string.IsNullOrEmpty(tb_mineMercenariesAddName.Text.Trim()) ? null : tb_mineMercenariesAddName.Text.Trim();
+            var command = string.IsNullOrEmpty(tb_mineMercenariesAddCommand.Text.Trim()) ? null : tb_mineMercenariesAddCommand.Text.Trim();
+            var strDonationCost = string.IsNullOrEmpty(tb_mineMercenariesAddDonationcost.Text.Trim()) ? null : tb_mineMercenariesAddDonationcost.Text.Trim();
+            var logoUrl = string.IsNullOrEmpty(tb_mineMercenariesAddImgUrl.Text.Trim()) ? null : tb_mineMercenariesAddImgUrl.Text.Trim();
+
+            if (name == null ||
+                command == null ||
+                strDonationCost == null ||
+                logoUrl == null)
+            {
+                MessageBox.Show("Что то пошло не так, проверь данные во всех полях, все поля должны быть заполнены!");
+                return;
+            }
+
+            int donationCost = 0;
+
+            if (!string.IsNullOrWhiteSpace(strDonationCost))
+                if (int.TryParse(strDonationCost, out int result))
+                    donationCost = result;
+
+
+
+
+
+            string[] cmds = command.Split(",");
+            if (cmds[cmds.Length - 1].EndsWith(","))
+                cmds[cmds.Length - 1] = cmds[cmds.Length - 1].Replace(",", ""); //у последнего элемента убираем запятую
+
+            List<string> resultCmds = new List<string>();
+
+            foreach (var item in cmds)
+            {
+                var Mercenaries = GetMercenariesCount(item.Trim());
+                for (int i = 0; i < Mercenaries.count; i++)
+                {
+                    resultCmds.Add(Mercenaries.comand);
+                }
+            }
+
+            MinecraftGroupMonster.CreateGroupMonsterAsync(name, resultCmds.ToArray(), logoUrl, donationCost);
+
+        }
+
+        private (int count, string comand) GetMercenariesCount(string item)
+        {
+            int count = 0;
+            string comand = string.Empty;
+            if (item.EndsWith(","))
+            {
+                string[] parts = item.Split(",");
+                if (int.TryParse(parts[0], out int reuslt))
+                {
+                    count = reuslt;
+                }
+
+                comand = string.Join(" ",parts[0]).Replace($"{count}", "").Trim();
+
+            }
+            else
+            {
+                string[] parts = item.Split(" ");
+                if(int.TryParse(parts[parts.Length - 1], out int reuslt))
+                {
+                    count = reuslt;
+                }
+
+                comand = string.Join(" ",parts).Replace($"{count}", "").Trim();
+            }
+
+            //MessageBox.Show($"Число спавна: {count}");
+
+            return (count, comand);
+
+        }
+
+        private void tb_mineAddName_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key == Key.Enter)
+            {
+                if (sender is TextBox tb)
+                {
+                    string searchTerm = tb.Text.Trim().ToLower();
+
+                    var sortedCommands = SettingMainContext.MineCraftCommands
+                        .OrderByDescending(w => w.Name.ToLower().Contains(searchTerm))
+                        .ThenBy(w => w.Name)
+                        .ToList();
+
+                    SettingMainContext.MineCraftCommands.Clear();
+
+                   
+                    foreach (var cmd in sortedCommands)
+                    {
+                        SettingMainContext.MineCraftCommands.Add(cmd);
+                    }
+                }
+            }
+        }
+
+        private void Image_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+        {
+            // Определяем, на каком объекте был клик
+            if (sender is System.Windows.Controls.Image image && image.DataContext is MinecraftCommandViewModel vm)
+            {
+                // Открываем диалог выбора файла
+                var openFileDialog = new OpenFileDialog
+                {
+                    Title = "Выберите изображение",
+                    Filter = "Изображения|*.png;*.jpg;*.jpeg;*.bmp;*.gif",
+                    Multiselect = false
+                };
+
+                if (openFileDialog.ShowDialog() == true)
+                {
+                    try
+                    {
+                        string newName = string.Empty;
+                        string cmdName = string.Empty;
+                        if (sender is Image img)
+                        {
+                            MinecraftCommandViewModel cmd = (MinecraftCommandViewModel)img.DataContext;
+                            newName = cmd.Name.Trim('#') + ".png";
+                            cmdName = cmd.Name;
+                        }
+
+                        // Путь к исходному файлу
+                        string sourcePath = openFileDialog.FileName;
+
+                        // Папка, куда копируем
+                        string destinationFolder = @"C:\Users\Damir\Documents\Project\в разработке\ChatBot_Sharky\bin\Debug\net6.0-windows\MinecraftSummon";
+
+                        // Проверяем, существует ли папка
+                        if (!Directory.Exists(destinationFolder))
+                            Directory.CreateDirectory(destinationFolder);
+
+                       
+
+                        // Путь, куда будет скопировано
+                        string destinationPath = System.IO.Path.Combine(destinationFolder, newName);
+
+                        // Копируем файл (если уже существует — заменяем)
+                        System.IO.File.Copy(sourcePath, destinationPath, overwrite: true);
+
+                        // Обновляем путь в модели
+                        vm.ImgPath = new Uri(destinationPath);
+
+                        // (опционально) можно сразу обновить отображение
+                        image.Source = new BitmapImage(vm.ImgPath);
+
+                        // TODO: при необходимости — обновить в базе данных
+                        DbSqlite.UpdateMinecraftCommandImgPathAsync(cmdName, new Uri(destinationPath).ToString());
+                        // UpdateImagePathInDatabase(vm.Name, vm.ImgPath.ToString());
+                    }
+                    catch (Exception ex)
+                    {
+                        MessageBox.Show($"Ошибка при выборе или копировании файла: {ex.Message}", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+                    }
+                }
+            }
+        }
+
+      
     }
 }

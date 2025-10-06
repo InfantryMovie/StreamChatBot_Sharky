@@ -387,6 +387,7 @@ namespace ChatBot_Sharky.ViewModel
                             IsCoolDown = mc.IsCoolDown,
                             Negative = mc.Negative,
                             Type = mc.Type,
+                            ImgPath = mc.ImgPath,
                         });
                     
                     });
@@ -431,6 +432,7 @@ namespace ChatBot_Sharky.ViewModel
                         IsCoolDown = mc.IsCoolDown,
                         Negative = mc.Negative,
                         Type = mc.Type,
+                        ImgPath = mc.ImgPath,
 
                     });
 

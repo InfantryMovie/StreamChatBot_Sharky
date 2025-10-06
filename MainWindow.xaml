@@ -601,16 +601,13 @@
             x:Name="gridStat"
             Grid.Row="4"
             Grid.Column="2"
-            Width="534"
-            Height="45"
-            Margin="707,-11,0,0"
-            HorizontalAlignment="Left"
+            Width="auto"
+            Height="auto"
+            Margin="11,-11,11,0"
+            HorizontalAlignment="Right"
             VerticalAlignment="Center">
             <Border Background="LightGray" CornerRadius="10">
-                <WrapPanel
-                    Width="auto"
-                    HorizontalAlignment="Center"
-                    VerticalAlignment="Center">
+                <WrapPanel HorizontalAlignment="Center" VerticalAlignment="Center">
                     <TextBlock
                         Margin="5,5,15,5"
                         Background="LightGray"
@@ -745,13 +742,14 @@
             Grid.Row="4"
             Grid.Column="0"
             Grid.ColumnSpan="2"
-            Width="644"
-            Height="36"
+            Width="auto"
+            Height="auto"
             Margin="11,-11,0,0"
             HorizontalAlignment="Left"
             VerticalAlignment="Center">
             <Border
-                Padding="2"
+                Height="auto"
+                Padding="0"
                 Background="LightGray"
                 CornerRadius="10">
                 <WrapPanel VerticalAlignment="Center" Orientation="Horizontal">

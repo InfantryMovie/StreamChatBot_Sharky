@@ -21,6 +21,7 @@ namespace ChatBot_Sharky.ViewModel
         string? command;
         int commandCount;
         string[]? groupCommand;
+        Uri imgPath;
 
         public string Name
         {
@@ -29,6 +30,16 @@ namespace ChatBot_Sharky.ViewModel
             {
                 name = value;
                 OnPropertyChanged("Name");
+            }
+        }
+
+        public Uri ImgPath
+        {
+            get { return imgPath; }
+            set
+            {
+                imgPath = value;
+                OnPropertyChanged("ImgPath");
             }
         }
 

@@ -12,6 +12,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Data;
+using System.Drawing;
 using System.Globalization;
 using System.IO;
 using System.Linq;
@@ -2448,6 +2449,9 @@ namespace ChatBot_Sharky.Model
                         cd.CommandCount = reader.GetInt32(7);
                         cd.GroupCommand = reader.IsDBNull(8) ? null : reader.GetString(8).Split(',');
                         cd.Command = reader.IsDBNull(9) ? string.Empty : reader.GetString(9);
+                        cd.ImgPath = GetMineCommandImgPath(cd.Name.Trim('#'));
+
+
                         MinecraftCommand.minecraftCommands.Add(cd);
 
                     }
@@ -2462,6 +2466,104 @@ namespace ChatBot_Sharky.Model
                 Service.AddCrashlog(ex);
                 Service.SendMessage($"Ошибка {ex.Message} в методе DbSqlite.LoadAllMinecraftCommand");
             }
+        }
+
+        public static async Task UpdateMinecraftCommandImgPathAsync(string name, string imgPath)
+        {
+            using var sqliteConnection = new SqliteConnection(DbName);
+            await sqliteConnection.OpenAsync();
+            using var transaction = sqliteConnection.BeginTransaction();
+
+            try
+            {
+                using var command = new SqliteCommand();
+                command.Connection = sqliteConnection;
+                command.CommandText = @"UPDATE MinecraftCommand SET ImgPath = @ImgPath WHERE Name = @Name";
+                command.Parameters.AddWithValue("@Name", name);
+                command.Parameters.AddWithValue("@ImgPath", imgPath);
+                command.Transaction = transaction;
+                await command.ExecuteNonQueryAsync();
+                await transaction.CommitAsync();
+
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync();
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"Ошибка {ex.Message} в методе DbSqlite.UpdateMinecraftCommandAsync");
+            }
+        }
+
+
+        public static Uri GetMineCommandImgPath(string commandName)
+        {
+            Uri result = null;
+            try
+            {
+                var files = Directory.GetFiles(@"C:\Users\Damir\Documents\Project\в разработке\ChatBot_Sharky\bin\Debug\net6.0-windows\MinecraftSummon", $"{commandName}.png");
+                if (files == null || files.Length == 0 )
+                {
+                    //картинки нет
+                    var files2 = Directory.GetFiles(@"C:\Users\Damir\Documents\Project\в разработке\ChatBot_Sharky\bin\Debug\net6.0-windows\Logo", $"noimg.png");
+                    var file2 = files2[0];
+                    using (FileStream fs = new FileStream(file2, FileMode.Open))
+                    using (Bitmap bmp = new Bitmap(fs))
+                    {
+
+                        result = new Uri(file2);
+
+                    }
+                }
+                else
+                {
+
+                    var file = files[0];
+                    string summonName;
+                    using (FileStream fs = new FileStream(file, FileMode.Open))
+                    using (Bitmap bmp = new Bitmap(fs))
+                    {
+
+                        summonName = "#" + System.IO.Path.GetFileNameWithoutExtension(file);
+                        result = new Uri(file);
+
+                    }
+
+                }
+            }
+            catch (Exception ex)
+            {
+                Service.SendMessage($"Ошибка {ex.Message} в DbSqlite.GetMineCommandImgPath");
+              
+            }
+            
+
+            return result;
+            /*foreach (var file in files)
+            {
+                try
+                {
+                    string summonName;
+                    Uri summonUri;
+                    using (FileStream fs = new FileStream(file, FileMode.Open))
+                    using (Bitmap bmp = new Bitmap(fs))
+                    {
+
+                        summonName = "#" + System.IO.Path.GetFileNameWithoutExtension(file);
+                        summonUri = new Uri(file);
+
+                        await UpdateMinecraftCommandAsync(summonName, summonUri.ToString());
+                    }
+
+                
+
+                }
+                catch (Exception ex)
+                {
+                    Service.SendMessage($"Ошибка: {ex.Message} в DbSqlite.UpdateAllMineCommandImgPath");
+                }
+
+            }*/
+
         }
 
         public static async Task UpdateMinecraftCommand(MinecraftCommand updateCommand)
@@ -3001,6 +3103,38 @@ namespace ChatBot_Sharky.Model
             }
         }
 
+        public static async Task AddMinecraftGroupMonsterAsync(MinecraftGroupMonster monsters)
+        {
+            using var sqliteConnection = new SqliteConnection(DbName);
+            await sqliteConnection.OpenAsync();
+            using var transaction = sqliteConnection.BeginTransaction();
+
+            try
+            {
+                SqliteCommand insertCommand = new SqliteCommand(
+                        "INSERT INTO MinecraftGroupMonster (GroupName, Command, GroupImageUrl, IsOn, DonationCost, LastUse) VALUES (@GroupName, @Command, @GroupImageUrl, @IsOn, @DonationCost, @LastUse)",
+                        sqliteConnection,
+                        transaction);
+
+                insertCommand.Parameters.AddWithValue("@GroupName", monsters.GroupName);
+                insertCommand.Parameters.AddWithValue("@Command", string.Join(",", monsters.Command));
+                insertCommand.Parameters.AddWithValue("@GroupImageUrl", monsters.GroupImageUrl);
+                insertCommand.Parameters.AddWithValue("@IsOn", monsters.IsOn);
+                insertCommand.Parameters.AddWithValue("@DonationCost", monsters.DonationCost);
+                insertCommand.Parameters.AddWithValue("@LastUse", monsters.LastUse);
+
+                await insertCommand.ExecuteNonQueryAsync();
+                await transaction.CommitAsync();
+                Service.SendMessage($"Группа монстров {monsters.GroupName} добавлена.");
+            }
+            catch (Exception ex)
+            {
+
+                Service.SendMessage($"Ошибка {ex.Message} в методе DbSqlite.AddMinecraftGroupMonsterAsync");
+                Service.AddCrashlog(ex);
+            }
+        }
+
         public static async Task<List<VintageStoryGroupMonster>> LoadVintageStoryGroupMonsterAsync()
         {
             using var sqliteConnection = new SqliteConnection(DbName);
@@ -3044,6 +3178,49 @@ namespace ChatBot_Sharky.Model
             return monsters;
         }
 
+        public static async Task<List<MinecraftGroupMonster>> LoadMinecraftGroupMonsterAsync()
+        {
+            using var sqliteConnection = new SqliteConnection(DbName);
+            await sqliteConnection.OpenAsync();
+            using var transaction = sqliteConnection.BeginTransaction();
+            List<MinecraftGroupMonster> monsters = new List<MinecraftGroupMonster>();
+            try
+            {
+                using (var command = new SqliteCommand())
+                {
+                    command.Connection = sqliteConnection;
+                    command.CommandText = "SELECT * FROM MinecraftGroupMonster";
+                    command.Transaction = transaction;
+
+                    SqliteDataReader reader = await command.ExecuteReaderAsync();
+
+                    while (await reader.ReadAsync())
+                    {
+                        var monster = new MinecraftGroupMonster();
+                        monster.Id = reader.GetInt32(0);
+                        monster.GroupName = reader.GetString(1);
+                        monster.Command = reader.GetString(2).Split(',');
+                        monster.GroupImageUrl = reader.GetString(3);
+                        monster.IsOn = reader.GetInt32(4) > 0 ? true : false;
+                        monster.DonationCost = reader.GetInt32(5);
+                        monster.LastUse = reader.GetString(6);
+                        monsters.Add(monster);
+                    }
+
+                    await transaction.CommitAsync();
+                }
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync();
+                Service.SendMessage($"Ошибка {ex.Message} в методе DbSqlite.LoadMinecraftGroupMonsterAsync");
+                Service.AddCrashlog(ex);
+                return null;
+            }
+
+            return monsters;
+        }
+
         public static async Task UpdateVintageStoryGroupMonsterAsync(VintageStoryGroupMonster monsters)
         {
             using var sqliteConnection = new SqliteConnection(DbName);
@@ -3072,6 +3249,38 @@ namespace ChatBot_Sharky.Model
             {
                 transaction.Rollback(); // Откатываем транзакцию в случае ошибки
                 Service.SendMessage($"Ошибка {ex.Message} в методе DbSqlite.UpdateVintageStoryGroupMonsterAsync");
+                Service.AddCrashlog(ex);
+            }
+        }
+
+        public static async Task UpdateMinecraftGroupMonsterAsync(MinecraftGroupMonster monsters)
+        {
+            using var sqliteConnection = new SqliteConnection(DbName);
+            await sqliteConnection.OpenAsync();
+            using var transaction = sqliteConnection.BeginTransaction();
+
+            try
+            {
+                SqliteCommand insertCommand = new SqliteCommand(
+                        "UPDATE MinecraftGroupMonster SET Command=@Command, GroupImageUrl=@GroupImageUrl, IsOn=@IsOn, DonationCost=@DonationCost, LastUse=@LastUse WHERE GroupName = @GroupName",
+                        sqliteConnection,
+                        transaction);
+
+                insertCommand.Parameters.AddWithValue("@GroupName", monsters.GroupName);
+                insertCommand.Parameters.AddWithValue("@Command", string.Join(",", monsters.Command));
+                insertCommand.Parameters.AddWithValue("@GroupImageUrl", monsters.GroupImageUrl);
+                insertCommand.Parameters.AddWithValue("@IsOn", monsters.IsOn);
+                insertCommand.Parameters.AddWithValue("@DonationCost", monsters.DonationCost);
+                insertCommand.Parameters.AddWithValue("@LastUse", monsters.LastUse);
+
+                await insertCommand.ExecuteNonQueryAsync();
+                await transaction.CommitAsync();
+                Service.SendMessage($"Группа монстров {monsters.GroupName} добавлена.");
+            }
+            catch (Exception ex)
+            {
+                transaction.Rollback(); // Откатываем транзакцию в случае ошибки
+                Service.SendMessage($"Ошибка {ex.Message} в методе DbSqlite.UpdateMinecraftGroupMonsterAsync");
                 Service.AddCrashlog(ex);
             }
         }

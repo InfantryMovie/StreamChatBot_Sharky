@@ -480,7 +480,15 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                         }
 
 
-                        if (amount_in_user_currency == 2121 || amount_in_user_currency == 1919 || amount_in_user_currency == 1717)
+                        if (amount_in_user_currency == 2121 ||
+                            amount_in_user_currency == 2122 ||
+                            amount_in_user_currency == 2123 ||
+                            amount_in_user_currency == 2124 ||
+                            amount_in_user_currency == 10567 ||
+                            amount_in_user_currency == 2126 ||
+                            amount_in_user_currency == 2127 ||
+                            amount_in_user_currency == 1919 ||
+                            amount_in_user_currency == 2567)
                         {
                             //это потенциальный вызов группы монстров для винтажки
 
@@ -489,7 +497,18 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                             if (readyGroup == null)
                             {
                                 //сейчас готовых групп нет!
-                                Service.SendMessage("Нет доступных групп для вызова");
+                                var readyGroup4Mine = await MinecraftGroupMonster.GetReadyToSpawnGroupMonster();
+                                if(readyGroup4Mine == null)
+                                {
+                                    Service.SendMessage($"Нет доступных групп монстров для вызова");
+                                }
+                                else
+                                {
+                                    await readyGroup4Mine.SpawnAsync(name);
+                                    readyGroup4Mine.IsOn = false;
+                                    readyGroup4Mine.LastUse = DateTime.Today.ToShortDateString();
+                                    Service.SendMessage($"Группа: {readyGroup4Mine.GroupName} выезжает за бородой!");
+                                }
                             }
                             else
                             {

@@ -1,0 +1,68 @@
+{
+  "type": "success_join",
+  "data": {
+    "channel_id": "211476",
+    "channel_name": "Майнкрафт 1.20.1 - Сборка Monumental Experience - Стрим 22.",
+    "channel_key": "InfantryMovie",
+    "channel_streamer": {
+      "baninfo": false,
+      "banned": false,
+      "hidden": false,
+      "id": 1659643,
+      "name": "InfantryMovie",
+      "username": "InfantryMovie",
+      "avatar": "1659643_iJib.jpg",
+      "payments": 10,
+      "premium": 1,
+      "premiums": [
+        "211411",
+        "211476"
+      ],
+      "resubs": {
+        "211411": 3,
+        "211476": 7
+      },
+      "rights": 20,
+      "staff": 0,
+      "regtime": 1732109740,
+      "ggPlusTier": 0,
+      "role": "",
+      "invites": {
+        "0": 0
+      },
+      "inviteLevels": {
+        "0": 0
+      }
+    },
+    "motd": "\n",
+    "room_type": "stream",
+    "room_premium": true,
+    "premium_price": 79,
+    "donate_buttons": "",
+    "clients_in_channel": 3,
+    "users_in_channel": 3,
+    "user_id": 0,
+    "name": "",
+    "access_rights": 0,
+    "premium_only": 0,
+    "premium": false,
+    "premiums": [],
+    "notifies": {},
+    "resubs": {},
+    "gg_plus_tier": 0,
+    "is_banned": false,
+    "banned_time": 0,
+    "reason": "",
+    "permanent": false,
+    "payments": 0,
+    "paymentsAll": {},
+    "jobs": true,
+    "invites": {
+      "0": 0
+    },
+    "inviteLevels": {
+      "0": 0
+    },
+    "smile_only_mode": false
+  }
+}

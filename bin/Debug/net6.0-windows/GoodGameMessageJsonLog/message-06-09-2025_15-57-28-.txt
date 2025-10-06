@@ -1,0 +1,38 @@
+{
+  "type": "message",
+  "data": {
+    "channel_id": "211476",
+    "user_id": 1675838,
+    "user_name": "Meldon",
+    "user_rights": 0,
+    "premium": 0,
+    "premiums": [
+      "211411"
+    ],
+    "resubs": {
+      "211411": 3
+    },
+    "staff": 0,
+    "color": "silver",
+    "icon": "eagle",
+    "role": "",
+    "mobile": 0,
+    "payments": 2,
+    "paymentsAll": {
+      "211413": 1,
+      "211476": 2
+    },
+    "gg_plus_tier": 0,
+    "isStatus": 0,
+    "message_id": 1757163450203,
+    "timestamp": 1757163450,
+    "text": "Пушай будет",
+    "regtime": 1740836312,
+    "invites": {
+      "0": 0
+    },
+    "inviteLevels": {
+      "0": 0
+    }
+  }
+}

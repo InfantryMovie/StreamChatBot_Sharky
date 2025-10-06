@@ -1,0 +1,6 @@
+{
+  "200": "translation{key='chat.type.admin', args=[literal{Server}, translation{key='commands.title.show.title.single', args=[literal{}[style={clickEvent=ClickEvent{action=SUGGEST_COMMAND, value='/tell lnfantryMan '},hoverEvent=HoverEvent{action=<action show_entity>, value='net.minecraft.network.chat.HoverEvent$EntityTooltipInfo@9f68a26a'},insertion=lnfantryMan}, siblings=[literal{}[siblings=[literal{Owner - }[style={color=gold}], literal{}[style={color=gold}, siblings=[literal{lnfantryMan}]], literal{~}[style={color=gold}]]]]]]}]}"
+}
+{
+  "200": "literal{[=== }"
+}

@@ -1,0 +1,25 @@
+{
+  "id": 172761159,
+  "name": "Donations",
+  "username": "meldon_x64",
+  "message": null,
+  "message_type": "text",
+  "payin_system": {
+    "title": "Faster Payments System"
+  },
+  "amount": 100,
+  "currency": "RUB",
+  "is_shown": 1,
+  "amount_in_user_currency": 100,
+  "recipient_name": "InfantryMovie",
+  "recipient": {
+    "user_id": 30624,
+    "code": "infantrymovie",
+    "name": "InfantryMovie",
+    "avatar": null
+  },
+  "created_at": "2025-09-25 19:53:17",
+  "created_at_ts": 1758829997,
+  "shown_at": "2025-09-25 19:53:19",
+  "shown_at_ts": 1758829999
+}

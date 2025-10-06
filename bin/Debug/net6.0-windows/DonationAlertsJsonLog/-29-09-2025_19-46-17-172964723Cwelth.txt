@@ -1,0 +1,25 @@
+{
+  "id": 172964723,
+  "name": "Donations",
+  "username": "Cwelth",
+  "message": "https://youtu.be/esxifVHCMGI?si=N0cAWUEY5yeDGTSs",
+  "message_type": "text",
+  "payin_system": {
+    "title": "Faster Payments System"
+  },
+  "amount": 100,
+  "currency": "RUB",
+  "is_shown": 1,
+  "amount_in_user_currency": 100,
+  "recipient_name": "InfantryMovie",
+  "recipient": {
+    "user_id": 30624,
+    "code": "infantrymovie",
+    "name": "InfantryMovie",
+    "avatar": null
+  },
+  "created_at": "2025-09-29 16:46:12",
+  "created_at_ts": 1759164372,
+  "shown_at": "2025-09-29 16:46:15",
+  "shown_at_ts": 1759164375
+}

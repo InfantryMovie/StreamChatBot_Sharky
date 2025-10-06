@@ -211,6 +211,8 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                 _name = name.Trim();
             }
 
+            bool isGrimoireofgaia = false;
+
             string resultCommand = "";
             if (command.Command.Contains("[server]/xc summonnamed"))
             {
@@ -219,7 +221,8 @@ namespace ChatBot_Sharky.Model.CommandsFolder
 
                 resultCommand = resultCommand.Replace("nick", Regex.Replace(_name, @"[/;’""~\[\]]", "_")).Replace($"{_name}", $"\"{_name}\"");
 
-
+                if(command.Command.Contains("grimoireofgaia")) isGrimoireofgaia = true;
+                
                 if (rateLevel > 1)
                 {
                     if (type == "roulette")
@@ -231,9 +234,30 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                            8 - сила атаки,
                            0.5 - модификатор скорости */
 
-                        string buffAtribute = " \"tough2\" \"40,40,8,4,6,0.5\"";
-                        resultCommand += MinecraftCommand.BuffCommand;
+                        
 
+                        int hp = Random.Shared.Next(150,400);
+                        int attackSpeed = Random.Shared.Next(5, 40);
+                        int armor = Random.Shared.Next(3, 5);
+                        if (isGrimoireofgaia) armor = Random.Shared.Next(10, 25);
+                        int attackPower = Random.Shared.Next(15, 40);
+                        string buffAtribute = $" \"tough2\" \"{hp},{hp},{attackSpeed},{armor},{attackPower},0.2\"";
+                        resultCommand += buffAtribute;
+                        //resultCommand += MinecraftCommand.BuffCommand;
+
+                    }
+
+                    if (type == "base")
+                    {
+                        /* 60 - здоровье,
+                           60 - максимум здоровья,
+                           8 - скорость атаки,
+                           20 - броня,
+                           8 - сила атаки,
+                           0.5 - модификатор скорости */
+
+                        string buffAtribute = " \"tough2\" \"80,80,8,5,8,0.1\"";
+                        resultCommand += buffAtribute;
                     }
                 }
                 else
@@ -247,9 +271,28 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                            8 - сила атаки,
                            0.5 - модификатор скорости */
 
-                        string buffAtribute = " \"tough2\" \"40,40,8,4,6,0.5\"";
-                        resultCommand += MinecraftCommand.BuffCommand;
+                        int hp = Random.Shared.Next(150, 400);
+                        int attackSpeed = Random.Shared.Next(5, 40);
+                        int armor = Random.Shared.Next(3, 5);
+                        if (isGrimoireofgaia) armor = Random.Shared.Next(10, 25);
+                        int attackPower = Random.Shared.Next(15, 40);
+                        string buffAtribute = $" \"tough2\" \"{hp},{hp},{attackSpeed},{armor},{attackPower},0.2\"";
+                        resultCommand += buffAtribute;
+                        //resultCommand += MinecraftCommand.BuffCommand;
 
+                    }
+
+                    if (type == "base")
+                    {
+                        /* 60 - здоровье,
+                           60 - максимум здоровья,
+                           8 - скорость атаки,
+                           20 - броня,
+                           8 - сила атаки,
+                           0.5 - модификатор скорости */
+
+                        string buffAtribute = " \"tough2\" \"80,80,8,5,8,0.1\"";
+                        resultCommand += buffAtribute;
                     }
                 }
             }

@@ -42,6 +42,7 @@ namespace ChatBot_Sharky.Model.CommandsFolder
         public string[]? GroupCommand { get; set; }
         public static bool IsDeath { get; set; }
         public static int DeathCoolDown { get; set; }
+        public Uri ImgPath { get; set; }
 
         public static List<MinecraftCommand> minecraftCommands { get; set; } = new List<MinecraftCommand>();
 
@@ -53,7 +54,7 @@ namespace ChatBot_Sharky.Model.CommandsFolder
         {
             await Task.Factory.StartNew(async () =>
             {
-                
+                //await DbSqlite.UpdateAllMineCommandImgPath();
                 await DbSqlite.LoadAllMinecraftCommandAsync();
                 Service.SendMessage($"Все команды для пакостей Minecraft загружены.");
 
@@ -308,10 +309,8 @@ namespace ChatBot_Sharky.Model.CommandsFolder
 
                     var user = await UserFolder.User.GetUserAsync(userId);
 
-                    if (user == null)
-                    {
-                        return;
-                    }
+                    if (user == null) return;
+                    
 
                     if (user.Score < amount)
                     {
@@ -346,22 +345,21 @@ namespace ChatBot_Sharky.Model.CommandsFolder
 
                     selectedCommand.CoolDown = coolDownTime;
                     int i = 0;
-                
-                        while (true)
-                        {
-                            if (i >= coolDownTime)
-                            {
-                                break;
-                            }
-                            else
-                            {
-                                selectedCommand.CoolDown--;
-                                i++;
-                                Server.SendMessageMinecraftCommandList(minecraftCommands, "minecraft_command_deathCoolDown", DeathCoolDown);
-                                await Task.Delay(1000);
-                            }
-                        }
 
+                    while (true)
+                    {
+                        if (i >= coolDownTime)
+                        {
+                            break;
+                        }
+                        else
+                        {
+                            selectedCommand.CoolDown--;
+                            i++;
+                            Server.SendMessageMinecraftCommandList(minecraftCommands, "minecraft_command_deathCoolDown", DeathCoolDown);
+                            await Task.Delay(1000);
+                        }
+                    }
 
                     selectedCommand.IsCoolDown = false;
                 });

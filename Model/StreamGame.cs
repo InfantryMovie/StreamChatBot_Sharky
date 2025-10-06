@@ -40,6 +40,8 @@ namespace ChatBot_Sharky.Model
 
                         await MinecraftCommand.LoadCommands();
 
+                        await MinecraftGroupMonster.LoadAllMonstersAsync();
+                        MinecraftGroupMonster.GroupMonsterHandlerAsync();
                         break;
 
                     case "vintagestory":
@@ -47,6 +49,9 @@ namespace ChatBot_Sharky.Model
                         lconIntegrationVintageStory.Run();
 
                         await VintageStoryCommand.LoadCommands();
+
+                        VintageStoryGroupMonster.GroupMonsterHandlerAsync();
+
                         break;
 
                     default:

@@ -136,6 +136,51 @@ namespace ChatBot_Sharky
                   await VintageStoryGroupMonster.CreateGroupMonsterAsync("Соседи", commandsSosedi, "/VintageStorySummon/GroupMonsters/Соседи.png", 2121); */
 
                 // await DbSqlite.AddVintageStoryTitles();
+
+                /*await MinecraftGroupMonster.CreateGroupMonsterAsync("Рейдеры", 
+                    GetCommandGroupMonsters( 
+                    new string[] { "[server]/xc summonnamed minecraft:ravager Рейдер",
+                    "[server]/xc summonnamed minecraft:vindicator Рейдер",
+                    "[server]/xc summonnamed minecraft:pillager Рейдер",
+                    "[server]/xc summonnamed minecraft:evoker Рейдер",},
+                    18), "/MinecraftGroupMonster/Рейдеры.png", 2121);
+                await MinecraftGroupMonster.CreateGroupMonsterAsync("Стая Пумбы",
+                    GetCommandGroupMonsters(
+                    new string[] { "[server]/xc summonnamed minecraft:hoglin Пумба" },
+                    36), "/MinecraftGroupMonster/Стая Пумбы.png", 2122);
+                await MinecraftGroupMonster.CreateGroupMonsterAsync("Нежить",
+                    GetCommandGroupMonsters(
+                    new string[] { "[server]/xc summonnamed minecraft:wither_skeleton Нежить",
+                    "[server]/xc summonnamed minecraft:skeleton Нежить",
+                    "[server]/xc summonnamed minecraft:Zombie Нежить",},
+                    18), "/MinecraftGroupMonster/Нежить.png", 1717);*/
+
+               /* await MinecraftGroupMonster.CreateGroupMonsterAsync("Големы",
+                    GetCommandGroupMonsters(
+                    new string[] { "[server]/xc summonnamed twilightforest:carminite_golem Golem",
+                    "[server]/xc summonnamed grimoireofgaia:cobblestone_golem Golem"},
+                    18), "https://i.postimg.cc/v8C7KDfK/Golems.png", 2123);
+
+                await MinecraftGroupMonster.CreateGroupMonsterAsync("Гиганты",
+                    GetCommandGroupMonsters(
+                    new string[] { "[server]/xc summonnamed twilightforest:armored_giant Giant"},
+                    18), "https://i.postimg.cc/3WMwFsyL/Giant.png", 2124);
+
+                await MinecraftGroupMonster.CreateGroupMonsterAsync("Йети",
+                    GetCommandGroupMonsters(
+                    new string[] { "[server]/xc summonnamed twilightforest:yeti Yeti"},
+                    36), "https://i.postimg.cc/59Xqp8Yv/Yeti.png", 2125);
+
+                await MinecraftGroupMonster.CreateGroupMonsterAsync("Покинутые",
+                    GetCommandGroupMonsters(
+                    new string[] { "[server]/xc summonnamed alexscaves:forsaken Forsaken"},
+                    18), "https://i.postimg.cc/Hn8x5YLc/Forsakens.png", 2126);
+
+                await MinecraftGroupMonster.CreateGroupMonsterAsync("Дум",
+                    GetCommandGroupMonsters(
+                    new string[] { "[server]/xc summonnamed doom:chaingunner ChainGunner"},
+                    36), "https://i.postimg.cc/63mqy2Bx/Chain-Gunner.png", 2127);*/
+
             });
 
             WarFaceRouletteWeaponWindow warfaceWeaponWindow = new WarFaceRouletteWeaponWindow();
@@ -155,6 +200,21 @@ namespace ChatBot_Sharky
 
         }
 
+        string[] GetCommandGroupMonsters(string[] commands, int count)
+        {
+            List<string> resultCommands = new List<string>();
+
+            foreach (string command in commands)
+            {
+                for (int i = 0; i < count; i++)
+                {
+                    resultCommands.Add(command);
+                }
+            }
+
+            return resultCommands.ToArray();
+
+        }
 
         private string generateCodeVerifier(int length)
         {
