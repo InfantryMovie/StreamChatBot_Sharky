@@ -138,6 +138,9 @@ namespace ChatBot_Sharky.Model.CommandsFolder
             GenderCommand genderCommand = new GenderCommand();
             await genderCommand.AddCommandAsync();
 
+            DiscordCommand discordCommand = new DiscordCommand();
+            await discordCommand.AddCommandAsync();
+
             Service.SendMessage("Команды для игры Minecraft загружены.");
         }
         public static async void LoadWarFaceCommand()
@@ -212,6 +215,9 @@ namespace ChatBot_Sharky.Model.CommandsFolder
 
             GenderCommand genderCommand = new GenderCommand();
             await genderCommand.AddCommandAsync();
+
+            DiscordCommand discordCommand = new DiscordCommand();
+            await discordCommand.AddCommandAsync();
 
             Service.SendMessage("Команды для игры WarFace загружены.");
         }

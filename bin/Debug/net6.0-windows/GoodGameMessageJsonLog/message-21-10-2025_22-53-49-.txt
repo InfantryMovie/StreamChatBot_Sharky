@@ -1,0 +1,93 @@
+{
+  "type": "message",
+  "data": {
+    "channel_id": "211476",
+    "user_id": 1659764,
+    "user_name": "zenusgames",
+    "user_rights": 0,
+    "premium": 0,
+    "premiums": [
+      "211411",
+      "211413"
+    ],
+    "resubs": {
+      "211411": 3,
+      "211413": 2
+    },
+    "staff": 0,
+    "color": "simple",
+    "icon": "eagle",
+    "role": "",
+    "mobile": 0,
+    "payments": 3,
+    "paymentsAll": {
+      "211411": 4,
+      "211413": 3,
+      "211476": 3
+    },
+    "gg_plus_tier": 0,
+    "isStatus": 0,
+    "message_id": 1761076430295,
+    "timestamp": 1761076430,
+    "text": "хорошего отдыха",
+    "regtime": 1732201644,
+    "invites": {
+      "0": 0
+    },
+    "inviteLevels": {
+      "0": 0
+    }
+  }
+}
+{
+  "type": "message",
+  "data": {
+    "channel_id": "211476",
+    "user_id": 1659152,
+    "user_name": "ZigTheHedge",
+    "user_rights": 10,
+    "premium": 1,
+    "premiums": [
+      "0",
+      "90156",
+      "211411",
+      "211413",
+      "211476",
+      "211637"
+    ],
+    "resubs": {
+      "0": 4,
+      "90156": 4,
+      "211411": 7,
+      "211413": 4,
+      "211476": 4,
+      "211637": 3
+    },
+    "staff": 0,
+    "color": "gradient-fire",
+    "icon": "crown",
+    "role": "",
+    "mobile": 0,
+    "payments": 10,
+    "paymentsAll": {
+      "24018": 3,
+      "90156": 5,
+      "211411": 10,
+      "211413": 10,
+      "211476": 10,
+      "211637": 5
+    },
+    "gg_plus_tier": 5,
+    "isStatus": 0,
+    "message_id": 1761076431041,
+    "timestamp": 1761076431,
+    "text": "Спасибо за стрим!",
+    "regtime": 1731761876,
+    "invites": {
+      "0": 0
+    },
+    "inviteLevels": {
+      "0": 0
+    }
+  }
+}

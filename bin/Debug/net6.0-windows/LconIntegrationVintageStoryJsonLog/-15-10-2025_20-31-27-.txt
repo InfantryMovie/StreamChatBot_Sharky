@@ -1,0 +1,18 @@
+{
+  "200": "literal{§cYou are dead now. Death count is: 543. Your rank is: 1}"
+}
+{
+  "200": "literal{§fTop 5 deaths on server:}"
+}
+{
+  "200": "literal{§1[->] Owner - lnfantryMan~ - §l543}"
+}
+{
+  "200": "translation{key='death.attack.mob', args=[literal{}[style={clickEvent=ClickEvent{action=SUGGEST_COMMAND, value='/tell lnfantryMan '},hoverEvent=HoverEvent{action=<action show_entity>, value='net.minecraft.network.chat.HoverEvent$EntityTooltipInfo@c058dbe5'},insertion=lnfantryMan}, siblings=[literal{}[siblings=[literal{Owner - }[style={color=gold}], literal{}[style={color=gold}, siblings=[literal{lnfantryMan}]], literal{~}[style={color=gold}]]]]], literal{IozZzia}[style={hoverEvent=HoverEvent{action=<action show_entity>, value='net.minecraft.network.chat.HoverEvent$EntityTooltipInfo@37c8c0bc'},insertion=2269e852-1c7e-4f8f-9d7c-81399020e315}]]}"
+}
+{
+  "200": "translation{key='tombstone.message.new_grave', args=[]}"
+}
+{
+  "200": "literal{}"
+}

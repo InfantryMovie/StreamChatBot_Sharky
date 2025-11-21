@@ -1,0 +1,25 @@
+{
+  "id": 173802896,
+  "name": "Donations",
+  "username": null,
+  "message": "Не прошу строить просто глянь",
+  "message_type": "text",
+  "payin_system": {
+    "title": "Faster Payments System"
+  },
+  "amount": 200,
+  "currency": "RUB",
+  "is_shown": 1,
+  "amount_in_user_currency": 200,
+  "recipient_name": "InfantryMovie",
+  "recipient": {
+    "user_id": 30624,
+    "code": "infantrymovie",
+    "name": "InfantryMovie",
+    "avatar": null
+  },
+  "created_at": "2025-10-15 18:37:08",
+  "created_at_ts": 1760553428,
+  "shown_at": "2025-10-15 18:37:09",
+  "shown_at_ts": 1760553429
+}

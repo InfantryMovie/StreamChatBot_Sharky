@@ -922,51 +922,81 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
 
                 await StreamSupport.AddSupport(newDonation.Id, newDonation.Name, "donation", newDonation.Message, newDonation.Amount, newDonation.Amount_in_user_currency, newDonation.Currency, newDonation.Create_At, "GoodGame");
 
-                if(amount < 300)
-                {
-                    KassaSound kassaSound = new KassaSound();
-                    await kassaSound.RunSound();
-                }
-                if (amount >= 300 && amount < 2500)
-                {
-                    Donation300Sound sound300 = new Donation300Sound();
-                    await sound300.RunSound();
-                }
-                if (amount >= 2500 && amount < 5000)
-                {
-                    Donation2500Sound sound2500 = new Donation2500Sound();
-                    await sound2500.RunSound();
-                }
-                if (amount >= 5000)
-                {
-                    Donation5000Sound sound5000 = new Donation5000Sound();
-                    await sound5000.RunSound();
-                }
+                bool isScreamer = false;
 
-                await Task.Delay(5000);
+                if(amount == 666 || amount == 999) isScreamer = true;
 
-                if (!string.IsNullOrEmpty(message))
+                if (!isScreamer)
                 {
-                    string msgToVoice = $"{userName} Отправил {(int)Math.Round(amount)} рублей и говорит: {message}";
-                    await Voice.VoiceRunAsync(msgToVoice);
-                    string pathToFile = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Logo", "gg.png");
-                     SettingMainContext.AddNotification(new NotificationViewModel()
+                    if (amount < 300)
                     {
-                        TitleMsg = "Donation",
-                        MainMsg = msgToVoice
-                    }, pathToFile);
+                        KassaSound kassaSound = new KassaSound();
+                        await kassaSound.RunSound();
+                    }
+                    if (amount >= 300 && amount < 2500)
+                    {
+                        Donation300Sound sound300 = new Donation300Sound();
+                        await sound300.RunSound();
+                    }
+                    if (amount >= 2500 && amount < 5000)
+                    {
+                        Donation2500Sound sound2500 = new Donation2500Sound();
+                        await sound2500.RunSound();
+                    }
+                    if (amount >= 5000)
+                    {
+                        Donation5000Sound sound5000 = new Donation5000Sound();
+                        await sound5000.RunSound();
+                    }
+
+                    await Task.Delay(5000);
+
+                    if (!string.IsNullOrEmpty(message))
+                    {
+                        string msgToVoice = $"{userName} Отправил {(int)Math.Round(amount)} рублей и говорит: {message}";
+                        await Voice.VoiceRunAsync(msgToVoice);
+                        string pathToFile = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Logo", "gg.png");
+                         SettingMainContext.AddNotification(new NotificationViewModel()
+                        {
+                            TitleMsg = "Donation",
+                            MainMsg = msgToVoice
+                        }, pathToFile);
+                    }
+                    else
+                    {
+                        string msgToVoice = $"{userName} Отправил {(int)Math.Round(amount)} рублей.";
+                        await Voice.VoiceRunAsync(msgToVoice);
+                        string pathToFile = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Logo", "gg.png");
+                         SettingMainContext.AddNotification(new NotificationViewModel()
+                        {
+                            TitleMsg = "Донат",
+                            MainMsg = msgToVoice
+                        }, pathToFile);
+                    }
+
                 }
                 else
                 {
-                    string msgToVoice = $"{userName} Отправил {(int)Math.Round(amount)} рублей.";
-                    await Voice.VoiceRunAsync(msgToVoice);
-                    string pathToFile = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Logo", "gg.png");
-                     SettingMainContext.AddNotification(new NotificationViewModel()
+                    if(amount == 666)
                     {
-                        TitleMsg = "Донат",
-                        MainMsg = msgToVoice
-                    }, pathToFile);
+                        string folderPath = @"C:\Users\Damir\Documents\Project\в разработке\ChatBot_Sharky\Model\SoundFolder\SoundFile\screamers";
+                        var mp3Files = Directory.GetFiles(folderPath, "GromkiyKrik.mp3");
+                        var randomFilePath = mp3Files[0];
+                        var fullPath = Path.GetFullPath(randomFilePath);
+                        var name = Path.GetFileName(randomFilePath);
+                        await SoundQueue.AddScreamerQueue(name, fullPath);
+                    }
+                    if (amount == 999)
+                    {
+                        string folderPath = @"C:\Users\Damir\Documents\Project\в разработке\ChatBot_Sharky\Model\SoundFolder\SoundFile\screamers";
+                        var mp3Files = Directory.GetFiles(folderPath, "DemonHourse.mp3");
+                        var randomFilePath = mp3Files[0];
+                        var fullPath = Path.GetFullPath(randomFilePath);
+                        var name = Path.GetFileName(randomFilePath);
+                        await SoundQueue.AddScreamerQueue(name, fullPath);
+                    }
                 }
+                
                 
             }
             catch (Exception ex)

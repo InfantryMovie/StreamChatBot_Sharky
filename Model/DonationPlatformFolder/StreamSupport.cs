@@ -350,6 +350,19 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                 }
                 else
                 {
+                    if(StreamGame.Name.ToLower() == "enshrauded")
+                    {
+                        if (amount_in_user_currency == 1333)
+                        {
+                            await Task.Delay(5000);
+                            await Voice.VoiceRunAsync($"Шельмец  {support.Name} крутит рулетку!");
+                            await System.Windows.Application.Current.Dispatcher.BeginInvoke(() =>
+                            {
+                                RouletteRandowWeaponWindow.Start(name, 1, Convert.ToInt32(amount_in_user_currency), 1, 1);
+
+                            });
+                        }
+                    }
                     if(StreamGame.Name == "vrising")
                     {
                         if (amount_in_user_currency == 1333)

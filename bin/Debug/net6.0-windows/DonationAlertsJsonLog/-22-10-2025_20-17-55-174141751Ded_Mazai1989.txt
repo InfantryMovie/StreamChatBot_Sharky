@@ -1,0 +1,25 @@
+{
+  "id": 174141751,
+  "name": "Donations",
+  "username": "Ded_Mazai1989",
+  "message": "Ещё больше боли. Му-ха-ха.",
+  "message_type": "text",
+  "payin_system": {
+    "title": "Faster Payments System"
+  },
+  "amount": 1920,
+  "currency": "RUB",
+  "is_shown": 1,
+  "amount_in_user_currency": 1920,
+  "recipient_name": "InfantryMovie",
+  "recipient": {
+    "user_id": 30624,
+    "code": "infantrymovie",
+    "name": "InfantryMovie",
+    "avatar": null
+  },
+  "created_at": "2025-10-22 17:17:53",
+  "created_at_ts": 1761153473,
+  "shown_at": "2025-10-22 17:17:54",
+  "shown_at_ts": 1761153474
+}

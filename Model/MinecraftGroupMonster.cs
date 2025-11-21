@@ -1,6 +1,7 @@
 ﻿using ChatBot_Sharky.Model.CommandsFolder;
 using ChatBot_Sharky.Model.SoundFolder;
 using ChatBot_Sharky.Model.VoiceFolder;
+using ChatBot_Sharky.ViewModel;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -86,6 +87,7 @@ namespace ChatBot_Sharky.Model
                     if (DateTime.Today > DateTime.Parse(monster.LastUse))
                     {
                         Monsters.Add(monster);
+                        await SettingMainContext.AddGroupMonstersViewModelAsyns(monster);
                     }
 
                 }

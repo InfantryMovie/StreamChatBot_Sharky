@@ -96,7 +96,7 @@ namespace ChatBot_Sharky
                     img_roulette_vertical_pillar.Source = GetBitMap("vRisingRouletteVerticalPillarV4.png");
                 }
 
-                if (StreamGame.Name.ToLower() == "eldenring")
+                if (StreamGame.Name.ToLower() == "eldenring" || StreamGame.Name.ToLower() == "enshrauded")
                 {
                     img_main_roulette_texture.Source = null;
                     img_roulette_arrow.Source = GetBitMap("arrowEldenRing.png");
@@ -508,6 +508,7 @@ namespace ChatBot_Sharky
                        // WarFaceRouletteWeaponWindow.window.ShowWeapon(selectedWeapon);
                     }
 
+                    await Voice.VoiceRunAsync($"В рулетке выпало {selectedWeapon.WeaponName}");
 
                     //убираем рулетку
                     await Task.Delay(5000);
@@ -1040,6 +1041,76 @@ namespace ChatBot_Sharky
                     return (selectedWeapon, 0);
 
                 List<WarFaceWeapon> weaponList = RouletteRandomWeapon.GetRandomListEldenRingWeapon(selectedWeapon.WeaponName, donationAmount);
+
+                foreach (var item in weaponList)
+                {
+                    Border border = new Border();
+                    border.Background = Brushes.Transparent;
+                    border.BorderBrush = Brushes.Black;
+                    //border.CornerRadius = new CornerRadius(20);
+                    border.Width = 160;
+                    border.Height = 160;
+                    border.VerticalAlignment = VerticalAlignment.Top;
+
+                    Image imagewfRamka = new Image();
+                    imagewfRamka.Source = GetBitMap("EldenRingRouletteRamkaTexture120x120v2.png");
+                    imagewfRamka.VerticalAlignment = VerticalAlignment.Center;
+                    imagewfRamka.Width = 160;
+                    imagewfRamka.Height = 160;
+                    imagewfRamka.SnapsToDevicePixels = true;
+                    imagewfRamka.Stretch = Stretch.Uniform;
+
+                    StackPanel stackPanel = new StackPanel();
+                    stackPanel.Orientation = Orientation.Vertical;
+                    stackPanel.HorizontalAlignment = HorizontalAlignment.Center;
+
+                    TextBlock textBlock = new TextBlock();
+                    textBlock.TextAlignment = TextAlignment.Center;
+                    textBlock.Foreground = Brushes.Black;
+                    textBlock.FontWeight = FontWeights.Bold;
+                    textBlock.FontSize = 10;
+                    textBlock.Text = item.WeaponName;
+
+                    BitmapImage bitmap = new BitmapImage();
+                    bitmap.BeginInit();
+                    bitmap.UriSource = item.WeaponUri;
+                    bitmap.DecodePixelWidth = 300;
+                    bitmap.EndInit();
+
+                    Image image = new Image();
+                    image.Source = bitmap;
+                    image.VerticalAlignment = VerticalAlignment.Center;
+                    image.Width = 120;
+                    image.Height = 120;
+                    image.SnapsToDevicePixels = true;
+                    image.Stretch = Stretch.Uniform;
+
+                    Grid gridImage = new Grid();
+                    gridImage.Children.Add(imagewfRamka);
+                    gridImage.Children.Add(image);
+
+
+                    stackPanel.Children.Add(gridImage);
+                    stackPanel.Children.Add(textBlock);
+                    border.Child = stackPanel;
+
+                    rouletteCanvas.Children.Add(border);
+
+                    Canvas.SetZIndex(border, 1);
+                    Canvas.SetTop(border, -80);
+                    Canvas.SetLeft(border, currentPosition);
+                    currentPosition += 200; // добавляем нужно расстояние для след. элемента, чтобы было не в упор ставим чуть больше ширины объекта
+
+
+                }
+            }
+            if (RouletteRandomWeapon.Profile.ToLower() == "enshrauded")
+            {
+                selectedWeapon = RouletteRandomWeapon.GetRandomEnshraudedWeapon(donationAmount);
+                if (selectedWeapon == null)
+                    return (selectedWeapon, 0);
+
+                List<WarFaceWeapon> weaponList = RouletteRandomWeapon.GetRandomListEnshraudedWeapon(selectedWeapon.WeaponName, donationAmount);
 
                 foreach (var item in weaponList)
                 {

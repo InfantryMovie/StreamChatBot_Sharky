@@ -1,0 +1,93 @@
+{
+  "type": "message",
+  "data": {
+    "channel_id": "211476",
+    "user_id": 1659152,
+    "user_name": "ZigTheHedge",
+    "user_rights": 10,
+    "premium": 1,
+    "premiums": [
+      "0",
+      "90156",
+      "211411",
+      "211413",
+      "211476",
+      "211637"
+    ],
+    "resubs": {
+      "0": 4,
+      "90156": 4,
+      "211411": 7,
+      "211413": 4,
+      "211476": 4,
+      "211637": 3
+    },
+    "staff": 0,
+    "color": "gradient-fire",
+    "icon": "crown",
+    "role": "",
+    "mobile": 0,
+    "payments": 10,
+    "paymentsAll": {
+      "24018": 3,
+      "90156": 5,
+      "211411": 10,
+      "211413": 10,
+      "211476": 10,
+      "211637": 5
+    },
+    "gg_plus_tier": 5,
+    "isStatus": 0,
+    "message_id": 1763572602636,
+    "timestamp": 1763572603,
+    "text": "Время",
+    "regtime": 1731761876,
+    "invites": {
+      "0": 0
+    },
+    "inviteLevels": {
+      "0": 0
+    }
+  }
+}
+{
+  "type": "message",
+  "data": {
+    "channel_id": "211476",
+    "user_id": 1690936,
+    "user_name": "koshka_lapyshka",
+    "user_rights": 0,
+    "premium": 1,
+    "premiums": [
+      "211411",
+      "211413",
+      "211476",
+      "211637"
+    ],
+    "resubs": {
+      "211411": 3,
+      "211413": 2,
+      "211476": 2,
+      "211637": 1
+    },
+    "staff": 0,
+    "color": "simple",
+    "icon": "none",
+    "role": "",
+    "mobile": 0,
+    "payments": 0,
+    "paymentsAll": {},
+    "gg_plus_tier": 0,
+    "isStatus": 0,
+    "message_id": 1763572603042,
+    "timestamp": 1763572603,
+    "text": "Pavelat, :zigthehedge3:",
+    "regtime": 1751721503,
+    "invites": {
+      "0": 0
+    },
+    "inviteLevels": {
+      "0": 0
+    }
+  }
+}

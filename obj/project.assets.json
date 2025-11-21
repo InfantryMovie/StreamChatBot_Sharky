@@ -7833,6 +7833,16 @@
       ]
     },
     {
+      "code": "NU1902",
+      "level": "Warning",
+      "warningLevel": 1,
+      "message": "У пакета \"Magick.NET-Q16-AnyCPU\" 13.10.0 есть известная уязвимость https://github.com/advisories/GHSA-9pp9-cfwx-54rm (уровень серьезности: средний уровень)",
+      "libraryId": "Magick.NET-Q16-AnyCPU",
+      "targetGraphs": [
+        "net6.0-windows7.0"
+      ]
+    },
+    {
       "code": "NU1901",
       "level": "Warning",
       "warningLevel": 1,

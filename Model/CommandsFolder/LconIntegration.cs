@@ -257,7 +257,8 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                            0.5 - модификатор скорости */
 
                         string buffAtribute = " \"tough2\" \"80,80,8,5,8,0.1\"";
-                        resultCommand += buffAtribute;
+                        //resultCommand += buffAtribute;
+                        resultCommand += MinecraftCommand.BuffCommandChat;
                     }
                 }
                 else
@@ -292,7 +293,8 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                            0.5 - модификатор скорости */
 
                         string buffAtribute = " \"tough2\" \"80,80,8,5,8,0.1\"";
-                        resultCommand += buffAtribute;
+                        //resultCommand += buffAtribute;
+                        resultCommand += MinecraftCommand.BuffCommandChat;
                     }
                 }
             }

@@ -45,7 +45,7 @@ namespace ChatBot_Sharky.Model
 
 
         public static List<VRisingSkill> RandomVRisingSkills { get; set; } = new List<VRisingSkill> { }; // наш список текущего рандомного билда
-        
+
         public static List<VRisingSkill> AllVRisingSkills { get; set; } = new List<VRisingSkill> { }; // все скилы
         public static List<VRisingSkill> AvalibleVRisingSkills { get; set; } = new List<VRisingSkill> { }; // доступные скилы которые еще не попадались в рулетке!
         public static bool UltimaSkillSelected { get; set; }
@@ -57,8 +57,9 @@ namespace ChatBot_Sharky.Model
         public static List<WarFaceWeapon> _minecraftSummons = new List<WarFaceWeapon>();
         public static List<WarFaceWeapon> _vintageStorySummons = new List<WarFaceWeapon>();
         public static List<WarFaceWeapon> _vRisingWeapons = new List<WarFaceWeapon>();
-        public static List<WarFaceWeapon> _vRisingSkills = new List<WarFaceWeapon>();
+        public static List<WarFaceWeapon> _vRisingSkills { get; set; } = new List<WarFaceWeapon>();
         public static List<WarFaceWeapon> _eldenRingWeapons = new List<WarFaceWeapon>();
+        public static List<WarFaceWeapon> _enshraudedWeapons { get; set; }  = new List<WarFaceWeapon>(); 
 
         public static List<WarFaceWeapon> _warface555 = new List<WarFaceWeapon>();
         public static List<WarFaceWeapon> _warface1110 = new List<WarFaceWeapon>();
@@ -132,6 +133,7 @@ namespace ChatBot_Sharky.Model
                     await LoadWarFaceWeaponInLinst("2222", _warface2222);
 
                     bool mineListResult = await LoadRouletteList(@"C:\Users\Damir\Documents\Project\в разработке\ChatBot_Sharky\bin\Debug\net6.0-windows\MinecraftSummon", _minecraftSummons);
+                    bool enshraudedResult = await LoadRouletteList(@"C:\Users\Damir\Documents\Project\в разработке\ChatBot_Sharky\bin\Debug\net6.0-windows\EnshraudedWeapon", _enshraudedWeapons);
                     bool vintageStoryListResult = await LoadRouletteList(@"C:\Users\Damir\Documents\Project\в разработке\ChatBot_Sharky\bin\Debug\net6.0-windows\VintageStorySummon", _vintageStorySummons);
                     //bool eldenRingWeaponListResul = await LoadRouletteList(@"C:\Users\Damir\Documents\Project\в разработке\ChatBot_Sharky\bin\Debug\net6.0-windows\EldenRingImg", _eldenRingWeapons);
                     //bool vw = await LoadRouletteList(@"C:\Users\Damir\Documents\Project\в разработке\ChatBot_Sharky\bin\Debug\net6.0-windows\VRisingWeapons", _vRisingWeapons);
@@ -190,6 +192,8 @@ namespace ChatBot_Sharky.Model
                 SettingMainContext.AddVRisingWeapon(weapon);
             }
         }
+
+        
 
         private static async Task LoadRouletteEldenRingWeapons()
         {
@@ -386,6 +390,53 @@ namespace ChatBot_Sharky.Model
             }
 
                     return shuffledWeapons;
+        }
+
+        public static List<WarFaceWeapon> GetRandomListEnshraudedWeapon(string selectedWeapon, int donationAmount)
+        {
+            List<WarFaceWeapon> shuffledWeapons = new List<WarFaceWeapon>();
+            WarFaceWeapon selectedWeaponObject = null;
+            switch (donationAmount)
+            {
+                case 1333:
+
+                    bool exist = _enshraudedWeapons.Any(w => w.WeaponName == selectedWeapon);
+                    if (exist)
+                    {
+                        var weapon = _enshraudedWeapons.FirstOrDefault(w => w.WeaponName == selectedWeapon);
+                        selectedWeaponObject = weapon;
+                        SettingMainContext.AddSelectedWeapon(selectedWeaponObject);
+                    }
+
+                    while (shuffledWeapons.Count < 40)
+                    {
+
+                        if (shuffledWeapons.Count == 35)
+                        {
+                            if (selectedWeaponObject != null)
+                            {
+                                shuffledWeapons.Add(selectedWeaponObject); // в списке в итоге только 1 пушка на которой должна остановится рулетка
+                                continue;
+                            }
+                        }
+
+                        int randomIndex = Random.Shared.Next(_enshraudedWeapons.Count);
+                        WarFaceWeapon randomWeapon = _enshraudedWeapons[randomIndex];
+                        if (randomWeapon != selectedWeaponObject)
+                        {
+                            shuffledWeapons.Add(randomWeapon);
+                        }
+                    }
+
+                    break;
+
+                
+
+                default:
+                    break;
+            }
+
+            return shuffledWeapons;
         }
 
         public static List<WarFaceWeapon> GetRandomListEldenRingWeapon(string selectedWeapon, int donationAmount)
@@ -1089,6 +1140,40 @@ namespace ChatBot_Sharky.Model
             {
 
                 Service.SendMessage($"Ошибка {ex.Message} в RouletteRandomWeapon.GetRandomVRisingSkill");
+                Service.AddCrashlog(ex);
+            }
+
+
+            return weapon;
+
+
+        }
+
+        public static WarFaceWeapon GetRandomEnshraudedWeapon(int donationAmount)
+        {
+            WarFaceWeapon weapon = null;
+
+            try
+            {
+                if (Profile == "enshrauded")
+                {
+                    switch (donationAmount)
+                    {
+
+                        case 1333:
+                            weapon = _enshraudedWeapons[Random.Shared.Next(_enshraudedWeapons.Count)];
+                            break;
+
+                        default: break;
+                    }
+                }
+
+
+            }
+            catch (Exception ex)
+            {
+
+                Service.SendMessage($"Ошибка {ex.Message} в RouletteRandomWeapon.GetRandomEnshraudedWeapon");
                 Service.AddCrashlog(ex);
             }
 

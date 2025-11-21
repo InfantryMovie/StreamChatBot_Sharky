@@ -26,6 +26,8 @@ namespace ChatBot_Sharky.Model.CommandsFolder
     public class MinecraftCommand
     {
         public static string BuffCommand { get; set; }
+        public static string BuffCommandChat { get; set; }
+        public static string BuffCommandGroup { get; set; }
         public static bool IsTimeOutMineCommand { get; set; }
         public static int DeadCountChangeIndex { get; set; } = 0;
         public static int LostDeadCoolDawn { get; set; } = 0;

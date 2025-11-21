@@ -124,8 +124,11 @@ namespace ChatBot_Sharky
                 await StreamGame.GetName();
 
                 await DbSqlite.LoadMinecraftBuffRateAsync();
-                SettingMainContext.MinecraftBuffRate.LoadRateToViewModel();
-
+                await DbSqlite.LoadMinecraftBuffRateChatAsync();
+                await DbSqlite.LoadMinecraftBuffRateGroupAsync();
+                SettingMainContext.MinecraftBuffRate.LoadRateToViewModel(MinecraftCommand.BuffCommand);
+                SettingMainContext.MinecraftBuffRateChat.LoadRateToViewModel(MinecraftCommand.BuffCommandChat);
+                SettingMainContext.MinecraftBuffRateGroup.LoadRateToViewModel(MinecraftCommand.BuffCommandGroup);
 
 
                 /*string[] commandsLesnayaBanda = new string[] { "[server]/entity spawn bear-female-brown 9", "[server]/entity spawn wolf-male 18", "[server]/entity spawn hyena-male 18" };
@@ -155,31 +158,31 @@ namespace ChatBot_Sharky
                     "[server]/xc summonnamed minecraft:Zombie Нежить",},
                     18), "/MinecraftGroupMonster/Нежить.png", 1717);*/
 
-               /* await MinecraftGroupMonster.CreateGroupMonsterAsync("Големы",
-                    GetCommandGroupMonsters(
-                    new string[] { "[server]/xc summonnamed twilightforest:carminite_golem Golem",
-                    "[server]/xc summonnamed grimoireofgaia:cobblestone_golem Golem"},
-                    18), "https://i.postimg.cc/v8C7KDfK/Golems.png", 2123);
+                /* await MinecraftGroupMonster.CreateGroupMonsterAsync("Големы",
+                     GetCommandGroupMonsters(
+                     new string[] { "[server]/xc summonnamed twilightforest:carminite_golem Golem",
+                     "[server]/xc summonnamed grimoireofgaia:cobblestone_golem Golem"},
+                     18), "https://i.postimg.cc/v8C7KDfK/Golems.png", 2123);
 
-                await MinecraftGroupMonster.CreateGroupMonsterAsync("Гиганты",
-                    GetCommandGroupMonsters(
-                    new string[] { "[server]/xc summonnamed twilightforest:armored_giant Giant"},
-                    18), "https://i.postimg.cc/3WMwFsyL/Giant.png", 2124);
+                 await MinecraftGroupMonster.CreateGroupMonsterAsync("Гиганты",
+                     GetCommandGroupMonsters(
+                     new string[] { "[server]/xc summonnamed twilightforest:armored_giant Giant"},
+                     18), "https://i.postimg.cc/3WMwFsyL/Giant.png", 2124);
 
-                await MinecraftGroupMonster.CreateGroupMonsterAsync("Йети",
-                    GetCommandGroupMonsters(
-                    new string[] { "[server]/xc summonnamed twilightforest:yeti Yeti"},
-                    36), "https://i.postimg.cc/59Xqp8Yv/Yeti.png", 2125);
+                 await MinecraftGroupMonster.CreateGroupMonsterAsync("Йети",
+                     GetCommandGroupMonsters(
+                     new string[] { "[server]/xc summonnamed twilightforest:yeti Yeti"},
+                     36), "https://i.postimg.cc/59Xqp8Yv/Yeti.png", 2125);
 
-                await MinecraftGroupMonster.CreateGroupMonsterAsync("Покинутые",
-                    GetCommandGroupMonsters(
-                    new string[] { "[server]/xc summonnamed alexscaves:forsaken Forsaken"},
-                    18), "https://i.postimg.cc/Hn8x5YLc/Forsakens.png", 2126);
+                 await MinecraftGroupMonster.CreateGroupMonsterAsync("Покинутые",
+                     GetCommandGroupMonsters(
+                     new string[] { "[server]/xc summonnamed alexscaves:forsaken Forsaken"},
+                     18), "https://i.postimg.cc/Hn8x5YLc/Forsakens.png", 2126);
 
-                await MinecraftGroupMonster.CreateGroupMonsterAsync("Дум",
-                    GetCommandGroupMonsters(
-                    new string[] { "[server]/xc summonnamed doom:chaingunner ChainGunner"},
-                    36), "https://i.postimg.cc/63mqy2Bx/Chain-Gunner.png", 2127);*/
+                 await MinecraftGroupMonster.CreateGroupMonsterAsync("Дум",
+                     GetCommandGroupMonsters(
+                     new string[] { "[server]/xc summonnamed doom:chaingunner ChainGunner"},
+                     36), "https://i.postimg.cc/63mqy2Bx/Chain-Gunner.png", 2127);*/
 
             });
 

@@ -511,6 +511,12 @@
                                     Checked="cb_vRisingWeapon_Checked"
                                     Content="VRising" />
 
+                                <CheckBox
+                                    x:Name="cb_enshraudedWeapon"
+                                    Margin="5"
+                                    Checked="cb_enshraudedWeapon_Checked"
+                                    Content="Enshrauded" />
+
                                 <StackPanel Orientation="Horizontal">
                                     <CheckBox
                                         x:Name="cb_minecraftx1"
@@ -1912,113 +1918,380 @@
                         </TabItem>
 
                         <TabItem Header="Модификаторы Спавна" Style="{StaticResource TabItemStyle}">
-                            <StackPanel
-                                Margin="35"
+                            <Border
+                                Margin="15"
                                 HorizontalAlignment="Center"
-                                VerticalAlignment="Top">
-                                <TextBox
-                                    x:Name="tb_mine_hp"
-                                    Width="150"
-                                    Height="auto"
-                                    Margin="5"
-                                    Padding="5"
-                                    HorizontalAlignment="Center"
-                                    VerticalAlignment="Top"
-                                    materialDesign:HintAssist.Hint="здоровье"
-                                    Foreground="White"
-                                    KeyDown="tb_mine_hp_KeyDown"
-                                    Text="{Binding MinecraftBuffRate.Hp}"
-                                    TextWrapping="Wrap">
-                                    <TextBox.ToolTip>
-                                        <TextBlock Text="HP на момент спавна" />
-                                    </TextBox.ToolTip>
-                                </TextBox>
-                                <TextBox
-                                    x:Name="tb_mine_maxhp"
-                                    Width="150"
-                                    Height="auto"
-                                    Margin="5"
-                                    Padding="5"
-                                    HorizontalAlignment="Center"
-                                    VerticalAlignment="Top"
-                                    materialDesign:HintAssist.Hint="максимальное здоровье"
-                                    Foreground="White"
-                                    KeyDown="tb_mine_hp_KeyDown"
-                                    Text="{Binding MinecraftBuffRate.MaxHp}"
-                                    TextWrapping="Wrap">
-                                    <TextBox.ToolTip>
-                                        <TextBlock Text="Максимальное HP" />
-                                    </TextBox.ToolTip>
-                                </TextBox>
-                                <TextBox
-                                    x:Name="tb_mine_attackSpeed"
-                                    Width="150"
-                                    Height="auto"
-                                    Margin="5"
-                                    Padding="5"
-                                    HorizontalAlignment="Center"
-                                    VerticalAlignment="Top"
-                                    materialDesign:HintAssist.Hint="скорость атаки"
-                                    Foreground="White"
-                                    KeyDown="tb_mine_hp_KeyDown"
-                                    Text="{Binding MinecraftBuffRate.AttackSpeed}"
-                                    TextWrapping="Wrap">
-                                    <TextBox.ToolTip>
-                                        <TextBlock Text="Cкорость Атаки" />
-                                    </TextBox.ToolTip>
-                                </TextBox>
-                                <TextBox
-                                    x:Name="tb_mine_armor"
-                                    Width="150"
-                                    Height="auto"
-                                    Margin="5"
-                                    Padding="5"
-                                    HorizontalAlignment="Center"
-                                    VerticalAlignment="Top"
-                                    materialDesign:HintAssist.Hint="Броня"
-                                    Foreground="White"
-                                    KeyDown="tb_mine_hp_KeyDown"
-                                    Text="{Binding MinecraftBuffRate.Armor}"
-                                    TextWrapping="Wrap">
-                                    <TextBox.ToolTip>
-                                        <TextBlock Text="Броня" />
-                                    </TextBox.ToolTip>
-                                </TextBox>
-                                <TextBox
-                                    x:Name="tb_mine_attackPower"
-                                    Width="150"
-                                    Height="auto"
-                                    Margin="5"
-                                    Padding="5"
-                                    HorizontalAlignment="Center"
-                                    VerticalAlignment="Top"
-                                    materialDesign:HintAssist.Hint="Сила Атаки"
-                                    Foreground="White"
-                                    KeyDown="tb_mine_hp_KeyDown"
-                                    Text="{Binding MinecraftBuffRate.AttackPower}"
-                                    TextWrapping="Wrap">
-                                    <TextBox.ToolTip>
-                                        <TextBlock Text="Сила Атаки" />
-                                    </TextBox.ToolTip>
-                                </TextBox>
-                                <TextBox
-                                    x:Name="tb_mine_speed"
-                                    Width="150"
-                                    Height="auto"
-                                    Margin="5"
-                                    Padding="5"
-                                    HorizontalAlignment="Center"
-                                    VerticalAlignment="Top"
-                                    materialDesign:HintAssist.Hint="Скорость Перемещения"
-                                    Foreground="White"
-                                    KeyDown="tb_mine_hp_KeyDown"
-                                    Text="{Binding MinecraftBuffRate.Speed}"
-                                    TextWrapping="Wrap">
-                                    <TextBox.ToolTip>
-                                        <TextBlock Text="Скорость Перемещения" />
-                                    </TextBox.ToolTip>
-                                </TextBox>
-                            </StackPanel>
+                                VerticalAlignment="Center"
+                                Background="#414141"
+                                CornerRadius="15">
+                                <Border.Effect>
+                                    <DropShadowEffect
+                                        BlurRadius="5"
+                                        Direction="280"
+                                        ShadowDepth="1" />
+                                </Border.Effect>
+                                <StackPanel Orientation="Horizontal">
+                                    <StackPanel
+                                        Margin="35"
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Top">
+                                        <TextBlock
+                                            Margin="5"
+                                            Padding="5"
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Top"
+                                            FontSize="24"
+                                            FontStyle="Normal"
+                                            Foreground="White"
+                                            KeyDown="tb_mine_hp_KeyDown"
+                                            Text="Модификаторы Рулетки:"
+                                            TextDecorations="Underline" />
+                                        <TextBox
+                                            x:Name="tb_mine_hp"
+                                            Width="150"
+                                            Height="auto"
+                                            Margin="5"
+                                            Padding="5"
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Top"
+                                            materialDesign:HintAssist.Hint="здоровье"
+                                            Foreground="White"
+                                            KeyDown="tb_mine_hp_KeyDown"
+                                            Text="{Binding MinecraftBuffRate.Hp}"
+                                            TextWrapping="Wrap">
+                                            <TextBox.ToolTip>
+                                                <TextBlock Text="HP на момент спавна" />
+                                            </TextBox.ToolTip>
+                                        </TextBox>
+                                        <TextBox
+                                            x:Name="tb_mine_maxhp"
+                                            Width="150"
+                                            Height="auto"
+                                            Margin="5"
+                                            Padding="5"
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Top"
+                                            materialDesign:HintAssist.Hint="максимальное здоровье"
+                                            Foreground="White"
+                                            KeyDown="tb_mine_hp_KeyDown"
+                                            Text="{Binding MinecraftBuffRate.MaxHp}"
+                                            TextWrapping="Wrap">
+                                            <TextBox.ToolTip>
+                                                <TextBlock Text="Максимальное HP" />
+                                            </TextBox.ToolTip>
+                                        </TextBox>
+                                        <TextBox
+                                            x:Name="tb_mine_attackSpeed"
+                                            Width="150"
+                                            Height="auto"
+                                            Margin="5"
+                                            Padding="5"
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Top"
+                                            materialDesign:HintAssist.Hint="скорость атаки"
+                                            Foreground="White"
+                                            KeyDown="tb_mine_hp_KeyDown"
+                                            Text="{Binding MinecraftBuffRate.AttackSpeed}"
+                                            TextWrapping="Wrap">
+                                            <TextBox.ToolTip>
+                                                <TextBlock Text="Cкорость Атаки" />
+                                            </TextBox.ToolTip>
+                                        </TextBox>
+                                        <TextBox
+                                            x:Name="tb_mine_armor"
+                                            Width="150"
+                                            Height="auto"
+                                            Margin="5"
+                                            Padding="5"
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Top"
+                                            materialDesign:HintAssist.Hint="Броня"
+                                            Foreground="White"
+                                            KeyDown="tb_mine_hp_KeyDown"
+                                            Text="{Binding MinecraftBuffRate.Armor}"
+                                            TextWrapping="Wrap">
+                                            <TextBox.ToolTip>
+                                                <TextBlock Text="Броня" />
+                                            </TextBox.ToolTip>
+                                        </TextBox>
+                                        <TextBox
+                                            x:Name="tb_mine_attackPower"
+                                            Width="150"
+                                            Height="auto"
+                                            Margin="5"
+                                            Padding="5"
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Top"
+                                            materialDesign:HintAssist.Hint="Сила Атаки"
+                                            Foreground="White"
+                                            KeyDown="tb_mine_hp_KeyDown"
+                                            Text="{Binding MinecraftBuffRate.AttackPower}"
+                                            TextWrapping="Wrap">
+                                            <TextBox.ToolTip>
+                                                <TextBlock Text="Сила Атаки" />
+                                            </TextBox.ToolTip>
+                                        </TextBox>
+                                        <TextBox
+                                            x:Name="tb_mine_speed"
+                                            Width="150"
+                                            Height="auto"
+                                            Margin="5"
+                                            Padding="5"
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Top"
+                                            materialDesign:HintAssist.Hint="Скорость Перемещения"
+                                            Foreground="White"
+                                            KeyDown="tb_mine_hp_KeyDown"
+                                            Text="{Binding MinecraftBuffRate.Speed}"
+                                            TextWrapping="Wrap">
+                                            <TextBox.ToolTip>
+                                                <TextBlock Text="Скорость Перемещения" />
+                                            </TextBox.ToolTip>
+                                        </TextBox>
+                                    </StackPanel>
+
+                                    <StackPanel
+                                        Margin="35"
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Top">
+                                        <TextBlock
+                                            Margin="5"
+                                            Padding="5"
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Top"
+                                            FontSize="24"
+                                            FontStyle="Normal"
+                                            Foreground="White"
+                                            KeyDown="tb_mine_hp_KeyDown"
+                                            Text="Модификаторы Чата:"
+                                            TextDecorations="Underline" />
+                                        <TextBox
+                                            x:Name="tb_mine_hpchat"
+                                            Width="150"
+                                            Height="auto"
+                                            Margin="5"
+                                            Padding="5"
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Top"
+                                            materialDesign:HintAssist.Hint="здоровье"
+                                            Foreground="White"
+                                            KeyDown="tb_mine_hpchat_KeyDown"
+                                            Text="{Binding MinecraftBuffRateChat.Hp}"
+                                            TextWrapping="Wrap">
+                                            <TextBox.ToolTip>
+                                                <TextBlock Text="HP на момент спавна" />
+                                            </TextBox.ToolTip>
+                                        </TextBox>
+                                        <TextBox
+                                            x:Name="tb_mine_maxhpchat"
+                                            Width="150"
+                                            Height="auto"
+                                            Margin="5"
+                                            Padding="5"
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Top"
+                                            materialDesign:HintAssist.Hint="максимальное здоровье"
+                                            Foreground="White"
+                                            KeyDown="tb_mine_hpchat_KeyDown"
+                                            Text="{Binding MinecraftBuffRateChat.MaxHp}"
+                                            TextWrapping="Wrap">
+                                            <TextBox.ToolTip>
+                                                <TextBlock Text="Максимальное HP" />
+                                            </TextBox.ToolTip>
+                                        </TextBox>
+                                        <TextBox
+                                            x:Name="tb_mine_attackSpeedchat"
+                                            Width="150"
+                                            Height="auto"
+                                            Margin="5"
+                                            Padding="5"
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Top"
+                                            materialDesign:HintAssist.Hint="скорость атаки"
+                                            Foreground="White"
+                                            KeyDown="tb_mine_hpchat_KeyDown"
+                                            Text="{Binding MinecraftBuffRateChat.AttackSpeed}"
+                                            TextWrapping="Wrap">
+                                            <TextBox.ToolTip>
+                                                <TextBlock Text="Cкорость Атаки" />
+                                            </TextBox.ToolTip>
+                                        </TextBox>
+                                        <TextBox
+                                            x:Name="tb_mine_armorchat"
+                                            Width="150"
+                                            Height="auto"
+                                            Margin="5"
+                                            Padding="5"
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Top"
+                                            materialDesign:HintAssist.Hint="Броня"
+                                            Foreground="White"
+                                            KeyDown="tb_mine_hpchat_KeyDown"
+                                            Text="{Binding MinecraftBuffRateChat.Armor}"
+                                            TextWrapping="Wrap">
+                                            <TextBox.ToolTip>
+                                                <TextBlock Text="Броня" />
+                                            </TextBox.ToolTip>
+                                        </TextBox>
+                                        <TextBox
+                                            x:Name="tb_mine_attackPowerchat"
+                                            Width="150"
+                                            Height="auto"
+                                            Margin="5"
+                                            Padding="5"
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Top"
+                                            materialDesign:HintAssist.Hint="Сила Атаки"
+                                            Foreground="White"
+                                            KeyDown="tb_mine_hpchat_KeyDown"
+                                            Text="{Binding MinecraftBuffRateChat.AttackPower}"
+                                            TextWrapping="Wrap">
+                                            <TextBox.ToolTip>
+                                                <TextBlock Text="Сила Атаки" />
+                                            </TextBox.ToolTip>
+                                        </TextBox>
+                                        <TextBox
+                                            x:Name="tb_mine_speedchat"
+                                            Width="150"
+                                            Height="auto"
+                                            Margin="5"
+                                            Padding="5"
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Top"
+                                            materialDesign:HintAssist.Hint="Скорость Перемещения"
+                                            Foreground="White"
+                                            KeyDown="tb_mine_hpchat_KeyDown"
+                                            Text="{Binding MinecraftBuffRateChat.Speed}"
+                                            TextWrapping="Wrap">
+                                            <TextBox.ToolTip>
+                                                <TextBlock Text="Скорость Перемещения" />
+                                            </TextBox.ToolTip>
+                                        </TextBox>
+                                    </StackPanel>
+
+                                    <StackPanel
+                                        Margin="35"
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Top">
+                                        <TextBlock
+                                            Margin="5"
+                                            Padding="5"
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Top"
+                                            FontSize="24"
+                                            FontStyle="Normal"
+                                            Foreground="White"
+                                            Text="Модификаторы Наемников:"
+                                            TextDecorations="Underline" />
+                                        <TextBox
+                                            x:Name="tb_mine_hpgroup"
+                                            Width="150"
+                                            Height="auto"
+                                            Margin="5"
+                                            Padding="5"
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Top"
+                                            materialDesign:HintAssist.Hint="здоровье"
+                                            Foreground="White"
+                                            KeyDown="tb_mine_hpgroup_KeyDown"
+                                            Text="{Binding MinecraftBuffRateGroup.Hp}"
+                                            TextWrapping="Wrap">
+                                            <TextBox.ToolTip>
+                                                <TextBlock Text="HP на момент спавна" />
+                                            </TextBox.ToolTip>
+                                        </TextBox>
+                                        <TextBox
+                                            x:Name="tb_mine_maxhpgroup"
+                                            Width="150"
+                                            Height="auto"
+                                            Margin="5"
+                                            Padding="5"
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Top"
+                                            materialDesign:HintAssist.Hint="максимальное здоровье"
+                                            Foreground="White"
+                                            KeyDown="tb_mine_hpgroup_KeyDown"
+                                            Text="{Binding MinecraftBuffRateGroup.MaxHp}"
+                                            TextWrapping="Wrap">
+                                            <TextBox.ToolTip>
+                                                <TextBlock Text="Максимальное HP" />
+                                            </TextBox.ToolTip>
+                                        </TextBox>
+                                        <TextBox
+                                            x:Name="tb_mine_attackSpeedgroup"
+                                            Width="150"
+                                            Height="auto"
+                                            Margin="5"
+                                            Padding="5"
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Top"
+                                            materialDesign:HintAssist.Hint="скорость атаки"
+                                            Foreground="White"
+                                            KeyDown="tb_mine_hpgroup_KeyDown"
+                                            Text="{Binding MinecraftBuffRateGroup.AttackSpeed}"
+                                            TextWrapping="Wrap">
+                                            <TextBox.ToolTip>
+                                                <TextBlock Text="Cкорость Атаки" />
+                                            </TextBox.ToolTip>
+                                        </TextBox>
+                                        <TextBox
+                                            x:Name="tb_mine_armorgroup"
+                                            Width="150"
+                                            Height="auto"
+                                            Margin="5"
+                                            Padding="5"
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Top"
+                                            materialDesign:HintAssist.Hint="Броня"
+                                            Foreground="White"
+                                            KeyDown="tb_mine_hpgroup_KeyDown"
+                                            Text="{Binding MinecraftBuffRateGroup.Armor}"
+                                            TextWrapping="Wrap">
+                                            <TextBox.ToolTip>
+                                                <TextBlock Text="Броня" />
+                                            </TextBox.ToolTip>
+                                        </TextBox>
+                                        <TextBox
+                                            x:Name="tb_mine_attackPowergroup"
+                                            Width="150"
+                                            Height="auto"
+                                            Margin="5"
+                                            Padding="5"
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Top"
+                                            materialDesign:HintAssist.Hint="Сила Атаки"
+                                            Foreground="White"
+                                            KeyDown="tb_mine_hpgroup_KeyDown"
+                                            Text="{Binding MinecraftBuffRateGroup.AttackPower}"
+                                            TextWrapping="Wrap">
+                                            <TextBox.ToolTip>
+                                                <TextBlock Text="Сила Атаки" />
+                                            </TextBox.ToolTip>
+                                        </TextBox>
+                                        <TextBox
+                                            x:Name="tb_mine_speedgroup"
+                                            Width="150"
+                                            Height="auto"
+                                            Margin="5"
+                                            Padding="5"
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Top"
+                                            materialDesign:HintAssist.Hint="Скорость Перемещения"
+                                            Foreground="White"
+                                            KeyDown="tb_mine_hpgroup_KeyDown"
+                                            Text="{Binding MinecraftBuffRateGroup.Speed}"
+                                            TextWrapping="Wrap">
+                                            <TextBox.ToolTip>
+                                                <TextBlock Text="Скорость Перемещения" />
+                                            </TextBox.ToolTip>
+                                        </TextBox>
+                                    </StackPanel>
+
+                                </StackPanel>
+                            </Border>
+
+
+
                         </TabItem>
 
                         <TabItem Header="Наёмники" Style="{StaticResource TabItemStyle}">
@@ -2123,6 +2396,79 @@
 
                                     </StackPanel>
                                 </Border>
+
+                                <ListBox
+                                    Width="auto"
+                                    Height="500"
+                                    HorizontalAlignment="Stretch"
+                                    VerticalAlignment="Center"
+                                    HorizontalContentAlignment="Center"
+                                    ItemsSource="{Binding GroupMonsters}"
+                                    ScrollViewer.CanContentScroll="False"
+                                    ScrollViewer.HorizontalScrollBarVisibility="Hidden"
+                                    ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                    VirtualizingStackPanel.IsVirtualizing="True"
+                                    VirtualizingStackPanel.VirtualizationMode="Recycling">
+
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <WrapPanel
+                                                HorizontalAlignment="Center"
+                                                VerticalAlignment="Center"
+                                                Orientation="Horizontal">
+                                                <Border
+                                                    Padding="15"
+                                                    HorizontalAlignment="Center"
+                                                    VerticalAlignment="Center"
+                                                    Background="#414141"
+                                                    CornerRadius="15">
+                                                    <StackPanel>
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <Image
+                                                                x:Name="img_mineGroupMonster"
+                                                                Width="150"
+                                                                Height="150"
+                                                                Margin="5"
+                                                                HorizontalAlignment="Center"
+                                                                VerticalAlignment="Center"
+                                                                Cursor="Hand"
+                                                                MouseLeftButtonUp="img_mineGroupMonster_MouseLeftButtonUp"
+                                                                RenderOptions.BitmapScalingMode="HighQuality"
+                                                                Source="{Binding GroupImageUrl}" />
+                                                            <StackPanel VerticalAlignment="Center">
+                                                                <TextBlock
+                                                                    Margin="5"
+                                                                    FontSize="16"
+                                                                    FontWeight="Bold"
+                                                                    Foreground="White"
+                                                                    Text="{Binding GroupName}" />
+                                                                <TextBlock
+                                                                    Margin="5"
+                                                                    FontSize="16"
+                                                                    FontWeight="Bold"
+                                                                    Foreground="White"
+                                                                    Text="{Binding DonationCost}" />
+                                                                <TextBlock
+                                                                    Margin="5"
+                                                                    FontSize="16"
+                                                                    FontWeight="Bold"
+                                                                    Foreground="White"
+                                                                    Text="{Binding LastUse}" />
+                                                            </StackPanel>
+                                                        </StackPanel>
+                                                        <TextBlock
+                                                            Width="600"
+                                                            FontSize="16"
+                                                            FontWeight="Bold"
+                                                            Foreground="White"
+                                                            Text="{Binding Command}"
+                                                            TextWrapping="Wrap" />
+                                                    </StackPanel>
+                                                </Border>
+                                            </WrapPanel>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
                             </StackPanel>
                         </TabItem>
                     </TabControl>

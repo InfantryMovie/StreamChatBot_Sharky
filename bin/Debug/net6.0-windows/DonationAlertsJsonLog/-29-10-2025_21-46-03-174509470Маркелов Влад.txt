@@ -1,0 +1,25 @@
+{
+  "id": 174509470,
+  "name": "Donations",
+  "username": "Маркелов Влад",
+  "message": null,
+  "message_type": "text",
+  "payin_system": {
+    "title": "Faster Payments System"
+  },
+  "amount": 300,
+  "currency": "RUB",
+  "is_shown": 0,
+  "amount_in_user_currency": 300,
+  "recipient_name": "InfantryMovie",
+  "recipient": {
+    "user_id": 30624,
+    "code": "infantrymovie",
+    "name": "InfantryMovie",
+    "avatar": null
+  },
+  "created_at": "2025-10-29 18:46:01",
+  "created_at_ts": 1761763561,
+  "shown_at": null,
+  "shown_at_ts": null
+}

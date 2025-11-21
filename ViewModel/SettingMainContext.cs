@@ -29,15 +29,98 @@ namespace ChatBot_Sharky.ViewModel
         public static ObservableCollection<VintageStoryCommandViewModel> VintageStoryCommands { get; set; } = new ObservableCollection<VintageStoryCommandViewModel>();
         public static ObservableCollection<WarFaceWeaponViewModel> SelectedWeapons { get; set; } = new ObservableCollection<WarFaceWeaponViewModel> ();
         public static ObservableCollection<RouletteWeaponViewModel> VRisingWeapons { get; set; } = new ObservableCollection<RouletteWeaponViewModel>();
+        public static ObservableCollection<RouletteWeaponViewModel> EnshraudedWeapons { get; set; } = new ObservableCollection<RouletteWeaponViewModel>();
         public static ObservableCollection<RouletteWeaponViewModel> VRisingSkills { get; set; } = new ObservableCollection<RouletteWeaponViewModel>();
         public static ObservableCollection<RouletteWeaponViewModel> EldenRingWeapons { get; set; } = new ObservableCollection<RouletteWeaponViewModel>();
+        public static ObservableCollection<MinecraftGroupMonsterViewModel> GroupMonsters { get; set; } = new ObservableCollection<MinecraftGroupMonsterViewModel>();
         public static ObservableCollection<NotificationViewModel> Notifications { get; set; } = new ObservableCollection<NotificationViewModel> ();
         public static MinecraftBuffRateViewModel MinecraftBuffRate { get; set; } = new MinecraftBuffRateViewModel();
+        public static MinecraftBuffRateViewModel MinecraftBuffRateChat { get; set; } = new MinecraftBuffRateViewModel();
+        public static MinecraftBuffRateViewModel MinecraftBuffRateGroup { get; set; } = new MinecraftBuffRateViewModel();
         public static CustomTimerViewModel CustomTimer { get; set; } = new CustomTimerViewModel();
         public static TopStreamViewModel TopStreams { get; set; } = new TopStreamViewModel();
         public static TopStreamMonthViewModel TopStreamsMonths { get; set; } = new TopStreamMonthViewModel();
         public static BoostySubFundViewModel BoostySubFund { get; set; } = new BoostySubFundViewModel();
         static bool IsNotificationRun { get; set; } = false;
+
+        public static async Task AddGroupMonstersViewModelAsyns(MinecraftGroupMonster gms)
+        {
+            await System.Windows.Application.Current.Dispatcher.BeginInvoke(() =>
+            {
+                try
+                {
+                    
+                    GroupMonsters.Add(new MinecraftGroupMonsterViewModel()
+                    {
+                        Id = gms.Id,
+                        GroupName = gms.GroupName,
+                        Command = RebildComandString(gms.Command),
+                        DonationCost = gms.DonationCost,
+                        LastUse = gms.LastUse,
+                        GroupImageUrl = new Uri(gms.GroupImageUrl),
+                        IsOn = gms.IsOn,
+                    });
+
+                }
+                catch (Exception ex)
+                {
+                    Service.AddCrashlog(ex);
+                    Service.SendMessage($"Ошибка: {ex.Message} в методе SettingMainContext.AddGroupMonstersViewModelAsyns");
+                }
+            });
+        }
+
+        private static string RebildComandString(string[] command)
+        {
+            if (command == null || command.Length == 0)
+                return string.Empty;
+
+            // Получим список строк-команд: если массив содержит одну строку с запятыми — разобьём её,
+            // иначе будем использовать элементы массива как есть.
+            IEnumerable<string> items;
+            if (command.Length == 1 && command[0].Contains(","))
+            {
+                items = command[0].Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)
+                                  .Select(s => s.Trim());
+            }
+            else
+            {
+                items = command.Select(s => (s ?? string.Empty).Trim())
+                               .Where(s => !string.IsNullOrEmpty(s));
+            }
+
+            // Посчитаем повторения
+            var counts = new Dictionary<string, int>(StringComparer.Ordinal);
+            foreach (var item in items)
+            {
+                if (counts.ContainsKey(item))
+                    counts[item]++;
+                else
+                    counts[item] = 1;
+            }
+
+            if (counts.Count == 0)
+                return string.Empty;
+
+            // Сортируем: сначала по убыванию количества, затем по тексту команды
+            var ordered = counts.OrderByDescending(kv => kv.Value)
+                                .ThenBy(kv => kv.Key, StringComparer.Ordinal);
+
+            // Формируем строку: каждая запись — "команда + пробел + число," + перенос строки
+            var sb = new System.Text.StringBuilder();
+            foreach (var kv in ordered)
+            {
+                sb.Append(kv.Key);
+                sb.Append(' ');
+                sb.Append(kv.Value);
+                sb.Append(',');
+                sb.AppendLine();
+            }
+
+            // При желании можно убрать последний перевод строки/запятую — но в примере они присутствовали.
+            return sb.ToString();
+        }
+
         public static async Task AddFundRaisingViewModelAsync(BaseFundRaising fundRaising)
         {
             await System.Windows.Application.Current.Dispatcher.BeginInvoke(() =>
@@ -256,6 +339,31 @@ namespace ChatBot_Sharky.ViewModel
 
                     Service.AddCrashlog(ex);
                     Service.SendMessage($"Ошибка: {ex.Message} в методе SettingMainContext.AddVRisingWeapon");
+                }
+            });
+        }
+
+        public static async void AddEnshraudedWeapon(RouletteWeapons weapon)
+        {
+            await System.Windows.Application.Current.Dispatcher.BeginInvoke(() =>
+            {
+                try
+                {
+                    EnshraudedWeapons.Add(new RouletteWeaponViewModel()
+                    {
+                        WeaponName = weapon.Name,
+                        WeaponUri = new Uri(weapon.Path),
+                        IsSelected = weapon.IsSelected,
+                        Id = weapon.Id,
+
+                    });
+
+                }
+                catch (Exception ex)
+                {
+
+                    Service.AddCrashlog(ex);
+                    Service.SendMessage($"Ошибка: {ex.Message} в методе SettingMainContext.AddEnshraudedWeapon");
                 }
             });
         }

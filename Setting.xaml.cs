@@ -2240,6 +2240,66 @@ namespace ChatBot_Sharky
             }
         }
 
-      
+        private async void tb_mine_hpchat_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key != Key.Enter) return;
+
+            string hp = string.Empty;
+            string maxhp = string.Empty;
+            string attackSpeed = string.Empty;
+            string armor = string.Empty;
+            string attackPower = string.Empty;
+            string speed = string.Empty;
+
+            hp = tb_mine_hpchat.Text.Trim();
+            maxhp = tb_mine_maxhpchat.Text.Trim();
+            attackSpeed = tb_mine_attackSpeedchat.Text.Trim();
+            armor = tb_mine_armorchat.Text.Trim();
+            attackPower = tb_mine_attackPowerchat.Text.Trim();
+            speed = tb_mine_speedchat.Text.Trim();
+
+            MinecraftCommand.BuffCommandChat = $" \"tough2\" \"{hp},{maxhp},{attackSpeed},{armor},{attackPower},{speed}\""; ;
+
+            await DbSqlite.UpdateMinecraftBuffRateChatAsync(hp, maxhp, attackSpeed, armor, attackPower, speed);
+        }
+
+        private async void tb_mine_hpgroup_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key != Key.Enter) return;
+
+            string hp = string.Empty;
+            string maxhp = string.Empty;
+            string attackSpeed = string.Empty;
+            string armor = string.Empty;
+            string attackPower = string.Empty;
+            string speed = string.Empty;
+
+            hp = tb_mine_hpgroup.Text.Trim();
+            maxhp = tb_mine_maxhpgroup.Text.Trim();
+            attackSpeed = tb_mine_attackSpeedgroup.Text.Trim();
+            armor = tb_mine_armorgroup.Text.Trim();
+            attackPower = tb_mine_attackPowergroup.Text.Trim();
+            speed = tb_mine_speedgroup.Text.Trim();
+
+            MinecraftCommand.BuffCommandGroup = $" \"tough2\" \"{hp},{maxhp},{attackSpeed},{armor},{attackPower},{speed}\""; ;
+
+            await DbSqlite.UpdateMinecraftBuffRateGroupAsync(hp, maxhp, attackSpeed, armor, attackPower, speed);
+        }
+
+        private void img_mineGroupMonster_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+        {
+
+        }
+
+        private void cb_enshraudedWeapon_Checked(object sender, RoutedEventArgs e)
+        {
+            RandomChallenge.LoadMinecraftSummon();
+            RouletteRandomWeapon.Profile = "enshrauded";
+            cb_mainWeapon.IsChecked = false;
+            cb_fishWeapon.IsChecked = false;
+            cb_minecraftSummon.IsChecked = false;
+            cb_vintageStorySummon.IsChecked = false;
+            cb_vRisingWeapon.IsChecked = false;
+        }
     }
 }

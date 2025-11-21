@@ -80,11 +80,11 @@ namespace ChatBot_Sharky.ViewModel
         }
 
 
-        public void LoadRateToViewModel()
+        public void LoadRateToViewModel(string buffCommand)
         {
-            if (string.IsNullOrEmpty(MinecraftCommand.BuffCommand)) return;
+            if (string.IsNullOrEmpty(buffCommand)) return;
 
-            string fullname = MinecraftCommand.BuffCommand;
+            string fullname = buffCommand;
             string[] parts = fullname.Split(' ');
             string fullRate = parts[2].Trim('"');
             string[] partsRate = fullRate.Split(",");
