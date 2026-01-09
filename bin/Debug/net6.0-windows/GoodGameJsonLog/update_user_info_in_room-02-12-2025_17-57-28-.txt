@@ -1,0 +1,28 @@
+{
+  "type": "update_user_info_in_room",
+  "data": {
+    "id": 1660002,
+    "name": "D__Grimm",
+    "nickname": "D__Grimm",
+    "username": "D__Grimm",
+    "premiums": [
+      "211411"
+    ],
+    "notifies": {
+      "211411": 0
+    },
+    "resubs": {
+      "211411": 4
+    },
+    "paymentsAll": {
+      "211411": 3
+    },
+    "gg_plus_tier": 0,
+    "invites": {
+      "0": 0
+    },
+    "inviteLevels": {
+      "0": 0
+    }
+  }
+}

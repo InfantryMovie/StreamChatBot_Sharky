@@ -236,14 +236,14 @@ namespace ChatBot_Sharky.Model.CommandsFolder
 
                         
 
-                        int hp = Random.Shared.Next(150,400);
+                        /*int hp = Random.Shared.Next(150,400);
                         int attackSpeed = Random.Shared.Next(5, 40);
                         int armor = Random.Shared.Next(3, 5);
                         if (isGrimoireofgaia) armor = Random.Shared.Next(10, 25);
                         int attackPower = Random.Shared.Next(15, 40);
                         string buffAtribute = $" \"tough2\" \"{hp},{hp},{attackSpeed},{armor},{attackPower},0.2\"";
-                        resultCommand += buffAtribute;
-                        //resultCommand += MinecraftCommand.BuffCommand;
+                        resultCommand += buffAtribute;*/
+                        resultCommand += MinecraftCommand.BuffCommand;
 
                     }
 
@@ -256,8 +256,8 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                            8 - сила атаки,
                            0.5 - модификатор скорости */
 
-                        string buffAtribute = " \"tough2\" \"80,80,8,5,8,0.1\"";
-                        //resultCommand += buffAtribute;
+                        /*string buffAtribute = " \"tough2\" \"80,80,8,5,8,0.1\"";
+                        //resultCommand += buffAtribute;*/
                         resultCommand += MinecraftCommand.BuffCommandChat;
                     }
                 }
@@ -272,14 +272,14 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                            8 - сила атаки,
                            0.5 - модификатор скорости */
 
-                        int hp = Random.Shared.Next(150, 400);
+                       /* int hp = Random.Shared.Next(150, 400);
                         int attackSpeed = Random.Shared.Next(5, 40);
                         int armor = Random.Shared.Next(3, 5);
                         if (isGrimoireofgaia) armor = Random.Shared.Next(10, 25);
                         int attackPower = Random.Shared.Next(15, 40);
                         string buffAtribute = $" \"tough2\" \"{hp},{hp},{attackSpeed},{armor},{attackPower},0.2\"";
-                        resultCommand += buffAtribute;
-                        //resultCommand += MinecraftCommand.BuffCommand;
+                        resultCommand += buffAtribute;*/
+                        resultCommand += MinecraftCommand.BuffCommand;
 
                     }
 
@@ -292,14 +292,16 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                            8 - сила атаки,
                            0.5 - модификатор скорости */
 
-                        string buffAtribute = " \"tough2\" \"80,80,8,5,8,0.1\"";
-                        //resultCommand += buffAtribute;
+                       /* string buffAtribute = " \"tough2\" \"80,80,8,5,8,0.1\"";
+                        //resultCommand += buffAtribute;*/
                         resultCommand += MinecraftCommand.BuffCommandChat;
                     }
                 }
             }
             else
             {
+
+
                 string comand = command.Command.Replace("nick", Regex.Replace(name, @"[/;’""~\[\]]", "_")).Replace($"{name}", $"\"{name}\"");
 
                 resultCommand = comand;

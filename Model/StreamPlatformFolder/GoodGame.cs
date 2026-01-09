@@ -575,17 +575,67 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                         await StreamSupport.AddSupport(newDonation.Id, newDonation.Name, "donation", newDonation.Message, newDonation.Amount, newDonation.Amount_in_user_currency, newDonation.Currency, newDonation.Create_At, "GoodGame");
                         KassaSound kassaSound = new KassaSound();
                         await kassaSound.RunSound();
-                        Service.SendMessage($"{userName} активировал премиум на GoodGame, суммой {amount} рублей, месяцев подряд: {resub}");
-                        await Voice.VoiceRunAsync($"{userName} активировал премиум на GoodGame, суммой {amount} рублей, месяцев подряд: {resub}");
+                        Service.SendMessage($"{userName} активировал премиум на GoodGame, месяцев подряд: {resub}");
+                        await Voice.VoiceRunAsync($"{userName} активировал премиум на GoodGame, месяцев подряд: {resub}");
 
                         string pathToFile = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Logo", "gg.png");
                          SettingMainContext.AddNotification(new NotificationViewModel()
                         {
                             TitleMsg = "Премиум",
-                            MainMsg = $"{userName} активировал премиум на GoodGame, суммой {amount} рублей, месяцев подряд: {resub}"
+                            MainMsg = $"{userName} активировал премиум на GoodGame, месяцев подряд: {resub}"
                         }, pathToFile);
 
                         continue;
+
+                    }
+                    else if (messageType == "teleport_aim")
+                    {
+                        var raiderName = (string)jsonObject["data"]["streamerUsernameSrc"];
+                        var userCnt = (int)jsonObject["data"]["usersCnt"];
+
+                        if (raiderName != null) 
+                        {
+                            if (userCnt != 0)
+                            {
+                                Service.SendMessage($"GoodGame: Рейд от {raiderName} на {userCnt} зрителей.");
+
+                                string pathToFile = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Logo", "gg.png");
+                                SettingMainContext.AddNotification(new NotificationViewModel()
+                                {
+                                    TitleMsg = "РЕЙД",
+                                    MainMsg = $"{raiderName} отправил рейд из {userCnt} зрителей."
+                                }, pathToFile);
+                            }
+                        }
+                    }
+                    else if (messageType == "update_user_info_in_room")
+                    {
+                        try
+                        {
+                            var userName = (string)jsonObject["data"]["username"];
+                            var userId = (string)jsonObject["data"]["userId"];
+
+                            var resub = (string)jsonObject["data"]["resubs"][ChannelId.ToString()];
+                            if (resub != null)
+                            {
+                                if (int.TryParse(resub, out int resultResub))
+                                {
+                                    Service.SendMessage($"{userName} подписался на {resultResub} месяцев, за {79 * resultResub}руб.");
+                                }
+
+                            }
+                            else
+                            {
+                                Service.SendMessage($"GoodGame: Что то пошло не так с кодом в секции update_user_info_in_room, resub был null");
+                            }
+                        }
+                        catch (Exception ex)
+                        {
+
+                            Service.SendMessage("GoodGame: Что то пошло не так с кодом в секции update_user_info_in_room");
+                            Service.AddCrashlog(ex);
+                        }
+                        
 
                     }
                     else if (messageType == "gifted_premiums")
@@ -951,28 +1001,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
 
                     await Task.Delay(5000);
 
-                    if (!string.IsNullOrEmpty(message))
-                    {
-                        string msgToVoice = $"{userName} Отправил {(int)Math.Round(amount)} рублей и говорит: {message}";
-                        await Voice.VoiceRunAsync(msgToVoice);
-                        string pathToFile = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Logo", "gg.png");
-                         SettingMainContext.AddNotification(new NotificationViewModel()
-                        {
-                            TitleMsg = "Donation",
-                            MainMsg = msgToVoice
-                        }, pathToFile);
-                    }
-                    else
-                    {
-                        string msgToVoice = $"{userName} Отправил {(int)Math.Round(amount)} рублей.";
-                        await Voice.VoiceRunAsync(msgToVoice);
-                        string pathToFile = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Logo", "gg.png");
-                         SettingMainContext.AddNotification(new NotificationViewModel()
-                        {
-                            TitleMsg = "Донат",
-                            MainMsg = msgToVoice
-                        }, pathToFile);
-                    }
+                    
 
                 }
                 else
@@ -996,8 +1025,34 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                         await SoundQueue.AddScreamerQueue(name, fullPath);
                     }
                 }
-                
-                
+
+                if (!string.IsNullOrEmpty(message))
+                {
+                    string msgToVoice = $"{userName} Отправил {(int)Math.Round(amount)} рублей и говорит: {message}";
+                    await Voice.VoiceRunAsync(msgToVoice);
+                    string pathToFile = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Logo", "gg.png");
+                    SettingMainContext.AddNotification(new NotificationViewModel()
+                    {
+                        TitleMsg = "Donation",
+                        MainMsg = msgToVoice
+                    }, pathToFile);
+                }
+                else
+                {
+                    if(amount != 666 || amount != 999)
+                    {
+                        string msgToVoice = $"{userName} Отправил {(int)Math.Round(amount)} рублей.";
+                        await Voice.VoiceRunAsync(msgToVoice);
+                        string pathToFile = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Logo", "gg.png");
+                        SettingMainContext.AddNotification(new NotificationViewModel()
+                        {
+                            TitleMsg = "Донат",
+                            MainMsg = msgToVoice
+                        }, pathToFile);
+
+                    }
+                }
+
             }
             catch (Exception ex)
             {

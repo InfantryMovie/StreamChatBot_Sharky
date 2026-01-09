@@ -1,0 +1,21 @@
+{
+  "200": "literal{§cYou are dead now. Death count is: 88. Your rank is: 1}"
+}
+{
+  "200": "literal{§fTop 5 deaths on server:}"
+}
+{
+  "200": "literal{§1[->] lnfantryMan - §l88}"
+}
+{
+  "200": "literal{§2[  ] YadaKristo - §l22}"
+}
+{
+  "200": "literal{§3[  ] ZigTheHedge - §l18}"
+}
+{
+  "200": "literal{§4[  ] RubrumVenefica - §l7}"
+}
+{
+  "200": "translation{key='death.attack.trident', args=[empty[style={clickEvent=ClickEvent{action=SUGGEST_COMMAND, value='/tell lnfantryMan '},hoverEvent=HoverEvent{action=<action show_entity>, value='net.minecraft.network.chat.HoverEvent$EntityTooltipInfo@7a240220'},insertion=lnfantryMan}, siblings=[literal{lnfantryMan}[style={}]]], literal{ZigTheHedge}[style={hoverEvent=HoverEvent{action=<action show_entity>, value='net.minecraft.network.chat.HoverEvent$EntityTooltipInfo@2cc1c61'},insertion=6115eb74-e550-4f2a-a466-3db24e020aca}]]}"
+}

@@ -1,0 +1,40 @@
+{
+  "type": "update_job",
+  "data": {
+    "channel_id": 211476,
+    "job": {
+      "id": 17723,
+      "creator": {
+        "obj_key": "9:670262",
+        "id": 670262,
+        "nickname": "creepy_hauz",
+        "avatar": "/files/avatars/av_avatar_sint.png",
+        "title": "creepy_hauz"
+      },
+      "created": "2026-01-06T22:35:26+03:00",
+      "status": 2,
+      "user": {
+        "obj_key": "9:1659643",
+        "id": 1659643,
+        "nickname": "InfantryMovie",
+        "avatar": "/files/avatars/av_1659643_iJib.jpg",
+        "title": "InfantryMovie"
+      },
+      "title": "мы не можем не куя",
+      "description": "откуй себе клещи(tongs) из бронзы или меди",
+      "updated": "2026-01-06T22:36:51+03:00",
+      "started": "2026-01-06T22:36:51+03:00",
+      "donators": [
+        {
+          "id": 670262,
+          "amount": 338,
+          "nickname": "creepy_hauz"
+        }
+      ],
+      "amount": 338,
+      "paid": false,
+      "pin": false,
+      "goal": 0
+    }
+  }
+}

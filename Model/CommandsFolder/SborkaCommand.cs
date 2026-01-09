@@ -20,7 +20,7 @@ namespace ChatBot_Sharky.Model.CommandsFolder
         }
         public override async Task Execute(StreamMessage message)
         {
-            await StreamPlatform.SendMessageHandler(@$"@{message.DisplayName}, сборка: https://www.curseforge.com/minecraft/modpacks/monumental-experience", message.PlatformName);
+            await StreamPlatform.SendMessageHandler(@$"@{message.DisplayName}, сборка: https://www.curseforge.com/minecraft/modpacks/terrafirmagreg-modern", message.PlatformName);
         }
 
 

@@ -1087,14 +1087,24 @@
                             </Button>
                         </Border>
 
-                        <TextBox
-                            x:Name="tb_da_chekMaxDonationNick"
+                        <Border
+                            Width="auto"
                             Margin="5"
-                            KeyDown="tb_da_chekMaxDonationNick_KeyDown">
-                            <TextBox.ToolTip>
-                                <TextBlock Text="Введите ник и нажмите Enter! Чтобы проверить сколько человек задонатил за все время" />
-                            </TextBox.ToolTip>
-                        </TextBox>
+                            Padding="5"
+                            HorizontalAlignment="Left"
+                            Background="#FF313131"
+                            CornerRadius="10">
+                            <Button
+                                x:Name="btn_updateAccesToken"
+                                Background="{x:Null}"
+                                BorderBrush="{x:Null}"
+                                Click="btn_updateAccesToken_Click"
+                                Foreground="White">
+                                <TextBlock Text="Обновить токен" />
+                            </Button>
+                        </Border>
+
+
 
                     </StackPanel>
                 </Border>
@@ -1906,6 +1916,22 @@
                                                                     <TextBlock Text="Группа команд которые нужно выполнить подряд, указывать через запятую" />
                                                                 </TextBox.ToolTip>
                                                             </TextBox>
+
+                                                            <Border
+                                                                Width="auto"
+                                                                Margin="5,10,5,5"
+                                                                Padding="5"
+                                                                Background="#FF313131"
+                                                                CornerRadius="10">
+                                                                <Button
+                                                                    x:Name="btn_testRun_minecraftCommand"
+                                                                    Background="{x:Null}"
+                                                                    BorderBrush="{x:Null}"
+                                                                    Click="btn_testRun_minecraftCommand_Click"
+                                                                    Foreground="White">
+                                                                    <TextBlock Text="Test" />
+                                                                </Button>
+                                                            </Border>
                                                         </WrapPanel>
                                                     </StackPanel>
                                                 </StackPanel>

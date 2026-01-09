@@ -1,0 +1,38 @@
+{
+  "type": "message",
+  "data": {
+    "channel_id": "211476",
+    "user_id": 1681115,
+    "user_name": "Kreskina",
+    "user_rights": 0,
+    "premium": 0,
+    "premiums": [
+      "211411"
+    ],
+    "resubs": {
+      "211411": 3
+    },
+    "staff": 0,
+    "color": "gold",
+    "icon": "cup",
+    "role": "",
+    "mobile": 0,
+    "payments": 3,
+    "paymentsAll": {
+      "211476": 3,
+      "211637": 3
+    },
+    "gg_plus_tier": 0,
+    "isStatus": 0,
+    "message_id": 1767817044649,
+    "timestamp": 1767817045,
+    "text": "читала в описании к моду сегодня на смерть что есть список всех смертей на U и там видно какие вещи остались при тебе.",
+    "regtime": 1744455887,
+    "invites": {
+      "0": 0
+    },
+    "inviteLevels": {
+      "0": 0
+    }
+  }
+}

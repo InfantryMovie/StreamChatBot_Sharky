@@ -1,0 +1,9 @@
+{
+  "200": "translation{key='block.minecraft.set_spawn', args=[]}"
+}
+{
+  "200": "translation{key='chat.type.advancement.task', args=[empty[style={clickEvent=ClickEvent{action=SUGGEST_COMMAND, value='/tell lnfantryMan '},hoverEvent=HoverEvent{action=<action show_entity>, value='net.minecraft.network.chat.HoverEvent$EntityTooltipInfo@c888ece'},insertion=lnfantryMan}, siblings=[literal{lnfantryMan}[style={}]]], translation{key='chat.square_brackets', args=[translation{key='advancements.adventure.sleep_in_bed.title', args=[]}[style={hoverEvent=HoverEvent{action=<action show_text>, value='translation{key='advancements.adventure.sleep_in_bed.title', args=[]}[style={color=green}, siblings=[literal{\n}[style={}], translation{key='advancements.adventure.sleep_in_bed.description', args=[]}[style={}]]]'}}]]}[style={color=green}]]}"
+}
+{
+  "200": "translation{key='sleep.players_sleeping', args=[1, 2]}"
+}

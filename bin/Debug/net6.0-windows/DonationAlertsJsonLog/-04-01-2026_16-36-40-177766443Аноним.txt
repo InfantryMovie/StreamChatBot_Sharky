@@ -1,0 +1,23 @@
+{
+  "id": 177766443,
+  "name": "Donations",
+  "username": null,
+  "message": "Всем привет хорошего стрима",
+  "message_type": "text",
+  "payin_system": null,
+  "amount": 1499,
+  "currency": "RUB",
+  "is_shown": 1,
+  "amount_in_user_currency": 1499,
+  "recipient_name": "InfantryMovie",
+  "recipient": {
+    "user_id": 30624,
+    "code": "infantrymovie",
+    "name": "InfantryMovie",
+    "avatar": null
+  },
+  "created_at": "2026-01-02 19:55:10",
+  "created_at_ts": 1767383710,
+  "shown_at": "2026-01-02 19:55:12",
+  "shown_at_ts": 1767383712
+}

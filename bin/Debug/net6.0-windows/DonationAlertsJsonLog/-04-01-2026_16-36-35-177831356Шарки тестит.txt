@@ -1,0 +1,23 @@
+{
+  "id": 177831356,
+  "name": "Donations",
+  "username": "Шарки тестит",
+  "message": "работаем?",
+  "message_type": "text",
+  "payin_system": null,
+  "amount": 10,
+  "currency": "RUB",
+  "is_shown": 1,
+  "amount_in_user_currency": 10,
+  "recipient_name": "InfantryMovie",
+  "recipient": {
+    "user_id": 30624,
+    "code": "infantrymovie",
+    "name": "InfantryMovie",
+    "avatar": null
+  },
+  "created_at": "2026-01-04 09:00:00",
+  "created_at_ts": 1767517200,
+  "shown_at": "2026-01-04 09:27:18",
+  "shown_at_ts": 1767518838
+}

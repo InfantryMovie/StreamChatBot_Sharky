@@ -1,0 +1,3 @@
+{
+  "200": "translation{key='commands.give.success.single', args=[6, literal{   }[style={color=white,hoverEvent=HoverEvent{action=<action show_item>, value='net.minecraft.network.chat.HoverEvent$ItemStackInfo@6488f876'}}, siblings=[translation{key='chat.square_brackets', args=[empty[siblings=[translation{key='item.tfc.food.barley_bread', args=[]}]]]}[style={color=white,hoverEvent=HoverEvent{action=<action show_item>, value='net.minecraft.network.chat.HoverEvent$ItemStackInfo@6488f876'}}]]], literal{}[style={clickEvent=ClickEvent{action=SUGGEST_COMMAND, value='/tell lnfantryMan '},hoverEvent=HoverEvent{action=<action show_entity>, value='net.minecraft.network.chat.HoverEvent$EntityTooltipInfo@5cd3c6b'},insertion=lnfantryMan}, siblings=[literal{lnfantryMan}]]]}"
+}

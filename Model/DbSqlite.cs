@@ -7,6 +7,7 @@ using ChatBot_Sharky.Model.UserFolder;
 using ChatBot_Sharky.ViewModel;
 using Microsoft.Data.Sqlite;
 using Microsoft.VisualBasic.ApplicationServices;
+using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Generic;
@@ -17,6 +18,7 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
+using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Documents;
@@ -2425,6 +2427,38 @@ namespace ChatBot_Sharky.Model
         public static async Task LoadAllMinecraftCommandAsync()
         {
 
+            string mineAccecedModfilePath = "./MinecraftAccecedMod.json";
+            try
+            {
+                string jsonContent = File.ReadAllText(mineAccecedModfilePath);
+
+                JObject jObject = JObject.Parse(jsonContent);
+
+                string accecedModsValue = (string)jObject["AccecedMods"];
+
+                var mdsName = accecedModsValue.Split(",");
+
+                foreach (var _modName in mdsName)
+                {
+                    MinecraftCommand.AccecedModForCommand.Add(_modName);
+                }
+
+            }
+            catch (FileNotFoundException ex)
+            {
+                Console.WriteLine($"Файл не найден: {ex.Message}");
+            }
+            catch (JsonReaderException ex)
+            {
+                Console.WriteLine($"Ошибка парсинга JSON: {ex.Message}");
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Общая ошибка: {ex.Message}");
+            }
+
+
+
             using var sqliteConnection = new SqliteConnection(DbName);
             await sqliteConnection.OpenAsync();
             using var transaction = sqliteConnection.BeginTransaction();
@@ -2439,6 +2473,17 @@ namespace ChatBot_Sharky.Model
                 {
                     while (reader.Read())
                     {
+                        var comand = reader.IsDBNull(9) ? string.Empty : reader.GetString(9);
+                        if (!string.IsNullOrEmpty(comand)) 
+                        {
+                            if(!comand.Contains("chest") && !comand.Contains("teleport"))
+                            {
+                                if (!MinecraftCommand.AccecedModForCommand.Any(c => comand.Contains(c))) continue;
+                            }
+                        }
+
+                        if (comand.Contains("boat")) continue;
+
                         MinecraftCommand cd = new MinecraftCommand();
                         cd.Name = reader.GetString(1);
                         cd.Amount = reader.GetInt32(2);
@@ -2448,13 +2493,36 @@ namespace ChatBot_Sharky.Model
                         cd.Type = reader.GetString(6);
                         cd.CommandCount = reader.GetInt32(7);
                         cd.GroupCommand = reader.IsDBNull(8) ? null : reader.GetString(8).Split(',');
-                        cd.Command = reader.IsDBNull(9) ? string.Empty : reader.GetString(9);
+                        cd.Command = comand;
                         cd.ImgPath = GetMineCommandImgPath(cd.Name.Trim('#'));
 
 
                         MinecraftCommand.minecraftCommands.Add(cd);
 
                     }
+
+                    HashSet<string> uniqueMods = new HashSet<string>();
+
+                    foreach (var cmd in MinecraftCommand.minecraftCommands)
+                    {
+                        if (!string.IsNullOrEmpty(cmd.Command) && cmd.Command.Contains(":"))
+                        {
+                            // Используем Split() с ':' и берём вторую часть (после первой части до ':')
+                            string[] parts = cmd.Command.Split(':', 2); // Разделяем строку ровно на две части по первому ":"
+
+                            // Берём первое слово из правой части до пробела
+                            string modName = parts[0].Split(' ').Last().Trim(); // Получаем последнее слово до двоеточия
+
+                            uniqueMods.Add(modName);
+                        }
+                    }
+                    StringBuilder sb = new StringBuilder();  
+                    foreach (var item in uniqueMods)
+                    {
+                        sb.Append(item + Environment.NewLine);
+                    }
+                    Service.SendMessage("Minecraft: Список модов в текущих командах: " + sb.ToString());
+
                 }
 
                 await transaction.CommitAsync();
@@ -2584,6 +2652,7 @@ namespace ChatBot_Sharky.Model
                 command.Parameters.AddWithValue("@Negative", updateCommand.Negative ? 1 : 0);
                 command.Parameters.AddWithValue("@Type", updateCommand.Type);
                 command.Parameters.AddWithValue("@CommandCount", updateCommand.CommandCount);
+
                 command.Parameters.AddWithValue("@GroupCommand", updateCommand.GroupCommand == null ? DBNull.Value : string.Join(",", updateCommand.GroupCommand));
                 command.Parameters.AddWithValue("@Command", string.IsNullOrEmpty(updateCommand.Command) ? DBNull.Value : updateCommand.Command);
                 command.Transaction = transaction;

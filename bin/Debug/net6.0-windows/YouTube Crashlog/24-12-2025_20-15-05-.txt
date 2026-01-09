@@ -1,0 +1,2 @@
+System.Threading.Tasks.TaskCanceledException: A task was canceled.
+   at ChatBot_Sharky.Model.StreamPlatformFolder.YouTube.StartUpdateYouTubeStat() in C:\Users\Damir\Documents\Project\в разработке\ChatBot_Sharky\Model\StreamPlatformFolder\YouTube.cs:line 941

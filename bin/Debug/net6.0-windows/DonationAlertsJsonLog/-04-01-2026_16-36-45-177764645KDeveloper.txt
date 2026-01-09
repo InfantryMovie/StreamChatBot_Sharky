@@ -1,0 +1,23 @@
+{
+  "id": 177764645,
+  "name": "Donations",
+  "username": "KDeveloper",
+  "message": "Крутанем рулетку еще раз",
+  "message_type": "text",
+  "payin_system": null,
+  "amount": 333,
+  "currency": "RUB",
+  "is_shown": 1,
+  "amount_in_user_currency": 333,
+  "recipient_name": "InfantryMovie",
+  "recipient": {
+    "user_id": 30624,
+    "code": "infantrymovie",
+    "name": "InfantryMovie",
+    "avatar": null
+  },
+  "created_at": "2026-01-02 19:30:30",
+  "created_at_ts": 1767382230,
+  "shown_at": "2026-01-02 19:30:33",
+  "shown_at_ts": 1767382233
+}

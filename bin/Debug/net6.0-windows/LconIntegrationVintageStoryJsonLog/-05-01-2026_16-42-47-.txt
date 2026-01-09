@@ -1,0 +1,15 @@
+{
+  "200": "literal{§cYou are dead now. Death count is: 19. Your rank is: 1}"
+}
+{
+  "200": "literal{§fTop 5 deaths on server:}"
+}
+{
+  "200": "literal{§1[->] lnfantryMan - §l19}"
+}
+{
+  "200": "translation{key='death.attack.genericKill', args=[literal{}[style={clickEvent=ClickEvent{action=SUGGEST_COMMAND, value='/tell lnfantryMan '},hoverEvent=HoverEvent{action=<action show_entity>, value='net.minecraft.network.chat.HoverEvent$EntityTooltipInfo@5cd3c6b'},insertion=lnfantryMan}, siblings=[literal{lnfantryMan}]]]}"
+}
+{
+  "200": "translation{key='commands.kill.success.single', args=[literal{}[style={clickEvent=ClickEvent{action=SUGGEST_COMMAND, value='/tell lnfantryMan '},hoverEvent=HoverEvent{action=<action show_entity>, value='net.minecraft.network.chat.HoverEvent$EntityTooltipInfo@5cd3c6b'},insertion=lnfantryMan}, siblings=[literal{lnfantryMan}]]]}"
+}

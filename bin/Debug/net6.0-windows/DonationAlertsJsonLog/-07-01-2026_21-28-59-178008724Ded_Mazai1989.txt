@@ -1,0 +1,23 @@
+{
+  "id": 178008724,
+  "name": "Donations",
+  "username": "Ded_Mazai1989",
+  "message": "Комиссия.)))",
+  "message_type": "text",
+  "payin_system": null,
+  "amount": 333,
+  "currency": "RUB",
+  "is_shown": 1,
+  "amount_in_user_currency": 333,
+  "recipient_name": "InfantryMovie",
+  "recipient": {
+    "user_id": 30624,
+    "code": "infantrymovie",
+    "name": "InfantryMovie",
+    "avatar": null
+  },
+  "created_at": "2026-01-07 18:28:57",
+  "created_at_ts": 1767810537,
+  "shown_at": "2026-01-07 18:28:59",
+  "shown_at_ts": 1767810539
+}

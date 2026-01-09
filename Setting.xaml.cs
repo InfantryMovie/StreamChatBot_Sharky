@@ -762,7 +762,7 @@ namespace ChatBot_Sharky
                 }
             }
 
-            string[]? groupCommand = string.IsNullOrEmpty(tb_mineAddGroupCommand.Text) ? null : tb_mineAddGroupCommand.Text.Split(',');
+            string[]? groupCommand = tb_mineAddGroupCommand.Text == "" ? null : tb_mineAddGroupCommand.Text.Split(',');
 
             var newCommand = new MinecraftCommand()
             {
@@ -865,7 +865,7 @@ namespace ChatBot_Sharky
                             CoolDownTime = Convert.ToInt32(tCooldowntime.Text),
                             Type = tType.Text,
                             Command = string.IsNullOrEmpty(tCommand.Text) ? string.Empty : tCommand.Text,
-                            GroupCommand = tGroupCommand.Text.Split(',') == null ? null : tGroupCommand.Text.Split(',')
+                            GroupCommand = string.IsNullOrEmpty(tGroupCommand.Text) ? null : tGroupCommand.Text.Split(',')
                         };
 
                         await comand.UpdateAsync();
@@ -907,7 +907,7 @@ namespace ChatBot_Sharky
                             CoolDownTime = Convert.ToInt32(tCooldowntime.Text),
                             Type = tType.Text,
                             Command = string.IsNullOrEmpty(tCommand.Text) ? string.Empty : tCommand.Text,
-                            GroupCommand = tGroupCommand.Text.Split(',') == null ? null : tGroupCommand.Text.Split(',')
+                            GroupCommand = string.IsNullOrEmpty(tGroupCommand.Text) ? null : tGroupCommand.Text.Split(',')
                         };
 
                         await comand.UpdateAsync();
@@ -949,7 +949,7 @@ namespace ChatBot_Sharky
                             CoolDownTime = Convert.ToInt32(tCooldowntime.Text),
                             Type = tType.Text,
                             Command = string.IsNullOrEmpty(tCommand.Text) ? string.Empty : tCommand.Text,
-                            GroupCommand = tGroupCommand.Text.Split(',') == null ? null : tGroupCommand.Text.Split(',')
+                            GroupCommand = string.IsNullOrEmpty(tGroupCommand.Text) ? null : tGroupCommand.Text.Split(',')
                         };
 
                         await comand.UpdateAsync();
@@ -991,7 +991,7 @@ namespace ChatBot_Sharky
                             CoolDownTime = Convert.ToInt32(tCooldowntime.Text),
                             Type = tType.Text,
                             Command = string.IsNullOrEmpty(tCommand.Text) ? string.Empty : tCommand.Text,
-                            GroupCommand = tGroupCommand.Text.Split(',') == null ? null : tGroupCommand.Text.Split(',')
+                            GroupCommand = string.IsNullOrEmpty(tGroupCommand.Text) ? null : tGroupCommand.Text.Split(',')
                         };
 
                         await comand.UpdateAsync();
@@ -1033,7 +1033,7 @@ namespace ChatBot_Sharky
                             CoolDownTime = Convert.ToInt32(tCooldowntime.Text),
                             Type = tType.Text,
                             Command = string.IsNullOrEmpty(tCommand.Text) ? string.Empty : tCommand.Text,
-                            GroupCommand = tGroupCommand.Text.Split(',') == null ? null : tGroupCommand.Text.Split(',')
+                            GroupCommand = string.IsNullOrEmpty(tGroupCommand.Text) ? null : tGroupCommand.Text.Split(',')
                         };
 
                         await comand.UpdateAsync();
@@ -1075,7 +1075,7 @@ namespace ChatBot_Sharky
                             CoolDownTime = Convert.ToInt32(tCooldowntime.Text),
                             Type = tType.Text,
                             Command = string.IsNullOrEmpty(tCommand.Text) ? string.Empty : tCommand.Text,
-                            GroupCommand = tGroupCommand.Text.Split(',') == null ? null : tGroupCommand.Text.Split(',')
+                            GroupCommand = string.IsNullOrEmpty(tGroupCommand.Text) ? null : tGroupCommand.Text.Split(',')
                         };
 
                         await comand.UpdateAsync();
@@ -1117,7 +1117,7 @@ namespace ChatBot_Sharky
                             CoolDownTime = Convert.ToInt32(tCooldowntime.Text),
                             Type = tType.Text,
                             Command = string.IsNullOrEmpty(tCommand.Text) ? string.Empty : tCommand.Text,
-                            GroupCommand = tGroupCommand.Text.Split(',') == null ? null : tGroupCommand.Text.Split(',')
+                            GroupCommand = string.IsNullOrEmpty(tGroupCommand.Text) ? null : tGroupCommand.Text.Split(',')
                         };
 
                         await comand.UpdateAsync();
@@ -2300,6 +2300,30 @@ namespace ChatBot_Sharky
             cb_minecraftSummon.IsChecked = false;
             cb_vintageStorySummon.IsChecked = false;
             cb_vRisingWeapon.IsChecked = false;
+        }
+
+        private async void btn_testRun_minecraftCommand_Click(object sender, RoutedEventArgs e)
+        {
+            Button btn = sender as Button;
+            MinecraftCommandViewModel vc = (MinecraftCommandViewModel)btn.DataContext;
+            await MinecraftCommand.RouletteMinecraftCommandRunAsync(vc.Name.Replace('#',' ').Trim(), "Test", 1);
+        }
+
+        private async void btn_updateAccesToken_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                await DonationAlerts.GetAccessTokenAsync();
+                Service.SendMessage("DA: Token получен.");
+
+            }
+            catch (Exception ex)
+            {
+
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"Ошибка: {ex.Message}. В Setting.btn_updateAccesToken_Click");
+            }
+            
         }
     }
 }

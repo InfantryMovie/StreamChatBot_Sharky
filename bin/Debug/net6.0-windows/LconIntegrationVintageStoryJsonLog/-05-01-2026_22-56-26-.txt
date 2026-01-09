@@ -1,0 +1,6 @@
+{
+  "200": "literal{Rimad Крутит Рулетку! (спинов осталось: 2)}"
+}
+{
+  "200": "translation{key='commands.teleport.success.location.single', args=[empty[style={clickEvent=ClickEvent{action=SUGGEST_COMMAND, value='/tell lnfantryMan '},hoverEvent=HoverEvent{action=<action show_entity>, value='net.minecraft.network.chat.HoverEvent$EntityTooltipInfo@c888ece'},insertion=lnfantryMan}, siblings=[literal{lnfantryMan}[style={}]]], 50119.500000, 65.500000, -2184.500000]}"
+}

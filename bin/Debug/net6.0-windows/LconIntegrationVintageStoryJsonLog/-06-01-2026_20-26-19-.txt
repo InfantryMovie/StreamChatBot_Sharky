@@ -1,0 +1,6 @@
+{
+  "200": "translation{key='commands.teleport.success.location.single', args=[empty[style={clickEvent=ClickEvent{action=SUGGEST_COMMAND, value='/tell lnfantryMan '},hoverEvent=HoverEvent{action=<action show_entity>, value='net.minecraft.network.chat.HoverEvent$EntityTooltipInfo@f1eac84a'},insertion=lnfantryMan}, siblings=[literal{lnfantryMan}[style={}]]], 49712.500000, 118.500000, 11860.500000]}"
+}
+{
+  "200": "translation{key='chat.type.advancement.challenge', args=[empty[style={clickEvent=ClickEvent{action=SUGGEST_COMMAND, value='/tell lnfantryMan '},hoverEvent=HoverEvent{action=<action show_entity>, value='net.minecraft.network.chat.HoverEvent$EntityTooltipInfo@f1eac84a'},insertion=lnfantryMan}, siblings=[literal{lnfantryMan}[style={}]]], translation{key='chat.square_brackets', args=[translation{key='advancements.end.levitate.title', args=[]}[style={hoverEvent=HoverEvent{action=<action show_text>, value='translation{key='advancements.end.levitate.title', args=[]}[style={color=dark_purple}, siblings=[literal{\n}[style={}], translation{key='advancements.end.levitate.description', args=[]}[style={}]]]'}}]]}[style={color=dark_purple}]]}"
+}

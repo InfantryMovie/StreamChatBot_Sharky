@@ -1,0 +1,23 @@
+{
+  "id": 177912501,
+  "name": "Donations",
+  "username": "Rimad",
+  "message": null,
+  "message_type": "text",
+  "payin_system": null,
+  "amount": 2500,
+  "currency": "RUB",
+  "is_shown": 1,
+  "amount_in_user_currency": 2500,
+  "recipient_name": "InfantryMovie",
+  "recipient": {
+    "user_id": 30624,
+    "code": "infantrymovie",
+    "name": "InfantryMovie",
+    "avatar": null
+  },
+  "created_at": "2026-01-05 20:13:50",
+  "created_at_ts": 1767644030,
+  "shown_at": "2026-01-05 20:13:52",
+  "shown_at_ts": 1767644032
+}

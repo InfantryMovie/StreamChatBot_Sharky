@@ -1,0 +1,23 @@
+{
+  "id": 178060260,
+  "name": "Donations",
+  "username": "Краситель брюнетки",
+  "message": "Все, у меня закончились идеи )",
+  "message_type": "text",
+  "payin_system": null,
+  "amount": 333,
+  "currency": "RUB",
+  "is_shown": 1,
+  "amount_in_user_currency": 333,
+  "recipient_name": "InfantryMovie",
+  "recipient": {
+    "user_id": 30624,
+    "code": "infantrymovie",
+    "name": "InfantryMovie",
+    "avatar": null
+  },
+  "created_at": "2026-01-08 18:25:52",
+  "created_at_ts": 1767896752,
+  "shown_at": "2026-01-08 18:25:54",
+  "shown_at_ts": 1767896754
+}

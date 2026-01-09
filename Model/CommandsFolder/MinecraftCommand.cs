@@ -20,11 +20,13 @@ using WebSocketSharp;
 using System.Windows.Media.Effects;
 using System.Windows.Input;
 using static System.Windows.Forms.VisualStyles.VisualStyleElement.StartPanel;
+using TwitchLib.Api.Helix.Models.Games;
 
 namespace ChatBot_Sharky.Model.CommandsFolder
 {
     public class MinecraftCommand
     {
+        public static List<string> AccecedModForCommand { get; set; } = new List<string>(); //название модов, команды которых разрешены, если мода в списке нет, команда не подгрузится
         public static string BuffCommand { get; set; }
         public static string BuffCommandChat { get; set; }
         public static string BuffCommandGroup { get; set; }
@@ -131,6 +133,7 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                     string comandName = selectedCommand.Name;
                     int randomChest = 0;
 
+                    
 
                     if (comandName == "#chest")
                     {
@@ -142,47 +145,61 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                     }
                     else
                     {
-
-                        for (int i = 0; i < rateLevel; i++)
+                        if (selectedCommand.GroupCommand == null)
                         {
-                            
-                            if(rateLevel > 1)
+                            for (int i = 0; i < rateLevel; i++)
                             {
-                                //рейт больше х1
 
-                                //проверка не эффект ли это?
-                                bool exist = effects.Any(e => e.Name == comandName);
-                                if (exist) 
+                                if (rateLevel > 1)
                                 {
-                                    //это эффект
-                                    var effect = effects.FirstOrDefault(e => e.Name == comandName);
-                                    MinecraftCommand? boostedCommand = new MinecraftCommand();
-                                    boostedCommand.Command = UpdateEffectDuration(selectedCommand.Command, rateLevel);
-                                    boostedCommand.CommandCount = selectedCommand.CommandCount;
-                                    await LconIntegration.SendMinecraftCommandAsync(boostedCommand, userName, "roulette", rateLevel);
+                                    //рейт больше х1
+
+                                    //проверка не эффект ли это?
+                                    bool exist = effects.Any(e => e.Name == comandName);
+                                    if (exist)
+                                    {
+                                        //это эффект
+                                        var effect = effects.FirstOrDefault(e => e.Name == comandName);
+                                        MinecraftCommand? boostedCommand = new MinecraftCommand();
+                                        boostedCommand.Command = UpdateEffectDuration(selectedCommand.Command, rateLevel);
+                                        boostedCommand.CommandCount = selectedCommand.CommandCount;
+                                        await LconIntegration.SendMinecraftCommandAsync(boostedCommand, userName, "roulette", rateLevel);
+                                    }
+                                    else
+                                    {
+                                        //это не эффект
+                                        await LconIntegration.SendMinecraftCommandAsync(selectedCommand, userName, "roulette", rateLevel);
+                                        // await GetEffectForSummonAsync(selectedCommand.Command, selectedCommand.CommandCount);
+                                    }
                                 }
                                 else
                                 {
-                                    //это не эффект
+                                    //рейт х1
                                     await LconIntegration.SendMinecraftCommandAsync(selectedCommand, userName, "roulette", rateLevel);
-                                   // await GetEffectForSummonAsync(selectedCommand.Command, selectedCommand.CommandCount);
+                                    // await GetEffectForSummonAsync(selectedCommand.Command, selectedCommand.CommandCount);
                                 }
-                            }
-                            else
-                            {
-                                //рейт х1
-                                await LconIntegration.SendMinecraftCommandAsync(selectedCommand, userName, "roulette", rateLevel);
-                               // await GetEffectForSummonAsync(selectedCommand.Command, selectedCommand.CommandCount);
-                            }
 
 
-                            if (negative)
-                            {
-                                TrevogaSound trevogaSound = new TrevogaSound();
-                                trevogaSound.RunSound();
-                            }
+                                if (negative)
+                                {
+                                    TrevogaSound trevogaSound = new TrevogaSound();
+                                    trevogaSound.RunSound();
+                                }
 
+                            }
                         }
+                        else
+                        {
+                            foreach (var item in selectedCommand.GroupCommand)
+                            {
+                                await LconIntegration.SendCommandAsync(item.Trim(), userName);
+                                //await Task.Delay(1500);
+                            }
+                        }
+
+
+
+                        
 
                         
                     }
@@ -562,14 +579,14 @@ namespace ChatBot_Sharky.Model.CommandsFolder
             {
                 try
                 {
-                    bool fileExist = File.Exists(@"C:\Users\Damir\curseforge\minecraft\Instances\Monumental Experience\InfantryMovie LP_deathcounter.txt");
+                    bool fileExist = File.Exists(@"C:\Users\Damir\curseforge\minecraft\Instances\TerraFirmaGreg-Modern\95.84.209.227_5565_deathcounter.txt");
                     if (fileExist == false)
                     {
 
                     }
                     else
                     {
-                        string filepath = @"C:\Users\Damir\curseforge\minecraft\Instances\Monumental Experience\InfantryMovie LP_deathcounter.txt";
+                        string filepath = @"C:\Users\Damir\curseforge\minecraft\Instances\TerraFirmaGreg-Modern\95.84.209.227_5565_deathcounter.txt";
                         string stringCount = File.ReadAllText(filepath);
                         deathCount = Convert.ToInt32(stringCount);
                         return await Task.FromResult(deathCount);

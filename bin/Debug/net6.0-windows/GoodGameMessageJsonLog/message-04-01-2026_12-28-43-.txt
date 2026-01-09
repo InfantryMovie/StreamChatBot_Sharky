@@ -1,0 +1,41 @@
+{
+  "type": "message",
+  "data": {
+    "channel_id": "211476",
+    "user_id": 125752,
+    "user_name": "Timyan",
+    "user_rights": 0,
+    "premium": 0,
+    "premiums": [
+      "3279",
+      "211411"
+    ],
+    "resubs": {
+      "3279": 7,
+      "211411": 2
+    },
+    "staff": 0,
+    "color": "bronze",
+    "icon": "coin",
+    "role": "",
+    "mobile": 0,
+    "payments": 1,
+    "paymentsAll": {
+      "1577": 1,
+      "3279": 10,
+      "211476": 1
+    },
+    "gg_plus_tier": 0,
+    "isStatus": 0,
+    "message_id": 1767518923774,
+    "timestamp": 1767518924,
+    "text": "чат ютуба не цепляет чатик?",
+    "regtime": 1342095511,
+    "invites": {
+      "0": 0
+    },
+    "inviteLevels": {
+      "0": 0
+    }
+  }
+}

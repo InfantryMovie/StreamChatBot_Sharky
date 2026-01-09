@@ -1,0 +1,40 @@
+{
+  "type": "message",
+  "data": {
+    "channel_id": "211476",
+    "user_id": 1666252,
+    "user_name": "Ded-Mazai",
+    "user_rights": 0,
+    "premium": 0,
+    "premiums": [
+      "212314"
+    ],
+    "resubs": {
+      "212314": 7
+    },
+    "staff": 0,
+    "color": "simple",
+    "icon": "diamond",
+    "role": "",
+    "mobile": 0,
+    "payments": 4,
+    "paymentsAll": {
+      "211411": 5,
+      "211413": 4,
+      "211476": 4,
+      "212314": 10
+    },
+    "gg_plus_tier": 0,
+    "isStatus": 0,
+    "message_id": 1767729885078,
+    "timestamp": 1767729885,
+    "text": "У меня одного ГГ себя плохо чувствует???",
+    "regtime": 1735920230,
+    "invites": {
+      "0": 0
+    },
+    "inviteLevels": {
+      "0": 0
+    }
+  }
+}

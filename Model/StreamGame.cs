@@ -40,8 +40,8 @@ namespace ChatBot_Sharky.Model
 
                         await MinecraftCommand.LoadCommands();
 
-                        await MinecraftGroupMonster.LoadAllMonstersAsync();
-                        MinecraftGroupMonster.GroupMonsterHandlerAsync();
+                        //await MinecraftGroupMonster.LoadAllMonstersAsync();
+                        //MinecraftGroupMonster.GroupMonsterHandlerAsync();
                         break;
 
                     case "vintagestory":

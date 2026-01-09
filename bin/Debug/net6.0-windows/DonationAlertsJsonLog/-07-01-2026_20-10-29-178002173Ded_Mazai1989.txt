@@ -1,0 +1,23 @@
+{
+  "id": 178002173,
+  "name": "Donations",
+  "username": "Ded_Mazai1989",
+  "message": "Начнём с прогулки??? Да. Определённо.",
+  "message_type": "text",
+  "payin_system": null,
+  "amount": 2500,
+  "currency": "RUB",
+  "is_shown": 1,
+  "amount_in_user_currency": 2500,
+  "recipient_name": "InfantryMovie",
+  "recipient": {
+    "user_id": 30624,
+    "code": "infantrymovie",
+    "name": "InfantryMovie",
+    "avatar": null
+  },
+  "created_at": "2026-01-07 17:10:26",
+  "created_at_ts": 1767805826,
+  "shown_at": "2026-01-07 17:10:28",
+  "shown_at_ts": 1767805828
+}

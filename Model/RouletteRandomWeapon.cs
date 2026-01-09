@@ -54,7 +54,7 @@ namespace ChatBot_Sharky.Model
         public static List<string> _selectedWeapons = new List<string>();
         public static List<WarFaceWeapon> _mainWeapon = new List<WarFaceWeapon>();
         public static List<WarFaceWeapon> _fishWeapon = new List<WarFaceWeapon>();
-        public static List<WarFaceWeapon> _minecraftSummons = new List<WarFaceWeapon>();
+        public static List<WarFaceWeapon> _minecraftSummons { get; set; } = new List<WarFaceWeapon>();
         public static List<WarFaceWeapon> _vintageStorySummons = new List<WarFaceWeapon>();
         public static List<WarFaceWeapon> _vRisingWeapons = new List<WarFaceWeapon>();
         public static List<WarFaceWeapon> _vRisingSkills { get; set; } = new List<WarFaceWeapon>();

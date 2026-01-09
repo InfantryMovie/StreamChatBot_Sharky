@@ -1,0 +1,23 @@
+{
+  "id": 176806976,
+  "name": "Donations",
+  "username": "Zaur",
+  "message": "Ну тогда молись",
+  "message_type": "text",
+  "payin_system": null,
+  "amount": 1333,
+  "currency": "RUB",
+  "is_shown": 1,
+  "amount_in_user_currency": 1333,
+  "recipient_name": "InfantryMovie",
+  "recipient": {
+    "user_id": 30624,
+    "code": "infantrymovie",
+    "name": "InfantryMovie",
+    "avatar": null
+  },
+  "created_at": "2025-12-15 17:22:57",
+  "created_at_ts": 1765819377,
+  "shown_at": "2025-12-15 17:22:58",
+  "shown_at_ts": 1765819378
+}

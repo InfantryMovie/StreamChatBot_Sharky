@@ -1,0 +1,39 @@
+{
+  "type": "message",
+  "data": {
+    "channel_id": "211476",
+    "user_id": 1659248,
+    "user_name": "Ingri",
+    "user_rights": 0,
+    "premium": 0,
+    "premiums": [
+      "211411",
+      "211413",
+      "211637"
+    ],
+    "resubs": {
+      "211411": 4,
+      "211413": 3,
+      "211637": 1
+    },
+    "staff": 0,
+    "color": "simple",
+    "icon": "ggplus",
+    "role": "",
+    "mobile": 0,
+    "payments": 0,
+    "paymentsAll": {},
+    "gg_plus_tier": 0,
+    "isStatus": 0,
+    "message_id": 1764175058082,
+    "timestamp": 1764175058,
+    "text": "Хотя по сравнению с тем что есть сейчас, на старте там и правда было в общем то нихрена.",
+    "regtime": 1731788129,
+    "invites": {
+      "0": 0
+    },
+    "inviteLevels": {
+      "0": 0
+    }
+  }
+}

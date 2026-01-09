@@ -1,0 +1,3 @@
+{
+  "200": "translation{key='chat.type.advancement.task', args=[empty[style={clickEvent=ClickEvent{action=SUGGEST_COMMAND, value='/tell lnfantryMan '},hoverEvent=HoverEvent{action=<action show_entity>, value='net.minecraft.network.chat.HoverEvent$EntityTooltipInfo@54430903'},insertion=lnfantryMan}, siblings=[literal{lnfantryMan}[style={}]]], translation{key='chat.square_brackets', args=[translation{key='advancements.adventure.shoot_arrow.title', args=[]}[style={hoverEvent=HoverEvent{action=<action show_text>, value='translation{key='advancements.adventure.shoot_arrow.title', args=[]}[style={color=green}, siblings=[literal{\n}[style={}], translation{key='advancements.adventure.shoot_arrow.description', args=[]}[style={}]]]'}}]]}[style={color=green}]]}"
+}

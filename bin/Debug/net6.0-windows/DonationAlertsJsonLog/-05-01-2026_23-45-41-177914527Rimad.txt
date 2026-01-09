@@ -1,0 +1,23 @@
+{
+  "id": 177914527,
+  "name": "Donations",
+  "username": "Rimad",
+  "message": "https://music.yandex.ru/album/37529006/track/141259662?utm_medium=copy_link",
+  "message_type": "text",
+  "payin_system": null,
+  "amount": 333,
+  "currency": "RUB",
+  "is_shown": 1,
+  "amount_in_user_currency": 333,
+  "recipient_name": "InfantryMovie",
+  "recipient": {
+    "user_id": 30624,
+    "code": "infantrymovie",
+    "name": "InfantryMovie",
+    "avatar": null
+  },
+  "created_at": "2026-01-05 20:45:38",
+  "created_at_ts": 1767645938,
+  "shown_at": "2026-01-05 20:45:41",
+  "shown_at_ts": 1767645941
+}
