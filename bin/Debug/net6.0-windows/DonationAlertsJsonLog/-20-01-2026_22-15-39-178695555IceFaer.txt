@@ -1,0 +1,23 @@
+{
+  "id": 178695555,
+  "name": "Donations",
+  "username": "IceFaer",
+  "message": null,
+  "message_type": "text",
+  "payin_system": null,
+  "amount": 30,
+  "currency": "RUB",
+  "is_shown": 1,
+  "amount_in_user_currency": 30,
+  "recipient_name": "InfantryMovie",
+  "recipient": {
+    "user_id": 30624,
+    "code": "infantrymovie",
+    "name": "InfantryMovie",
+    "avatar": null
+  },
+  "created_at": "2026-01-20 19:15:35",
+  "created_at_ts": 1768936535,
+  "shown_at": "2026-01-20 19:15:37",
+  "shown_at_ts": 1768936537
+}

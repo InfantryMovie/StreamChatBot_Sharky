@@ -1,0 +1,23 @@
+{
+  "id": 178362236,
+  "name": "Donations",
+  "username": null,
+  "message": "Здравствуйте уважаемый Дамир. Отправляю донат с желанием поддержать вас финансово и задать вопрос. Решил сделать на своей базе в TFG красивые дороги а кайло не трамбует блок, что надо еще нужно",
+  "message_type": "text",
+  "payin_system": null,
+  "amount": 150,
+  "currency": "RUB",
+  "is_shown": 1,
+  "amount_in_user_currency": 150,
+  "recipient_name": "InfantryMovie",
+  "recipient": {
+    "user_id": 30624,
+    "code": "infantrymovie",
+    "name": "InfantryMovie",
+    "avatar": null
+  },
+  "created_at": "2026-01-14 17:18:47",
+  "created_at_ts": 1768411127,
+  "shown_at": "2026-01-14 17:18:49",
+  "shown_at_ts": 1768411129
+}

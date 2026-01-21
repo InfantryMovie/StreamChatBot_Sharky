@@ -13,7 +13,8 @@ namespace ChatBot_Sharky.Model.CommandsFolder
 
         public MyScoreCommand()
         {
-            Name = new string[] { "!myscore", "#myscore", "!баллы", "#баллы", "!стат", "#стат", "!stat", "#stat", "!баланс", "#баланс", "!balance", "#balance", "!моибаллы", "#моибаллы", "!балл", "#балл" };
+            Name = new string[] { "!myscore", "#myscore", "!баллы", "#баллы", "!стат", "#стат", "!stat", "#stat",
+                "!баланс", "#баланс", "!balance", "#balance", "!моибаллы", "#моибаллы", "!балл", "#балл"};
             Delay = 0;
             IsRun = false;
             Amount = 0;

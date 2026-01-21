@@ -1,0 +1,3 @@
+{
+  "200": "translation{key='chat.type.admin', args=[empty[style={clickEvent=ClickEvent{action=SUGGEST_COMMAND, value='/tell ZigTheHedge '},hoverEvent=HoverEvent{action=<action show_entity>, value='net.minecraft.network.chat.HoverEvent$EntityTooltipInfo@bc99489d'},insertion=ZigTheHedge}, siblings=[literal{ZigTheHedge}[style={}]]], translation{key='commands.teleport.success.location.single', args=[empty[style={clickEvent=ClickEvent{action=SUGGEST_COMMAND, value='/tell ZigTheHedge '},hoverEvent=HoverEvent{action=<action show_entity>, value='net.minecraft.network.chat.HoverEvent$EntityTooltipInfo@bc99489d'},insertion=ZigTheHedge}, siblings=[literal{ZigTheHedge}[style={}]]], 2381.500000, 63.500000, -1486.500000]}[style={}]]}"
+}

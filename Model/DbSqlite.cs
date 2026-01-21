@@ -3724,6 +3724,102 @@ namespace ChatBot_Sharky.Model
 
             }
         }
+
+        public static async Task AddTodoAsync(string channelId, string msg)
+        {
+            using var sqliteConnection = new SqliteConnection(DbName);
+            await sqliteConnection.OpenAsync();
+            using var transaction = sqliteConnection.BeginTransaction();
+
+            try
+            {
+                SqliteCommand insertCommand = new SqliteCommand(
+                        "INSERT INTO Todo (UserId, Todo, IsClosed) VALUES (@UserId, @Todo, @IsClosed)",
+                        sqliteConnection,
+                        transaction);
+
+                insertCommand.Parameters.AddWithValue("@UserId", channelId);
+                insertCommand.Parameters.AddWithValue("@Todo", msg);
+                insertCommand.Parameters.AddWithValue("@IsClosed", 0);
+
+
+                await insertCommand.ExecuteNonQueryAsync();
+                await transaction.CommitAsync();
+
+            }
+            catch (Exception ex)
+            {
+
+                Service.SendMessage($"Ошибка {ex.Message} в методе DbSqlite.AddTodoAsync");
+                Service.AddCrashlog(ex);
+            }
+        }
+
+        public static async Task LoadTodosAsync()
+        {
+            using var sqliteConnection = new SqliteConnection(DbName);
+            await sqliteConnection.OpenAsync();
+            using var transaction = sqliteConnection.BeginTransaction();
+            try
+            {
+                using (var command = new SqliteCommand())
+                {
+                    command.Connection = sqliteConnection;
+                    command.CommandText = $"SELECT * FROM Todo WHERE IsClosed = 0 ";
+                    command.Transaction = transaction;
+
+                    SqliteDataReader reader = await command.ExecuteReaderAsync();
+                    string userId, todo;
+                    int isClosed = 0;
+                    while (await reader.ReadAsync())
+                    {
+
+                        userId = reader.GetString(1);
+                        todo = reader.GetString(2);
+                        isClosed = reader.GetInt32(3);
+
+                        await SettingMainContext.AddTodoViewModelAsyns(userId, todo, isClosed == 0 ? false : true);
+
+                    }
+
+                    await transaction.CommitAsync();
+                }
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync();
+                Service.SendMessage($"Ошибка {ex.Message} в методе DbSqlite.LoadTodosAsync");
+                Service.AddCrashlog(ex);
+
+            }
+        }
+
+        internal static async Task UpdateTodoAsync(TodoViewModel todo)
+        {
+            using var sqliteConnection = new SqliteConnection(DbName);
+            await sqliteConnection.OpenAsync();
+            using var transaction = sqliteConnection.BeginTransaction();
+
+            try
+            {
+                SqliteCommand insertCommand = new SqliteCommand(
+                        "UPDATE Todo SET IsClosed=@IsClosed WHERE Todo=@Todo",
+                        sqliteConnection,
+                        transaction);
+
+                insertCommand.Parameters.AddWithValue("@IsClosed", todo.IsClosed == false ? 0 : 1);
+                insertCommand.Parameters.AddWithValue("@Todo", todo.Todo);
+                await insertCommand.ExecuteNonQueryAsync();
+                await transaction.CommitAsync();
+                
+            }
+            catch (Exception ex)
+            {
+                transaction.Rollback();
+                Service.SendMessage($"Ошибка {ex.Message} в методе DbSqlite.UpdateTodoAsync");
+                Service.AddCrashlog(ex);
+            }
+        }
     }
 }
 

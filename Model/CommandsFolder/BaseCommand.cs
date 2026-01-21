@@ -141,6 +141,21 @@ namespace ChatBot_Sharky.Model.CommandsFolder
             DiscordCommand discordCommand = new DiscordCommand();
             await discordCommand.AddCommandAsync();
 
+            RandomObvalSoundCommand randomObvalSoundCommand = new RandomObvalSoundCommand();
+            await randomObvalSoundCommand.AddCommandAsync();
+
+            TodoCommand todoCommand = new TodoCommand();
+            await todoCommand.AddCommandAsync();
+
+            TeknolodzhiCommand teknolodzhiCommand = new TeknolodzhiCommand();
+            await teknolodzhiCommand.AddCommandAsync();
+
+            AhShitCommand ahShitCommand = new AhShitCommand();
+            await ahShitCommand.AddCommandAsync();
+
+            SleepCommand sleepCommand = new SleepCommand();
+            await sleepCommand.AddCommandAsync();
+
             Service.SendMessage("Команды для игры Minecraft загружены.");
         }
         public static async void LoadWarFaceCommand()
@@ -218,6 +233,21 @@ namespace ChatBot_Sharky.Model.CommandsFolder
 
             DiscordCommand discordCommand = new DiscordCommand();
             await discordCommand.AddCommandAsync();
+
+            RandomObvalSoundCommand randomObvalSoundCommand = new RandomObvalSoundCommand();
+            await randomObvalSoundCommand.AddCommandAsync();
+
+            TodoCommand todoCommand = new TodoCommand();
+            await todoCommand.AddCommandAsync();
+
+            TeknolodzhiCommand teknolodzhiCommand = new TeknolodzhiCommand();
+            await teknolodzhiCommand.AddCommandAsync();
+
+            AhShitCommand ahShitCommand = new AhShitCommand();
+            await ahShitCommand.AddCommandAsync();
+
+            SleepCommand sleepCommand = new SleepCommand();
+            await sleepCommand.AddCommandAsync();
 
             Service.SendMessage("Команды для игры WarFace загружены.");
         }

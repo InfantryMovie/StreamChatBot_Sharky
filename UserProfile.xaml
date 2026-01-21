@@ -680,6 +680,7 @@
             </StackPanel>
         </Grid>
 
+        <!--
         <Grid
             x:Name="grid_message"
             Grid.RowSpan="2"
@@ -720,7 +721,7 @@
                     </ListBox.ItemContainerStyle>
                 </ListBox>
             </Border>
-        </Grid>
+        </Grid>-->
 
         <Grid
             x:Name="grid_linked"
@@ -748,7 +749,7 @@
                         FontSize="14"
                         FontWeight="Bold"
                         Foreground="White"
-                        TextChanged="tb_linkedAccaunt_TextChanged"/>
+                        KeyDown="tb_linkedAccaunt_KeyDown" />
 
                 </Grid>
 

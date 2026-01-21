@@ -130,6 +130,8 @@ namespace ChatBot_Sharky
                 SettingMainContext.MinecraftBuffRateChat.LoadRateToViewModel(MinecraftCommand.BuffCommandChat);
                 SettingMainContext.MinecraftBuffRateGroup.LoadRateToViewModel(MinecraftCommand.BuffCommandGroup);
 
+                await DbSqlite.LoadTodosAsync();
+
 
                 /*string[] commandsLesnayaBanda = new string[] { "[server]/entity spawn bear-female-brown 9", "[server]/entity spawn wolf-male 18", "[server]/entity spawn hyena-male 18" };
                   string[] commandsRoy = new string[] { "[server]/entity spawn locust-corrupt-sawblade 18", "[server]/entity spawn bell-normal 9", "[server]/entity spawn locust-bronze 18", "[server]/entity spawn locust-corrupt 18" };
@@ -543,6 +545,25 @@ namespace ChatBot_Sharky
                 tm.CountOfRecords = Convert.ToInt32(tb.Text);
                 await tm.UpdateAsync();
             }
+        }
+
+        private void CheckBox_donatexConnect_Unchecked(object sender, RoutedEventArgs e)
+        {
+            Donatex.IsStoped = true;
+            CheckBox_donatexConnect.IsChecked = false;
+        }
+
+        private  void CheckBox_donatexConnect_Checked(object sender, RoutedEventArgs e)
+        {
+            Donatex donatex = new Donatex();
+            donatex.Connect();
+            CheckBox_donatexConnect.IsChecked = true;
+        }
+
+        private void CheckBox_donatexConnect_Indeterminate(object sender, RoutedEventArgs e)
+        {
+            Donatex.IsStoped = true;
+            CheckBox_donatexConnect.IsChecked = false;
         }
     }
 

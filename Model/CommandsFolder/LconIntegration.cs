@@ -243,7 +243,7 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                         int attackPower = Random.Shared.Next(15, 40);
                         string buffAtribute = $" \"tough2\" \"{hp},{hp},{attackSpeed},{armor},{attackPower},0.2\"";
                         resultCommand += buffAtribute;*/
-                        resultCommand += MinecraftCommand.BuffCommand;
+                       // resultCommand += MinecraftCommand.BuffCommand;
 
                     }
 
@@ -258,7 +258,7 @@ namespace ChatBot_Sharky.Model.CommandsFolder
 
                         /*string buffAtribute = " \"tough2\" \"80,80,8,5,8,0.1\"";
                         //resultCommand += buffAtribute;*/
-                        resultCommand += MinecraftCommand.BuffCommandChat;
+                        //resultCommand += MinecraftCommand.BuffCommandChat;
                     }
                 }
                 else
@@ -279,7 +279,8 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                         int attackPower = Random.Shared.Next(15, 40);
                         string buffAtribute = $" \"tough2\" \"{hp},{hp},{attackSpeed},{armor},{attackPower},0.2\"";
                         resultCommand += buffAtribute;*/
-                        resultCommand += MinecraftCommand.BuffCommand;
+
+                        //resultCommand += MinecraftCommand.BuffCommand;
 
                     }
 
@@ -294,7 +295,7 @@ namespace ChatBot_Sharky.Model.CommandsFolder
 
                        /* string buffAtribute = " \"tough2\" \"80,80,8,5,8,0.1\"";
                         //resultCommand += buffAtribute;*/
-                        resultCommand += MinecraftCommand.BuffCommandChat;
+                        //resultCommand += MinecraftCommand.BuffCommandChat;
                     }
                 }
             }

@@ -1,0 +1,23 @@
+{
+  "id": 178686680,
+  "name": "Donations",
+  "username": null,
+  "message": "proba",
+  "message_type": "text",
+  "payin_system": null,
+  "amount": 20,
+  "currency": "EUR",
+  "is_shown": 1,
+  "amount_in_user_currency": 1803.9664804469,
+  "recipient_name": "InfantryMovie",
+  "recipient": {
+    "user_id": 30624,
+    "code": "infantrymovie",
+    "name": "InfantryMovie",
+    "avatar": null
+  },
+  "created_at": "2026-01-20 17:40:32",
+  "created_at_ts": 1768930832,
+  "shown_at": "2026-01-20 17:40:33",
+  "shown_at_ts": 1768930833
+}

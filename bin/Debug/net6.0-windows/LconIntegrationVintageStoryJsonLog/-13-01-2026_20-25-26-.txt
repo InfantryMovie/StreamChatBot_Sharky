@@ -1,0 +1,42 @@
+{
+  "200": "translation{key='commands.effect.give.success.single', args=[translation{key='effect.minecraft.weakness', args=[]}[style={}], empty[style={clickEvent=ClickEvent{action=SUGGEST_COMMAND, value='/tell lnfantryMan '},hoverEvent=HoverEvent{action=<action show_entity>, value='net.minecraft.network.chat.HoverEvent$EntityTooltipInfo@2d5f3c66'},insertion=lnfantryMan}, siblings=[literal{lnfantryMan}[style={}]]], 240]}"
+}
+{
+  "200": "empty"
+}
+{
+  "200": "literal{Teleported 3649.4107121965403 blocks away.}"
+}
+{
+  "200": "translation{key='commands.setblock.success', args=[48967, 67, -2816]}"
+}
+{
+  "200": "translation{key='commands.setblock.success', args=[48967, 67, -2815]}"
+}
+{
+  "200": "translation{key='commands.setblock.success', args=[48968, 67, -2815]}"
+}
+{
+  "200": "translation{key='commands.setblock.success', args=[48966, 67, -2815]}"
+}
+{
+  "200": "translation{key='commands.setblock.success', args=[48968, 67, -2816]}"
+}
+{
+  "200": "translation{key='commands.setblock.success', args=[48966, 67, -2816]}"
+}
+{
+  "200": "translation{key='commands.setblock.success', args=[48968, 67, -2817]}"
+}
+{
+  "200": "translation{key='commands.setblock.success', args=[48966, 67, -2817]}"
+}
+{
+  "200": "translation{key='commands.setblock.success', args=[48967, 67, -2817]}"
+}
+{
+  "200": "translation{key='commands.spawnpoint.success.single', args=[48967, 71, -2816, 0.0, minecraft:overworld, empty[style={clickEvent=ClickEvent{action=SUGGEST_COMMAND, value='/tell lnfantryMan '},hoverEvent=HoverEvent{action=<action show_entity>, value='net.minecraft.network.chat.HoverEvent$EntityTooltipInfo@2d5f3c66'},insertion=lnfantryMan}, siblings=[literal{lnfantryMan}[style={}]]]]}"
+}
+{
+  "200": "translation{key='playerrevive.chat.bleeding', args=[empty[style={clickEvent=ClickEvent{action=SUGGEST_COMMAND, value='/tell lnfantryMan '},hoverEvent=HoverEvent{action=<action show_entity>, value='net.minecraft.network.chat.HoverEvent$EntityTooltipInfo@2d5f3c66'},insertion=lnfantryMan}, siblings=[literal{lnfantryMan}[style={}]]]]}"
+}

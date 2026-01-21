@@ -814,6 +814,26 @@
                         Text="|" />
 
                     <CheckBox
+                        x:Name="CheckBox_donatexConnect"
+                        Margin="2,2,2,2"
+                        Padding="0"
+                        BorderBrush="GreenYellow"
+                        Checked="CheckBox_donatexConnect_Checked"
+                        Indeterminate="CheckBox_donatexConnect_Indeterminate"
+                        IsThreeState="True"
+                        Unchecked="CheckBox_donatexConnect_Unchecked">
+                        <TextBlock
+                            FontSize="16"
+                            Foreground="Black"
+                            Text="DX" />
+                    </CheckBox>
+
+                    <TextBlock
+                        VerticalAlignment="Center"
+                        FontSize="16"
+                        Text="|" />
+
+                    <CheckBox
                         x:Name="CheckBox_TrovoConnect"
                         Margin="2"
                         Padding="0"

@@ -37,6 +37,7 @@ namespace ChatBot_Sharky.ViewModel
         public static MinecraftBuffRateViewModel MinecraftBuffRate { get; set; } = new MinecraftBuffRateViewModel();
         public static MinecraftBuffRateViewModel MinecraftBuffRateChat { get; set; } = new MinecraftBuffRateViewModel();
         public static MinecraftBuffRateViewModel MinecraftBuffRateGroup { get; set; } = new MinecraftBuffRateViewModel();
+        public static ObservableCollection<TodoViewModel> Todos { get; set; } = new ObservableCollection<TodoViewModel>();
         public static CustomTimerViewModel CustomTimer { get; set; } = new CustomTimerViewModel();
         public static TopStreamViewModel TopStreams { get; set; } = new TopStreamViewModel();
         public static TopStreamMonthViewModel TopStreamsMonths { get; set; } = new TopStreamMonthViewModel();
@@ -66,6 +67,29 @@ namespace ChatBot_Sharky.ViewModel
                 {
                     Service.AddCrashlog(ex);
                     Service.SendMessage($"Ошибка: {ex.Message} в методе SettingMainContext.AddGroupMonstersViewModelAsyns");
+                }
+            });
+        }
+
+        public static async Task AddTodoViewModelAsyns(string userId, string todo, bool isClosed)
+        {
+            await System.Windows.Application.Current.Dispatcher.BeginInvoke(() =>
+            {
+                try
+                {
+
+                    Todos.Add(new TodoViewModel()
+                    {
+                        UserId = userId,
+                        Todo = todo,
+                        IsClosed = isClosed
+                    });
+
+                }
+                catch (Exception ex)
+                {
+                    Service.AddCrashlog(ex);
+                    Service.SendMessage($"Ошибка: {ex.Message} в методе SettingMainContext.AddTodoViewModelAsyns");
                 }
             });
         }

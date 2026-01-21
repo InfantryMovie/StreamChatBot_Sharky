@@ -1,0 +1,86 @@
+{
+  "type": "message",
+  "data": {
+    "channel_id": "211476",
+    "user_id": 1659252,
+    "user_name": "Mountain_Emerald",
+    "user_rights": 0,
+    "premium": 1,
+    "premiums": [
+      "0",
+      "211411",
+      "211413",
+      "211637"
+    ],
+    "resubs": {
+      "0": 2,
+      "211411": 5,
+      "211413": 4,
+      "211637": 7
+    },
+    "staff": 0,
+    "color": "king",
+    "icon": "crown",
+    "role": "",
+    "mobile": 0,
+    "payments": 5,
+    "paymentsAll": {
+      "211411": 7,
+      "211413": 5,
+      "211476": 5,
+      "211637": 10,
+      "212217": 4
+    },
+    "gg_plus_tier": 3,
+    "isStatus": 0,
+    "message_id": 1767983164822,
+    "timestamp": 1767983165,
+    "text": "!почта хочешь вкусные пельмени? закажи в теремке",
+    "regtime": 1731788498,
+    "invites": {
+      "0": 0
+    },
+    "inviteLevels": {
+      "0": 0
+    }
+  }
+}
+{
+  "type": "message",
+  "data": {
+    "channel_id": "211476",
+    "user_id": 1664263,
+    "user_name": "ArtusN",
+    "user_rights": 0,
+    "premium": 0,
+    "premiums": [
+      "211411",
+      "219293"
+    ],
+    "resubs": {
+      "211411": 3,
+      "219293": 7
+    },
+    "staff": 0,
+    "color": "simple",
+    "icon": "ggplus",
+    "role": "",
+    "mobile": 0,
+    "payments": 0,
+    "paymentsAll": {
+      "219293": 10
+    },
+    "gg_plus_tier": 0,
+    "isStatus": 0,
+    "message_id": 1767983165611,
+    "timestamp": 1767983166,
+    "text": "при варке Лавровый лист добавь)",
+    "regtime": 1734712273,
+    "invites": {
+      "0": 0
+    },
+    "inviteLevels": {
+      "0": 0
+    }
+  }
+}

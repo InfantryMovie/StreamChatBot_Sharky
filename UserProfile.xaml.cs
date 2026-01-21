@@ -455,10 +455,7 @@ namespace ChatBot_Sharky
         }
 
 
-        void tb_linkedAccaunt_TextChanged(object sender, TextChangedEventArgs e)
-        {
-            FilterUsers(tb_linkedAccaunt.Text);
-        }
+        
 
         void FilterUsers(string filter)
         {
@@ -930,6 +927,43 @@ namespace ChatBot_Sharky
 
                 Service.AddCrashlog(ex);
                 Service.SendMessage($"Ошибка: {ex.Message} В методе UserProfile.btn_spinResultSave_Click");
+            }
+        }
+
+        private void tb_linkedAccaunt_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key != Key.Enter) return;
+
+            TextBox tb = sender as TextBox;
+            var userView = (UserViewModel)tb.DataContext;
+
+
+            var filtered = MainContextViewModel.Users.Where(user => user.Name.ToLower().Contains(userView.Name.ToLower())).ToList();
+            var boostyUserFiltered = MainContextViewModel.BoostyUsers.Where(user => user.Name.ToLower().Contains(userView.Name.ToLower())).ToList();
+            MainContextViewModel.FiltredUser.FilteredUsers.Clear();
+            if (filtered.Count > 0)
+            {
+                //MainContextViewModel.FiltredUser.FilteredUsers.Clear();
+                foreach (var user in filtered)
+                {
+                    MainContextViewModel.FiltredUser.FilteredUsers.Add(user);
+                }
+
+            }
+            if (boostyUserFiltered.Count > 0)
+            {
+                //MainContextViewModel.FiltredUser.FilteredUsers.Clear();
+                foreach (var user in boostyUserFiltered)
+                {
+                    user.PlatformName = "boosty";
+                    user.PlatformUrl = "https://i.ibb.co/kJQpvHM/Color.png";
+                    MainContextViewModel.FiltredUser.FilteredUsers.Add(user);
+                }
+            }
+            if (filtered.Count == 0 && boostyUserFiltered.Count == 0)
+            {
+                // MainContextViewModel.FiltredUser.FilteredUsers.Clear();
+
             }
         }
     }

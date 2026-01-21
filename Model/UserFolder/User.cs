@@ -672,9 +672,9 @@ namespace ChatBot_Sharky.Model.UserFolder
             user = null;
             try
             {
-                if(Users.Any(u => u.Name.ToLower() == name.ToLower())) 
+                if(Users.Any(u => u.Name.ToLower().Trim() == name.ToLower().Trim())) 
                 {
-                    var matchingUsers = Users.Where(u => u.Name.ToLower() == name.ToLower()).ToList();
+                    var matchingUsers = Users.Where(u => u.Name.ToLower().Trim() == name.ToLower().Trim()).ToList();
                     if (matchingUsers.Count == 1)
                     {
                         user = matchingUsers.FirstOrDefault();

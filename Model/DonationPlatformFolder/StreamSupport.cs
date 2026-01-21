@@ -411,7 +411,7 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                     }
                     else
                     {
-                        if (amount_in_user_currency == 333)
+                        if (amount_in_user_currency == 333 || (currency.ToLower() == "eur" && amount == 4))
                         {
                             //крутим рулетку 1 раз
                             await Task.Delay(5000);
@@ -423,7 +423,7 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                             });
                         }
 
-                        if (amount_in_user_currency == 555)
+                        if (amount_in_user_currency == 555 || (currency.ToLower() == "eur" && amount == 6))
                         {
                             //крутим рулетку 1 раз
                             await Task.Delay(5000);
@@ -437,7 +437,7 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
 
 
 
-                        if (amount_in_user_currency == 1010)
+                        if (amount_in_user_currency == 1010 || (currency.ToLower() == "eur" && amount == 11))
                         {
                             //крутим рулетку 1 раз
                             await Task.Delay(5000);
@@ -449,7 +449,7 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                             });
                         }
 
-                        if (amount_in_user_currency == 1920)
+                        if (amount_in_user_currency == 1920 || (currency.ToLower() == "eur" && amount == 21))
                         {
                             //крутим рулетку 1 раз
                             await Task.Delay(5000);
@@ -461,7 +461,7 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                             });
                         }
 
-                        if (amount_in_user_currency == 3650)
+                        if (amount_in_user_currency == 3650 || (currency.ToLower() == "eur" && amount == 40))
                         {
                             //крутим рулетку 1 раз
                             await Task.Delay(5000);
@@ -474,7 +474,7 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                         }
 
 
-                        if (amount_in_user_currency == 1499)
+                        if (amount_in_user_currency == 1499 || (currency.ToLower() == "eur" && amount == 16))
                         {
                             //крутим рулетку 5 раз
                             await Task.Delay(5000);
@@ -532,7 +532,7 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                             }
                         }
 
-                        if (amount_in_user_currency == 2888)
+                        if (amount_in_user_currency == 2888 || (currency.ToLower() == "eur" && amount == 32))
                         {
                             //крутим рулетку 5 раз
                             await Task.Delay(5000);
@@ -549,7 +549,7 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
 
                         }
 
-                        if (amount_in_user_currency == 4905)
+                        if (amount_in_user_currency == 4905 || (currency.ToLower() == "eur" && amount == 54))
                         {
                             //крутим рулетку 5 раз
                             await Task.Delay(5000);
@@ -567,7 +567,7 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
 
                         }
 
-                        if (amount_in_user_currency == 6888)
+                        if (amount_in_user_currency == 6888 || (currency.ToLower() == "eur" && amount == 76))
                         {
                             //x25
                             //крутим рулетку 25 раз
@@ -592,7 +592,7 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                             }
                         }
 
-                        if (amount_in_user_currency == 12777)
+                        if (amount_in_user_currency == 12777 || (currency.ToLower() == "eur" && amount == 142))
                         {
                             //x50
                             //крутим рулетку 50 раз
@@ -613,7 +613,7 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                             }
                         }
 
-                        if (amount_in_user_currency == 23777)
+                        if (amount_in_user_currency == 23777 || (currency.ToLower() == "eur" && amount == 264))
                         {
                             //x100
                             //крутим рулетку 100 раз
@@ -634,7 +634,7 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                             }
                         }
 
-                        if (amount_in_user_currency == 1000000)
+                        if (amount_in_user_currency == 1000000 || (currency.ToLower() == "eur" && amount == 11111))
                         {
                             //ЖЕСТЬ ЗА ЛЯМ
                             //x10000
@@ -656,7 +656,7 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                             }
                         }
 
-                        if (amount_in_user_currency == 9222)
+                        if (amount_in_user_currency == 9222 || (currency.ToLower() == "eur" && amount == 102))
                         {
                             //крутим рулетку 5 раз
                             await Task.Delay(5000);
@@ -673,7 +673,7 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
 
                         }
 
-                        if (amount_in_user_currency == 17200)
+                        if (amount_in_user_currency == 17200 || (currency.ToLower() == "eur" && amount == 191))
                         {
                             //крутим рулетку 5 раз
                             await Task.Delay(5000);
@@ -690,14 +690,6 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
 
                         }
                     }
-
-                    
-
-                    
-
-                   
-
-
                 }
 
                 
@@ -815,11 +807,15 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                 }
 
 
+
+
                 if(type == "basic")
                 {
                     await AddSupport(donate.Id, donate.Name, donate.Type, donate.Message, donate.Amount, donate.Amount_in_user_currency, donate.Currency, donate.Create_At, platformName);
 
                 }
+
+               
 
 
             }

@@ -1,4 +1,5 @@
 ﻿using ChatBot_Sharky.Model.DonationPlatformFolder;
+using ChatBot_Sharky.Model.VoiceFolder;
 using ChatBot_Sharky.ViewModel;
 using System;
 using System.Collections.Generic;
@@ -60,7 +61,32 @@ namespace ChatBot_Sharky.Model.FundRaisingFolder
                 {
                     if(item.IsClosed || !item.IsDonationEnabled) continue;
 
+
+                    bool isComplete = true;
+                    bool isOldComplete = false;
+
+                    if(item.CurrentAmount < item.TargetAmount)
+                    {
+                        isComplete = false;
+                    }
+                    else isOldComplete = true;
+
+
                     await item.AddAmount(donation);
+
+                    if(item.CurrentAmount >= item.TargetAmount)
+                    {
+                        isComplete = true;
+                        if (isComplete && !isOldComplete)
+                        {
+                            //собрали сбор
+                            string msg = $"Сбор: {item.Name} завершен! Собрали {item.CurrentAmount} рублей. Сбор завершил {donation.Name}";
+                            Service.SendMessage(msg);
+                            await Voice.VoiceRunAsync(msg);
+                        }
+                    }
+
+                   
                 }
             }
             catch (Exception ex)

@@ -2325,5 +2325,28 @@ namespace ChatBot_Sharky
             }
             
         }
+
+
+
+        private async void cb_todo_status_Checked(object sender, RoutedEventArgs e)
+        {
+            CheckBox tb = sender as CheckBox;
+            TodoViewModel todo = (TodoViewModel)tb.DataContext;
+            todo.IsClosed = true;
+
+            await DbSqlite.UpdateTodoAsync(todo);
+
+            var todos = SettingMainContext.Todos.FirstOrDefault(x => x.Todo == todo.Todo);
+            SettingMainContext.Todos.Remove(todos);
+        }
+
+        private async void cb_todo_status_Unchecked(object sender, RoutedEventArgs e)
+        {
+            CheckBox tb = sender as CheckBox;
+            TodoViewModel todo = (TodoViewModel)tb.DataContext;
+            todo.IsClosed = false;
+
+            await DbSqlite.UpdateTodoAsync(todo);
+        } 
     }
 }
