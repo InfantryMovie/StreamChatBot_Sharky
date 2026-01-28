@@ -3369,7 +3369,7 @@
 
                                 <ListBox
                                     x:Name="list_todo"
-                                    Width="650"
+                                    Width="950"
                                     Height="760"
                                     Margin="15"
                                     HorizontalAlignment="Left"
@@ -3380,9 +3380,9 @@
                                     ScrollViewer.VerticalScrollBarVisibility="Visible">
                                     <ListBox.ItemTemplate>
                                         <DataTemplate>
-                                            <StackPanel Width="600" Orientation="Horizontal">
+                                            <StackPanel Orientation="Horizontal">
                                                 <TextBlock
-                                                    Width="auto"
+                                                    Width="100"
                                                     Margin="65,5,5,5"
                                                     HorizontalAlignment="Left"
                                                     VerticalAlignment="Center"

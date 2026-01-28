@@ -1,0 +1,23 @@
+{
+  "id": 179054947,
+  "name": "Donations",
+  "username": "IceFaer",
+  "message": "Ну раз добрались до дома. Юля настало твое время)))",
+  "message_type": "text",
+  "payin_system": null,
+  "amount": 1001,
+  "currency": "RUB",
+  "is_shown": 0,
+  "amount_in_user_currency": 1001,
+  "recipient_name": "InfantryMovie",
+  "recipient": {
+    "user_id": 30624,
+    "code": "infantrymovie",
+    "name": "InfantryMovie",
+    "avatar": null
+  },
+  "created_at": "2026-01-27 17:54:42",
+  "created_at_ts": 1769536482,
+  "shown_at": null,
+  "shown_at_ts": null
+}

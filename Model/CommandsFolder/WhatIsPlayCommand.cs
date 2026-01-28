@@ -19,8 +19,8 @@ namespace ChatBot_Sharky.Model.CommandsFolder
         }
         public override async Task Execute(StreamMessage message)
         {
-            DonateAllOnline donateAllOnline = new DonateAllOnline();
-            string result = await donateAllOnline.GetSongsCurrent();
+            //DonateAllOnline donateAllOnline = new DonateAllOnline();
+            string result = "Моя не знать /=";//await donateAllOnline.GetSongsCurrent();
             if (result == "ошибка")
             {
                 Service.SendMessage($"Не получилось использовать команду Execute в WhatIsPlayCommand");

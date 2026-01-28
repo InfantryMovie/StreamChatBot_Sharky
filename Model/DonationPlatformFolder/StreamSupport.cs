@@ -585,7 +585,7 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
 
                                         // Уменьшаем счетчик оставшихся спинов
                                         spinCount--;
-                                        Service.SendMessage($"Осталось спинов: {spinCount}");
+                                        //Service.SendMessage($"Осталось спинов: {spinCount}");
                                         await Task.Delay(300);
                                     }
                                 });
