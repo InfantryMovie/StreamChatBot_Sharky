@@ -159,6 +159,9 @@ namespace ChatBot_Sharky.Model.CommandsFolder
             GracCommand graracCommand = new GracCommand();
             await graracCommand.AddCommandAsync();
 
+            FailCommand failCommand = new FailCommand();
+            await failCommand.AddCommandAsync();
+
             Service.SendMessage("Команды для игры Minecraft загружены.");
         }
         public static async void LoadWarFaceCommand()
@@ -254,6 +257,9 @@ namespace ChatBot_Sharky.Model.CommandsFolder
 
             GracCommand graracCommand = new GracCommand();
             await graracCommand.AddCommandAsync();
+
+            FailCommand failCommand = new FailCommand();
+            await failCommand.AddCommandAsync();
 
             Service.SendMessage("Команды для игры WarFace загружены.");
         }
