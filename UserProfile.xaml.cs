@@ -756,7 +756,7 @@ namespace ChatBot_Sharky
 
         }
 
-        private async Task ChekUpdateUserIdForSpinResultAsync(User user)
+        public async Task ChekUpdateUserIdForSpinResultAsync(User user)
         {
             try
             {

@@ -76,6 +76,48 @@ namespace ChatBot_Sharky.Model.UserFolder
             Service.SendMessage($"Аккаунт {_originalUser.Name} с платформы {_originalUser.PlatformName} связан с аккаунтом {userView.Name} с платформы {userView.PlatformName}");
         }
 
+        public async Task AddUserLinkedAccountAsync(User _originalUser, User userView)
+        {
+            //текущий метод добавляет новый аккаунт в уже существующий залинкованный аккаунт, у юзера _originalUser уже есть залинкованный аккаунт, добавляется userView
+
+            LinkedUsersId.Add(userView.UserId);
+            Score += userView.Score;
+            userView.Score = Score;
+            userView.LinkedAccountsId = LinkedAccountsId;
+
+            var _user = await Model.UserFolder.User.GetUserAsync(userView.UserId);
+            _user.Score = Score;
+            _user.LinkedAccountsId = LinkedAccountsId;
+            await DbSqlite.EditUserScoreAsync(_user.UserId, Score);
+
+
+            await _originalUser.EditScoreAsync(Score);
+
+
+
+            List<string> linkedUsersId = new List<string>();
+
+
+            if (LinkedUsersId.Count > 0)
+            {
+                foreach (var item in LinkedUsersId)
+                {
+                    //у всех залинкованных юзеров обновляем поля Score, в итоге у всех будет один баланс.
+                    var user = await Model.UserFolder.User.GetUserAsync(item);
+                    if (user == null)
+                        continue;
+
+                    user.Score = Score;
+                    await DbSqlite.EditUserScoreAsync(user.UserId, user.Score);
+                }
+            }
+
+            await DbSqlite.EditUserLinkedAccountsIdAsync(userView.UserId, userView.LinkedAccountsId);
+            await DbSqlite.UpdateUserLinkedAccountAsync(this);
+
+            Service.SendMessage($"Аккаунт {_originalUser.Name} с платформы {_originalUser.PlatformName} связан с аккаунтом {userView.Name} с платформы {userView.PlatformName}");
+        }
+
         public async Task AddUserLinkedAccountAsync(User _originalUser, BoostyUserViewModel userView)
         {
             //текущий метод добавляет в уже залинкованный аккаунт от _originalUser, бусти аккаунт

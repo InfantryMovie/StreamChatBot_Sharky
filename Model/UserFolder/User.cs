@@ -12,6 +12,7 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using TwitchLib.PubSub.Models.Responses.Messages.AutomodCaughtMessage;
 using static System.Formats.Asn1.AsnWriter;
 using static System.Windows.Forms.VisualStyles.VisualStyleElement.StartPanel;
 using static System.Windows.Forms.VisualStyles.VisualStyleElement.TaskbarClock;
@@ -51,6 +52,8 @@ namespace ChatBot_Sharky.Model.UserFolder
         public string? Gender { get; set; }
         public string? AdditionalInformation { get; set; }
 
+        public string AwaitUserConnection { get; set; } 
+
         public static readonly Dictionary<UserRanks, double> RankRates = new Dictionary<UserRanks, double>
         {
             { UserRanks.Зритель, 1.0 },
@@ -70,6 +73,238 @@ namespace ChatBot_Sharky.Model.UserFolder
         public User() : base() 
         {
             
+        }
+
+        public async Task ChekUserLinked(string awaitUserConnetion)
+        {
+            //Проверяем можно соеденить аккаунты
+            //Запускаем этот метод при поптыке пользователя соеденить аккаунты, в строке передаем данные второго аккаунта с которым хотим линк:  платформу + ник в формате "{platform} {nick}"
+            //проверяем есть ли среди пользователей кто нибудь кто ждет соединения с текущим юзером ?
+            //несли есть, соединяем. Если нет значит это запустил первй юзер, ждем запуска ответной команды
+            //если это второй, провреяем совпадает ли ожидание обоих, если да соединяем
+            await Semaphore.WaitAsync();
+
+            try
+            {
+                string[] secondUsersAndPlatfom = awaitUserConnetion.Split(" ");
+                if (secondUsersAndPlatfom.Length < 2)
+                {
+                    Service.SendMessage($"ChekUserLinked: не правильная команда: {awaitUserConnetion}");
+                    return;
+                }
+
+                string platform = secondUsersAndPlatfom[0].TrimStart('+');
+                string secondUser = secondUsersAndPlatfom[1];
+
+
+                //если хотят подключиться к данному юзеру, ожидаемая команда будет такая:
+                string awaitingConnectionString = $"+{PlatformName} {Name}";
+
+                //проверяем есть юзеры которые хотят подключения ?
+                bool isUserAwaitLink = Users.Any(x => x.AwaitUserConnection == awaitingConnectionString);
+                if (isUserAwaitLink)
+                {
+                    //есть ожидающий соединения аккаунт
+                    //мы в этой секции если написали ответку с 2-го аккаунта
+
+                    var awaitigUser = Users.FirstOrDefault(x => x.AwaitUserConnection == awaitingConnectionString);
+                    if (awaitigUser == null)
+                    {
+                        Service.SendMessage($"ChekUserLinked: Не нашли ожидаемого юзера");
+                        return;
+                    }
+
+                    //проверяем, мы хотим соедениться с ним, или другим?
+                    if (secondUser == awaitigUser.Name && platform == awaitigUser.PlatformName)
+                    {
+                        //хотим, погланли!
+                        awaitigUser.AwaitUserConnection = string.Empty;
+                        this.AwaitUserConnection = string.Empty;
+                        await awaitigUser.LinkedUser(this);
+                    }
+                    else
+                    {
+                        Service.SendMessage($"Первый юзер {awaitigUser.Name} хочет соедениться, а вот второй {this.Name} нет.\n1-й писал: {awaitigUser.AwaitUserConnection}\n2-й: {awaitUserConnetion}");
+                        awaitigUser.AwaitUserConnection = string.Empty;
+                        this.AwaitUserConnection = string.Empty;
+                        return;
+                    }
+                }
+                else
+                {
+                    //ожидающих подключения нет, в этой секции когда в чате написали первую команду и будем ждать ответа от второго.
+                    this.AwaitUserConnection = awaitUserConnetion;
+                    Service.SendMessage($"{this.Name} начал процесс привязки аккаунта: {awaitUserConnetion}");
+                    //ждем ответа ответной команды
+                }
+            }
+            catch (Exception ex)
+            {
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"Ошибка: {ex.Message}. В методе User.ChekUserLinked");
+               
+            }
+            finally
+            {
+                Semaphore.Release();
+            }
+
+            
+
+
+        }
+
+        public async Task LinkedUser(User secondUser)
+        {
+            //сюда попадаем когда оба юзера нашлись, текущий this.user основной, который начал инициализацию, secondUser второй аккаунт.
+
+            try
+            {
+                if (!string.IsNullOrEmpty(this.LinkedAccountsId) && !string.IsNullOrEmpty(secondUser.LinkedAccountsId))
+                {
+                    //у обоих аккаунтов есть привязка
+
+                    if (this.LinkedAccountsId == secondUser.LinkedAccountsId)
+                    {
+                        //оба аккаунта уже связаны друг с другом
+                        Service.SendMessage($"Оба аккаунта {Name} c {PlatformName} и {secondUser.Name} c {secondUser.PlatformName} уже связаны друг с другом");
+                        return;
+                    }
+
+                    Service.SendMessage($"Оба аккаунта {Name} c {PlatformName} и {secondUser.Name} c {secondUser.PlatformName} уже связаны с другими аккаунтами");
+                    return;
+                }
+
+
+                if (string.IsNullOrEmpty(this.LinkedAccountsId))
+                {
+                    //у нашего основного юзера (чей профиль) нет привязки
+
+                    if (string.IsNullOrEmpty(secondUser.LinkedAccountsId))
+                    {
+                        //второй аккаунт на который кликнули в списке так же без привязки
+                        //создаем первичную привязку аккаунта для пользователя и объединяем его баланс
+
+
+                        string id = this.UserId + "-" + secondUser.UserId + Guid.NewGuid().ToString();
+
+                        var linkedUsersId = new List<string>() { this.UserId, secondUser.UserId };
+
+                        secondUser.LinkedAccountsId = id;
+                        this.LinkedAccountsId = id;
+
+
+                        int score = this.Score + secondUser.Score;
+                        secondUser.Score = score;
+
+                        LinkedAccountsId = id;
+
+                        var userLinkedAccaount = new UserLinkedAccount(id, score, linkedUsersId);
+
+                        //создаем залинкованный аккаунт для юзера
+                        await DbSqlite.AddUserLinkedAccountAsync(userLinkedAccaount);
+
+                        //у обоих юзеров проставляем залинкованный id 
+                        await DbSqlite.EditUserLinkedAccountsIdAsync(this.UserId, this.LinkedAccountsId);
+                        await DbSqlite.EditUserLinkedAccountsIdAsync(secondUser.UserId, secondUser.LinkedAccountsId);
+
+                        //обновляем баланс  юзеров
+                        await this.EditScoreAsync(score);
+
+
+
+
+                        Service.SendMessage($"Аккаунт {this.Name} с платформы {this.PlatformName} связан с аккаунтом {secondUser.Name} с платформы {secondUser.PlatformName}");
+                    }
+                    else
+                    {
+                        //второй аккаунт на который кликнули в списке с привязкой
+                        //Добавляем к уже существующей привязки новый аккаунт (тот что выбрали из списка в "связать")
+
+                        var userLinedAccaount = await DbSqlite.GetUserLinkedAccountAsync(secondUser.LinkedAccountsId);
+                        if (userLinedAccaount == null)
+                        {
+                            Service.SendMessage($"При попытке получить данные связанного аккаунта с базы данных вернулся null, но у юзера проставлен LinkedAccountsId");
+                            return;
+                        }
+
+                        await userLinedAccaount.AddUserLinkedAccountAsync(secondUser, this);
+
+
+                    }
+                }
+                else
+                {
+                    //у нашего юзера есть привязка
+
+                    if (string.IsNullOrEmpty(secondUser.LinkedAccountsId))
+                    {
+                        //второй аккаунт на который кликнули в списке без привязки
+                        //Добавляем к уже существующей привязки новый аккаунт (тот что выбрали из списка в "связать")
+
+                        var userLinedAccaount = await DbSqlite.GetUserLinkedAccountAsync(this.LinkedAccountsId);
+                        if (userLinedAccaount == null)
+                        {
+                            Service.SendMessage($"При попытке получить данные связанного аккаунта с базы данных вернулся null, но у юзера проставлен LinkedAccountsId");
+                            return;
+                        }
+
+                        await userLinedAccaount.AddUserLinkedAccountAsync(this, secondUser);
+
+                    }
+                    else
+                    {
+                        Service.SendMessage($"У обоих аккаунтов уже есть разная привязка! у того чей профиль {this.LinkedAccountsId}, у того что выбрали в списке {secondUser.LinkedAccountsId} ");
+                    }
+
+                }
+
+
+
+
+
+                //после всей этой процедуры, запускаем метод который проверит получилось в итоге связать аккаунт?
+                //если да то если у нашего базового юзера история спинов рулетки? если есть меняем там UserId на новый LinkedAccountsId
+
+                await ChekUpdateUserIdForSpinResultAsync(this);
+
+
+
+
+            }
+            catch (Exception ex)
+            {
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"Ошибка: {ex.Message}. User.LinkedUser");
+            }
+        }
+
+        public async Task ChekUpdateUserIdForSpinResultAsync(User user)
+        {
+            try
+            {
+                if (String.IsNullOrEmpty(user.LinkedAccountsId))
+                {
+                    return;
+                }
+
+                var userPinResul = await DbSqlite.GetUserRouletteSpinResult(user.UserId);
+
+                if (userPinResul == null) return;
+
+                if (userPinResul.Any(u => u.UserId != user.LinkedAccountsId))
+                {
+                    await DbSqlite.UpdateUserIForSpinResult(user.UserId, user.LinkedAccountsId);
+                }
+
+
+            }
+            catch (Exception ex)
+            {
+
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"Ошибка: {ex.Message}. User.ChekUpdateUserIdForSpinResultAsync");
+            }
         }
 
         public static async Task ChekActualAllDonateFromAllUser()
