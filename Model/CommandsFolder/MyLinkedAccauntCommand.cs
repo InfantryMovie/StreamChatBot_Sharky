@@ -11,7 +11,8 @@ namespace ChatBot_Sharky.Model.CommandsFolder
     {
         public MyLinkedAccauntCommand()
         {
-            Name = new string[] { "!myaccs", "#myaccs", "!моиаккаунты", "#моиаккаунты" };
+            Name = new string[] { "!myaccs", "#myaccs", "!myacs", "#myacs", "!myaks", "#myaks", "!myakks", "#myakks", "!моиаккаунты", "#моиаккаунты",
+            "!myaccounts","!myacounts", "!myaccaunts", "!myacaunts", "!myaccount", "!myacount", "!myaccaunt", "!myacaunt"};
             Delay = 30;
             IsRun = false;
             Amount = 0;
@@ -32,10 +33,12 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                             var u = await UserFolder.User.GetUserAsync(id);
                             if (u != null)
                             {
-                                stringBuilder.Append($"[{u.PlatformName}]"+u.Name + " ");
+                                stringBuilder.Append($"[{u.PlatformName.ToLower()}]"+u.Name + ",  ");
                             }
+
+                            
                         }
-                        await StreamPlatform.SendMessageHandler($"{message.DisplayName} твои аккаунты: {stringBuilder.ToString()}", message.PlatformName);
+                        await StreamPlatform.SendMessageHandler($"{message.DisplayName} твои аккаунты: {stringBuilder.ToString().Trim().TrimEnd(',')}", message.PlatformName);
                     }  
                     else
                     {

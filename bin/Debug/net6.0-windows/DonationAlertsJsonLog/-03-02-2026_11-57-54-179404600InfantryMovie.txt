@@ -1,0 +1,23 @@
+{
+  "id": 179404600,
+  "name": "Donations",
+  "username": "InfantryMovie",
+  "message": "test 4",
+  "message_type": "text",
+  "payin_system": null,
+  "amount": 10,
+  "currency": "RUB",
+  "is_shown": 0,
+  "amount_in_user_currency": 10,
+  "recipient_name": "InfantryMovie",
+  "recipient": {
+    "user_id": 30624,
+    "code": "infantrymovie",
+    "name": "InfantryMovie",
+    "avatar": null
+  },
+  "created_at": "2026-02-03 09:00:00",
+  "created_at_ts": 1770109200,
+  "shown_at": null,
+  "shown_at_ts": null
+}

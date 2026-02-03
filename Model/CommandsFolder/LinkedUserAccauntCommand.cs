@@ -11,7 +11,7 @@ namespace ChatBot_Sharky.Model.CommandsFolder
     {
         public LinkedUserAccauntCommand()
         {
-            Name = new string[] {"+"};
+            Name = new string[] {"+youtube", "+twitch", "+goodgame", "+vkplaylive", "+trovo" };
             Delay = 30;
             IsRun = false;
             Amount = 0;
@@ -25,7 +25,7 @@ namespace ChatBot_Sharky.Model.CommandsFolder
             }
 
             var _user = await UserFolder.User.GetUserAsync(message.ChannelId);
-            if (_user != null) await _user.ChekUserLinked(message.MessageText.Trim());
+            if (_user != null) await _user.ChekUserLinked(message.MessageText.Trim(), message);
         }
 
 

@@ -75,21 +75,22 @@ namespace ChatBot_Sharky.Model.UserFolder
             
         }
 
-        public async Task ChekUserLinked(string awaitUserConnetion)
+        public async Task ChekUserLinked(string awaitUserConnetion, StreamMessage message)
         {
             //Проверяем можно соеденить аккаунты
             //Запускаем этот метод при поптыке пользователя соеденить аккаунты, в строке передаем данные второго аккаунта с которым хотим линк:  платформу + ник в формате "{platform} {nick}"
             //проверяем есть ли среди пользователей кто нибудь кто ждет соединения с текущим юзером ?
             //несли есть, соединяем. Если нет значит это запустил первй юзер, ждем запуска ответной команды
             //если это второй, провреяем совпадает ли ожидание обоих, если да соединяем
-            await Semaphore.WaitAsync();
+            //await Semaphore.WaitAsync();
 
             try
             {
-                string[] secondUsersAndPlatfom = awaitUserConnetion.Split(" ");
+                string[] secondUsersAndPlatfom = awaitUserConnetion.Trim().Split(" ");
                 if (secondUsersAndPlatfom.Length < 2)
                 {
                     Service.SendMessage($"ChekUserLinked: не правильная команда: {awaitUserConnetion}");
+                    await StreamPlatform.SendMessageHandler($"{message.DisplayName} не правильная команда: {awaitUserConnetion}", message.PlatformName);
                     return;
                 }
 
@@ -98,7 +99,7 @@ namespace ChatBot_Sharky.Model.UserFolder
 
 
                 //если хотят подключиться к данному юзеру, ожидаемая команда будет такая:
-                string awaitingConnectionString = $"+{PlatformName} {Name}";
+                string awaitingConnectionString = $"+{PlatformName.ToLower()} {Name}";
 
                 //проверяем есть юзеры которые хотят подключения ?
                 bool isUserAwaitLink = Users.Any(x => x.AwaitUserConnection == awaitingConnectionString);
@@ -115,16 +116,17 @@ namespace ChatBot_Sharky.Model.UserFolder
                     }
 
                     //проверяем, мы хотим соедениться с ним, или другим?
-                    if (secondUser == awaitigUser.Name && platform == awaitigUser.PlatformName)
+                    if (secondUser == awaitigUser.Name && platform.ToLower() == awaitigUser.PlatformName.ToLower())
                     {
                         //хотим, погланли!
                         awaitigUser.AwaitUserConnection = string.Empty;
                         this.AwaitUserConnection = string.Empty;
-                        await awaitigUser.LinkedUser(this);
+                        await awaitigUser.LinkedUser(this, message);
                     }
                     else
                     {
                         Service.SendMessage($"Первый юзер {awaitigUser.Name} хочет соедениться, а вот второй {this.Name} нет.\n1-й писал: {awaitigUser.AwaitUserConnection}\n2-й: {awaitUserConnetion}");
+                        await StreamPlatform.SendMessageHandler($"{awaitigUser.Name} хочет соедениться, а {this.Name} нет.\n1-й писал: {awaitigUser.AwaitUserConnection}\n2-й: {awaitUserConnetion}", message.PlatformName);
                         awaitigUser.AwaitUserConnection = string.Empty;
                         this.AwaitUserConnection = string.Empty;
                         return;
@@ -135,6 +137,7 @@ namespace ChatBot_Sharky.Model.UserFolder
                     //ожидающих подключения нет, в этой секции когда в чате написали первую команду и будем ждать ответа от второго.
                     this.AwaitUserConnection = awaitUserConnetion;
                     Service.SendMessage($"{this.Name} начал процесс привязки аккаунта: {awaitUserConnetion}");
+                    await StreamPlatform.SendMessageHandler($"{this.Name} начал процесс привязки аккаунта: {awaitUserConnetion}, ожидаю ответной команды.", message.PlatformName);
                     //ждем ответа ответной команды
                 }
             }
@@ -146,7 +149,7 @@ namespace ChatBot_Sharky.Model.UserFolder
             }
             finally
             {
-                Semaphore.Release();
+                //Semaphore.Release();
             }
 
             
@@ -154,10 +157,10 @@ namespace ChatBot_Sharky.Model.UserFolder
 
         }
 
-        public async Task LinkedUser(User secondUser)
+        public async Task LinkedUser(User secondUser, StreamMessage message)
         {
             //сюда попадаем когда оба юзера нашлись, текущий this.user основной, который начал инициализацию, secondUser второй аккаунт.
-
+            // await StreamPlatform.SendMessageHandler("",message.PlatformName);
             try
             {
                 if (!string.IsNullOrEmpty(this.LinkedAccountsId) && !string.IsNullOrEmpty(secondUser.LinkedAccountsId))
@@ -167,11 +170,13 @@ namespace ChatBot_Sharky.Model.UserFolder
                     if (this.LinkedAccountsId == secondUser.LinkedAccountsId)
                     {
                         //оба аккаунта уже связаны друг с другом
-                        Service.SendMessage($"Оба аккаунта {Name} c {PlatformName} и {secondUser.Name} c {secondUser.PlatformName} уже связаны друг с другом");
+                        Service.SendMessage($"Оба аккаунта  [{PlatformName}]{Name} и [{secondUser.PlatformName}]{secondUser.Name} уже связаны друг с другом");
+                        await StreamPlatform.SendMessageHandler($"Оба аккаунта  [{PlatformName}]{Name} и [{secondUser.PlatformName}]{secondUser.Name} уже связаны друг с другом", message.PlatformName);
                         return;
                     }
 
-                    Service.SendMessage($"Оба аккаунта {Name} c {PlatformName} и {secondUser.Name} c {secondUser.PlatformName} уже связаны с другими аккаунтами");
+                    Service.SendMessage($"Оба аккаунта [{PlatformName}]{Name} и [{secondUser.PlatformName}]{secondUser.Name}  уже связаны с другими аккаунтами");
+                    await StreamPlatform.SendMessageHandler($"Оба аккаунта [{PlatformName}]{Name} и [{secondUser.PlatformName}]{secondUser.Name}  уже связаны с другими аккаунтами", message.PlatformName);
                     return;
                 }
 
@@ -214,7 +219,8 @@ namespace ChatBot_Sharky.Model.UserFolder
 
 
 
-                        Service.SendMessage($"Аккаунт {this.Name} с платформы {this.PlatformName} связан с аккаунтом {secondUser.Name} с платформы {secondUser.PlatformName}");
+                        Service.SendMessage($"Аккаунт [{this.PlatformName}]{this.Name} успешно связан с аккаунтом [{secondUser.PlatformName}]{secondUser.Name}");
+                        await StreamPlatform.SendMessageHandler($"Аккаунт [{this.PlatformName}]{this.Name} успешно связан с аккаунтом [{secondUser.PlatformName}]{secondUser.Name}", message.PlatformName);
                     }
                     else
                     {
@@ -230,7 +236,8 @@ namespace ChatBot_Sharky.Model.UserFolder
 
                         await userLinedAccaount.AddUserLinkedAccountAsync(secondUser, this);
 
-
+                        Service.SendMessage($"Аккаунт [{this.PlatformName}]{this.Name} успешно связан с аккаунтом [{secondUser.PlatformName}]{secondUser.Name}");
+                        await StreamPlatform.SendMessageHandler($"Аккаунт [{this.PlatformName}]{this.Name} успешно связан с аккаунтом [{secondUser.PlatformName}]{secondUser.Name}", message.PlatformName);
                     }
                 }
                 else
@@ -250,11 +257,14 @@ namespace ChatBot_Sharky.Model.UserFolder
                         }
 
                         await userLinedAccaount.AddUserLinkedAccountAsync(this, secondUser);
+                        Service.SendMessage($"Аккаунт [{this.PlatformName}]{this.Name} успешно связан с аккаунтом [{secondUser.PlatformName}]{secondUser.Name}");
+                        await StreamPlatform.SendMessageHandler($"Аккаунт [{this.PlatformName}]{this.Name} успешно связан с аккаунтом [{secondUser.PlatformName}]{secondUser.Name}", message.PlatformName);
 
                     }
                     else
                     {
                         Service.SendMessage($"У обоих аккаунтов уже есть разная привязка! у того чей профиль {this.LinkedAccountsId}, у того что выбрали в списке {secondUser.LinkedAccountsId} ");
+                        await StreamPlatform.SendMessageHandler($"{message.DisplayName} у обоих аккаунтов уже есть разная привязка.", message.PlatformName);
                     }
 
                 }
@@ -902,6 +912,8 @@ namespace ChatBot_Sharky.Model.UserFolder
             //данный метод вызывается при донате, мы берем ник из доната и пытаемся найти такого же пользователя среди нашего списка
             //если такой 1 - возвращаем этого пользователя, если больше 1-го то возвращаем null 
 
+            //UPDT 03022026 - делаем проверку ников с тех платформ которые сейчас онлай.
+
             await Semaphore.WaitAsync();
             var user = new User();
             user = null;
@@ -909,14 +921,30 @@ namespace ChatBot_Sharky.Model.UserFolder
             {
                 if(Users.Any(u => u.Name.ToLower().Trim() == name.ToLower().Trim())) 
                 {
-                    var matchingUsers = Users.Where(u => u.Name.ToLower().Trim() == name.ToLower().Trim()).ToList();
+
+                    // Получаем имена платформ из списка StreamPlatform.StreamPlatforms
+                    var platformNames = StreamPlatform.StreamPlatforms.Select(p => p.PlatformName.ToLower()).ToHashSet(); // Используем HashSet для быстрого поиска
+
+                    // Фильтруем пользователей сначала по имени, потом проверяем принадлежность платформы
+                    var matchingUsers = Users
+                        .Where(u =>
+                               u.Name.ToLower().Trim() == name.ToLower().Trim()
+                            && platformNames.Contains(u.PlatformName.ToLower()))
+                        .ToList();
+
+
+                    //var matchingUsers = Users.Where(u => u.Name.ToLower().Trim() == name.ToLower().Trim()).ToList();
+
+
+
+
                     if (matchingUsers.Count == 1)
                     {
                         user = matchingUsers.FirstOrDefault();
                     }
                     else
                     {
-                        //пользователей с таким же ником больше 1-го в базе
+                        //пользователей с таким же ником больше 1-го в базе среди текущих запузенных стрим платформ
                         //проверяем среди тех кто у нас в базе с таким ником, все эти пользователи залинкованы ?
                         //если да то начисляем любому из них баллы, 
                         //если средит тех у кого такой ник есть и залинкованные и не залинкованные, возвращаем null, и начисляем за донат вручную
@@ -940,6 +968,8 @@ namespace ChatBot_Sharky.Model.UserFolder
                             }
                             else
                             {
+                              
+
                                 // Среди пользователей есть как залинкованные, так и не залинкованные
                                 return null; // Начисляем баллы вручную
                             }
@@ -947,6 +977,17 @@ namespace ChatBot_Sharky.Model.UserFolder
                         else
                         {
                             // Среди пользователей есть как залинкованные, так и не залинкованные
+                            string msgNeedLink = string.Empty;
+
+                            foreach (var account in matchingUsers)
+                            {
+                                msgNeedLink += $"[{account.PlatformName.ToLower()}]" + account.Name + ", ";
+                            }
+
+                            string msg = $"Получена поддержка, с ником {name}, в базе данных есть не связанные аккаунты с таким ником, не могу начислить баллы, свяжите аккаунты: {msgNeedLink.Trim().TrimEnd(',')}";
+
+                            await StreamPlatform.SendMessageToAllPlatforms(msg, "all");
+
                             return null; // Начисляем баллы вручную
                         }
                     }
@@ -960,7 +1001,7 @@ namespace ChatBot_Sharky.Model.UserFolder
             catch (Exception ex)
             {
                 Service.AddCrashlog(ex);
-                Service.SendMessage($"Ошибка: {ex.Message} в методе GetUser");
+                Service.SendMessage($"Ошибка: {ex.Message} в методе User.GetUserInNameAsync");
             }
             finally { Semaphore.Release(); }
 
