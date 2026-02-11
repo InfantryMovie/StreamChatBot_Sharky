@@ -536,20 +536,21 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                         var userName = (string)jsonObject["data"]["userName"];
                         var userId = (string)jsonObject["data"]["userId"];
                         var resub = (int)jsonObject["data"]["resub"];
+                        var subtype = (int)jsonObject["data"]["subtype"];
                         double amount = 0;
-                        if(resub == null)
+                        if(subtype == null)
                         {
-                            amount = 79;
+                            continue;
                         }
                         else
                         {
-                            amount = 79 * resub;
+                            amount = (subtype / 30) * 79;
 
                         }
                         var user = await User.GetUserAsync(userId);
                         if (user == null) continue;
 
-                        //await user.AddUserScoreAsync(Convert.ToInt32(amount), "donation");
+                        await user.AddUserScoreAsync(Convert.ToInt32(amount), "donation");
                         user.IsSub = true;
 
                         var isVip = await VipUser.ChekContainsUser(userId);
@@ -561,11 +562,42 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                             await VipUser.AddUserList(vipUser);
                         }
 
+                        string msgToSend = string.Empty;
+
+                        switch ((subtype / 30))
+                        {
+                            case 1:
+                                msgToSend = $"{userName} активировал премиум на GoodGame, на {(subtype / 30)} месяц,  месяцев подряд: {resub}";
+                                break;
+
+                                case 2:
+                                msgToSend = $"{userName} активировал премиум на GoodGame, на {(subtype / 30)} месяца,  месяцев подряд: {resub}";
+                                break;
+
+                                case 3:
+                                msgToSend = $"{userName} активировал премиум на GoodGame, на {(subtype / 30)} месяца,  месяцев подряд: {resub}";
+                                break;
+
+                                case 4:
+                                msgToSend = $"{userName} активировал премиум на GoodGame, на {(subtype / 30)} месяца,  месяцев подряд: {resub}";
+                                break;
+
+                                case 5:
+                                msgToSend = $"{userName} активировал премиум на GoodGame, на {(subtype / 30)} месяцев,  месяцев подряд: {resub}";
+                                break;
+
+
+
+                            default:
+                                msgToSend = $"{userName} активировал премиум на GoodGame, на {(subtype / 30)} месяцев,  месяцев подряд: {resub}";
+                                break;
+                        }
+
                         var newDonation = new StreamSupport()
                         {
                             Id = Guid.NewGuid().ToString(),
                             Name = userName,
-                            Message = $"Премиум на GoodGame, месяцев подряд: {resub}",
+                            Message = $"GoodGame: {msgToSend}, за {(subtype / 30) * 79}",
                             Amount = amount,
                             Currency = "RUB",
                             Create_At = DateTime.Now,
@@ -575,14 +607,14 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                         await StreamSupport.AddSupport(newDonation.Id, newDonation.Name, "donation", newDonation.Message, newDonation.Amount, newDonation.Amount_in_user_currency, newDonation.Currency, newDonation.Create_At, "GoodGame");
                         KassaSound kassaSound = new KassaSound();
                         await kassaSound.RunSound();
-                        Service.SendMessage($"{userName} активировал премиум на GoodGame, месяцев подряд: {resub}");
-                        await Voice.VoiceRunAsync($"{userName} активировал премиум на GoodGame, месяцев подряд: {resub}");
+                        Service.SendMessage(msgToSend);
+                        await Voice.VoiceRunAsync(msgToSend);
 
                         string pathToFile = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Logo", "gg.png");
                          SettingMainContext.AddNotification(new NotificationViewModel()
                         {
                             TitleMsg = "Премиум",
-                            MainMsg = $"{userName} активировал премиум на GoodGame, месяцев подряд: {resub}"
+                            MainMsg = msgToSend
                         }, pathToFile);
 
                         continue;
@@ -607,36 +639,6 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                                 }, pathToFile);
                             }
                         }
-                    }
-                    else if (messageType == "update_user_info_in_room")
-                    {
-                        try
-                        {
-                            var userName = (string)jsonObject["data"]["username"];
-                            var userId = (string)jsonObject["data"]["userId"];
-
-                            var resub = (string)jsonObject["data"]["resubs"][ChannelId.ToString()];
-                            if (resub != null)
-                            {
-                                if (int.TryParse(resub, out int resultResub))
-                                {
-                                    Service.SendMessage($"{userName} подписался на {resultResub} месяцев, за {79 * resultResub}руб.");
-                                }
-
-                            }
-                            else
-                            {
-                                Service.SendMessage($"GoodGame: Что то пошло не так с кодом в секции update_user_info_in_room, resub был null");
-                            }
-                        }
-                        catch (Exception ex)
-                        {
-
-                            Service.SendMessage("GoodGame: Что то пошло не так с кодом в секции update_user_info_in_room");
-                            Service.AddCrashlog(ex);
-                        }
-                        
-
                     }
                     else if (messageType == "gifted_premiums")
                     {

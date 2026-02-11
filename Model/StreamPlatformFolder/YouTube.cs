@@ -376,7 +376,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                 {
                     await AddStreamTag(videoTags.ToList());
 
-                    Service.SendMessage($"YouTube: Найден стрим по игре {videoTags[0].ToString()}");
+                    Service.SendMessage($"YouTube: Найден стрим - {stream.Snippet.Title}");
                 }
 
                 StartUpdateYouTubeStat();
