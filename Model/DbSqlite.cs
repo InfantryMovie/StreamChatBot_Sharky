@@ -2484,6 +2484,11 @@ namespace ChatBot_Sharky.Model
 
                         if (comand.Contains("boat")) continue;
 
+                        if (!reader.IsDBNull(8))
+                        {
+                            ///
+                        }
+
                         MinecraftCommand cd = new MinecraftCommand();
                         cd.Name = reader.GetString(1);
                         cd.Amount = reader.GetInt32(2);

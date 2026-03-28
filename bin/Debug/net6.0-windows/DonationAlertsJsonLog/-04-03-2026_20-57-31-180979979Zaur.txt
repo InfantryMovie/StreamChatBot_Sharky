@@ -1,0 +1,23 @@
+{
+  "id": 180979979,
+  "name": "Donations",
+  "username": "Zaur",
+  "message": "Пока не исправили, нужно 15к на очистку инветоря и следом 50к🤣",
+  "message_type": "text",
+  "payin_system": null,
+  "amount": 100,
+  "currency": "RUB",
+  "is_shown": 1,
+  "amount_in_user_currency": 100,
+  "recipient_name": "InfantryMovie",
+  "recipient": {
+    "user_id": 30624,
+    "code": "infantrymovie",
+    "name": "InfantryMovie",
+    "avatar": null
+  },
+  "created_at": "2026-03-04 17:57:28",
+  "created_at_ts": 1772647048,
+  "shown_at": "2026-03-04 17:57:29",
+  "shown_at_ts": 1772647049
+}

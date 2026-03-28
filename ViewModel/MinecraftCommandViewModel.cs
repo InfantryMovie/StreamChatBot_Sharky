@@ -20,7 +20,7 @@ namespace ChatBot_Sharky.ViewModel
         string type; // roulette / chat / all
         string? command;
         int commandCount;
-        string[]? groupCommand;
+        string? groupCommand;
         Uri imgPath;
 
         public string Name
@@ -123,7 +123,7 @@ namespace ChatBot_Sharky.ViewModel
             }
         }
 
-        public string[]? GroupCommand
+        public string? GroupCommand
         {
             get { return groupCommand; }
             set

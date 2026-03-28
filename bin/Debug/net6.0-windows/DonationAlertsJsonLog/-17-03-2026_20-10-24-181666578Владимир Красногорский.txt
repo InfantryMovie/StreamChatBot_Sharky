@@ -1,0 +1,23 @@
+{
+  "id": 181666578,
+  "name": "Donations",
+  "username": "Владимир Красногорский",
+  "message": "Дамир, привет, брат. Давно тебя не видел. как ты? в айтишку залетел уже?",
+  "message_type": "text",
+  "payin_system": null,
+  "amount": 1920,
+  "currency": "RUB",
+  "is_shown": 1,
+  "amount_in_user_currency": 1920,
+  "recipient_name": "InfantryMovie",
+  "recipient": {
+    "user_id": 30624,
+    "code": "infantrymovie",
+    "name": "InfantryMovie",
+    "avatar": null
+  },
+  "created_at": "2026-03-17 17:10:21",
+  "created_at_ts": 1773767421,
+  "shown_at": "2026-03-17 17:10:23",
+  "shown_at_ts": 1773767423
+}

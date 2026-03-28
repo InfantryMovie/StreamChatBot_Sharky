@@ -78,7 +78,7 @@ namespace ChatBot_Sharky.ViewModel
                 }
                 else
                 {
-                    Procent = Math.Round((double)CurrentAmount / (double)TargetAmount * 100,0).ToString() + $"% ({CurrentAmount} РУБ)";
+                    Procent = Math.Round((double)CurrentAmount / (double)TargetAmount * 100,0).ToString() + $"% ({CurrentAmount}/{TargetAmount} РУБ)";
                 }
                     
                 OnPropertyChanged(nameof(currentAmount));

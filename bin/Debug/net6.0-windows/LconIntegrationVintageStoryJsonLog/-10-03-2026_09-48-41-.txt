@@ -1,0 +1,42 @@
+{
+  "200": "translation{key='commands.ride.dismount.success', args=[literal{}[style={clickEvent=ClickEvent{action=SUGGEST_COMMAND, value='/tell lnfantryMan '},hoverEvent=HoverEvent{action=<action show_entity>, value='net.minecraft.network.chat.HoverEvent$EntityTooltipInfo@55f782f0'},insertion=lnfantryMan}, siblings=[literal{}[siblings=[literal{}[style={color=green}, siblings=[literal{lnfantryMan}]]]]]], translation{key='entity.alekiships.compartment_empty', args=[]}[style={hoverEvent=HoverEvent{action=<action show_entity>, value='net.minecraft.network.chat.HoverEvent$EntityTooltipInfo@d044a79e'},insertion=a633ed90-ecf4-4671-b475-0ffe544ab32e}]]}"
+}
+{
+  "200": "literal{Teleported 487027.63811969646 blocks away.}"
+}
+{
+  "200": "translation{key='commands.setblock.success', args=[486171, 50, -30517]}"
+}
+{
+  "200": "translation{key='commands.setblock.success', args=[486171, 50, -30516]}"
+}
+{
+  "200": "translation{key='commands.setblock.success', args=[486172, 50, -30516]}"
+}
+{
+  "200": "translation{key='commands.setblock.success', args=[486170, 50, -30516]}"
+}
+{
+  "200": "translation{key='commands.setblock.success', args=[486172, 50, -30517]}"
+}
+{
+  "200": "translation{key='commands.setblock.success', args=[486170, 50, -30517]}"
+}
+{
+  "200": "translation{key='commands.setblock.success', args=[486172, 50, -30518]}"
+}
+{
+  "200": "translation{key='commands.setblock.success', args=[486170, 50, -30518]}"
+}
+{
+  "200": "translation{key='commands.setblock.success', args=[486171, 50, -30518]}"
+}
+{
+  "200": "translation{key='commands.spawnpoint.success.single', args=[486171, 54, -30517, 0.0, minecraft:overworld, literal{}[style={clickEvent=ClickEvent{action=SUGGEST_COMMAND, value='/tell lnfantryMan '},hoverEvent=HoverEvent{action=<action show_entity>, value='net.minecraft.network.chat.HoverEvent$EntityTooltipInfo@55f782f0'},insertion=lnfantryMan}, siblings=[literal{}[siblings=[literal{}[style={color=green}, siblings=[literal{lnfantryMan}]]]]]]]}"
+}
+{
+  "200": "translation{key='commands.clear.success.single', args=[1, literal{}[style={clickEvent=ClickEvent{action=SUGGEST_COMMAND, value='/tell lnfantryMan '},hoverEvent=HoverEvent{action=<action show_entity>, value='net.minecraft.network.chat.HoverEvent$EntityTooltipInfo@55f782f0'},insertion=lnfantryMan}, siblings=[literal{}[siblings=[literal{}[style={color=green}, siblings=[literal{lnfantryMan}]]]]]]]}"
+}
+{
+  "200": "translation{key='commands.curios.clearAll.success', args=[literal{}[style={clickEvent=ClickEvent{action=SUGGEST_COMMAND, value='/tell lnfantryMan '},hoverEvent=HoverEvent{action=<action show_entity>, value='net.minecraft.network.chat.HoverEvent$EntityTooltipInfo@55f782f0'},insertion=lnfantryMan}, siblings=[literal{}[siblings=[literal{}[style={color=green}, siblings=[literal{lnfantryMan}]]]]]]]}"
+}

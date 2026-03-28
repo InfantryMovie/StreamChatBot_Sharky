@@ -1,0 +1,23 @@
+{
+  "id": 180981545,
+  "name": "Donations",
+  "username": "Zaur",
+  "message": "Да я понял по числам сразу что он отсюда",
+  "message_type": "text",
+  "payin_system": null,
+  "amount": 100,
+  "currency": "RUB",
+  "is_shown": 0,
+  "amount_in_user_currency": 100,
+  "recipient_name": "InfantryMovie",
+  "recipient": {
+    "user_id": 30624,
+    "code": "infantrymovie",
+    "name": "InfantryMovie",
+    "avatar": null
+  },
+  "created_at": "2026-03-04 18:15:46",
+  "created_at_ts": 1772648146,
+  "shown_at": null,
+  "shown_at_ts": null
+}

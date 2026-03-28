@@ -1,0 +1,6 @@
+{
+  "200": "translation{key='chat.type.admin', args=[literal{Server}[style={}], translation{key='commands.save.enabled', args=[]}[style={}]]}"
+}
+{
+  "200": "translation{key='chat.type.announcement', args=[literal{Server}[style={}], literal{§aSERVER BACKUP COMPLETED.§r Switching to read-write mode...}[style={}]]}"
+}

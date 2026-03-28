@@ -1,0 +1,23 @@
+{
+  "id": 180182176,
+  "name": "Donations",
+  "username": "Zaur",
+  "message": "Ну я только зиги и тебе смотрю когда время есть в основном это записи так как спец операция",
+  "message_type": "text",
+  "payin_system": null,
+  "amount": 100,
+  "currency": "RUB",
+  "is_shown": 1,
+  "amount_in_user_currency": 100,
+  "recipient_name": "InfantryMovie",
+  "recipient": {
+    "user_id": 30624,
+    "code": "infantrymovie",
+    "name": "InfantryMovie",
+    "avatar": null
+  },
+  "created_at": "2026-02-17 16:39:24",
+  "created_at_ts": 1771346364,
+  "shown_at": "2026-02-17 16:39:25",
+  "shown_at_ts": 1771346365
+}

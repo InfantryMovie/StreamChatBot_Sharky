@@ -406,7 +406,8 @@ namespace ChatBot_Sharky.Model.CommandsFolder
 
 
 
-                    var selectedCommand = minecraftCommands.FirstOrDefault(c => c.DonationCost == donationAmount);
+                    //var selectedCommand = minecraftCommands.FirstOrDefault(c => c.DonationCost == donationAmount);
+                    var selectedCommand = minecraftCommands.FirstOrDefault(c => c.DonationCost == donationAmount && c.Type == "donate");
 
                     if (selectedCommand == null) return;
              

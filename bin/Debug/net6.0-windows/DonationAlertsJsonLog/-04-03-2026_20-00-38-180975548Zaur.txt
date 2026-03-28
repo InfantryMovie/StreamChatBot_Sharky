@@ -1,0 +1,23 @@
+{
+  "id": 180975548,
+  "name": "Donations",
+  "username": "Zaur",
+  "message": "Я про это и говорю, что делать если тебя убьют Извиняюсь если что",
+  "message_type": "text",
+  "payin_system": null,
+  "amount": 555,
+  "currency": "RUB",
+  "is_shown": 1,
+  "amount_in_user_currency": 555,
+  "recipient_name": "InfantryMovie",
+  "recipient": {
+    "user_id": 30624,
+    "code": "infantrymovie",
+    "name": "InfantryMovie",
+    "avatar": null
+  },
+  "created_at": "2026-03-04 17:00:35",
+  "created_at_ts": 1772643635,
+  "shown_at": "2026-03-04 17:00:37",
+  "shown_at_ts": 1772643637
+}

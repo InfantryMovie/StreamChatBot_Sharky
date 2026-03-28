@@ -1,0 +1,23 @@
+{
+  "id": 180980101,
+  "name": "Donations",
+  "username": "Zaur",
+  "message": "И да соглашусь с Дамиром, будет неинтересно смотреть другим многим за этим делом",
+  "message_type": "text",
+  "payin_system": null,
+  "amount": 100,
+  "currency": "RUB",
+  "is_shown": 0,
+  "amount_in_user_currency": 100,
+  "recipient_name": "InfantryMovie",
+  "recipient": {
+    "user_id": 30624,
+    "code": "infantrymovie",
+    "name": "InfantryMovie",
+    "avatar": null
+  },
+  "created_at": "2026-03-04 17:59:12",
+  "created_at_ts": 1772647152,
+  "shown_at": null,
+  "shown_at_ts": null
+}

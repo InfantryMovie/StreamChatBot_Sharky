@@ -1,0 +1,23 @@
+{
+  "id": 180979134,
+  "name": "Donations",
+  "username": "Zaur",
+  "message": "Я тоже задумался если организовать переезд за 50к будеш ли играть до конца?",
+  "message_type": "text",
+  "payin_system": null,
+  "amount": 100,
+  "currency": "RUB",
+  "is_shown": 1,
+  "amount_in_user_currency": 100,
+  "recipient_name": "InfantryMovie",
+  "recipient": {
+    "user_id": 30624,
+    "code": "infantrymovie",
+    "name": "InfantryMovie",
+    "avatar": null
+  },
+  "created_at": "2026-03-04 17:47:17",
+  "created_at_ts": 1772646437,
+  "shown_at": "2026-03-04 17:47:18",
+  "shown_at_ts": 1772646438
+}

@@ -1,0 +1,5 @@
+200:[message] - display message for player only.
+200:[system] - display system message in chat (for player only).
+200:[client] - execute client-side command.
+200:[server] - execute server-side command.
+201:ready.

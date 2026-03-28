@@ -1,0 +1,23 @@
+{
+  "id": 181402242,
+  "name": "Donations",
+  "username": "ZigTheHedge",
+  "message": "На кирпичный завод )",
+  "message_type": "text",
+  "payin_system": null,
+  "amount": 999,
+  "currency": "RUB",
+  "is_shown": 0,
+  "amount_in_user_currency": 999,
+  "recipient_name": "InfantryMovie",
+  "recipient": {
+    "user_id": 30624,
+    "code": "infantrymovie",
+    "name": "InfantryMovie",
+    "avatar": null
+  },
+  "created_at": "2026-03-12 18:55:53",
+  "created_at_ts": 1773341753,
+  "shown_at": null,
+  "shown_at_ts": null
+}

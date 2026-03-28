@@ -1,0 +1,39 @@
+{
+  "200": "translation{key='commands.teleport.success.location.single', args=[literal{}[style={clickEvent=ClickEvent{action=SUGGEST_COMMAND, value='/tell lnfantryMan '},hoverEvent=HoverEvent{action=<action show_entity>, value='net.minecraft.network.chat.HoverEvent$EntityTooltipInfo@55f782f0'},insertion=lnfantryMan}, siblings=[literal{}[siblings=[literal{}[style={color=green}, siblings=[literal{lnfantryMan}]]]]]], 500000.500000, 89.495066, 49682.574618]}"
+}
+{
+  "200": "translation{key='commands.setblock.success', args=[500000, 88, 49682]}"
+}
+{
+  "200": "translation{key='commands.setblock.success', args=[500000, 88, 49683]}"
+}
+{
+  "200": "translation{key='commands.setblock.success', args=[500001, 88, 49683]}"
+}
+{
+  "200": "translation{key='commands.setblock.success', args=[499999, 88, 49683]}"
+}
+{
+  "200": "translation{key='commands.setblock.success', args=[500001, 88, 49682]}"
+}
+{
+  "200": "translation{key='commands.setblock.success', args=[499999, 88, 49682]}"
+}
+{
+  "200": "translation{key='commands.setblock.success', args=[500001, 88, 49681]}"
+}
+{
+  "200": "translation{key='commands.setblock.success', args=[499999, 88, 49681]}"
+}
+{
+  "200": "translation{key='commands.setblock.success', args=[500000, 88, 49681]}"
+}
+{
+  "200": "translation{key='commands.spawnpoint.success.single', args=[500000, 92, 49682, 0.0, minecraft:overworld, literal{}[style={clickEvent=ClickEvent{action=SUGGEST_COMMAND, value='/tell lnfantryMan '},hoverEvent=HoverEvent{action=<action show_entity>, value='net.minecraft.network.chat.HoverEvent$EntityTooltipInfo@55f782f0'},insertion=lnfantryMan}, siblings=[literal{}[siblings=[literal{}[style={color=green}, siblings=[literal{lnfantryMan}]]]]]]]}"
+}
+{
+  "200": "empty"
+}
+{
+  "200": "translation{key='commands.curios.clearAll.success', args=[literal{}[style={clickEvent=ClickEvent{action=SUGGEST_COMMAND, value='/tell lnfantryMan '},hoverEvent=HoverEvent{action=<action show_entity>, value='net.minecraft.network.chat.HoverEvent$EntityTooltipInfo@55f782f0'},insertion=lnfantryMan}, siblings=[literal{}[siblings=[literal{}[style={color=green}, siblings=[literal{lnfantryMan}]]]]]]]}"
+}

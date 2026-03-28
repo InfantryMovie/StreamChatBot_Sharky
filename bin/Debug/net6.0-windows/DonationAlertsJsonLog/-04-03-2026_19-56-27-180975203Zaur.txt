@@ -1,0 +1,23 @@
+{
+  "id": 180975203,
+  "name": "Donations",
+  "username": "Zaur",
+  "message": "Приветствую Дамир, а что делать если зло выпадет",
+  "message_type": "text",
+  "payin_system": null,
+  "amount": 333,
+  "currency": "RUB",
+  "is_shown": 1,
+  "amount_in_user_currency": 333,
+  "recipient_name": "InfantryMovie",
+  "recipient": {
+    "user_id": 30624,
+    "code": "infantrymovie",
+    "name": "InfantryMovie",
+    "avatar": null
+  },
+  "created_at": "2026-03-04 16:56:23",
+  "created_at_ts": 1772643383,
+  "shown_at": "2026-03-04 16:56:27",
+  "shown_at_ts": 1772643387
+}

@@ -1,0 +1,23 @@
+{
+  "id": 180617194,
+  "name": "Donations",
+  "username": "Zaur",
+  "message": "Лично я не против как ты их убьешь и когда, ну этот вопрос наверное больше к Яде 😁 не против ли она",
+  "message_type": "text",
+  "payin_system": null,
+  "amount": 100,
+  "currency": "RUB",
+  "is_shown": 0,
+  "amount_in_user_currency": 100,
+  "recipient_name": "InfantryMovie",
+  "recipient": {
+    "user_id": 30624,
+    "code": "infantrymovie",
+    "name": "InfantryMovie",
+    "avatar": null
+  },
+  "created_at": "2026-02-25 18:30:03",
+  "created_at_ts": 1772044203,
+  "shown_at": null,
+  "shown_at_ts": null
+}

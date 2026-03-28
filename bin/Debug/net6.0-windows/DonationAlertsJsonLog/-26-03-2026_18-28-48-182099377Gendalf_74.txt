@@ -1,0 +1,23 @@
+{
+  "id": 182099377,
+  "name": "Donations",
+  "username": "Gendalf_74",
+  "message": "Давай еще чего-нибудь 😏",
+  "message_type": "text",
+  "payin_system": null,
+  "amount": 555,
+  "currency": "RUB",
+  "is_shown": 0,
+  "amount_in_user_currency": 555,
+  "recipient_name": "InfantryMovie",
+  "recipient": {
+    "user_id": 30624,
+    "code": "infantrymovie",
+    "name": "InfantryMovie",
+    "avatar": null
+  },
+  "created_at": "2026-03-26 15:28:46",
+  "created_at_ts": 1774538926,
+  "shown_at": null,
+  "shown_at_ts": null
+}

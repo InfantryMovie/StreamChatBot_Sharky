@@ -1,0 +1,23 @@
+{
+  "id": 180981414,
+  "name": "Donations",
+  "username": "Zaur",
+  "message": "Кто там грозился 16-20 числах давай объеденимся",
+  "message_type": "text",
+  "payin_system": null,
+  "amount": 100,
+  "currency": "RUB",
+  "is_shown": 1,
+  "amount_in_user_currency": 100,
+  "recipient_name": "InfantryMovie",
+  "recipient": {
+    "user_id": 30624,
+    "code": "infantrymovie",
+    "name": "InfantryMovie",
+    "avatar": null
+  },
+  "created_at": "2026-03-04 18:14:15",
+  "created_at_ts": 1772648055,
+  "shown_at": "2026-03-04 18:14:17",
+  "shown_at_ts": 1772648057
+}
