@@ -1,0 +1,23 @@
+{
+  "id": 184777798,
+  "name": "Donations",
+  "username": "ZigTheHedge",
+  "message": "Ну, чтобы стало веселее )",
+  "message_type": "text",
+  "payin_system": null,
+  "amount": 999,
+  "currency": "RUB",
+  "is_shown": 1,
+  "amount_in_user_currency": 999,
+  "recipient_name": "InfantryMovie",
+  "recipient": {
+    "user_id": 30624,
+    "code": "infantrymovie",
+    "name": "InfantryMovie",
+    "avatar": null
+  },
+  "created_at": "2026-05-20 17:21:53",
+  "created_at_ts": 1779297713,
+  "shown_at": "2026-05-20 17:21:54",
+  "shown_at_ts": 1779297714
+}

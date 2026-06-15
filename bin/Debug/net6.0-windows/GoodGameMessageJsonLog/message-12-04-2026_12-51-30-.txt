@@ -1,0 +1,44 @@
+{
+  "type": "message",
+  "data": {
+    "channel_id": "211476",
+    "user_id": 1652545,
+    "user_name": "werty_new",
+    "user_rights": 0,
+    "premium": 0,
+    "premiums": [
+      "211411",
+      "211413",
+      "211637"
+    ],
+    "resubs": {
+      "211411": 3,
+      "211413": 1,
+      "211637": 3
+    },
+    "staff": 0,
+    "color": "gold",
+    "icon": "cup",
+    "role": "",
+    "mobile": 0,
+    "payments": 3,
+    "paymentsAll": {
+      "58636": 4,
+      "211411": 4,
+      "211413": 3,
+      "211476": 3
+    },
+    "gg_plus_tier": 0,
+    "isStatus": 0,
+    "message_id": 1775987490929,
+    "timestamp": 1775987491,
+    "text": "это такая же история про Жони и ГТНХ",
+    "regtime": 1726939242,
+    "invites": {
+      "0": 0
+    },
+    "inviteLevels": {
+      "0": 0
+    }
+  }
+}

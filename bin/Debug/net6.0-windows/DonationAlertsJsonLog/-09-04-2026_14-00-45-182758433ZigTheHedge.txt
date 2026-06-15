@@ -1,0 +1,23 @@
+{
+  "id": 182758433,
+  "name": "Donations",
+  "username": "ZigTheHedge",
+  "message": "Со вторым часом стрима-дня-рождения!",
+  "message_type": "text",
+  "payin_system": null,
+  "amount": 1000,
+  "currency": "RUB",
+  "is_shown": 1,
+  "amount_in_user_currency": 1000,
+  "recipient_name": "InfantryMovie",
+  "recipient": {
+    "user_id": 30624,
+    "code": "infantrymovie",
+    "name": "InfantryMovie",
+    "avatar": null
+  },
+  "created_at": "2026-04-09 11:00:41",
+  "created_at_ts": 1775732441,
+  "shown_at": "2026-04-09 11:00:43",
+  "shown_at_ts": 1775732443
+}

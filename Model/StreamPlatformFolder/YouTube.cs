@@ -390,7 +390,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
 
                 Service.AddCrashlog(ex);
                 Service.AddCrashlog(ex, "YouTube");
-                Service.SendMessage($"ошибка: {ex.Message}. В методе YouTube.ConnectStream");
+                Service.SendMessage($"ошибка: {ex.Message} {ex.InnerException.Message}. В методе YouTube.ConnectStream");
             }
         }
 

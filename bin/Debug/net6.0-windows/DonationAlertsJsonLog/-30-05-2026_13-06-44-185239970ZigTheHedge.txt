@@ -1,0 +1,23 @@
+{
+  "id": 185239970,
+  "name": "Donations",
+  "username": "ZigTheHedge",
+  "message": "Бу!",
+  "message_type": "text",
+  "payin_system": null,
+  "amount": 666,
+  "currency": "RUB",
+  "is_shown": 1,
+  "amount_in_user_currency": 666,
+  "recipient_name": "InfantryMovie",
+  "recipient": {
+    "user_id": 30624,
+    "code": "infantrymovie",
+    "name": "InfantryMovie",
+    "avatar": null
+  },
+  "created_at": "2026-05-30 10:06:40",
+  "created_at_ts": 1780135600,
+  "shown_at": "2026-05-30 10:06:41",
+  "shown_at_ts": 1780135601
+}

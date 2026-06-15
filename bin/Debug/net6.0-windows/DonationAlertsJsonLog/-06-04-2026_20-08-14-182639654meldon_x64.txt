@@ -1,0 +1,23 @@
+{
+  "id": 182639654,
+  "name": "Donations",
+  "username": "meldon_x64",
+  "message": null,
+  "message_type": "text",
+  "payin_system": null,
+  "amount": 100,
+  "currency": "RUB",
+  "is_shown": 1,
+  "amount_in_user_currency": 100,
+  "recipient_name": "InfantryMovie",
+  "recipient": {
+    "user_id": 30624,
+    "code": "infantrymovie",
+    "name": "InfantryMovie",
+    "avatar": null
+  },
+  "created_at": "2026-04-06 17:08:11",
+  "created_at_ts": 1775495291,
+  "shown_at": "2026-04-06 17:08:12",
+  "shown_at_ts": 1775495292
+}

@@ -1,0 +1,41 @@
+{
+  "type": "message",
+  "data": {
+    "channel_id": "211476",
+    "user_id": 793752,
+    "user_name": "ily_stalker",
+    "user_rights": 0,
+    "premium": 0,
+    "premiums": [
+      "165544",
+      "211411",
+      "211413"
+    ],
+    "resubs": {
+      "165544": 7,
+      "211411": 4,
+      "211413": 5
+    },
+    "staff": 0,
+    "color": "simple",
+    "icon": "ggplus",
+    "role": "",
+    "mobile": 0,
+    "payments": 0,
+    "paymentsAll": {
+      "165544": 10
+    },
+    "gg_plus_tier": 0,
+    "isStatus": 0,
+    "message_id": 1775494429904,
+    "timestamp": 1775494430,
+    "text": "это побочка",
+    "regtime": 1469289962,
+    "invites": {
+      "0": 0
+    },
+    "inviteLevels": {
+      "0": 0
+    }
+  }
+}

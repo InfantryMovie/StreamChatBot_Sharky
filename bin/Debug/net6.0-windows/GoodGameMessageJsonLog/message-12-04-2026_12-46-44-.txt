@@ -1,0 +1,96 @@
+{
+  "type": "message",
+  "data": {
+    "channel_id": "211476",
+    "user_id": 1652545,
+    "user_name": "werty_new",
+    "user_rights": 0,
+    "premium": 0,
+    "premiums": [
+      "211411",
+      "211413",
+      "211637"
+    ],
+    "resubs": {
+      "211411": 3,
+      "211413": 1,
+      "211637": 3
+    },
+    "staff": 0,
+    "color": "gold",
+    "icon": "cup",
+    "role": "",
+    "mobile": 0,
+    "payments": 3,
+    "paymentsAll": {
+      "58636": 4,
+      "211411": 4,
+      "211413": 3,
+      "211476": 3
+    },
+    "gg_plus_tier": 0,
+    "isStatus": 0,
+    "message_id": 1775987204497,
+    "timestamp": 1775987204,
+    "text": "не бегать по складу",
+    "regtime": 1726939242,
+    "invites": {
+      "0": 0
+    },
+    "inviteLevels": {
+      "0": 0
+    }
+  }
+}
+{
+  "type": "message",
+  "data": {
+    "channel_id": "211476",
+    "user_id": 1659152,
+    "user_name": "ZigTheHedge",
+    "user_rights": 10,
+    "premium": 1,
+    "premiums": [
+      "0",
+      "90156",
+      "211411",
+      "211413",
+      "211476",
+      "211637"
+    ],
+    "resubs": {
+      "0": 4,
+      "90156": 4,
+      "211411": 7,
+      "211413": 5,
+      "211476": 5,
+      "211637": 4
+    },
+    "staff": 0,
+    "color": "gradient-fire",
+    "icon": "cherry",
+    "role": "",
+    "mobile": 0,
+    "payments": 10,
+    "paymentsAll": {
+      "24018": 3,
+      "90156": 5,
+      "211411": 10,
+      "211413": 10,
+      "211476": 10,
+      "211637": 10
+    },
+    "gg_plus_tier": 5,
+    "isStatus": 0,
+    "message_id": 1775987204620,
+    "timestamp": 1775987205,
+    "text": "Завскладом вырос :peka::peka::peka:",
+    "regtime": 1731761876,
+    "invites": {
+      "0": 0
+    },
+    "inviteLevels": {
+      "0": 0
+    }
+  }
+}

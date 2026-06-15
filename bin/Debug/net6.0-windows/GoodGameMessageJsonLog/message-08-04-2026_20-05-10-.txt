@@ -1,0 +1,45 @@
+{
+  "type": "message",
+  "data": {
+    "channel_id": "211476",
+    "user_id": 103977,
+    "user_name": "Sredny",
+    "user_rights": 0,
+    "premium": 0,
+    "premiums": [
+      "5",
+      "29187",
+      "194444"
+    ],
+    "resubs": {
+      "5": 7,
+      "29187": 7,
+      "194444": 1
+    },
+    "staff": 0,
+    "color": "simple",
+    "icon": "ggplus",
+    "role": "",
+    "mobile": 0,
+    "payments": 0,
+    "paymentsAll": {
+      "5": 4,
+      "29187": 10,
+      "82672": 2,
+      "190739": 4
+    },
+    "gg_plus_tier": 0,
+    "isStatus": 0,
+    "message_id": 1775667910515,
+    "timestamp": 1775667911,
+    "text": "подели пополам, будет 2 по 3",
+    "regtime": 1323496436,
+    "invites": {
+      "0": 0,
+      "1491057": 0
+    },
+    "inviteLevels": {
+      "0": 0
+    }
+  }
+}

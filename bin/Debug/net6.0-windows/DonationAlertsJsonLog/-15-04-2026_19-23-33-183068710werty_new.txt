@@ -1,0 +1,23 @@
+{
+  "id": 183068710,
+  "name": "Donations",
+  "username": "werty_new",
+  "message": "кусь",
+  "message_type": "text",
+  "payin_system": null,
+  "amount": 21,
+  "currency": "EUR",
+  "is_shown": 1,
+  "amount_in_user_currency": 1867.4961066541,
+  "recipient_name": "InfantryMovie",
+  "recipient": {
+    "user_id": 30624,
+    "code": "infantrymovie",
+    "name": "InfantryMovie",
+    "avatar": null
+  },
+  "created_at": "2026-04-15 16:23:28",
+  "created_at_ts": 1776270208,
+  "shown_at": "2026-04-15 16:23:31",
+  "shown_at_ts": 1776270211
+}

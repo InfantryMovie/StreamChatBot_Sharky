@@ -1,0 +1,23 @@
+{
+  "id": 182764146,
+  "name": "Donations",
+  "username": null,
+  "message": "Куда бегим? Я пропустил из-за гг.",
+  "message_type": "text",
+  "payin_system": null,
+  "amount": 700,
+  "currency": "RUB",
+  "is_shown": 1,
+  "amount_in_user_currency": 700,
+  "recipient_name": "InfantryMovie",
+  "recipient": {
+    "user_id": 30624,
+    "code": "infantrymovie",
+    "name": "InfantryMovie",
+    "avatar": null
+  },
+  "created_at": "2026-04-09 14:01:03",
+  "created_at_ts": 1775743263,
+  "shown_at": "2026-04-09 14:01:05",
+  "shown_at_ts": 1775743265
+}

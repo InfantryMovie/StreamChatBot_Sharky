@@ -1,0 +1,23 @@
+{
+  "id": 182764480,
+  "name": "Donations",
+  "username": "Бука",
+  "message": "Пробуем задуть.",
+  "message_type": "text",
+  "payin_system": null,
+  "amount": 333,
+  "currency": "RUB",
+  "is_shown": 1,
+  "amount_in_user_currency": 333,
+  "recipient_name": "InfantryMovie",
+  "recipient": {
+    "user_id": 30624,
+    "code": "infantrymovie",
+    "name": "InfantryMovie",
+    "avatar": null
+  },
+  "created_at": "2026-04-09 14:09:18",
+  "created_at_ts": 1775743758,
+  "shown_at": "2026-04-09 14:09:21",
+  "shown_at_ts": 1775743761
+}

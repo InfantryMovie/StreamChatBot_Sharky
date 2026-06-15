@@ -1,0 +1,23 @@
+{
+  "id": 183081805,
+  "name": "Donations",
+  "username": null,
+  "message": null,
+  "message_type": "text",
+  "payin_system": null,
+  "amount": 5,
+  "currency": "EUR",
+  "is_shown": 1,
+  "amount_in_user_currency": 444.64193015573,
+  "recipient_name": "InfantryMovie",
+  "recipient": {
+    "user_id": 30624,
+    "code": "infantrymovie",
+    "name": "InfantryMovie",
+    "avatar": null
+  },
+  "created_at": "2026-04-15 18:58:43",
+  "created_at_ts": 1776279523,
+  "shown_at": "2026-04-15 18:58:49",
+  "shown_at_ts": 1776279529
+}

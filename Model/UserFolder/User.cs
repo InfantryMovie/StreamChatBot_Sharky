@@ -269,17 +269,10 @@ namespace ChatBot_Sharky.Model.UserFolder
 
                 }
 
-
-
-
-
                 //после всей этой процедуры, запускаем метод который проверит получилось в итоге связать аккаунт?
                 //если да то если у нашего базового юзера история спинов рулетки? если есть меняем там UserId на новый LinkedAccountsId
 
                 await ChekUpdateUserIdForSpinResultAsync(this);
-
-
-
 
             }
             catch (Exception ex)

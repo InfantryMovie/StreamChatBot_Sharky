@@ -1,0 +1,23 @@
+{
+  "id": 183081468,
+  "name": "Donations",
+  "username": null,
+  "message": "Да прибудет с нами сила косаток!!!",
+  "message_type": "text",
+  "payin_system": null,
+  "amount": 5,
+  "currency": "EUR",
+  "is_shown": 1,
+  "amount_in_user_currency": 444.64193015573,
+  "recipient_name": "InfantryMovie",
+  "recipient": {
+    "user_id": 30624,
+    "code": "infantrymovie",
+    "name": "InfantryMovie",
+    "avatar": null
+  },
+  "created_at": "2026-04-15 18:54:51",
+  "created_at_ts": 1776279291,
+  "shown_at": "2026-04-15 18:54:53",
+  "shown_at_ts": 1776279293
+}

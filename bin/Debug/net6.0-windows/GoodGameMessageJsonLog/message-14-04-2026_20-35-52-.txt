@@ -1,0 +1,37 @@
+{
+  "type": "message",
+  "data": {
+    "channel_id": "211476",
+    "user_id": 1669455,
+    "user_name": "zircky",
+    "user_rights": 0,
+    "premium": 0,
+    "premiums": [
+      "211411",
+      "211413"
+    ],
+    "resubs": {
+      "211411": 3,
+      "211413": 4
+    },
+    "staff": 0,
+    "color": "simple",
+    "icon": "ggplus",
+    "role": "",
+    "mobile": 0,
+    "payments": 0,
+    "paymentsAll": {},
+    "gg_plus_tier": 0,
+    "isStatus": 0,
+    "message_id": 1776188152567,
+    "timestamp": 1776188153,
+    "text": "Всем привет",
+    "regtime": 1737828955,
+    "invites": {
+      "0": 0
+    },
+    "inviteLevels": {
+      "0": 0
+    }
+  }
+}

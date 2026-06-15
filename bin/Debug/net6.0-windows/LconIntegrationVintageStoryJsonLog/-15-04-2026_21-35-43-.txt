@@ -1,0 +1,36 @@
+{
+  "200": "empty"
+}
+{
+  "200": "literal{Teleported 4675.2443603916245 blocks away.}"
+}
+{
+  "200": "translation{key='commands.setblock.success', args=[50000, 70, 3580]}"
+}
+{
+  "200": "translation{key='commands.setblock.success', args=[50000, 70, 3581]}"
+}
+{
+  "200": "translation{key='commands.setblock.success', args=[50001, 70, 3581]}"
+}
+{
+  "200": "translation{key='commands.setblock.success', args=[49999, 70, 3581]}"
+}
+{
+  "200": "translation{key='commands.setblock.success', args=[50001, 70, 3580]}"
+}
+{
+  "200": "translation{key='commands.setblock.success', args=[49999, 70, 3580]}"
+}
+{
+  "200": "translation{key='commands.setblock.success', args=[50001, 70, 3579]}"
+}
+{
+  "200": "translation{key='commands.setblock.success', args=[49999, 70, 3579]}"
+}
+{
+  "200": "translation{key='commands.setblock.success', args=[50000, 70, 3579]}"
+}
+{
+  "200": "translation{key='commands.spawnpoint.success.single', args=[50000, 74, 3580, 0.0, minecraft:overworld, empty[style={clickEvent=ClickEvent{action=SUGGEST_COMMAND, value='/tell lnfantryMan '},hoverEvent=HoverEvent{action=<action show_entity>, value='net.minecraft.network.chat.HoverEvent$EntityTooltipInfo@f64bea97'},insertion=lnfantryMan}, siblings=[literal{lnfantryMan}[style={}]]]]}"
+}

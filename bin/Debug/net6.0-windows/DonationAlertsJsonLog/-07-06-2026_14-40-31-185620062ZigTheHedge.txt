@@ -1,0 +1,23 @@
+{
+  "id": 185620062,
+  "name": "Donations",
+  "username": "ZigTheHedge",
+  "message": "Плановая смена штанишек )",
+  "message_type": "text",
+  "payin_system": null,
+  "amount": 999,
+  "currency": "RUB",
+  "is_shown": 1,
+  "amount_in_user_currency": 999,
+  "recipient_name": "InfantryMovie",
+  "recipient": {
+    "user_id": 30624,
+    "code": "infantrymovie",
+    "name": "InfantryMovie",
+    "avatar": null
+  },
+  "created_at": "2026-06-07 11:40:30",
+  "created_at_ts": 1780832430,
+  "shown_at": "2026-06-07 11:40:31",
+  "shown_at_ts": 1780832431
+}

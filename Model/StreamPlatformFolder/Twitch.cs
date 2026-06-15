@@ -54,8 +54,10 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
         public static List<TwitchGlobalBadgesResponse> GlobalBadges { get; set; } = new List<TwitchGlobalBadgesResponse>();
         CancellationTokenSource cts { get; set; }
         static bool IsRun { get; set; }
-
         HttpListener listener;
+        DateTime UserTokenObtainedAt { get; set; }
+        DateTime AppTokenObtainedAt { get; set; }
+
         public  Twitch() : base()
         {
             PlatformUrl = "https://i.postimg.cc/wMJ13pgB/twitch-Newlogo.png";
@@ -203,54 +205,119 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                 Console.WriteLine($"Client Secret: {ClientSecret}");
                 if (!string.IsNullOrEmpty(AppAccessToken))
                 {
-                    DateTime currentTime = DateTime.Now;
-                    DateTime expirationTime = currentTime.AddSeconds(AppExpiresIn);
+                    // Сохраняем текущее время как время получения токена при загрузке
+                    AppTokenObtainedAt = DateTime.Now;
 
-                    Console.WriteLine($"Текущее время: {currentTime}");
-                    Console.WriteLine($"Время истечения срока действия токена: {expirationTime}");
-
-                    if (currentTime > expirationTime)
+                    // Проверяем, не истек ли токен (с запасом в 5 минут)
+                    if (AppExpiresIn <= 300) // меньше 5 минут
                     {
-                        Service.SendMessage("Twitch: App Access Token закончился, запускаю обновление токена.");
-                        GetAppAccessTokenAsync();
+                        Service.SendMessage("Twitch: App Access Token скоро истечет, запускаю обновление токена.");
+                        await GetAppAccessTokenAsync();
                     }
                     else
                     {
-                        Console.WriteLine("Токен действителен.");
+                        if (AppExpiresIn <= 60)
+                        {
+                            Console.WriteLine($"App токен действителен еще {AppExpiresIn} секунд");
+                        }
+                        else
+                        {
+                            Console.WriteLine($"App токен действителен еще {AppExpiresIn * 60} минут");
+                        }
+                        
                     }
-
                 }
                 else
                 {
-                    Console.WriteLine("Access Token is not available.");
-                    GetAppAccessTokenAsync();
+                    await GetAppAccessTokenAsync();
                 }
 
-                if (UserExpiresIn > 0)
+                // Проверка User Access Token
+                if (!string.IsNullOrEmpty(UserAccessToken))
                 {
-                    DateTime currentTime = DateTime.Now;
-                    // Рассчитываем время истечения срока действия токена (добавляем секунды к текущему времени)
-                    DateTime expirationTime = currentTime.AddSeconds(UserExpiresIn);
+                    // Сохраняем текущее время как время получения токена при загрузке
+                    UserTokenObtainedAt = DateTime.Now;
 
-                    Console.WriteLine($"Текущее время: {currentTime}");
-                    Console.WriteLine($"Время истечения срока действия токена: {expirationTime}");
-
-                    if (currentTime > expirationTime)
+                    // Проверяем, не истек ли токен (с запасом в 5 минут)
+                    if (UserExpiresIn <= 300) // меньше 5 минут
                     {
-                        Service.SendMessage("Twitch: User Access Token закончился, запускаю обновление токена.");
-                        RefreshUserAccessTokenAsync();
+                        Service.SendMessage("Twitch: User Access Token скоро истечет, запускаю обновление токена.");
+                        await RefreshUserAccessTokenAsync();
                     }
                     else
                     {
-                        Console.WriteLine("Токен действителен.");
+                        if (AppExpiresIn <= 60)
+                        {
+                            Console.WriteLine($"User токен действителен еще {AppExpiresIn} секунд");
+                        }
+                        else
+                        {
+                            Console.WriteLine($"User токен действителен еще {AppExpiresIn * 60} минут");
+                        }
                     }
                 }
-
             }
             catch (Exception ex)
             {
                 Service.SendMessage($"Ошибка {ex.Message} в методе LoadTwitchConfig");
             }
+            /*if (!string.IsNullOrEmpty(AppAccessToken))
+            {
+                DateTime currentTime = DateTime.Now;
+                DateTime expirationTime = currentTime.AddSeconds(AppExpiresIn);
+
+                Console.WriteLine($"Текущее время: {currentTime}");
+                Console.WriteLine($"Время истечения срока действия токена: {expirationTime}");
+
+                if (currentTime > expirationTime)
+                {
+                    Service.SendMessage("Twitch: App Access Token закончился, запускаю обновление токена.");
+                    GetAppAccessTokenAsync();
+                }
+                else
+                {
+                    Console.WriteLine("Токен действителен.");
+                }
+
+            }
+            else
+            {
+                Console.WriteLine("Access Token is not available.");
+                GetAppAccessTokenAsync();
+            }
+
+            if (UserExpiresIn > 0)
+            {
+                DateTime currentTime = DateTime.Now;
+                // Рассчитываем время истечения срока действия токена (добавляем секунды к текущему времени)
+                DateTime expirationTime = currentTime.AddSeconds(UserExpiresIn);
+
+                Console.WriteLine($"Текущее время: {currentTime}");
+                Console.WriteLine($"Время истечения срока действия токена: {expirationTime}");
+
+                if (currentTime > expirationTime)
+                {
+                    Service.SendMessage("Twitch: User Access Token закончился, запускаю обновление токена.");
+                    RefreshUserAccessTokenAsync();
+                }
+                else
+                {
+                    Console.WriteLine("Токен действителен.");
+                }
+            }
+
+        }
+        catch (Exception ex)
+        {
+            Service.SendMessage($"Ошибка {ex.Message} в методе LoadTwitchConfig");
+        }*/
+        }
+
+        private bool IsTokenExpired(int expiresIn, DateTime obtainedAt)
+        {
+            var expirationTime = obtainedAt.AddSeconds(expiresIn);
+            // Добавляем запас в 5 минут (300 секунд)
+            return DateTime.Now.AddMinutes(5) >= expirationTime;
         }
 
         public void UpdateAppTwitchConfig(string newAppAccessToken, int newAppExpiresIn)
@@ -355,6 +422,50 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
         {
             using (var client = new HttpClient())
             {
+                var postData = new List<KeyValuePair<string, string>>
+        {
+             new KeyValuePair<string, string>("client_id", ClientId),
+            new KeyValuePair<string, string>("client_secret", ClientSecret),
+            new KeyValuePair<string, string>("grant_type", "refresh_token"),
+            new KeyValuePair<string, string>("refresh_token", UserRefreshToken),
+        };
+
+                var content = new FormUrlEncodedContent(postData);
+
+                var response = await client.PostAsync("https://id.twitch.tv/oauth2/token", content);
+                if (response.StatusCode == System.Net.HttpStatusCode.OK)
+                {
+                    var jsonResponse = await response.Content.ReadAsStringAsync();
+                    var tokenResponse = JsonConvert.DeserializeObject<TwitchTokenResponse>(jsonResponse);
+                    UserAccessToken = tokenResponse.AccessToken;
+                    UserExpiresIn = tokenResponse.ExpiresIn;
+                    UserRefreshToken = tokenResponse.RefreshToken;
+                    UserTokenObtainedAt = DateTime.Now; // Сохраняем время получения
+                    Service.SendMessage("Twitch: User Access Token обновлен.");
+                    UpdateUserTwitchConfig(UserAccessToken, UserExpiresIn, UserRefreshToken);
+
+                    // Переподключаемся с новым токеном
+                    IsOnline = false;
+                    var dis = TwitchClientDiconnected();
+
+                    // Небольшая задержка перед переподключением
+                    await Task.Delay(1000);
+                    TwitchClientConnect();
+                }
+                else
+                {
+                    var jsonResponse = await response.Content.ReadAsStringAsync();
+                    Service.SendMessage("Twitch: не получилось обновить refresh token:\n" + jsonResponse.ToString());
+
+                    // Если не удалось обновить через refresh_token, возможно нужна полная авторизация
+                    if (response.StatusCode == HttpStatusCode.BadRequest)
+                    {
+                        await GetUserAccessTonekAsync();
+                    }
+                }
+            }
+            /*using (var client = new HttpClient())
+            {
                 var postData = new List<KeyValuePair<string, string>> 
                 { 
                     new KeyValuePair<string, string>("client_id", ClientId),
@@ -383,7 +494,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                     var jsonResponse = await response.Content.ReadAsStringAsync();
                     Service.SendMessage("Twitch: не получилось использовать рефреш токен:\n" + jsonResponse.ToString());
                 }
-            }
+            }*/
         }
 
         public async Task GetUserAccessTonekAsync()
@@ -466,6 +577,34 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
             using (var client = new HttpClient())
             {
                 var postData = new List<KeyValuePair<string, string>>
+        {
+            new KeyValuePair<string, string>("client_id", ClientId),
+            new KeyValuePair<string, string>("client_secret", ClientSecret),
+            new KeyValuePair<string, string>("grant_type", "client_credentials")
+        };
+
+                var content = new FormUrlEncodedContent(postData);
+
+                var response = await client.PostAsync("https://id.twitch.tv/oauth2/token", content);
+                if (response.StatusCode == System.Net.HttpStatusCode.OK)
+                {
+                    var jsonResponse = await response.Content.ReadAsStringAsync();
+                    var tokenResponse = JsonConvert.DeserializeObject<TwitchTokenResponse>(jsonResponse);
+                    AppAccessToken = tokenResponse.AccessToken;
+                    AppExpiresIn = tokenResponse.ExpiresIn;
+                    AppTokenObtainedAt = DateTime.Now; // Сохраняем время получения
+                    Service.SendMessage("Twitch: App Access Token получен.");
+                    UpdateAppTwitchConfig(tokenResponse.AccessToken, tokenResponse.ExpiresIn);
+                }
+                else
+                {
+                    var jsonResponse = await response.Content.ReadAsStringAsync();
+                    Service.SendMessage(jsonResponse.ToString());
+                }
+            }
+            /*using (var client = new HttpClient())
+            {
+                var postData = new List<KeyValuePair<string, string>>
                 {
                     new KeyValuePair<string, string>("client_id", ClientId),
                     new KeyValuePair<string, string>("client_secret", ClientSecret),
@@ -489,7 +628,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                     var jsonResponse = await response.Content.ReadAsStringAsync();
                     Service.SendMessage(jsonResponse.ToString());
                 }
-            }
+            }*/
         }
 
 
@@ -526,6 +665,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
 
         public async Task Run()
         {
+            _ = TokenRefreshMonitor();
             await Task.Run(async () => 
             {
                 try
@@ -840,26 +980,78 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                 var dis = TwitchClientDiconnected();
                 Service.SendMessage("Twitch: Disconnected...");
 
-                // Задержка, чтобы убедиться, что сокет полностью закрылся
                 await Task.Delay(2000);
 
-                // Проверяем и обновляем токен, если истек
-                if (UserExpiresIn <= 0)
+                // Проверяем, не истек ли токен
+                if (IsTokenExpired(UserExpiresIn, UserTokenObtainedAt))
                 {
+                    Service.SendMessage("Twitch: Токен истек, обновляю...");
                     await RefreshUserAccessTokenAsync();
                 }
-
-                TwitchClientConnect();
-                Service.SendMessage("Twitch: Переподключение выполнено успешно.");
-
+                else
+                {
+                    // Токен еще действителен, просто переподключаемся
+                    TwitchClientConnect();
+                    Service.SendMessage("Twitch: Переподключение выполнено успешно.");
+                }
             }
             catch (Exception ex)
             {
-
                 Service.AddCrashlog(ex);
                 Service.SendMessage($"Ошибка {ex.Message} в методе _twiClient_OnDisconnected");
             }
+            /* try
+             {
+                 IsOnline = false;
+                 var dis = TwitchClientDiconnected();
+                 Service.SendMessage("Twitch: Disconnected...");
+
+                 // Задержка, чтобы убедиться, что сокет полностью закрылся
+                 await Task.Delay(2000);
+
+                 // Проверяем и обновляем токен, если истек
+                 if (UserExpiresIn <= 0)
+                 {
+                     await RefreshUserAccessTokenAsync();
+                 }
+
+                 TwitchClientConnect();
+                 Service.SendMessage("Twitch: Переподключение выполнено успешно.");
+
+             }
+             catch (Exception ex)
+             {
+
+                 Service.AddCrashlog(ex);
+                 Service.SendMessage($"Ошибка {ex.Message} в методе _twiClient_OnDisconnected");
+             }*/
         }
+
+        private async Task TokenRefreshMonitor()
+        {
+            while (!cts.IsCancellationRequested)
+            {
+                try
+                {
+                    await Task.Delay(60000, cts.Token); // Проверяем каждую минуту
+
+                    if (IsTokenExpired(UserExpiresIn, UserTokenObtainedAt))
+                    {
+                        Service.SendMessage("Twitch: Обнаружено истечение токена, запускаю обновление...");
+                        await RefreshUserAccessTokenAsync();
+                    }
+                }
+                catch (TaskCanceledException)
+                {
+                    return;
+                }
+                catch (Exception ex)
+                {
+                    Service.SendMessage($"Ошибка в мониторинге токена: {ex.Message}");
+                }
+            }
+        }
+
 
         // Обработчик события успешного подключения к чату
         private async void Client_OnConnected(object sender, OnConnectedArgs e)

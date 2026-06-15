@@ -1,0 +1,23 @@
+{
+  "id": 183071226,
+  "name": "Donations",
+  "username": "Бука",
+  "message": "Беги",
+  "message_type": "text",
+  "payin_system": null,
+  "amount": 555,
+  "currency": "RUB",
+  "is_shown": 0,
+  "amount_in_user_currency": 555,
+  "recipient_name": "InfantryMovie",
+  "recipient": {
+    "user_id": 30624,
+    "code": "infantrymovie",
+    "name": "InfantryMovie",
+    "avatar": null
+  },
+  "created_at": "2026-04-15 16:52:39",
+  "created_at_ts": 1776271959,
+  "shown_at": null,
+  "shown_at_ts": null
+}

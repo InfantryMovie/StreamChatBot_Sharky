@@ -1,0 +1,23 @@
+{
+  "id": 185931544,
+  "name": "Donations",
+  "username": "Sestra",
+  "message": null,
+  "message_type": "text",
+  "payin_system": null,
+  "amount": 3000,
+  "currency": "RUB",
+  "is_shown": 1,
+  "amount_in_user_currency": 3000,
+  "recipient_name": "InfantryMovie",
+  "recipient": {
+    "user_id": 30624,
+    "code": "infantrymovie",
+    "name": "InfantryMovie",
+    "avatar": null
+  },
+  "created_at": "2026-06-13 10:49:32",
+  "created_at_ts": 1781347772,
+  "shown_at": "2026-06-13 10:49:33",
+  "shown_at_ts": 1781347773
+}

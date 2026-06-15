@@ -1,0 +1,23 @@
+{
+  "id": 183375862,
+  "name": "Donations",
+  "username": "Gendalf_74",
+  "message": "Тааак, проверка",
+  "message_type": "text",
+  "payin_system": null,
+  "amount": 6888,
+  "currency": "RUB",
+  "is_shown": 1,
+  "amount_in_user_currency": 6888,
+  "recipient_name": "InfantryMovie",
+  "recipient": {
+    "user_id": 30624,
+    "code": "infantrymovie",
+    "name": "InfantryMovie",
+    "avatar": null
+  },
+  "created_at": "2026-04-21 15:15:49",
+  "created_at_ts": 1776784549,
+  "shown_at": "2026-04-21 15:15:50",
+  "shown_at_ts": 1776784550
+}

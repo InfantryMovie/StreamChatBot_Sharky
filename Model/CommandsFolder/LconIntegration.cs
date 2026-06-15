@@ -234,15 +234,17 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                            8 - сила атаки,
                            0.5 - модификатор скорости */
 
-                        
+                        //у зи 40 40 6 10 5 0.2 на тфг
+                        //цветной ник /summon minecraft:zombie ~ ~1 ~ {CustomName:'[{"text":"Моб","color":"red"}]',CustomNameVisible:1}
 
-                        int hp = Random.Shared.Next(150,400);
-                        int attackSpeed = Random.Shared.Next(5, 40);
-                        int armor = Random.Shared.Next(3, 5);
+                        int hp = Random.Shared.Next(35,50);
+                        int attackSpeed = Random.Shared.Next(1, 7);
+                        int armor = Random.Shared.Next(3, 15);
                         if (isGrimoireofgaia) armor = Random.Shared.Next(10, 25);
-                        int attackPower = Random.Shared.Next(15, 40);
-                        //string buffAtribute = $" \"tough2\" \"{hp},{hp},{attackSpeed},{armor},{attackPower},0.2\"";
-                        string buffAtribute = $" \"speedy\" \"0.1\"";
+                        int attackPower = Random.Shared.Next(2, 5);
+                       
+                        string buffAtribute = $" \"tough2\" \"{hp},{hp},{attackSpeed},{armor},{attackPower},0.2\"";
+                        //string buffAtribute = $" \"speedy\" \"0.1\"";
                         resultCommand += buffAtribute;
                         //resultCommand += MinecraftCommand.BuffCommand;
 
@@ -273,15 +275,15 @@ namespace ChatBot_Sharky.Model.CommandsFolder
                            8 - сила атаки,
                            0.5 - модификатор скорости */
 
-                        int hp = Random.Shared.Next(150, 400);
-                        int attackSpeed = Random.Shared.Next(5, 40);
-                        int armor = Random.Shared.Next(3, 5);
+                        int hp = Random.Shared.Next(35, 50);
+                        int attackSpeed = Random.Shared.Next(1, 7);
+                        int armor = Random.Shared.Next(3, 15);
                         if (isGrimoireofgaia) armor = Random.Shared.Next(10, 25);
-                        int attackPower = Random.Shared.Next(15, 40);
-                        string buffAtribute = $" \"speedy\" \"0.1\"";
-                        resultCommand += buffAtribute;
-
+                        int attackPower = Random.Shared.Next(2, 5);
+                        //string buffAtribute = $" \"speedy\" \"0.1\"";
+                        string buffAtribute = $" \"tough2\" \"{hp},{hp},{attackSpeed},{armor},{attackPower},0.2\"";
                         //resultCommand += MinecraftCommand.BuffCommand;
+                        resultCommand += buffAtribute;
 
                     }
 
