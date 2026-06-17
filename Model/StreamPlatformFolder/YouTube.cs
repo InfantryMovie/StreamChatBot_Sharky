@@ -22,6 +22,10 @@ using System.Windows.Threading;
 using System.Net.Http.Headers;
 using Newtonsoft.Json;
 using static ChatBot_Sharky.Model.StreamPlatformFolder.YouTube;
+using Google.Apis.Http;
+using System.Net.Http;
+using System.Net;
+using IHttpClientFactory = Google.Apis.Http.IHttpClientFactory;
 
 namespace ChatBot_Sharky.Model.StreamPlatformFolder
 {
@@ -211,12 +215,16 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
 
                     _youTube.AccessToken = _userCredential.Token.AccessToken;
                 }
+                var httpClientFactory = new ProxyHttpClientFactory();
 
                 var youtubeService = new YouTubeService(new BaseClientService.Initializer()
                 {
-                    HttpClientInitializer = _userCredential
+                    HttpClientInitializer = _userCredential, // или _userCredentialSharky
+                    HttpClientFactory = httpClientFactory,
+                    ApplicationName = "ChatBot Sharky"
                 });
                 _youtubeService = youtubeService;
+
 
 
                 Service.SendMessage("Youtube: Owner успешно авторизирован");
@@ -309,11 +317,17 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                     _youTube.AccessTokenSharky = _userCredentialSharky.Token.AccessToken;
                 }
 
+                var httpClientFactory = new ProxyHttpClientFactory();
+
                 var youtubeService = new YouTubeService(new BaseClientService.Initializer()
                 {
-                    HttpClientInitializer = _userCredentialSharky
+                    HttpClientInitializer = _userCredentialSharky, // или _userCredentialSharky
+                    HttpClientFactory = httpClientFactory,
+                    ApplicationName = "ChatBot Sharky"
                 });
                 _youtubeServiceSharky = youtubeService;
+
+             
 
                 Service.SendMessage("Youtube: Sharky успешно авторизирован");
             }
@@ -378,11 +392,11 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
 
                     Service.SendMessage($"YouTube: Найден стрим - {stream.Snippet.Title}");
                 }
-
+                GetLiveChatMessagesAsync(LiveChatId);
                 StartUpdateYouTubeStat();
-                ConnectChat();
+                //ConnectChat();
                 await SendMessage("Шарки подключился и готов к работе!");
-                //GetLiveChatMessagesAsync(LiveChatId);
+                
 
             }
             catch (Exception ex)
@@ -1148,4 +1162,73 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
         }
 
     }
+
+    public class ProxyHttpClientFactory : IHttpClientFactory
+    {
+        private readonly WebProxy _proxy;
+
+        public ProxyHttpClientFactory()
+        {
+            _proxy = new WebProxy("http://163.5.189.18:3922", false)
+            {
+                Credentials = new NetworkCredential("user173254", "afcvj4")
+            };
+        }
+
+        public HttpClient CreateHttpClient(CreateHttpClientArgs args)
+        {
+            // 1. Создаем ВНУТРЕННИЙ HttpClientHandler с прокси
+            var innerHandler = new HttpClientHandler
+            {
+                Proxy = _proxy,
+                UseProxy = true,
+                PreAuthenticate = true,
+                ServerCertificateCustomValidationCallback = (sender, cert, chain, sslPolicyErrors) => true
+            };
+
+            // 2. Оборачиваем его в ConfigurableMessageHandler
+            var handler = new ConfigurableMessageHandler(innerHandler);
+
+            // 3. Создаем ConfigurableHttpClient
+            var configurableClient = new ConfigurableHttpClient(handler);
+
+            // 4. ПРИМЕНЯЕМ ВСЕ ИНИЦИАЛИЗАТОРЫ К КЛИЕНТУ
+            if (args?.Initializers != null)
+            {
+                foreach (var initializer in args.Initializers)
+                {
+                    initializer.Initialize(configurableClient);
+                }
+            }
+
+            // 5. Возвращаем обычный HttpClient (но он уже настроен)
+            return new HttpClient(handler);
+        }
+
+        ConfigurableHttpClient IHttpClientFactory.CreateHttpClient(CreateHttpClientArgs args)
+        {
+            // То же самое для ConfigurableHttpClient
+            var innerHandler = new HttpClientHandler
+            {
+                Proxy = _proxy,
+                UseProxy = true,
+                PreAuthenticate = true,
+                ServerCertificateCustomValidationCallback = (sender, cert, chain, sslPolicyErrors) => true
+            };
+
+            var handler = new ConfigurableMessageHandler(innerHandler);
+            var configurableClient = new ConfigurableHttpClient(handler);
+
+            if (args?.Initializers != null)
+            {
+                foreach (var initializer in args.Initializers)
+                {
+                    initializer.Initialize(configurableClient);
+                }
+            }
+
+            return configurableClient;
+        }
+    }
+
 }

@@ -57,8 +57,10 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
         HttpListener listener;
         DateTime UserTokenObtainedAt { get; set; }
         DateTime AppTokenObtainedAt { get; set; }
+        private bool _isReconnecting = false;
+        private readonly object _reconnectLock = new object();
 
-        public  Twitch() : base()
+        public Twitch() : base()
         {
             PlatformUrl = "https://i.postimg.cc/wMJ13pgB/twitch-Newlogo.png";
             StreamTags = new List<string>();
@@ -70,7 +72,6 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
             if (!StreamPlatform.StreamPlatforms.Contains(this))
             {
                 StreamPlatform.StreamPlatforms.Add(this);
-
             }
         }
 
@@ -98,9 +99,41 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
             return true;
         }
 
+        private bool TwitchClientDiconnectedWithoutEvent()
+        {
+            if (_twiClient == null) return false;
+
+            _twiClient.OnConnected -= Client_OnConnected;
+            _twiClient.OnMessageReceived -= Client_OnMessageReceived;
+            _twiClient.OnDisconnected -= _twiClient_OnDisconnected;
+            _twiClient.OnError -= _twiClient_OnError;
+            _twiClient.OnNewSubscriber -= _twiClient_OnNewSubscriber;
+            _twiClient.OnReSubscriber -= _twiClient_OnReSubscriber;
+            _twiClient.OnGiftedSubscription -= _twiClient_OnGiftedSubscription;
+            _twiClient.OnCommunitySubscription -= _twiClient_OnCommunitySubscription;
+            _twiClient.OnRaidNotification -= _twiClient_OnRaidNotification;
+
+            _twiClient.Disconnect();
+            _twiClient = null;
+
+            Service.SendMessage("Twitch: Disconnect (без событий)");
+            return true;
+        }
+
         async void TwitchClientConnect()
         {
-            
+            if (_twiClient != null && _twiClient.IsConnected)
+            {
+                Service.SendMessage("Twitch: Уже подключен, пропускаю повторное подключение");
+                return;
+            }
+
+            if (_isReconnecting)
+            {
+                Service.SendMessage("Twitch: Переподключение в процессе, пропускаю...");
+                return;
+            }
+
             IsRun = true;
             await LoadAllBadges();
             var credentials = new ConnectionCredentials(OwnerChannelName, $"oauth:{UserAccessToken}");
@@ -117,16 +150,14 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
             _twiClient.OnCommunitySubscription += _twiClient_OnCommunitySubscription;
             _twiClient.OnRaidNotification += _twiClient_OnRaidNotification;
             client.Connect();
-            
-
         }
+
         public void TaskCansel()
         {
             IsOnline = false;
             cts.Cancel();
 
             var isDisconnect = TwitchClientDiconnected();
-            
         }
 
         public static async Task LoadTwitchAccountConfig()
@@ -142,8 +173,6 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
 
                 Channels channels = System.Text.Json.JsonSerializer.Deserialize<Channels>(json, options);
 
-
-
                 if (channels.Checked.Equals("InfantryMovie", StringComparison.OrdinalIgnoreCase))
                 {
                     OwnerChannelId = channels.InfantryMovie.ChannelId;
@@ -158,13 +187,9 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
             catch (Exception ex)
             {
                 Service.SendMessage($"Ошибка {ex.Message} в методе LoadTwitchAccountConfig");
-
             }
-            
-
-
         }
-        
+
         public async Task LoadTwitchConfig()
         {
             try
@@ -172,7 +197,6 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                 string path = "./twitchconfig2.json";
                 string jsonString = File.ReadAllText(path);
                 var twitchConfigContainer = System.Text.Json.JsonSerializer.Deserialize<TwitchConfigContainer>(jsonString);
-
 
                 TwitchConfig selectedConfig = null;
 
@@ -203,28 +227,19 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
 
                 Console.WriteLine($"Client ID: {ClientId}");
                 Console.WriteLine($"Client Secret: {ClientSecret}");
+
                 if (!string.IsNullOrEmpty(AppAccessToken))
                 {
-                    // Сохраняем текущее время как время получения токена при загрузке
                     AppTokenObtainedAt = DateTime.Now;
 
-                    // Проверяем, не истек ли токен (с запасом в 5 минут)
-                    if (AppExpiresIn <= 300) // меньше 5 минут
+                    if (AppExpiresIn <= 300)
                     {
                         Service.SendMessage("Twitch: App Access Token скоро истечет, запускаю обновление токена.");
                         await GetAppAccessTokenAsync();
                     }
                     else
                     {
-                        if (AppExpiresIn <= 60)
-                        {
-                            Console.WriteLine($"App токен действителен еще {AppExpiresIn} секунд");
-                        }
-                        else
-                        {
-                            Console.WriteLine($"App токен действителен еще {AppExpiresIn * 60} минут");
-                        }
-                        
+                        Console.WriteLine($"App токен действителен еще {AppExpiresIn} секунд");
                     }
                 }
                 else
@@ -232,28 +247,18 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                     await GetAppAccessTokenAsync();
                 }
 
-                // Проверка User Access Token
                 if (!string.IsNullOrEmpty(UserAccessToken))
                 {
-                    // Сохраняем текущее время как время получения токена при загрузке
                     UserTokenObtainedAt = DateTime.Now;
 
-                    // Проверяем, не истек ли токен (с запасом в 5 минут)
-                    if (UserExpiresIn <= 300) // меньше 5 минут
+                    if (UserExpiresIn <= 300)
                     {
                         Service.SendMessage("Twitch: User Access Token скоро истечет, запускаю обновление токена.");
                         await RefreshUserAccessTokenAsync();
                     }
                     else
                     {
-                        if (AppExpiresIn <= 60)
-                        {
-                            Console.WriteLine($"User токен действителен еще {AppExpiresIn} секунд");
-                        }
-                        else
-                        {
-                            Console.WriteLine($"User токен действителен еще {AppExpiresIn * 60} минут");
-                        }
+                        Console.WriteLine($"User токен действителен еще {UserExpiresIn} секунд");
                     }
                 }
             }
@@ -261,62 +266,11 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
             {
                 Service.SendMessage($"Ошибка {ex.Message} в методе LoadTwitchConfig");
             }
-            /*if (!string.IsNullOrEmpty(AppAccessToken))
-            {
-                DateTime currentTime = DateTime.Now;
-                DateTime expirationTime = currentTime.AddSeconds(AppExpiresIn);
-
-                Console.WriteLine($"Текущее время: {currentTime}");
-                Console.WriteLine($"Время истечения срока действия токена: {expirationTime}");
-
-                if (currentTime > expirationTime)
-                {
-                    Service.SendMessage("Twitch: App Access Token закончился, запускаю обновление токена.");
-                    GetAppAccessTokenAsync();
-                }
-                else
-                {
-                    Console.WriteLine("Токен действителен.");
-                }
-
-            }
-            else
-            {
-                Console.WriteLine("Access Token is not available.");
-                GetAppAccessTokenAsync();
-            }
-
-            if (UserExpiresIn > 0)
-            {
-                DateTime currentTime = DateTime.Now;
-                // Рассчитываем время истечения срока действия токена (добавляем секунды к текущему времени)
-                DateTime expirationTime = currentTime.AddSeconds(UserExpiresIn);
-
-                Console.WriteLine($"Текущее время: {currentTime}");
-                Console.WriteLine($"Время истечения срока действия токена: {expirationTime}");
-
-                if (currentTime > expirationTime)
-                {
-                    Service.SendMessage("Twitch: User Access Token закончился, запускаю обновление токена.");
-                    RefreshUserAccessTokenAsync();
-                }
-                else
-                {
-                    Console.WriteLine("Токен действителен.");
-                }
-            }
-
-        }
-        catch (Exception ex)
-        {
-            Service.SendMessage($"Ошибка {ex.Message} в методе LoadTwitchConfig");
-        }*/
         }
 
         private bool IsTokenExpired(int expiresIn, DateTime obtainedAt)
         {
             var expirationTime = obtainedAt.AddSeconds(expiresIn);
-            // Добавляем запас в 5 минут (300 секунд)
             return DateTime.Now.AddMinutes(5) >= expirationTime;
         }
 
@@ -328,7 +282,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                 var jsonString = File.ReadAllText(path);
                 var twitchConfigContainer = System.Text.Json.JsonSerializer.Deserialize<TwitchConfigContainer>(jsonString);
 
-                if(twitchConfigContainer == null)
+                if (twitchConfigContainer == null)
                 {
                     Service.SendMessage("Twitch: При попытки обновить конфигурацию не удалось десериализовать конфигурацию, видимо json файл не корректно оформлен.");
                     return;
@@ -349,14 +303,12 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                     Service.SendMessage("Twitch: При нобновлении конфига, выбранный конфиг не найден");
                     return;
                 }
-                // Обновляем accessToken и expiresIn
+
                 selectedConfig.AppAccessToken = newAppAccessToken;
                 selectedConfig.AppExpiresIn = newAppExpiresIn;
 
-                // Сериализуем обновленный объект обратно в строку JSON
                 var updatedJsonString = System.Text.Json.JsonSerializer.Serialize(twitchConfigContainer, new JsonSerializerOptions { WriteIndented = true });
 
-                // Перезаписываем файл с обновленной информацией
                 File.WriteAllText(path, updatedJsonString);
 
                 Service.SendMessage("Twitch: Обновлена конфигурация.");
@@ -364,7 +316,6 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
             catch (Exception ex)
             {
                 Service.SendMessage($"An error occurred while updating the Twitch config: {ex.Message}");
-                
             }
         }
 
@@ -397,104 +348,87 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                     Service.SendMessage("Twitch: При нобновлении конфига, выбранный конфиг не найден");
                     return;
                 }
-                // Обновляем accessToken и expiresIn
+
                 selectedConfig.UserAccessToken = newUserAccessToken;
                 selectedConfig.UserExpiresIn = newUserExpiresIn;
                 selectedConfig.UserRefreshToken = newUserRefreshToken;
 
-                // Сериализуем обновленный объект обратно в строку JSON
                 var updatedJsonString = System.Text.Json.JsonSerializer.Serialize(twitchConfigContainer, new JsonSerializerOptions { WriteIndented = true });
 
-                // Перезаписываем файл с обновленной информацией
                 File.WriteAllText(path, updatedJsonString);
 
                 Service.SendMessage("Twitch: Обновлена конфигурация.");
-
             }
             catch (Exception ex)
             {
                 Service.SendMessage($"An error occurred while updating the Twitch config: {ex.Message}");
-
             }
         }
 
         public async Task RefreshUserAccessTokenAsync()
         {
-            using (var client = new HttpClient())
+            lock (_reconnectLock)
             {
-                var postData = new List<KeyValuePair<string, string>>
-        {
-             new KeyValuePair<string, string>("client_id", ClientId),
-            new KeyValuePair<string, string>("client_secret", ClientSecret),
-            new KeyValuePair<string, string>("grant_type", "refresh_token"),
-            new KeyValuePair<string, string>("refresh_token", UserRefreshToken),
-        };
-
-                var content = new FormUrlEncodedContent(postData);
-
-                var response = await client.PostAsync("https://id.twitch.tv/oauth2/token", content);
-                if (response.StatusCode == System.Net.HttpStatusCode.OK)
+                if (_isReconnecting)
                 {
-                    var jsonResponse = await response.Content.ReadAsStringAsync();
-                    var tokenResponse = JsonConvert.DeserializeObject<TwitchTokenResponse>(jsonResponse);
-                    UserAccessToken = tokenResponse.AccessToken;
-                    UserExpiresIn = tokenResponse.ExpiresIn;
-                    UserRefreshToken = tokenResponse.RefreshToken;
-                    UserTokenObtainedAt = DateTime.Now; // Сохраняем время получения
-                    Service.SendMessage("Twitch: User Access Token обновлен.");
-                    UpdateUserTwitchConfig(UserAccessToken, UserExpiresIn, UserRefreshToken);
-
-                    // Переподключаемся с новым токеном
-                    IsOnline = false;
-                    var dis = TwitchClientDiconnected();
-
-                    // Небольшая задержка перед переподключением
-                    await Task.Delay(1000);
-                    TwitchClientConnect();
+                    Service.SendMessage("Twitch: Переподключение уже выполняется, пропускаю...");
+                    return;
                 }
-                else
-                {
-                    var jsonResponse = await response.Content.ReadAsStringAsync();
-                    Service.SendMessage("Twitch: не получилось обновить refresh token:\n" + jsonResponse.ToString());
+                _isReconnecting = true;
+            }
 
-                    // Если не удалось обновить через refresh_token, возможно нужна полная авторизация
-                    if (response.StatusCode == HttpStatusCode.BadRequest)
+            try
+            {
+                using (var client = new HttpClient())
+                {
+                    var postData = new List<KeyValuePair<string, string>>
                     {
-                        await GetUserAccessTonekAsync();
+                        new KeyValuePair<string, string>("client_id", ClientId),
+                        new KeyValuePair<string, string>("client_secret", ClientSecret),
+                        new KeyValuePair<string, string>("grant_type", "refresh_token"),
+                        new KeyValuePair<string, string>("refresh_token", UserRefreshToken),
+                    };
+
+                    var content = new FormUrlEncodedContent(postData);
+
+                    var response = await client.PostAsync("https://id.twitch.tv/oauth2/token", content);
+                    if (response.StatusCode == System.Net.HttpStatusCode.OK)
+                    {
+                        var jsonResponse = await response.Content.ReadAsStringAsync();
+                        var tokenResponse = JsonConvert.DeserializeObject<TwitchTokenResponse>(jsonResponse);
+                        UserAccessToken = tokenResponse.AccessToken;
+                        UserExpiresIn = tokenResponse.ExpiresIn;
+                        UserRefreshToken = tokenResponse.RefreshToken;
+                        UserTokenObtainedAt = DateTime.Now;
+                        Service.SendMessage("Twitch: User Access Token обновлен.");
+                        UpdateUserTwitchConfig(UserAccessToken, UserExpiresIn, UserRefreshToken);
+
+                        IsOnline = false;
+                        TwitchClientDiconnectedWithoutEvent();
+
+                        await Task.Delay(2000);
+
+                        TwitchClientConnect();
+                    }
+                    else
+                    {
+                        var jsonResponse = await response.Content.ReadAsStringAsync();
+                        Service.SendMessage("Twitch: не получилось обновить refresh token:\n" + jsonResponse.ToString());
+
+                        if (response.StatusCode == HttpStatusCode.BadRequest)
+                        {
+                            await GetUserAccessTonekAsync();
+                        }
                     }
                 }
             }
-            /*using (var client = new HttpClient())
+            finally
             {
-                var postData = new List<KeyValuePair<string, string>> 
-                { 
-                    new KeyValuePair<string, string>("client_id", ClientId),
-                    new KeyValuePair<string, string>("client_secret", ClientSecret),
-                    new KeyValuePair<string, string>("grant_type", "refresh_token"),
-                    new KeyValuePair<string, string>("refresh_token", UserRefreshToken),
-                };
-
-                var content = new FormUrlEncodedContent(postData);
-
-                var response = await client.PostAsync("https://id.twitch.tv/oauth2/token", content);
-                if (response.StatusCode == System.Net.HttpStatusCode.OK)
+                lock (_reconnectLock)
                 {
-                    var jsonResponse = await response.Content.ReadAsStringAsync();
-                    var tokenResponse = JsonConvert.DeserializeObject<TwitchTokenResponse>(jsonResponse);
-                    UserAccessToken = tokenResponse.AccessToken;
-                    UserExpiresIn = tokenResponse.ExpiresIn;
-                    UserRefreshToken = tokenResponse.RefreshToken;
-                    Service.SendMessage("Twitch: User Access Token получен.");
-                    UpdateUserTwitchConfig(UserAccessToken, UserExpiresIn, UserRefreshToken);
-                    IsOnline = false;
-                    var dis = TwitchClientDiconnected();
+                    _isReconnecting = false;
                 }
-                else
-                {
-                    var jsonResponse = await response.Content.ReadAsStringAsync();
-                    Service.SendMessage("Twitch: не получилось использовать рефреш токен:\n" + jsonResponse.ToString());
-                }
-            }*/
+            }
         }
 
         public async Task GetUserAccessTonekAsync()
@@ -505,27 +439,23 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
             $"redirect_uri=http://localhost:8094/login/&" +
             $"scope=channel%3Amanage%3Apolls+channel%3Aread%3Apolls+chat%3Aread+chat%3Aedit+channel%3Aread%3Aredemptions&";
 
-
             Process.Start(new ProcessStartInfo
             {
                 FileName = url,
                 UseShellExecute = true
             });
 
-
             listener = new HttpListener();
             listener.Prefixes.Add("http://localhost:8094/login/");
             listener.Start();
             Service.SendMessage("Twitch: Ожидание ответа от Twitch...");
-            // Ожидание запроса от Twitch
+
             var context = await listener.GetContextAsync();
 
-
-            // Получение параметров из строки запроса
             var query = context.Request.Url.Query.TrimStart('?');
             var parameters = System.Web.HttpUtility.ParseQueryString(query);
             listener.Close();
-            // Проверка наличия accesstoken в параметрах
+
             if (parameters["code"] != null)
             {
                 string code = parameters["code"];
@@ -534,13 +464,13 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                 using (var client = new HttpClient())
                 {
                     var postData = new List<KeyValuePair<string, string>>
-                        {
-                            new KeyValuePair<string, string>("client_id", ClientId),
-                            new KeyValuePair<string, string>("client_secret", ClientSecret),
-                            new KeyValuePair<string, string>("code", code),
-                            new KeyValuePair<string, string>("grant_type", "authorization_code"),
-                            new KeyValuePair<string, string>("redirect_uri", "https://127.0.0.1:8094/login/")
-                        };
+                    {
+                        new KeyValuePair<string, string>("client_id", ClientId),
+                        new KeyValuePair<string, string>("client_secret", ClientSecret),
+                        new KeyValuePair<string, string>("code", code),
+                        new KeyValuePair<string, string>("grant_type", "authorization_code"),
+                        new KeyValuePair<string, string>("redirect_uri", "https://127.0.0.1:8094/login/")
+                    };
 
                     var content = new FormUrlEncodedContent(postData);
 
@@ -554,7 +484,6 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                         UserRefreshToken = tokenResponse.RefreshToken;
                         Service.SendMessage($"Twitch: получен User Access Token");
                         UpdateUserTwitchConfig(UserAccessToken, UserExpiresIn, UserRefreshToken);
-
                     }
                     else
                     {
@@ -562,47 +491,16 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                         Service.SendMessage(jsonResponse.ToString());
                     }
                 }
-
             }
             else
             {
                 Service.SendMessage($"Отсутствует code в ответе от Twitch.\n{parameters.ToString()}");
-
             }
-
-
         }
-        public async Task  GetAppAccessTokenAsync()
+
+        public async Task GetAppAccessTokenAsync()
         {
             using (var client = new HttpClient())
-            {
-                var postData = new List<KeyValuePair<string, string>>
-        {
-            new KeyValuePair<string, string>("client_id", ClientId),
-            new KeyValuePair<string, string>("client_secret", ClientSecret),
-            new KeyValuePair<string, string>("grant_type", "client_credentials")
-        };
-
-                var content = new FormUrlEncodedContent(postData);
-
-                var response = await client.PostAsync("https://id.twitch.tv/oauth2/token", content);
-                if (response.StatusCode == System.Net.HttpStatusCode.OK)
-                {
-                    var jsonResponse = await response.Content.ReadAsStringAsync();
-                    var tokenResponse = JsonConvert.DeserializeObject<TwitchTokenResponse>(jsonResponse);
-                    AppAccessToken = tokenResponse.AccessToken;
-                    AppExpiresIn = tokenResponse.ExpiresIn;
-                    AppTokenObtainedAt = DateTime.Now; // Сохраняем время получения
-                    Service.SendMessage("Twitch: App Access Token получен.");
-                    UpdateAppTwitchConfig(tokenResponse.AccessToken, tokenResponse.ExpiresIn);
-                }
-                else
-                {
-                    var jsonResponse = await response.Content.ReadAsStringAsync();
-                    Service.SendMessage(jsonResponse.ToString());
-                }
-            }
-            /*using (var client = new HttpClient())
             {
                 var postData = new List<KeyValuePair<string, string>>
                 {
@@ -620,6 +518,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                     var tokenResponse = JsonConvert.DeserializeObject<TwitchTokenResponse>(jsonResponse);
                     AppAccessToken = tokenResponse.AccessToken;
                     AppExpiresIn = tokenResponse.ExpiresIn;
+                    AppTokenObtainedAt = DateTime.Now;
                     Service.SendMessage("Twitch: App Access Token получен.");
                     UpdateAppTwitchConfig(tokenResponse.AccessToken, tokenResponse.ExpiresIn);
                 }
@@ -628,10 +527,8 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                     var jsonResponse = await response.Content.ReadAsStringAsync();
                     Service.SendMessage(jsonResponse.ToString());
                 }
-            }*/
+            }
         }
-
-
 
         public async Task TestFirstCall()
         {
@@ -642,19 +539,15 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
 
                 try
                 {
-                    // Отправляем GET запрос
                     var response = await client.GetAsync("https://api.twitch.tv/helix/users?login=infantrymovie");
-                    if(response.StatusCode == System.Net.HttpStatusCode.OK)
+                    if (response.StatusCode == System.Net.HttpStatusCode.OK)
                     {
                         string responseBody = await response.Content.ReadAsStringAsync();
-
-
                     }
                     else
                     {
                         string responseBody = await response.Content.ReadAsStringAsync();
                     }
-                   
                 }
                 catch (HttpRequestException ex)
                 {
@@ -666,7 +559,8 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
         public async Task Run()
         {
             _ = TokenRefreshMonitor();
-            await Task.Run(async () => 
+
+            await Task.Run(async () =>
             {
                 try
                 {
@@ -674,41 +568,32 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                     if (string.IsNullOrEmpty(UserAccessToken))
                     {
                         await GetUserAccessTonekAsync();
-
                         GetStreamInfo();
                         await LoadAllBadges();
                         TwitchClientConnect();
-                        //PubSub();
                     }
                     else
                     {
                         GetStreamInfo();
                         await LoadAllBadges();
                         TwitchClientConnect();
-                        //PubSub();
                     }
                 }
                 catch (TaskCanceledException)
                 {
-                    return; 
+                    return;
                 }
                 catch (Exception ex)
                 {
-                    if(ex.Message == "Your request was blocked due to bad credentials (Do you have the right scope for your access token?)." || ex.Message.Contains("401") || ex.Message.Contains("Unauthorized"))
+                    if (ex.Message == "Your request was blocked due to bad credentials (Do you have the right scope for your access token?)." || ex.Message.Contains("401") || ex.Message.Contains("Unauthorized"))
                     {
                         await RefreshUserAccessTokenAsync();
                         return;
                     }
                     Service.SendMessage($"Ошибка в Twitch.Run: {ex.Message}");
                     Service.AddCrashlog(ex);
-
                 }
-                
-
             }, cts.Token);
-
-           
-                 
         }
 
         async void PubSub()
@@ -718,8 +603,6 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                 Service.SendMessage($"Ошибка подключения к PubSub: {e.Exception.Message}");
             };
             pubSub.OnPubSubServiceConnected += (sender, e) => {
-
-                //Service.SendMessage("Подключено к PubSub, слушаем баллы канала...");
                 pubSub.SendTopics($"oauth:{UserAccessToken}");
                 pubSub.ListenToChannelPoints(ChannelId);
             };
@@ -739,16 +622,15 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                     await Voice.VoiceRunAsync("Твич озвучка тест");
                 }
             };
-          
+
             pubSub.Connect();
         }
 
-
         async void GetStreamInfo()
         {
-            await Task.Run(async() => 
+            await Task.Run(async () =>
             {
-                while(!cts.IsCancellationRequested)
+                while (!cts.IsCancellationRequested)
                 {
                     try
                     {
@@ -763,8 +645,6 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                             MainContextViewModel.TwitchStat.Viewers = stream.ViewerCount.ToString();
                             await MainContextViewModel.UpdateStreamViewersAsync(PlatformUrl, stream.ViewerCount);
                         }
-
-
                     }
                     catch (TaskCanceledException)
                     {
@@ -785,12 +665,42 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
             }, cts.Token);
         }
 
+        private async Task TokenRefreshMonitor()
+        {
+            while (!cts.IsCancellationRequested)
+            {
+                try
+                {
+                    await Task.Delay(60000, cts.Token);
+
+                    if (_isReconnecting)
+                    {
+                        continue;
+                    }
+
+                    if (IsTokenExpired(UserExpiresIn, UserTokenObtainedAt))
+                    {
+                        Service.SendMessage("Twitch: Обнаружено истечение токена, запускаю обновление...");
+                        await RefreshUserAccessTokenAsync();
+                    }
+                }
+                catch (TaskCanceledException)
+                {
+                    return;
+                }
+                catch (Exception ex)
+                {
+                    Service.SendMessage($"Ошибка в мониторинге токена: {ex.Message}");
+                }
+            }
+        }
+
         private async void _twiClient_OnCommunitySubscription(object? sender, OnCommunitySubscriptionArgs e)
         {
             try
             {
                 var subAmount = 0;
-                var multiplier = e.GiftedSubscription.MsgParamMassGiftCount; // Получаем количество подаренных подписок
+                var multiplier = e.GiftedSubscription.MsgParamMassGiftCount;
 
                 if (e.GiftedSubscription.MsgParamSubPlan == TwitchLib.Client.Enums.SubscriptionPlan.Tier1)
                 {
@@ -816,11 +726,9 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
 
                     Service.SendMessage($"{e.GiftedSubscription.DisplayName} получает {subAmount} Баллов.");
                 }
-
             }
             catch (Exception ex)
             {
-
                 Service.AddCrashlog(ex);
                 Service.SendMessage($"Ошибка {ex.Message} в методе _twiClient_OnCommunitySubscription");
             }
@@ -831,11 +739,9 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
             try
             {
                 Service.SendMessage($"{e.RaidNotification.DisplayName} рейдит канал с {e.RaidNotification.MsgParamViewerCount} зрителями!");
-
             }
             catch (Exception ex)
             {
-
                 Service.AddCrashlog(ex);
                 Service.SendMessage($"Ошибка {ex.Message} в методе _twiClient_OnRaidNotification");
             }
@@ -870,11 +776,9 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
 
                     Service.SendMessage($"{e.GiftedSubscription.DisplayName} получает {subAmount} Баллов.");
                 }
-
             }
             catch (Exception ex)
             {
-
                 Service.AddCrashlog(ex);
                 Service.SendMessage($"Ошибка {ex.Message} в методе _twiClient_OnGiftedSubscription");
             }
@@ -886,6 +790,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
             {
                 Service.SendMessage($"{e.ReSubscriber.DisplayName} продлил подписку! Месяцев подряд: {e.ReSubscriber.Months} Уровень: {e.ReSubscriber.SubscriptionPlan}");
                 await Voice.VoiceRunAsync($"{e.ReSubscriber.DisplayName} продлил подписку! Месяцев подряд: {e.ReSubscriber.Months} Уровень: {e.ReSubscriber.SubscriptionPlanName}");
+
                 int subAmount = 0;
                 if (e.ReSubscriber.SubscriptionPlan == TwitchLib.Client.Enums.SubscriptionPlan.Tier1)
                 {
@@ -906,11 +811,9 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                     if (user == null) return;
                     await user.AddUserScoreAsync(subAmount, "donation");
                 }
-
             }
             catch (Exception ex)
             {
-
                 Service.AddCrashlog(ex);
                 Service.SendMessage($"Ошибка {ex.Message} в методе _twiClient_OnReSubscriber");
             }
@@ -920,12 +823,11 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
         {
             try
             {
-                //tir 1 130p / tir2 260p / tir3 650p
                 Service.SendMessage($"Новая платная подписка от {e.Subscriber.DisplayName}! Уровень: {e.Subscriber.SubscriptionPlan}");
                 await Voice.VoiceRunAsync($"Новая платная подписка от {e.Subscriber.DisplayName}! Уровень: {e.Subscriber.SubscriptionPlanName}");
-            
+
                 int subAmount = 0;
-                if(e.Subscriber.SubscriptionPlan == TwitchLib.Client.Enums.SubscriptionPlan.Tier1)
+                if (e.Subscriber.SubscriptionPlan == TwitchLib.Client.Enums.SubscriptionPlan.Tier1)
                 {
                     subAmount = 130;
                 }
@@ -938,21 +840,18 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                     subAmount = 650;
                 }
 
-                if(subAmount > 0)
+                if (subAmount > 0)
                 {
                     var user = await User.GetUserAsync(e.Subscriber.UserId);
                     if (user == null) return;
                     await user.AddUserScoreAsync(subAmount, "donation");
                 }
-
             }
             catch (Exception ex)
             {
-
                 Service.AddCrashlog(ex);
                 Service.SendMessage($"Ошибка {ex.Message} в методе _twiClient_OnNewSubscriber");
             }
-
         }
 
         private void _twiClient_OnError(object? sender, TwitchLib.Communication.Events.OnErrorEventArgs e)
@@ -960,29 +859,29 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
             try
             {
                 Service.SendMessage($"Twitch: Ошибка {e.Exception.Message}");
-
             }
             catch (Exception ex)
             {
-
                 Service.AddCrashlog(ex);
                 Service.SendMessage($"Ошибка {ex.Message} в методе _twiClient_OnError");
             }
         }
 
-
-
         private async void _twiClient_OnDisconnected(object? sender, TwitchLib.Communication.Events.OnDisconnectedEventArgs e)
         {
             try
             {
+                if (_isReconnecting)
+                {
+                    Service.SendMessage("Twitch: Disconnected event ignored - reconnection in progress");
+                    return;
+                }
+
                 IsOnline = false;
-                var dis = TwitchClientDiconnected();
                 Service.SendMessage("Twitch: Disconnected...");
 
                 await Task.Delay(2000);
 
-                // Проверяем, не истек ли токен
                 if (IsTokenExpired(UserExpiresIn, UserTokenObtainedAt))
                 {
                     Service.SendMessage("Twitch: Токен истек, обновляю...");
@@ -990,7 +889,8 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                 }
                 else
                 {
-                    // Токен еще действителен, просто переподключаемся
+                    TwitchClientDiconnectedWithoutEvent();
+                    await Task.Delay(1000);
                     TwitchClientConnect();
                     Service.SendMessage("Twitch: Переподключение выполнено успешно.");
                 }
@@ -1000,60 +900,8 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                 Service.AddCrashlog(ex);
                 Service.SendMessage($"Ошибка {ex.Message} в методе _twiClient_OnDisconnected");
             }
-            /* try
-             {
-                 IsOnline = false;
-                 var dis = TwitchClientDiconnected();
-                 Service.SendMessage("Twitch: Disconnected...");
-
-                 // Задержка, чтобы убедиться, что сокет полностью закрылся
-                 await Task.Delay(2000);
-
-                 // Проверяем и обновляем токен, если истек
-                 if (UserExpiresIn <= 0)
-                 {
-                     await RefreshUserAccessTokenAsync();
-                 }
-
-                 TwitchClientConnect();
-                 Service.SendMessage("Twitch: Переподключение выполнено успешно.");
-
-             }
-             catch (Exception ex)
-             {
-
-                 Service.AddCrashlog(ex);
-                 Service.SendMessage($"Ошибка {ex.Message} в методе _twiClient_OnDisconnected");
-             }*/
         }
 
-        private async Task TokenRefreshMonitor()
-        {
-            while (!cts.IsCancellationRequested)
-            {
-                try
-                {
-                    await Task.Delay(60000, cts.Token); // Проверяем каждую минуту
-
-                    if (IsTokenExpired(UserExpiresIn, UserTokenObtainedAt))
-                    {
-                        Service.SendMessage("Twitch: Обнаружено истечение токена, запускаю обновление...");
-                        await RefreshUserAccessTokenAsync();
-                    }
-                }
-                catch (TaskCanceledException)
-                {
-                    return;
-                }
-                catch (Exception ex)
-                {
-                    Service.SendMessage($"Ошибка в мониторинге токена: {ex.Message}");
-                }
-            }
-        }
-
-
-        // Обработчик события успешного подключения к чату
         private async void Client_OnConnected(object sender, OnConnectedArgs e)
         {
             try
@@ -1064,14 +912,12 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
             }
             catch (Exception ex)
             {
-
                 Service.AddCrashlog(ex);
                 Service.SendMessage($"Ошибка {ex.Message} в методе Client_OnConnected");
             }
         }
 
-        // Обработчик события получения сообщения в чате
-        private  async void Client_OnMessageReceived(object sender, OnMessageReceivedArgs e)
+        private async void Client_OnMessageReceived(object sender, OnMessageReceivedArgs e)
         {
             try
             {
@@ -1080,7 +926,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                 bool vipUser = false;
                 vipUser = await VipUser.ChekContainsUser(userId);
 
-                if(e.ChatMessage.IsSubscriber)
+                if (e.ChatMessage.IsSubscriber)
                 {
                     vipUser = true;
                 }
@@ -1102,21 +948,16 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                     msg = ProcessMessageWithEmotes(msg, e.ChatMessage.EmoteSet.Emotes);
                 }
 
-                
-
                 MessageCountToRepeat++;
                 MessageToRepeatCount++;
 
                 string[] badges = await GetBadges(e.ChatMessage.Badges, @"https://i.ibb.co/YRP31Hs/twitch-logo-png-1858.png");
 
-
                 await StreamMessage.AddStreamMessageAsync(e.ChatMessage.Id, e.ChatMessage.DisplayName, userAvatar, userId, e.ChatMessage.IsModerator, e.ChatMessage.IsBroadcaster, msg,
-                    false, messageDateTimeMoscow, vipUser, @"https://i.ibb.co/bLMhsXy/32-OAq-R1a-M4-I.jpg", "", dedicated, PlatformUrl, "twitch", badges, e.ChatMessage.IsSubscriber); 
-
+                    false, messageDateTimeMoscow, vipUser, @"https://i.ibb.co/bLMhsXy/32-OAq-R1a-M4-I.jpg", "", dedicated, PlatformUrl, "twitch", badges, e.ChatMessage.IsSubscriber);
             }
             catch (Exception ex)
             {
-
                 Service.AddCrashlog(ex);
                 Service.SendMessage($"Ошибка {ex.Message} в методе Client_OnMessageReceived");
             }
@@ -1126,7 +967,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
         {
             try
             {
-                if(GlobalBadges.Count > 0)
+                if (GlobalBadges.Count > 0)
                 {
                     GlobalBadges.Clear();
                 }
@@ -1142,7 +983,6 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                     if (response.IsSuccessStatusCode)
                     {
                         string content = await response.Content.ReadAsStringAsync();
-                        // Обрабатываем JSON-ответ, чтобы извлечь URL изображений бейджей
                         var badgesData = JsonConvert.DeserializeObject<TwitchGlobalBadgesResponse>(content);
 
                         if (badgesData == null)
@@ -1177,10 +1017,9 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                             GlobalBadges.Add(twitchGlobalBadgesResponse);
                         }
                     }
-                    else if(response.StatusCode == HttpStatusCode.Unauthorized)
+                    else if (response.StatusCode == HttpStatusCode.Unauthorized)
                     {
                         await RefreshUserAccessTokenAsync();
-
                     }
                 }
 
@@ -1196,7 +1035,6 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                     if (response.IsSuccessStatusCode)
                     {
                         string content = await response.Content.ReadAsStringAsync();
-                        // Обрабатываем JSON-ответ, чтобы извлечь URL изображений бейджей
                         var badgesData = JsonConvert.DeserializeObject<TwitchGlobalBadgesResponse>(content);
                         foreach (var item in badgesData.Data)
                         {
@@ -1238,7 +1076,6 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                 Service.AddCrashlog(ex);
                 Service.SendMessage($"Ошибка {ex.Message} в методе LoadAllBadges");
             }
-            
         }
 
         private async Task<string[]> GetBadges(List<KeyValuePair<string, string>> badges, string Platformlogo)
@@ -1247,11 +1084,10 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
             result.Add(Platformlogo);
             try
             {
-                if(badges.Count == 0)
+                if (badges.Count == 0)
                 {
                     return result.ToArray();
                 }
-
 
                 foreach (var userBadges in badges)
                 {
@@ -1261,77 +1097,58 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                         break;
                     }
 
-
                     foreach (var gb in GlobalBadges)
                     {
-                        foreach(var data in gb.Data)
+                        foreach (var data in gb.Data)
                         {
                             string id = data.SetId;
 
-                            if(userBadges.Key == id)
+                            if (userBadges.Key == id)
                             {
                                 foreach (var version in data.Versions)
                                 {
-                                    if(version.Id == userBadges.Value)
+                                    if (version.Id == userBadges.Value)
                                     {
-                                        result.Add(version.ImageUrl.Replace("300x300","600x600"));
-
+                                        result.Add(version.ImageUrl.Replace("300x300", "600x600"));
                                     }
-
                                 }
-
                             }
                         }
                     }
                 }
-
             }
             catch (Exception ex)
             {
-
                 Service.AddCrashlog(ex);
                 Service.SendMessage($"Ошибка в {ex.Message} в GetBadges");
             }
 
             return result.ToArray();
-
-
         }
 
         private string ProcessMessageWithEmotes(string msg, List<Emote> emotes)
         {
-           
-            //метод добавляет к названию смайлов знак : в начале для более удобной интеграции в нашу систему.
             var words = msg.Split(' ');
 
             for (int i = 0; i < words.Length; i++)
             {
-                // Проверяем, есть ли текущее слово в списке эмоций
                 if (emotes.Any(emote => words[i].Equals(emote.Name, StringComparison.OrdinalIgnoreCase)))
                 {
-                    // Если да, добавляем ':' к слову
                     words[i] = ":" + words[i];
                 }
             }
 
-            // Собираем обратно строку
             var message = string.Join(" ", words);
 
             return message;
-
-
         }
 
         async Task ChekEmotesAsync(List<Emote> emotes)
         {
             foreach (var item in emotes)
             {
-
-                if(!Emotes.ContainsKey(":" + item.Name))
+                if (!Emotes.ContainsKey(":" + item.Name))
                 {
-                    //ожидается что все emoticons/ v1 это гифки, по дефолту из апи приходят в статическом виде
-                    //по этому меняем ссылку вручную, КАСТЫЛИЩЕ!
-
                     if (item.ImageUrl.Contains("emoticons/v1"))
                     {
                         if (!item.ImageUrl.EndsWith("/default/dark/2.0"))
@@ -1344,14 +1161,14 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                                 urlSplit[v1Index] = "v2";
                             }
 
-                            var endStringIndex = Array.FindIndex(urlSplit, x => x.Contains("1.0"));  
+                            var endStringIndex = Array.FindIndex(urlSplit, x => x.Contains("1.0"));
 
-                            if(endStringIndex != -1)
+                            if (endStringIndex != -1)
                             {
                                 urlSplit[endStringIndex] = "default/dark/2.0";
                             }
 
-                            string newUrl = string.Join ("/", urlSplit);
+                            string newUrl = string.Join("/", urlSplit);
                             Emotes.Add(":" + item.Name, newUrl);
                             continue;
                         }
@@ -1377,10 +1194,6 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                 {
                     return (user.Id, user.ProfileImageUrl.Replace("300x300", "600x600"));
                 }
-
-                
-
-
             }
             catch (Exception ex)
             {
@@ -1395,36 +1208,26 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
         {
             try
             {
-                // Проверяем, подключен ли клиент к чату
                 if (_twiClient.IsConnected)
                 {
-                    // Получаем имя канала, к чату которого мы подключены
-                    // Это нужно, потому что для отправки сообщения в чат требуется знать, в какой чат отправлять
                     string channelName = _twiClient.JoinedChannels.FirstOrDefault()?.Channel;
 
-                    // Проверяем, что имя канала не пустое
                     if (!string.IsNullOrEmpty(channelName))
                     {
-                        // Отправляем сообщение в чат
                         _twiClient.SendMessage(channelName, msg);
                     }
                     else
                     {
-                        // Если имя канала не установлено, выводим ошибку
                         Service.SendMessage("Twitch Error: Не удалось отправить сообщение, так как бот не подключен к каналу.");
                     }
                 }
                 else
                 {
-                    // Если клиент не подключен к чату, выводим ошибку
                     Service.SendMessage("Twitch Error: Не удалось отправить сообщение, так как бот не подключен к Twitch Chat.");
                 }
-
             }
             catch (Exception ex)
             {
-
-
                 Service.SendMessage($"Ошибка {ex.Message} в методе Twitch.SendMessage");
                 Service.AddCrashlog(ex);
             }
@@ -1436,37 +1239,28 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
             {
                 if (!IsOnline) return;
 
-                // Проверяем, подключен ли клиент к чату
                 if (_twiClient.IsConnected)
                 {
-                    // Получаем имя канала, к чату которого мы подключены
-                    // Это нужно, потому что для отправки сообщения в чат требуется знать, в какой чат отправлять
                     string channelName = _twiClient.JoinedChannels.FirstOrDefault()?.Channel;
 
-                    // Проверяем, что имя канала не пустое
                     if (!string.IsNullOrEmpty(channelName))
                     {
-                        // Отправляем сообщение в чат
                         _twiClient.SendMessage(channelName, sendMessage);
                     }
                     else
                     {
-                        // Если имя канала не установлено, выводим ошибку
                         Service.SendMessage("Twitch Error: Не удалось отправить сообщение, так как бот не подключен к каналу.");
                     }
                 }
                 else
                 {
-                    // Если клиент не подключен к чату, выводим ошибку
                     Service.SendMessage("Twitch Error: Не удалось отправить сообщение, так как бот не подключен к Twitch Chat.");
                 }
 
                 MessageToRepeatCount = 0;
-
             }
             catch (Exception ex)
             {
-
                 Service.SendMessage($"Ошибка {ex.Message} в методе Twitch.SendMessageToReapetMessage");
                 Service.AddCrashlog(ex);
             }
@@ -1482,8 +1276,6 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
         string _nickname;
         string _channel;
 
-
-
         public async Task ConnectAsync(string accessToken, string nickname, string channel)
         {
             _accessToken = accessToken;
@@ -1492,7 +1284,6 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
 
             await TryConnectAsync();
 
-            // Запуск цикла для автоматического переподключения
             Task.Run(async () => await ReconnectIfNeededAsync());
         }
 
@@ -1505,7 +1296,6 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                 try
                 {
                     await _client.ConnectAsync(_serverUri, CancellationToken.None);
-                    // Отправка запроса для регистрации бота с дополнительными возможностями
                     await SendCommandAsync("CAP REQ :twitch.tv/membership twitch.tv/tags twitch.tv/commands");
                     await SendCommandAsync($"PASS oauth:{_accessToken}");
                     await SendCommandAsync($"NICK {_nickname}");
@@ -1523,7 +1313,6 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
             }
         }
 
-
         async Task ReconnectIfNeededAsync()
         {
             while (true)
@@ -1533,10 +1322,9 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                     Service.SendMessage("Attempting to reconnect...");
                     await TryConnectAsync();
                 }
-                await Task.Delay(10000); // Проверка состояния каждые 10 секунд
+                await Task.Delay(10000);
             }
         }
-
 
         private async Task SendCommandAsync(string message)
         {
@@ -1555,7 +1343,6 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
             Service.SendMessage("PONG sent");
         }
 
-
         private async Task ReceiveMessagesAsync()
         {
             var buffer = new byte[4096];
@@ -1573,7 +1360,6 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                     else
                     {
                         var message = Encoding.UTF8.GetString(buffer, 0, result.Count);
-                        // Обработка PING сообщений
                         if (message.StartsWith("PING"))
                         {
                             await SendPongAsync();
@@ -1582,17 +1368,15 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                         }
 
                         Service.SendMessage($"Twitch Message: {message}");
-
                     }
                 }
             }
             catch (Exception ex)
             {
                 Service.SendMessage($"Error in ReceiveMessagesAsync: {ex.Message}");
-                _isConnected = false; // Обновляем статус соединения
+                _isConnected = false;
             }
         }
-
     }
 
     public class Channels
@@ -1687,5 +1471,4 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
         [JsonProperty("image_url_1x")]
         public string ImageUrl { get; set; }
     }
-
 }

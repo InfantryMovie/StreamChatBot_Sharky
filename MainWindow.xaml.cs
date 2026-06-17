@@ -30,6 +30,7 @@ using System.Diagnostics;
 using System.Security.Cryptography;
 using TwitchLib.Api.Helix.Models.Charity.GetCharityCampaign;
 using System.IO;
+using System.Net;
 
 namespace ChatBot_Sharky
 {

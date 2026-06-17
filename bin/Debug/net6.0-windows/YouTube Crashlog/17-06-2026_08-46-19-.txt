@@ -1,0 +1,13 @@
+The service youtube has thrown an exception.
+HttpStatusCode is Unauthorized.
+Google.Apis.Requests.RequestError
+Request is missing required authentication credential. Expected OAuth 2 access token, login cookie or other valid authentication credential. See https://developers.google.com/identity/sign-in/web/devconsole-project. [401]
+Errors [
+	Message[Login Required.] Location[Authorization - header] Reason[required] Domain[global]
+]
+
+Google.GoogleApiException: The service youtube has thrown an exception. HttpStatusCode is Unauthorized. Request is missing required authentication credential. Expected OAuth 2 access token, login cookie or other valid authentication credential. See https://developers.google.com/identity/sign-in/web/devconsole-project.
+   at Google.Apis.Requests.ClientServiceRequest`1.ParseResponse(HttpResponseMessage response)
+   at Google.Apis.Requests.ClientServiceRequest`1.ExecuteAsync(CancellationToken cancellationToken)
+   at Google.Apis.Requests.ClientServiceRequest`1.ExecuteAsync()
+   at ChatBot_Sharky.Model.StreamPlatformFolder.YouTube.ConnectStream() in C:\Users\Damir\Documents\Project\в разработке\ChatBot_Sharky\Model\StreamPlatformFolder\YouTube.cs:line 363

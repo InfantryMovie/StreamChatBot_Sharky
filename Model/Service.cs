@@ -1,5 +1,6 @@
 ﻿using ChatBot_Sharky.Model.DonationPlatformFolder;
 using ChatBot_Sharky.ViewModel;
+using Google.Apis.Http;
 using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Generic;
@@ -16,6 +17,10 @@ using TwitchLib.Api.Helix;
 using TwitchLib.PubSub.Models.Responses.Messages.AutomodCaughtMessage;
 using Typography.OpenFont;
 using Xceed.Wpf.Toolkit.Chart;
+using Google.Apis.Http;  
+using System.Net;        
+
+
 
 namespace ChatBot_Sharky.Model
 {
@@ -440,7 +445,7 @@ namespace ChatBot_Sharky.Model
 
         public static HttpClient CreateHttpClientWithProxy()
         {
-            var proxy = new WebProxy("http://185.49.124.204:1431", false)
+            var proxy = new WebProxy("http://163.5.189.18:3922", false)
             {
                 Credentials = new NetworkCredential("user173254", "afcvj4") 
             };
@@ -457,4 +462,6 @@ namespace ChatBot_Sharky.Model
 
 
     }
+
+    
 }
