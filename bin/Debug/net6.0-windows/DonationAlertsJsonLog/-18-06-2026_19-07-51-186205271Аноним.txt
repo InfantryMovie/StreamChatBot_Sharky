@@ -1,0 +1,23 @@
+{
+  "id": 186205271,
+  "name": "Donations",
+  "username": null,
+  "message": "Как дела Дамир куда пропадал ? Как работа ?",
+  "message_type": "text",
+  "payin_system": null,
+  "amount": 5,
+  "currency": "USD",
+  "is_shown": 1,
+  "amount_in_user_currency": 364.502,
+  "recipient_name": "InfantryMovie",
+  "recipient": {
+    "user_id": 30624,
+    "code": "infantrymovie",
+    "name": "InfantryMovie",
+    "avatar": null
+  },
+  "created_at": "2026-06-18 16:07:45",
+  "created_at_ts": 1781798865,
+  "shown_at": "2026-06-18 16:07:47",
+  "shown_at_ts": 1781798867
+}

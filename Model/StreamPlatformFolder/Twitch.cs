@@ -31,6 +31,9 @@ using ChatBot_Sharky.Model.VoiceFolder;
 using TwitchLib.PubSub;
 using System.Windows.Threading;
 using TwitchLib.Api.Helix.Models.Extensions.ReleasedExtensions;
+using Newtonsoft.Json.Linq;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace ChatBot_Sharky.Model.StreamPlatformFolder
 {
@@ -751,8 +754,11 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
         {
             try
             {
+                // Логируем событие в JSON файл
+                await EventLogger.LogEventAsync(e, nameof(_twiClient_OnGiftedSubscription));
+
                 Service.SendMessage($"{e.GiftedSubscription.DisplayName} подарил подписку {e.GiftedSubscription.MsgParamRecipientDisplayName}! Уровень: {e.GiftedSubscription.MsgParamSubPlan}");
-                await Voice.VoiceRunAsync($"{e.GiftedSubscription.DisplayName} подарил подписку {e.GiftedSubscription.MsgParamRecipientDisplayName}! Уровень: {e.GiftedSubscription.MsgParamSubPlanName}");
+                await Voice.VoiceRunAsync($"{e.GiftedSubscription.DisplayName} подарил подписку {e.GiftedSubscription.MsgParamRecipientDisplayName}! Уровень: {e.GiftedSubscription.MsgParamSubPlan}");
 
                 int subAmount = 0;
                 if (e.GiftedSubscription.MsgParamSubPlan == TwitchLib.Client.Enums.SubscriptionPlan.Tier1)
@@ -775,6 +781,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                     await user.AddUserScoreAsync(subAmount, "donation");
 
                     Service.SendMessage($"{e.GiftedSubscription.DisplayName} получает {subAmount} Баллов.");
+
                 }
             }
             catch (Exception ex)
@@ -788,8 +795,11 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
         {
             try
             {
+                // Логируем событие в JSON файл
+                await EventLogger.LogEventAsync(e, nameof(_twiClient_OnGiftedSubscription));
+
                 Service.SendMessage($"{e.ReSubscriber.DisplayName} продлил подписку! Месяцев подряд: {e.ReSubscriber.Months} Уровень: {e.ReSubscriber.SubscriptionPlan}");
-                await Voice.VoiceRunAsync($"{e.ReSubscriber.DisplayName} продлил подписку! Месяцев подряд: {e.ReSubscriber.Months} Уровень: {e.ReSubscriber.SubscriptionPlanName}");
+                await Voice.VoiceRunAsync($"{e.ReSubscriber.DisplayName} продлил подписку! Месяцев подряд: {e.ReSubscriber.Months} Уровень: {e.ReSubscriber.SubscriptionPlan}");
 
                 int subAmount = 0;
                 if (e.ReSubscriber.SubscriptionPlan == TwitchLib.Client.Enums.SubscriptionPlan.Tier1)
@@ -823,9 +833,12 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
         {
             try
             {
-                Service.SendMessage($"Новая платная подписка от {e.Subscriber.DisplayName}! Уровень: {e.Subscriber.SubscriptionPlan}");
-                await Voice.VoiceRunAsync($"Новая платная подписка от {e.Subscriber.DisplayName}! Уровень: {e.Subscriber.SubscriptionPlanName}");
+                // Логируем событие в JSON файл
+                await EventLogger.LogEventAsync(e, nameof(_twiClient_OnGiftedSubscription));
 
+                Service.SendMessage($"Новая платная подписка от {e.Subscriber.DisplayName}! Уровень: {e.Subscriber.SubscriptionPlan}");
+                await Voice.VoiceRunAsync($"Новая платная подписка от {e.Subscriber.DisplayName}! Уровень: {e.Subscriber.SubscriptionPlan}");
+             
                 int subAmount = 0;
                 if (e.Subscriber.SubscriptionPlan == TwitchLib.Client.Enums.SubscriptionPlan.Tier1)
                 {
@@ -1470,5 +1483,50 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
 
         [JsonProperty("image_url_1x")]
         public string ImageUrl { get; set; }
+    }
+}
+
+
+public static class EventLogger
+{
+    private static readonly JsonSerializerOptions _jsonOptions = new JsonSerializerOptions
+    {
+        WriteIndented = true,
+        ReferenceHandler = ReferenceHandler.IgnoreCycles,
+        DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull
+    };
+
+    public static async Task LogEventAsync<T>(T eventData, string methodName)
+    {
+        try
+        {
+            // Создаем директорию для логов, если её нет
+            string logDirectory = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "EventLogs");
+            Directory.CreateDirectory(logDirectory);
+
+            // Формируем имя файла с датой, временем и названием метода
+            string timestamp = DateTime.Now.ToString("yyyy-MM-dd_HH-mm-ss-fff");
+            string fileName = $"{timestamp}_{methodName}.json";
+            string filePath = System.IO.Path.Combine(logDirectory, fileName);
+
+            // Создаем объект для логирования с дополнительной информацией
+            var logEntry = new
+            {
+                Timestamp = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss.fff"),
+                MethodName = methodName,
+                EventType = typeof(T).Name,
+                EventData = eventData
+            };
+
+            // Сериализуем и записываем в файл
+            string jsonString = System.Text.Json.JsonSerializer.Serialize(logEntry, _jsonOptions);
+            await File.WriteAllTextAsync(filePath, jsonString);
+
+            Console.WriteLine($"Event logged: {fileName}");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error logging event: {ex.Message}");
+        }
     }
 }

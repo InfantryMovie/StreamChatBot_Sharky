@@ -392,9 +392,9 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
 
                     Service.SendMessage($"YouTube: Найден стрим - {stream.Snippet.Title}");
                 }
-                GetLiveChatMessagesAsync(LiveChatId);
+                //GetLiveChatMessagesAsync(LiveChatId);
                 StartUpdateYouTubeStat();
-                //ConnectChat();
+                ConnectChat();
                 await SendMessage("Шарки подключился и готов к работе!");
                 
 
