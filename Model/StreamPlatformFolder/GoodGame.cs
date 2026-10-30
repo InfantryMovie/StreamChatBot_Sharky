@@ -57,6 +57,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
         bool _isStopSharky;
         SemaphoreSlim _semaphoreReconnect;
         SemaphoreSlim _semaphoreSendMessage;
+        public static string PlatformUrl { get; set; } = "https://i.yapx.ru/eWDJz.png";
         /*
          CREATED = 0;
          ACTIVE = 1;
@@ -68,7 +69,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
 
         public GoodGame() : base()
         {
-            PlatformUrl = "https://i.postimg.cc/656BWVzQ/Good-Game-New-Logov3.png";
+            PlatformUrl = "https://i.yapx.ru/eWDJz.png";
             StreamTags = new List<string>();
             PlatformName = "GoodGame";
             IsOnline = true;
@@ -601,21 +602,24 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                             Amount = amount,
                             Currency = "RUB",
                             Create_At = DateTime.Now,
-                            Amount_in_user_currency = amount
+                            Amount_in_user_currency = amount,
+                            PlatformUrl = GoodGame.PlatformUrl
                         };
 
-                        await StreamSupport.AddSupport(newDonation.Id, newDonation.Name, "donation", newDonation.Message, newDonation.Amount, newDonation.Amount_in_user_currency, newDonation.Currency, newDonation.Create_At, "GoodGame");
+                        await StreamSupport.AddSupport(newDonation.Id, newDonation.Name, "sub", newDonation.Message, newDonation.Amount, newDonation.Amount_in_user_currency, newDonation.Currency, newDonation.Create_At, "GoodGame", PlatformUrl);
                         KassaSound kassaSound = new KassaSound();
                         await kassaSound.RunSound();
                         Service.SendMessage(msgToSend);
                         await Voice.VoiceRunAsync(msgToSend);
 
                         string pathToFile = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Logo", "gg.png");
-                         SettingMainContext.AddNotification(new NotificationViewModel()
+                        SettingMainContext.AddNotification(new NotificationViewModel()
                         {
                             TitleMsg = "Премиум",
                             MainMsg = msgToSend
                         }, pathToFile);
+
+                   
 
                         continue;
 
@@ -637,6 +641,14 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                                     TitleMsg = "РЕЙД",
                                     MainMsg = $"{raiderName} отправил рейд из {userCnt} зрителей."
                                 }, pathToFile);
+
+                                var toServer = new DonationPlatformFolder.StreamSupport()
+                                {
+                                    Message = $"{raiderName} отправил рейд из {userCnt} зрителей.",
+                                    PlatformUrl = GoodGame.PlatformUrl,
+                                    Type = "raid"
+                                };
+                                await Server.SendDonationMsg(toServer);
                             }
                         }
                     }
@@ -693,10 +705,11 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                             Amount = amount,
                             Currency = "RUB",
                             Create_At = DateTime.Now,
-                            Amount_in_user_currency = amount
+                            Amount_in_user_currency = amount,
+                            PlatformUrl = GoodGame.PlatformUrl
                         };
 
-                        await StreamSupport.AddSupport(newDonation.Id, newDonation.Name, "donation", newDonation.Message, newDonation.Amount, newDonation.Amount_in_user_currency, newDonation.Currency, newDonation.Create_At, "GoodGame");
+                        await StreamSupport.AddSupport(newDonation.Id, newDonation.Name, "giftsub", newDonation.Message, newDonation.Amount, newDonation.Amount_in_user_currency, newDonation.Currency, newDonation.Create_At, "GoodGame", PlatformUrl);
                         KassaSound kassaSound = new KassaSound();
                         await kassaSound.RunSound();
                         Service.SendMessage($"{payer} подарил {giftedUsers.Count} сабок, их получили: {sb.ToString()}");
@@ -776,7 +789,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                                     Amount_in_user_currency = amount
                                 };
 
-                                await StreamSupport.AddSupport(newDonation.Id, newDonation.Name, "donation", newDonation.Message, newDonation.Amount, newDonation.Amount_in_user_currency, newDonation.Currency, newDonation.Create_At, "GoodGame");
+                                await StreamSupport.AddSupport(newDonation.Id, newDonation.Name, "donation", newDonation.Message, newDonation.Amount, newDonation.Amount_in_user_currency, newDonation.Currency, newDonation.Create_At, "GoodGame", PlatformUrl);
 
                             }
 
@@ -968,11 +981,12 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                     Amount = amount,
                     Currency = "RUB",
                     Create_At = DateTime.Now,
-                    Amount_in_user_currency = amount
+                    Amount_in_user_currency = amount,
+                    PlatformUrl = GoodGame.PlatformUrl
                 };
 
 
-                await StreamSupport.AddSupport(newDonation.Id, newDonation.Name, "donation", newDonation.Message, newDonation.Amount, newDonation.Amount_in_user_currency, newDonation.Currency, newDonation.Create_At, "GoodGame");
+                await StreamSupport.AddSupport(newDonation.Id, newDonation.Name, "donation", newDonation.Message, newDonation.Amount, newDonation.Amount_in_user_currency, newDonation.Currency, newDonation.Create_At, "GoodGame", GoodGame.PlatformUrl);
 
                 bool isScreamer = false;
 

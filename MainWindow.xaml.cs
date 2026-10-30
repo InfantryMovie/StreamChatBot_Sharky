@@ -90,7 +90,8 @@ namespace ChatBot_Sharky
             StreamPlatform.StreamUpTime = now;
 
 
-            await Task.Run(async () =>
+
+           await Task.Run(async () =>
             {
                 await StreamSupport.UpdateTopStreamAsync();
                 await StreamSupport.UpdateTopStreamersAsync();
@@ -98,7 +99,7 @@ namespace ChatBot_Sharky
 
                 await DbSqlite.LoadAllUsersAsync("Users");
                 await DbSqlite.LoadAllVipUserAsync("Vips");
-                await DbSqlite.LoadAllUsersMessagesAsync();
+                //await DbSqlite.LoadAllUsersMessagesAsync();
                 await DbSqlite.LoadBoostyUserAsync();
                 await DbSqlite.LoadRepeatMessages();
                 await DbSqlite.LoadGameRequestsAsync();
@@ -133,60 +134,6 @@ namespace ChatBot_Sharky
 
                 await DbSqlite.LoadTodosAsync();
 
-
-                /*string[] commandsLesnayaBanda = new string[] { "[server]/entity spawn bear-female-brown 9", "[server]/entity spawn wolf-male 18", "[server]/entity spawn hyena-male 18" };
-                  string[] commandsRoy = new string[] { "[server]/entity spawn locust-corrupt-sawblade 18", "[server]/entity spawn bell-normal 9", "[server]/entity spawn locust-bronze 18", "[server]/entity spawn locust-corrupt 18" };
-                  string[] commandsSosedi = new string[] { "[server]/entity spawn theneighbours:tickling 18", "[server]/entity spawn theneighbours:shintorickae 18", "[server]/entity spawn theneighbours:ampel-female 18" };
-                  await VintageStoryGroupMonster.CreateGroupMonsterAsync("Лесная Банда", commandsLesnayaBanda, "/VintageStorySummon/GroupMonsters/Лесная Банда.png", 2121);
-                  await VintageStoryGroupMonster.CreateGroupMonsterAsync("Рой", commandsRoy, "/VintageStorySummon/GroupMonsters/Рой.png", 2121);
-                  await VintageStoryGroupMonster.CreateGroupMonsterAsync("Соседи", commandsSosedi, "/VintageStorySummon/GroupMonsters/Соседи.png", 2121); */
-
-                // await DbSqlite.AddVintageStoryTitles();
-
-                /*await MinecraftGroupMonster.CreateGroupMonsterAsync("Рейдеры", 
-                    GetCommandGroupMonsters( 
-                    new string[] { "[server]/xc summonnamed minecraft:ravager Рейдер",
-                    "[server]/xc summonnamed minecraft:vindicator Рейдер",
-                    "[server]/xc summonnamed minecraft:pillager Рейдер",
-                    "[server]/xc summonnamed minecraft:evoker Рейдер",},
-                    18), "/MinecraftGroupMonster/Рейдеры.png", 2121);
-                await MinecraftGroupMonster.CreateGroupMonsterAsync("Стая Пумбы",
-                    GetCommandGroupMonsters(
-                    new string[] { "[server]/xc summonnamed minecraft:hoglin Пумба" },
-                    36), "/MinecraftGroupMonster/Стая Пумбы.png", 2122);
-                await MinecraftGroupMonster.CreateGroupMonsterAsync("Нежить",
-                    GetCommandGroupMonsters(
-                    new string[] { "[server]/xc summonnamed minecraft:wither_skeleton Нежить",
-                    "[server]/xc summonnamed minecraft:skeleton Нежить",
-                    "[server]/xc summonnamed minecraft:Zombie Нежить",},
-                    18), "/MinecraftGroupMonster/Нежить.png", 1717);*/
-
-                /* await MinecraftGroupMonster.CreateGroupMonsterAsync("Големы",
-                     GetCommandGroupMonsters(
-                     new string[] { "[server]/xc summonnamed twilightforest:carminite_golem Golem",
-                     "[server]/xc summonnamed grimoireofgaia:cobblestone_golem Golem"},
-                     18), "https://i.postimg.cc/v8C7KDfK/Golems.png", 2123);
-
-                 await MinecraftGroupMonster.CreateGroupMonsterAsync("Гиганты",
-                     GetCommandGroupMonsters(
-                     new string[] { "[server]/xc summonnamed twilightforest:armored_giant Giant"},
-                     18), "https://i.postimg.cc/3WMwFsyL/Giant.png", 2124);
-
-                 await MinecraftGroupMonster.CreateGroupMonsterAsync("Йети",
-                     GetCommandGroupMonsters(
-                     new string[] { "[server]/xc summonnamed twilightforest:yeti Yeti"},
-                     36), "https://i.postimg.cc/59Xqp8Yv/Yeti.png", 2125);
-
-                 await MinecraftGroupMonster.CreateGroupMonsterAsync("Покинутые",
-                     GetCommandGroupMonsters(
-                     new string[] { "[server]/xc summonnamed alexscaves:forsaken Forsaken"},
-                     18), "https://i.postimg.cc/Hn8x5YLc/Forsakens.png", 2126);
-
-                 await MinecraftGroupMonster.CreateGroupMonsterAsync("Дум",
-                     GetCommandGroupMonsters(
-                     new string[] { "[server]/xc summonnamed doom:chaingunner ChainGunner"},
-                     36), "https://i.postimg.cc/63mqy2Bx/Chain-Gunner.png", 2127);*/
-
             });
 
             WarFaceRouletteWeaponWindow warfaceWeaponWindow = new WarFaceRouletteWeaponWindow();
@@ -195,16 +142,13 @@ namespace ChatBot_Sharky
             StreamNotificationWindow streamNotificationWindow = new StreamNotificationWindow();
             streamNotificationWindow.Show();
 
-            //CustomTimer customTimer = new CustomTimer();
-            //customTimer.Show();
-
-            // await DbSqlite.AddRouletteWeaponAsync("space_VeilOfStorm", new Uri(@"C:\Users\Damir\Documents\Project\в разработке\ChatBot_Sharky\bin\Debug\net6.0-windows\VRisingSkills\space_VeilOfStorm.png"), "vrisingskill");
-            //await DbSqlite.AddRouletteWeaponAsync("space_VeilOfStorm", new Uri(@"C:\Users\Damir\Documents\Project\в разработке\ChatBot_Sharky\bin\Debug\net6.0-windows\VRisingSkills\space_VeilOfStorm.png"), "eldenringweapon");
+            OnScreenChatWindow onScreenChatWindow = new OnScreenChatWindow();
+            onScreenChatWindow.Show();
 
             Service.SendMessage($"Готов к работе!");
-
-
         }
+
+
 
         string[] GetCommandGroupMonsters(string[] commands, int count)
         {

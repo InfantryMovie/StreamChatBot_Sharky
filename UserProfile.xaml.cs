@@ -433,7 +433,7 @@ namespace ChatBot_Sharky
                         Amount_in_user_currency = amountInUserCurrency
                     };
                     tb_addScoreForDonate.Text = "";
-                    await StreamSupport.AddSupport(newDonation.Id, newDonation.Name, userView.UserId, "donation", newDonation.Message, newDonation.Amount, newDonation.Amount_in_user_currency, newDonation.Currency, newDonation.Create_At);
+                    await StreamSupport.AddSupport(newDonation.Id, newDonation.Name, userView.UserId, "donation", newDonation.Message, newDonation.Amount, newDonation.Amount_in_user_currency, newDonation.Currency, newDonation.Create_At, "");
                     Service.SendMessage($"Ручной ввод доната от {userView.Name} на сумму {score}руб успешно завершен.");
                     textBox.Focus();
                     Keyboard.ClearFocus();

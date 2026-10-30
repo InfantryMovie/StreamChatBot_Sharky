@@ -1,0 +1,23 @@
+{
+  "id": 190570731,
+  "name": "Donations",
+  "username": "Cwelth",
+  "message": "Давай ) разнообразим )",
+  "message_type": "text",
+  "payin_system": null,
+  "amount": 3333,
+  "currency": "RUB",
+  "is_shown": 0,
+  "amount_in_user_currency": 3333,
+  "recipient_name": "InfantryMovie",
+  "recipient": {
+    "user_id": 30624,
+    "code": "infantrymovie",
+    "name": "InfantryMovie",
+    "avatar": null
+  },
+  "created_at": "2026-09-10 16:08:51",
+  "created_at_ts": 1789056531,
+  "shown_at": null,
+  "shown_at_ts": null
+}

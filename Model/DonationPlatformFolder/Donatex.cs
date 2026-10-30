@@ -36,10 +36,12 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
     {
         string ExternalToken {  get; set; }
         public static bool IsStoped { get; set; }
+        public static string PlatformUrl { get; set; }
         public Donatex() : base()
         {
             Name = "Donatex";
-            PlatformLogoUrl = @"https://i.ibb.co/fVsNsKf5/i.webp";
+            PlatformLogoUrl = @"https://images.live.vkvideo.ru/image/9947fa20-6765-45f4-a1a4-02671655977c?change_time=1789990512&mw=640";
+            PlatformUrl = PlatformLogoUrl;
             ExternalToken = File.ReadAllText("C:/Users/Damir/Documents/Project/в разработке/Keys/donatex.txt");
             IsStoped = false;
         }
@@ -111,6 +113,7 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                                     //await Service.AddJsonLog(JObject.Parse(jsonContent), "Donatex", donate.Id + donate.Name);
                                     donate.Amount_in_user_currency = Convert.ToDouble((decimal)donations.AmountInRub);
                                     donate.Type = "donation";
+                                    donate.PlatformUrl = Donatex.PlatformUrl;
                                     await StreamSupport.CheckNewSupportAsync(donate, "basic", "Donatex");
 
                                     SettingMainContext.AddNotification(new NotificationViewModel()
@@ -134,6 +137,7 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                                     //await Service.AddJsonLog(JObject.Parse(jsonContent), "Donatex", donate.Id + donate.Name);
                                     donate.Amount_in_user_currency = Convert.ToDouble((decimal)donations.AmountInRub);
                                     donate.Type = "donation";
+                                    donate.PlatformUrl = Donatex.PlatformUrl;
                                     await StreamSupport.CheckNewSupportAsync(donate, "basic", "Donatex");
 
                                     

@@ -49,6 +49,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
 
         // в Expires_in хранится информация о том сколько живет Access_token
         public static int Expires_in { get; set; }
+        public static string PlatformUrl { get; set; }
 
         const double Tier1 = 1.99;
         const double Tier2 = 4.99;
@@ -527,7 +528,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                     await GetScoreForSub(userId, subTier);
 
 
-                    await StreamSupport.AddSupport(messageId, gifterName, "TrovoGirfSub", $"{gifterName} подарил сабку {giftForName}-у {subTier}уровня", amount, amount * Service.CurseDollarToRuble, "USD", DateTime.Now, "Trovo");
+                    await StreamSupport.AddSupport(messageId, gifterName, "TrovoGirfSub", $"{gifterName} подарил сабку {giftForName}-у {subTier}уровня", amount, amount * Service.CurseDollarToRuble, "USD", DateTime.Now, "Trovo", PlatformUrl);
 
                 }
             }
@@ -641,7 +642,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                     await Voice.VoiceRunAsync($"{name} приводит {viewersCount} рейдеров!");
                     GetScoreForRaid(userId, viewersCount);
 
-                    await StreamSupport.AddSupport(messageId, name, "TrovoRaid", $"{name} приводит {viewersCount} рейдеров", viewersCount, viewersCount, "Рейдеры", DateTime.Now, "Trovo");
+                    await StreamSupport.AddSupport(messageId, name, "TrovoRaid", $"{name} приводит {viewersCount} рейдеров", viewersCount, viewersCount, "Рейдеры", DateTime.Now, "Trovo", PlatformUrl);
                     /*var newDonation = new StreamDonations()
                     {
                         Id = randomNumber,
@@ -712,7 +713,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
 
 
                     long createdTime = Convert.ToInt64((string)chat["send_time"]);
-                    await StreamSupport.AddSupport(messageId, nickName, "TrovoSub", $"{nickName} оформил сабку {subTier} уровня за {amount} руб", amount, amount, "RUB", DateTime.Now, "Trovo");
+                    await StreamSupport.AddSupport(messageId, nickName, "TrovoSub", $"{nickName} оформил сабку {subTier} уровня за {amount} руб", amount, amount, "RUB", DateTime.Now, "Trovo", PlatformUrl);
 
                     /*var newDonation = new StreamDonations()
                     {
@@ -778,7 +779,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                         if (valueType.ToLower() == "elixir")
                             borderColor = "#fb61cb";
 
-                        await StreamSupport.AddSupport(messageId, nickName, "TrovoSpell", $"{nickName} отправил {giftName} за {giftValue * giftCount} {valueType}", giftValue * giftCount, giftValue * giftCount, valueType, DateTime.Now, "Trovo");
+                        await StreamSupport.AddSupport(messageId, nickName, "TrovoSpell", $"{nickName} отправил {giftName} за {giftValue * giftCount} {valueType}", giftValue * giftCount, giftValue * giftCount, valueType, DateTime.Now, "Trovo", PlatformUrl);
 
   
                     }
@@ -794,7 +795,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                         if (valueType.ToLower() == "elixir")
                             borderColor = "#fb61cb";
 
-                        await StreamSupport.AddSupport(messageId, nickName, "TrovoSpell", $"{nickName} отправил {giftCount}x {giftName} за {giftValue * giftCount} {valueType}", giftValue * giftCount, giftValue * giftCount, valueType, DateTime.Now, "Trovo");
+                        await StreamSupport.AddSupport(messageId, nickName, "TrovoSpell", $"{nickName} отправил {giftCount}x {giftName} за {giftValue * giftCount} {valueType}", giftValue * giftCount, giftValue * giftCount, valueType, DateTime.Now, "Trovo", PlatformUrl);
 
                         
                     }

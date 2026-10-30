@@ -1,0 +1,46 @@
+{
+  "type": "gifted_premiums",
+  "data": {
+    "channel_id": 211476,
+    "title": "Премиум на 90 дней на канал InfantryMovie",
+    "payer": "Jon_CS",
+    "payerId": 1116826,
+    "users": [
+      {
+        "baninfo": false,
+        "banned": false,
+        "hidden": false,
+        "id": 1116826,
+        "name": "Jon_CS",
+        "username": "Jon_CS",
+        "avatar": "1116826_IBgq.jpg",
+        "payments": 5,
+        "premium": 1,
+        "premiums": [
+          "211411",
+          "211413",
+          "211476",
+          "211637"
+        ],
+        "resubs": {
+          "211411": 5,
+          "211413": 7,
+          "211476": 4,
+          "211637": 4
+        },
+        "rights": 0,
+        "staff": 0,
+        "regtime": 1524325158,
+        "ggPlusTier": 0,
+        "role": "",
+        "invites": {
+          "0": 0
+        },
+        "inviteLevels": {
+          "0": 0
+        }
+      }
+    ],
+    "subPeriod": 90
+  }
+}

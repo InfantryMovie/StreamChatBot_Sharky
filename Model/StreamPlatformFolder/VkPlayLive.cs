@@ -379,7 +379,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                                         raidCount = "0";
                                     }
                                     await Voice.VoiceRunAsync($"{raiderName} начинает рейд с {raidCount} зрителей!");
-                                    await StreamSupport.AddSupport(messageId.ToString(), raiderName, "VkPlayLiveRaid", $"{raiderName} приводит {raidCount} рейдеров", Convert.ToDouble(raidCount), Convert.ToDouble(raidCount), "Рейдеры", DateTime.Now, "VkPlayLive");
+                                    await StreamSupport.AddSupport(messageId.ToString(), raiderName, "VkPlayLiveRaid", $"{raiderName} приводит {raidCount} рейдеров", Convert.ToDouble(raidCount), Convert.ToDouble(raidCount), "Рейдеры", DateTime.Now, "VkPlayLive", _vkPlayLiveIcon);
                                     
                                 }
 

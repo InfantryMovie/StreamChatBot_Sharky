@@ -1,0 +1,23 @@
+{
+  "id": 188080585,
+  "name": "Donations",
+  "username": "Ахмед",
+  "message": "Дамир, спасибо за контент. Очень качественно, душевно все делаешь. Лучший",
+  "message_type": "text",
+  "payin_system": null,
+  "amount": 150,
+  "currency": "RUB",
+  "is_shown": 1,
+  "amount_in_user_currency": 150,
+  "recipient_name": "InfantryMovie",
+  "recipient": {
+    "user_id": 30624,
+    "code": "infantrymovie",
+    "name": "InfantryMovie",
+    "avatar": null
+  },
+  "created_at": "2026-07-25 12:25:14",
+  "created_at_ts": 1784982314,
+  "shown_at": "2026-07-25 12:25:15",
+  "shown_at_ts": 1784982315
+}

@@ -1,0 +1,23 @@
+{
+  "id": 192301893,
+  "name": "Donations",
+  "username": "Cwelth",
+  "message": "Первый челок паботает 4 часа после отдыха, второй - пять, третий - шесть )",
+  "message_type": "text",
+  "payin_system": null,
+  "amount": 999,
+  "currency": "RUB",
+  "is_shown": 1,
+  "amount_in_user_currency": 999,
+  "recipient_name": "InfantryMovie",
+  "recipient": {
+    "user_id": 30624,
+    "code": "infantrymovie",
+    "name": "InfantryMovie",
+    "avatar": null
+  },
+  "created_at": "2026-10-11 09:55:03",
+  "created_at_ts": 1791712503,
+  "shown_at": "2026-10-11 09:55:05",
+  "shown_at_ts": 1791712505
+}

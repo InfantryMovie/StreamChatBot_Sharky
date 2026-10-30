@@ -30,11 +30,13 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
         static string _client { get; set; }
         static string _channelToken { get; set; }
         static WebSocketSharp.WebSocket _socket { get; set; }
+        public static string PlatformUrl { get; set; } = @"https://i.yapx.ru/eWDGN.png";
 
         public DonatePay() : base()
         {
             Name = "DonatePay";
-            PlatformLogoUrl = @"https://i.ibb.co/6m1hvnf/Logo-Donate-Pay.png";
+            PlatformLogoUrl = @"https://i.yapx.ru/eWDGN.png";
+            PlatformUrl = PlatformLogoUrl;
         }
 
         public static async void Connect()
@@ -85,7 +87,8 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                                 Amount = notification.vars.sum,
                                 Currency = notification.vars.currency,
                                 Create_At = notification.created_at,
-                                Type = "donation"
+                                Type = "donation",
+                                PlatformUrl = DonatePay.PlatformUrl
 
                             };
 
@@ -256,6 +259,7 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                         }
 
                         newDonation.Type = "donation";
+                        newDonation.PlatformUrl = DonatePay.PlatformUrl;
 
                         await StreamSupport.CheckNewSupportAsync(newDonation, "basic", "DonatePay");
                     }

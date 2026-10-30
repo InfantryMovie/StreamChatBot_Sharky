@@ -35,9 +35,10 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
         public DateTime Create_At { get; set; }
         public string PlatformName { get; set; }
         public double Amount_in_user_currency { get; set; }
+        public string PlatformUrl { get; set; }
 
 
-        public static async Task AddSupport(string id, string name, string userId, string type, string message, double amount, double amount_in_user_currency, string currency, DateTime create_At)
+        public static async Task AddSupport(string id, string name, string userId, string type, string message, double amount, double amount_in_user_currency, string currency, DateTime create_At, string platformUrl)
         {
             var support = new StreamSupport();
             await Semaphore.WaitAsync();
@@ -51,6 +52,7 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                 support.Create_At = create_At;
                 support.Name = name.Trim();
                 support.Amount_in_user_currency = amount_in_user_currency;
+                support.PlatformUrl = platformUrl;
 
                 Supports.Insert(0, support);
 
@@ -280,7 +282,7 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
             finally { Semaphore.Release(); }
         }
 
-        public static async Task AddSupport(string id, string name, string type, string message, double amount, double amount_in_user_currency, string currency, DateTime create_At, string platformName)
+        public static async Task AddSupport(string id, string name, string type, string message, double amount, double amount_in_user_currency, string currency, DateTime create_At, string platformName, string platformUrl)
         {
             var support = new StreamSupport();
             await Semaphore.WaitAsync();
@@ -296,6 +298,7 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                 support.Name = name.Trim();
                 support.Amount_in_user_currency = amount_in_user_currency;
                 support.PlatformName = platformName;
+                support.PlatformUrl = platformUrl;
 
                 Supports.Insert(0,support);
 
@@ -766,6 +769,7 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
             await MainContextViewModel.AddStreamSupportViewModel(support);
             await UpdateTopStreamAsync();
             await UpdateTopStreamersAsync();
+            await Server.SendDonationMsg(support);
         }
 
         public static async Task<bool> Contains(string id)
@@ -811,7 +815,7 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
 
                 if(type == "basic")
                 {
-                    await AddSupport(donate.Id, donate.Name, donate.Type, donate.Message, donate.Amount, donate.Amount_in_user_currency, donate.Currency, donate.Create_At, platformName);
+                    await AddSupport(donate.Id, donate.Name, donate.Type, donate.Message, donate.Amount, donate.Amount_in_user_currency, donate.Currency, donate.Create_At, platformName, donate.PlatformUrl);
 
                 }
 

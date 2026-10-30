@@ -1,0 +1,23 @@
+{
+  "id": 191849230,
+  "name": "Donations",
+  "username": "Cwelth",
+  "message": "Ну и попугаемся, если не жопень )",
+  "message_type": "text",
+  "payin_system": null,
+  "amount": 999,
+  "currency": "RUB",
+  "is_shown": 0,
+  "amount_in_user_currency": 999,
+  "recipient_name": "InfantryMovie",
+  "recipient": {
+    "user_id": 30624,
+    "code": "infantrymovie",
+    "name": "InfantryMovie",
+    "avatar": null
+  },
+  "created_at": "2026-10-03 10:42:29",
+  "created_at_ts": 1791024149,
+  "shown_at": null,
+  "shown_at_ts": null
+}

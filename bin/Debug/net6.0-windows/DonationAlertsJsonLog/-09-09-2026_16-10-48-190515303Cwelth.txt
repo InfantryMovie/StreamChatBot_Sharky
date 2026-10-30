@@ -1,0 +1,23 @@
+{
+  "id": 190515303,
+  "name": "Donations",
+  "username": "Cwelth",
+  "message": "Пицерись! )",
+  "message_type": "text",
+  "payin_system": null,
+  "amount": 999,
+  "currency": "RUB",
+  "is_shown": 1,
+  "amount_in_user_currency": 999,
+  "recipient_name": "InfantryMovie",
+  "recipient": {
+    "user_id": 30624,
+    "code": "infantrymovie",
+    "name": "InfantryMovie",
+    "avatar": null
+  },
+  "created_at": "2026-09-09 13:10:42",
+  "created_at_ts": 1788959442,
+  "shown_at": "2026-09-09 13:10:44",
+  "shown_at_ts": 1788959444
+}

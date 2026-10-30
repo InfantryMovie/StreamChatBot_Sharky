@@ -1,0 +1,23 @@
+{
+  "id": 193322491,
+  "name": "Donations",
+  "username": "какой то ник",
+  "message": "",
+  "message_type": "text",
+  "payin_system": null,
+  "amount": 10,
+  "currency": "RUB",
+  "is_shown": 1,
+  "amount_in_user_currency": 10,
+  "recipient_name": "InfantryMovie",
+  "recipient": {
+    "user_id": 30624,
+    "code": "infantrymovie",
+    "name": "InfantryMovie",
+    "avatar": null
+  },
+  "created_at": "2026-10-30 06:43:11",
+  "created_at_ts": 1793342591,
+  "shown_at": "2026-10-30 06:43:13",
+  "shown_at_ts": 1793342593
+}

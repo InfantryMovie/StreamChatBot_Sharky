@@ -1,0 +1,23 @@
+{
+  "id": 187036832,
+  "name": "Donations",
+  "username": "Ахмед",
+  "message": "Дамир, привет. Что планируешь делать с основным каналом, очень не хватает твоих душевных стримов по Варфейсу",
+  "message_type": "text",
+  "payin_system": null,
+  "amount": 300,
+  "currency": "RUB",
+  "is_shown": 1,
+  "amount_in_user_currency": 300,
+  "recipient_name": "InfantryMovie",
+  "recipient": {
+    "user_id": 30624,
+    "code": "infantrymovie",
+    "name": "InfantryMovie",
+    "avatar": null
+  },
+  "created_at": "2026-07-05 12:53:48",
+  "created_at_ts": 1783256028,
+  "shown_at": "2026-07-05 12:53:50",
+  "shown_at_ts": 1783256030
+}

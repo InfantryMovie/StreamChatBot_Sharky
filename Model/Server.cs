@@ -1,4 +1,5 @@
 ﻿using ChatBot_Sharky.Model.CommandsFolder;
+using ChatBot_Sharky.Model.DonationPlatformFolder;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
@@ -147,6 +148,14 @@ namespace ChatBot_Sharky.Model
                         if (request == "pochta")
                         {
                          // Service.SendMessage($"Server chat: получено сообщение от клиента: {request}");
+                            string[] response = { "connection successful" };
+                            string jsonResponse = JsonConvert.SerializeObject(response);
+                            var responseBytes = Encoding.UTF8.GetBytes(jsonResponse);
+                            await webSocket.SendAsync(new ArraySegment<byte>(responseBytes), WebSocketMessageType.Text, true, CancellationToken.None);
+
+                        }
+                        if (request == "donation" || request == "sub" || request == "giftsub"|| request == "raid")
+                        {
                             string[] response = { "connection successful" };
                             string jsonResponse = JsonConvert.SerializeObject(response);
                             var responseBytes = Encoding.UTF8.GetBytes(jsonResponse);
@@ -342,6 +351,44 @@ namespace ChatBot_Sharky.Model
             {
                 Service.AddCrashlog(ex);
                 Service.SendMessage($"Server chat: ошибка в методе Server.SendMessage {ex.Message}");
+
+            }
+            finally { semaphoreSlim.Release(); }
+        }
+
+        public static async Task SendDonationMsg(StreamSupport? donation)
+        {
+            await semaphoreSlim.WaitAsync();
+            try
+            {
+                if (webSockets.Count == 0) return;
+                    
+                if (donation == null) return;
+
+                foreach (var _socket in webSockets)
+                {
+                    if (_socket == null || _socket.State != WebSocketState.Open)
+                        continue;
+
+                    var combinedObject = new
+                    {
+                        Donation = donation,
+                        Type = donation.Type.ToLower()
+                    };
+
+                    string combinedJson = JsonConvert.SerializeObject(combinedObject);
+                    var messageBytes = Encoding.UTF8.GetBytes(combinedJson);
+
+                    await _socket.SendAsync(new ArraySegment<byte>(messageBytes), WebSocketMessageType.Text, true, CancellationToken.None);
+
+                }
+
+
+            }
+            catch (Exception ex)
+            {
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"Server chat: ошибка в методе Server.SendDonationMsg {ex.Message}");
 
             }
             finally { semaphoreSlim.Release(); }

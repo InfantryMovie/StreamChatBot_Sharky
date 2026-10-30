@@ -50,7 +50,7 @@
                     <DataTemplate>
                         <Border>
                             <Border.RenderTransform>
-                                <TranslateTransform X="-500" />
+                                <TranslateTransform X="-1500" />
                             </Border.RenderTransform>
                             <Border.Triggers>
                                 <EventTrigger RoutedEvent="Loaded">

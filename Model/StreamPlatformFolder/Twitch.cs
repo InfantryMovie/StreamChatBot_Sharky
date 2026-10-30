@@ -62,10 +62,11 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
         DateTime AppTokenObtainedAt { get; set; }
         private bool _isReconnecting = false;
         private readonly object _reconnectLock = new object();
+        public static string PlatformUrl { get; set; } = @"https://i.yapx.ru/eWDWr.png";
 
         public Twitch() : base()
         {
-            PlatformUrl = "https://i.postimg.cc/wMJ13pgB/twitch-Newlogo.png";
+            PlatformUrl = @"https://i.yapx.ru/eWDWr.png";
             StreamTags = new List<string>();
             PlatformName = "twitch";
             cts = new CancellationTokenSource();
@@ -737,11 +738,18 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
             }
         }
 
-        private void _twiClient_OnRaidNotification(object? sender, OnRaidNotificationArgs e)
+        private async void _twiClient_OnRaidNotification(object? sender, OnRaidNotificationArgs e)
         {
             try
             {
                 Service.SendMessage($"{e.RaidNotification.DisplayName} рейдит канал с {e.RaidNotification.MsgParamViewerCount} зрителями!");
+                var toServer = new DonationPlatformFolder.StreamSupport()
+                {
+                    Message = $"{e.RaidNotification.DisplayName} рейдит канал с {e.RaidNotification.MsgParamViewerCount} зрителями!",
+                    PlatformUrl = Twitch.PlatformUrl,
+                    Type = "raid"
+                };
+                await Server.SendDonationMsg(toServer);
             }
             catch (Exception ex)
             {
@@ -759,6 +767,13 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
 
                 Service.SendMessage($"{e.GiftedSubscription.DisplayName} подарил подписку {e.GiftedSubscription.MsgParamRecipientDisplayName}! Уровень: {e.GiftedSubscription.MsgParamSubPlan}");
                 await Voice.VoiceRunAsync($"{e.GiftedSubscription.DisplayName} подарил подписку {e.GiftedSubscription.MsgParamRecipientDisplayName}! Уровень: {e.GiftedSubscription.MsgParamSubPlan}");
+                var toServer = new DonationPlatformFolder.StreamSupport()
+                {
+                    Message = $"{e.GiftedSubscription.DisplayName} подарил подписку {e.GiftedSubscription.MsgParamRecipientDisplayName}! Уровень: {e.GiftedSubscription.MsgParamSubPlan}",
+                    PlatformUrl = Twitch.PlatformUrl,
+                    Type = "giftsub"
+                };
+                await Server.SendDonationMsg(toServer);
 
                 int subAmount = 0;
                 if (e.GiftedSubscription.MsgParamSubPlan == TwitchLib.Client.Enums.SubscriptionPlan.Tier1)
@@ -800,6 +815,13 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
 
                 Service.SendMessage($"{e.ReSubscriber.DisplayName} продлил подписку! Месяцев подряд: {e.ReSubscriber.Months} Уровень: {e.ReSubscriber.SubscriptionPlan}");
                 await Voice.VoiceRunAsync($"{e.ReSubscriber.DisplayName} продлил подписку! Месяцев подряд: {e.ReSubscriber.Months} Уровень: {e.ReSubscriber.SubscriptionPlan}");
+                var toServer = new DonationPlatformFolder.StreamSupport()
+                {
+                    Message = $"{e.ReSubscriber.DisplayName} продлил подписку! Месяцев подряд: {e.ReSubscriber.Months} Уровень: {e.ReSubscriber.SubscriptionPlan}",
+                    PlatformUrl = Twitch.PlatformUrl,
+                    Type = "sub"
+                };
+                await Server.SendDonationMsg(toServer);
 
                 int subAmount = 0;
                 if (e.ReSubscriber.SubscriptionPlan == TwitchLib.Client.Enums.SubscriptionPlan.Tier1)
@@ -838,6 +860,13 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
 
                 Service.SendMessage($"Новая платная подписка от {e.Subscriber.DisplayName}! Уровень: {e.Subscriber.SubscriptionPlan}");
                 await Voice.VoiceRunAsync($"Новая платная подписка от {e.Subscriber.DisplayName}! Уровень: {e.Subscriber.SubscriptionPlan}");
+                var toServer = new DonationPlatformFolder.StreamSupport()
+                {
+                    Message = $"Новая платная подписка от {e.Subscriber.DisplayName}! Уровень: {e.Subscriber.SubscriptionPlan}",
+                    PlatformUrl = Twitch.PlatformUrl,
+                    Type = "sub"
+                };
+                await Server.SendDonationMsg(toServer);
              
                 int subAmount = 0;
                 if (e.Subscriber.SubscriptionPlan == TwitchLib.Client.Enums.SubscriptionPlan.Tier1)

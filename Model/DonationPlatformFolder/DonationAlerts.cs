@@ -48,13 +48,14 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
         public static bool IsStoped { get; set; }
         static HttpListener listener { get; set; }
         public static List<DonationJToken> AllDonations { get; set; } = new List<DonationJToken>();
-
+        public static string PlatformUrl { get; set; }
         public static WebSocket Sokect { get; set; }
 
         public DonationAlerts() : base()
         {
             Name = "DonationAlerts";
-            PlatformLogoUrl = @"https://i.ibb.co/Tc2nx1K/donation-Alerts-Logo.png";
+            PlatformLogoUrl = @"https://i.yapx.ru/eWDFC.png";
+            PlatformUrl = PlatformLogoUrl;
         }
 
 
@@ -381,6 +382,7 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                                 await Service.AddJsonLog(item, "DonationAlerts", donate.Id+ donate.Name);
                                 donate.Amount_in_user_currency = Convert.ToDouble((decimal)item["amount_in_user_currency"]);
                                 donate.Type = "donation";
+                                donate.PlatformUrl = PlatformUrl;
 
                                 await StreamSupport.CheckNewSupportAsync(donate, "basic", "DonationAlerts");
 
@@ -480,7 +482,7 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
 
                 foreach (var item in sortedList)
                 {
-                    await StreamSupport.AddSupport(item.Id, item.Name, "donation", item.Message, item.Amount, item.Amount_in_user_currency, item.Currency, item.Create_At, "DonationAlerts");
+                    await StreamSupport.AddSupport(item.Id, item.Name, "donation", item.Message, item.Amount, item.Amount_in_user_currency, item.Currency, item.Create_At, "DonationAlerts", PlatformUrl);
                 }
 
 
@@ -798,7 +800,7 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                                                 Amount_in_user_currency = amountInUserCurrency
                                             };
 
-                                            await StreamSupport.AddSupport(newDonation.Id, newDonation.Name, "donation", newDonation.Message, newDonation.Amount, newDonation.Amount_in_user_currency, newDonation.Currency, newDonation.Create_At, "DonationAlerts");
+                                            await StreamSupport.AddSupport(newDonation.Id, newDonation.Name, "donation", newDonation.Message, newDonation.Amount, newDonation.Amount_in_user_currency, newDonation.Currency, newDonation.Create_At, "DonationAlerts", PlatformUrl);
                                         }
                                         catch (Exception ex)
                                         {
@@ -903,7 +905,7 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
                             };
 
                             
-                            await StreamSupport.AddSupport(newDonation.Id, newDonation.Name, "donation", newDonation.Message, newDonation.Amount, newDonation.Amount_in_user_currency, newDonation.Currency, newDonation.Create_At, "DonationAlerts");
+                            await StreamSupport.AddSupport(newDonation.Id, newDonation.Name, "donation", newDonation.Message, newDonation.Amount, newDonation.Amount_in_user_currency, newDonation.Currency, newDonation.Create_At, "DonationAlerts", PlatformUrl);
                            
                         }
                         catch (Exception ex)
