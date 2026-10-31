@@ -1,0 +1,23 @@
+{
+  "id": 193389200,
+  "name": "Donations",
+  "username": "какой то ник",
+  "message": "проверка прогресс бара",
+  "message_type": "text",
+  "payin_system": null,
+  "amount": 1,
+  "currency": "RUB",
+  "is_shown": 0,
+  "amount_in_user_currency": 1,
+  "recipient_name": "InfantryMovie",
+  "recipient": {
+    "user_id": 30624,
+    "code": "infantrymovie",
+    "name": "InfantryMovie",
+    "avatar": null
+  },
+  "created_at": "2026-10-31 09:00:00",
+  "created_at_ts": 1793437200,
+  "shown_at": null,
+  "shown_at_ts": null
+}

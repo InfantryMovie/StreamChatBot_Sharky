@@ -1,5 +1,6 @@
 ﻿using ChatBot_Sharky.Model.CommandsFolder;
 using ChatBot_Sharky.Model.DonationPlatformFolder;
+using ChatBot_Sharky.Model.FundRaisingFolder;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
@@ -161,6 +162,15 @@ namespace ChatBot_Sharky.Model
                             var responseBytes = Encoding.UTF8.GetBytes(jsonResponse);
                             await webSocket.SendAsync(new ArraySegment<byte>(responseBytes), WebSocketMessageType.Text, true, CancellationToken.None);
 
+                        }
+                        if (request == "donationprogressbar")
+                        {
+                            // Service.SendMessage($"Server chat: получено сообщение от клиента: {request}");
+                            string[] response = { "connection successful" };
+                            string jsonResponse = JsonConvert.SerializeObject(response);
+                            var responseBytes = Encoding.UTF8.GetBytes(jsonResponse);
+                            await webSocket.SendAsync(new ArraySegment<byte>(responseBytes), WebSocketMessageType.Text, true, CancellationToken.None);
+                            await BaseFundRaising.GetDonation();
                         }
                         if (request != "stream_viewers" && request != "minecraft_command" && request != "chin_chin" && request != "chat_connect" && request != "pochta")
                         {
@@ -389,6 +399,44 @@ namespace ChatBot_Sharky.Model
             {
                 Service.AddCrashlog(ex);
                 Service.SendMessage($"Server chat: ошибка в методе Server.SendDonationMsg {ex.Message}");
+
+            }
+            finally { semaphoreSlim.Release(); }
+        }
+
+        public static async Task SendDonateProgressBarMsg(BaseFundRaising progress)
+        {
+            await semaphoreSlim.WaitAsync();
+            try
+            {
+                if (webSockets.Count == 0) return;
+
+                if (progress == null) return;
+
+                foreach (var _socket in webSockets)
+                {
+                    if (_socket == null || _socket.State != WebSocketState.Open)
+                        continue;
+
+                    var combinedObject = new
+                    {
+                        ProgressBar = progress,
+                        Type = "donationprogressbar"
+                    };
+
+                    string combinedJson = JsonConvert.SerializeObject(combinedObject);
+                    var messageBytes = Encoding.UTF8.GetBytes(combinedJson);
+
+                    await _socket.SendAsync(new ArraySegment<byte>(messageBytes), WebSocketMessageType.Text, true, CancellationToken.None);
+
+                }
+
+
+            }
+            catch (Exception ex)
+            {
+                Service.AddCrashlog(ex);
+                Service.SendMessage($"Server chat: ошибка в методе Server.SendDonateProgressBarMsg {ex.Message}");
 
             }
             finally { semaphoreSlim.Release(); }

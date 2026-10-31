@@ -52,7 +52,7 @@ namespace ChatBot_Sharky.Model.FundRaisingFolder
             return uniqueId;
         }
 
-        public static async Task GetDonation(StreamSupport donation)
+        public static async Task FundRaisingHandler(StreamSupport donation)
         {
             await Semaphore.WaitAsync();
             try
@@ -73,8 +73,10 @@ namespace ChatBot_Sharky.Model.FundRaisingFolder
 
 
                     await item.AddAmount(donation);
+                    await Server.SendDonateProgressBarMsg(item);
 
-                    if(item.CurrentAmount >= item.TargetAmount)
+
+                    if (item.CurrentAmount >= item.TargetAmount)
                     {
                         isComplete = true;
                         if (isComplete && !isOldComplete)
@@ -98,6 +100,35 @@ namespace ChatBot_Sharky.Model.FundRaisingFolder
             finally { Semaphore.Release(); }
         }
 
+        public static async Task<BaseFundRaising?> GetDonation()
+        {
+            await Semaphore.WaitAsync();
+            BaseFundRaising bf  = null;
+            try
+            {
+                foreach (var item in FundRaisings)
+                {
+                    if (item.IsClosed || !item.IsDonationEnabled) continue;
+                    bf = item;
+                    await Server.SendDonateProgressBarMsg(bf);
+                    return item;
+                }
+            }
+            catch (Exception ex)
+            {
+                Service.SendMessage($"Ошибка: {ex.Message}. В методе BaseFundRaising.GetDonation");
+                Service.AddCrashlog(ex);
+                return bf;
+
+            }
+            finally 
+            {
+                Semaphore.Release();
+                
+            }
+
+            return bf;
+        }
         public static async Task DeleteDonation(DonationHistoryViewModel donate)
         {
             await Semaphore.WaitAsync();
@@ -108,6 +139,7 @@ namespace ChatBot_Sharky.Model.FundRaisingFolder
                     if (item.Id != donate.FundRaisingId) continue;
 
                     await item.SubtractDonate(donate.Amount);
+                    await Server.SendDonateProgressBarMsg(item);
                 }
             }
             catch (Exception ex)
