@@ -2,106 +2,111 @@
 using System;
 using System.Collections.ObjectModel;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
+using System.Windows.Threading;
 
 namespace ChatBot_Sharky
 {
     public partial class OnScreenChatWindow : Window
     {
         public static OnScreenChatWindow _window { get; set; }
-        private bool chatVisible { get; set; }
-        private bool IsChatChekerRun { get; set; }
-        int _index { get; set; }
+
+        private bool _isChatShowing;
+        private CancellationTokenSource _hideCts;
 
         public OnScreenChatWindow()
         {
             InitializeComponent();
             _window = this;
-            chatVisible = true;
-            IsChatChekerRun = false;
+            _isChatShowing = false;
 
-            ChekChatVisible();
+            // Один раз подписываемся на завершение fade-out.
+            // Коллекцию НЕ чистим — только фиксируем, что список скрыт.
+            var fadeOut = (Storyboard)FindResource("FadeOutStoryboard");
+            fadeOut.Completed += (s, e) =>
+            {
+                _isChatShowing = false;
+            };
         }
 
         public async Task MessageAndScrollToBottom(ObservableCollection<StreamMessageViewModel> messages)
         {
-            if (messages.Any())
+            if (!messages.Any())
+                return;
+
+            // Если список скрыт или в процессе исчезновения — показываем заново.
+            if (!_isChatShowing)
             {
-                if (listMessage.Opacity == 0)
-                {
-                    Storyboard fadeInStoryboard = (Storyboard)FindResource("FadeInStoryboard");
-                    fadeInStoryboard.Begin(listMessage);
-                }
+                var fadeOut = (Storyboard)FindResource("FadeOutStoryboard");
+                fadeOut.Stop(listMessage); // прерываем недоигранный fade-out
 
-                // Даем время на отрисовку
-                await Task.Delay(100);
+                var fadeIn = (Storyboard)FindResource("FadeInStoryboard");
+                fadeIn.Begin(listMessage);
 
-                // Плавный скролл
-                SmoothScrollToBottom();
-
-                chatVisible = true;
-                _index = 0;
-                ChekChatVisible();
+                _isChatShowing = true;
             }
+
+            // Ждём прохода layout/render, чтобы ExtentHeight был актуальным.
+            await Dispatcher.InvokeAsync(() => { }, DispatcherPriority.Render);
+
+            SmoothScrollToBottom();
+
+            // Перезапускаем 30-секундный таймер скрытия.
+            RestartHideTimer();
         }
 
         private void SmoothScrollToBottom()
         {
             if (ChatScrollViewer == null) return;
 
-            double targetOffset = ChatScrollViewer.ExtentHeight - ChatScrollViewer.ViewportHeight;
-
-            if (targetOffset <= 0) return;
-
-            // Создаем анимацию скролла
-            var animation = new DoubleAnimation
+            ChatScrollViewer.Dispatcher.BeginInvoke(new Action(() =>
             {
-                To = targetOffset,
-                Duration = TimeSpan.FromSeconds(0.5),
-                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
-            };
+                double targetOffset = ChatScrollViewer.ScrollableHeight;
+                if (targetOffset <= 0) return;
 
-            ChatScrollViewer.BeginAnimation(ScrollAnimationBehavior.VerticalOffsetProperty, animation);
+                var animation = new DoubleAnimation
+                {
+                    To = targetOffset,
+                    Duration = TimeSpan.FromSeconds(0.5),
+                    EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+                };
+
+                ChatScrollViewer.BeginAnimation(ScrollAnimationBehavior.VerticalOffsetProperty, animation);
+            }), System.Windows.Threading.DispatcherPriority.ContextIdle);
         }
 
-        async void ChekChatVisible()
+        private void RestartHideTimer()
         {
-            if (IsChatChekerRun) return;
+            _hideCts?.Cancel();
+            _hideCts = new CancellationTokenSource();
+            var token = _hideCts.Token;
 
-            IsChatChekerRun = true;
-
-            await Task.Run(async () =>
+            _ = Task.Run(async () =>
             {
-                while (chatVisible)
+                try
                 {
-                    await Task.Delay(1000);
-                    _index++;
-
-                    if (_index >= 30)
-                    {
-                        await System.Windows.Application.Current.Dispatcher.BeginInvoke(async () =>
-                        {
-                            Storyboard fadeOutStoryboard = (Storyboard)FindResource("FadeOutStoryboard");
-                            fadeOutStoryboard.Completed += (s, e) =>
-                            {
-                                if (listMessage.ItemsSource is ObservableCollection<StreamMessageViewModel> itemsSourceBoundCollection)
-                                {
-                                    itemsSourceBoundCollection.Clear();
-                                }
-                            };
-                            fadeOutStoryboard.Begin(listMessage);
-                        });
-
-                        chatVisible = false;
-                        IsChatChekerRun = false;
-                    }
+                    await Task.Delay(TimeSpan.FromSeconds(30), token);
                 }
-            });
+                catch (TaskCanceledException)
+                {
+                    return; // пришло новое сообщение — таймер перезапущен
+                }
+
+                await Dispatcher.InvokeAsync(() =>
+                {
+                    if (token.IsCancellationRequested) return;
+
+                    var fadeOut = (Storyboard)FindResource("FadeOutStoryboard");
+                    fadeOut.Begin(listMessage);
+                    // _isChatShowing станет false в обработчике Completed (см. конструктор)
+                });
+            }, token);
         }
 
         private void listMessage_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)

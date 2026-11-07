@@ -1950,9 +1950,9 @@
       ]
     },
     {
-      "code": "NU1901",
+      "code": "NU1902",
       "level": "Warning",
-      "message": "У пакета \"Magick.NET-Q16-AnyCPU\" 13.10.0 есть известная уязвимость https://github.com/advisories/GHSA-wgxp-q8xq-wpp9 (уровень серьезности: низкий уровень)",
+      "message": "У пакета \"Magick.NET-Q16-AnyCPU\" 13.10.0 есть известная уязвимость https://github.com/advisories/GHSA-wgxp-q8xq-wpp9 (уровень серьезности: средний уровень)",
       "projectPath": "C:\\Users\\Damir\\Documents\\Project\\в разработке\\ChatBot_Sharky\\ChatBot_Sharky.csproj",
       "warningLevel": 1,
       "filePath": "C:\\Users\\Damir\\Documents\\Project\\в разработке\\ChatBot_Sharky\\ChatBot_Sharky.csproj",
