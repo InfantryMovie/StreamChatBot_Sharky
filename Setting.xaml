@@ -1061,6 +1061,223 @@
                 </Border>
             </TabItem>
 
+            <TabItem Header="Оповещения" Style="{StaticResource TabItemStyle}">
+                <Border
+        Margin="5"
+        Background="#212121"
+        BorderBrush="LightGray"
+        BorderThickness="0">
+                    <StackPanel Margin="15" HorizontalAlignment="Stretch">
+
+                        <!-- ===== Форма создания ===== -->
+                        <Border
+                Margin="15"
+                Padding="15"
+                Background="#282828"
+                CornerRadius="15">
+                            <StackPanel>
+                                <TextBlock
+                        Margin="0,0,0,10"
+                        HorizontalAlignment="Center"
+                        FontSize="18"
+                        FontWeight="Bold"
+                        Foreground="White"
+                        Text="Новое оповещение" />
+
+                                <!-- Режим -->
+                                <StackPanel Margin="0,0,0,10" HorizontalAlignment="Center" Orientation="Horizontal">
+                                    <RadioButton
+                            x:Name="rb_notificationExact"
+                            Margin="5"
+                            Content="Фиксированная сумма"
+                            Foreground="White"
+                            GroupName="NewNotifMode"
+                            IsChecked="True" Checked="rb_notificationExact_Checked" />
+                                    <RadioButton
+                            x:Name="rb_notificationRange"
+                            Margin="5"
+                            Content="Диапазон"
+                            Foreground="White"
+                            GroupName="NewNotifMode" 
+                            Checked="rb_notificationRange_Checked"/>
+                                </StackPanel>
+
+                                <!-- Поля суммы -->
+                                <StackPanel Margin="0,0,0,10" HorizontalAlignment="Center" Orientation="Horizontal">
+
+                                    <TextBox
+                            x:Name="tb_notificationExactAmount"
+                            Width="150"
+                            Margin="5"
+                            Padding="5"
+                            materialDesign:HintAssist.Hint="Сумма"
+                            Foreground="White" />
+
+                                    <TextBox
+                            x:Name="tb_notificationMinAmount"
+                            Width="120"
+                            Margin="5"
+                            Padding="5"
+                            materialDesign:HintAssist.Hint="От"
+                            Foreground="White"
+                            IsEnabled="False" />
+                                    <TextBlock
+                            VerticalAlignment="Center"
+                            Foreground="White"
+                            Text="—" />
+                                    <TextBox
+                            x:Name="tb_notificationMaxAmount"
+                            Width="120"
+                            Margin="5"
+                            Padding="5"
+                            materialDesign:HintAssist.Hint="До"
+                            Foreground="White"
+                            IsEnabled="False" />
+                                </StackPanel>
+
+                                <!-- Файл -->
+                                <StackPanel Margin="0,0,0,10" HorizontalAlignment="Center" Orientation="Horizontal">
+                                    <Border
+                            Width="150"
+                            Margin="5"
+                            Padding="5"
+                            Background="#FF313131"
+                            CornerRadius="10">
+                                        <Button
+                                x:Name="btn_selectNotificationMusic"
+                                Background="{x:Null}"
+                                BorderBrush="{x:Null}"
+                                Click="btn_selectNotificationMusic_Click"
+                                Foreground="White">
+                                            <TextBlock Text="Выбрать файл" />
+                                        </Button>
+                                    </Border>
+                                    <TextBlock
+                            x:Name="tb_notificationMusicName"
+                            MinWidth="300"
+                            Margin="10,0,0,0"
+                            VerticalAlignment="Center"
+                            Foreground="White"
+                            Text=""
+                            TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+
+                                <!-- Кнопка создать -->
+                                <Border
+                        Width="150"
+                        Margin="5"
+                        Padding="5"
+                        HorizontalAlignment="Center"
+                        Background="#FF313131"
+                        CornerRadius="10">
+                                    <Button
+                            x:Name="btn_addDonationNotification"
+                            Background="{x:Null}"
+                            BorderBrush="{x:Null}"
+                            Click="btn_addDonationNotification_Click"
+                            Foreground="White">
+                                        <TextBlock Text="Создать" />
+                                    </Button>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- ===== Список существующих ===== -->
+                        <Border
+                Height="500"
+                Margin="15,0,15,15"
+                Background="#282828"
+                CornerRadius="15">
+                            <ListBox
+                    x:Name="list_donationNotifications"
+                    Margin="10"
+                    HorizontalContentAlignment="Stretch"
+                    ItemsSource="{Binding DonationNotifications}"
+                    ScrollViewer.CanContentScroll="False"
+                    ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                    ScrollViewer.VerticalScrollBarVisibility="Auto">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border
+                                Margin="0,4"
+                                Padding="10"
+                                Background="#212121"
+                                CornerRadius="10">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="120" />
+                                                    <ColumnDefinition Width="200" />
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+
+                                                <TextBlock
+                                        Grid.Column="0"
+                                        VerticalAlignment="Center"
+                                        FontWeight="Bold"
+                                        Foreground="White"
+                                        Text="{Binding Mode}" />
+
+                                                <TextBlock
+                                        Grid.Column="1"
+                                        VerticalAlignment="Center"
+                                        FontSize="16"
+                                        FontWeight="Bold"
+                                        Foreground="White"
+                                        Text="{Binding DisplayAmount}" />
+
+                                                <TextBlock
+                                        Grid.Column="2"
+                                        VerticalAlignment="Center"
+                                        Foreground="White"
+                                        Text="{Binding MusicName}"
+                                        TextTrimming="CharacterEllipsis" />
+
+                                                <Border
+                                        Grid.Column="3"
+                                        Width="100"
+                                        Margin="5"
+                                        Padding="5"
+                                        Background="#FF313131"
+                                        CornerRadius="10">
+                                                    <Button
+                                            x:Name="btn_testPlayNotification"
+                                            Background="{x:Null}"
+                                            BorderBrush="{x:Null}"
+                                            Click="btn_testPlayNotification_Click"
+                                            Foreground="White">
+                                                        <TextBlock Text="Проиграть" />
+                                                    </Button>
+                                                </Border>
+
+                                                <Border
+                                        Grid.Column="4"
+                                        Width="100"
+                                        Margin="5"
+                                        Padding="5"
+                                        Background="#FF313131"
+                                        CornerRadius="10">
+                                                    <Button
+                                            x:Name="btn_editNotification"
+                                            Background="{x:Null}"
+                                            BorderBrush="{x:Null}"
+                                            Click="btn_editNotification_Click"
+                                            Foreground="White">
+                                                        <TextBlock Text="Изменить" />
+                                                    </Button>
+                                                </Border>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </Border>
+
+                    </StackPanel>
+                </Border>
+            </TabItem>
+
             <TabItem Header="DA" Style="{StaticResource TabItemStyle}">
                 <Border
                     Grid.Row="0"

@@ -34,6 +34,7 @@ namespace ChatBot_Sharky.ViewModel
         public static ObservableCollection<RouletteWeaponViewModel> EldenRingWeapons { get; set; } = new ObservableCollection<RouletteWeaponViewModel>();
         public static ObservableCollection<MinecraftGroupMonsterViewModel> GroupMonsters { get; set; } = new ObservableCollection<MinecraftGroupMonsterViewModel>();
         public static ObservableCollection<NotificationViewModel> Notifications { get; set; } = new ObservableCollection<NotificationViewModel> ();
+        public ObservableCollection<DonationNotificationViewModel> DonationNotifications { get; } = new ObservableCollection<DonationNotificationViewModel>();
         public static MinecraftBuffRateViewModel MinecraftBuffRate { get; set; } = new MinecraftBuffRateViewModel();
         public static MinecraftBuffRateViewModel MinecraftBuffRateChat { get; set; } = new MinecraftBuffRateViewModel();
         public static MinecraftBuffRateViewModel MinecraftBuffRateGroup { get; set; } = new MinecraftBuffRateViewModel();

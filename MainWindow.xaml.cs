@@ -145,6 +145,8 @@ namespace ChatBot_Sharky
             OnScreenChatWindow onScreenChatWindow = new OnScreenChatWindow();
             onScreenChatWindow.Show();
 
+            DonationNotification.Notifications = DonationNotificationStorage.Load();
+
             Service.SendMessage($"Готов к работе!");
         }
 

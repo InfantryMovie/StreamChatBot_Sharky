@@ -53,7 +53,9 @@ namespace ChatBot_Sharky
             InitializeYouTubeProfileCheked();
             InitializeMinecraftCommands();
             InitializeVintageStoryCommands();
-
+            var ctx = (SettingMainContext)DataContext;
+            foreach (var n in DonationNotification.Notifications)
+                ctx.DonationNotifications.Add(new DonationNotificationViewModel(n));
 
         }
 
@@ -2347,6 +2349,214 @@ namespace ChatBot_Sharky
             todo.IsClosed = false;
 
             await DbSqlite.UpdateTodoAsync(todo);
-        } 
+        }
+
+        private string _pendingNotificationMusicPath = null;
+
+        // Переключение режима
+        private void rb_notificationExact_Checked(object sender, RoutedEventArgs e)
+        {
+            if (tb_notificationExactAmount == null) return; // на случай вызова до InitializeComponent
+            tb_notificationExactAmount.IsEnabled = true;
+            tb_notificationMinAmount.IsEnabled = false;
+            tb_notificationMaxAmount.IsEnabled = false;
+        }
+
+        private void rb_notificationRange_Checked(object sender, RoutedEventArgs e)
+        {
+            if (tb_notificationExactAmount == null) return;
+            tb_notificationExactAmount.IsEnabled = false;
+            tb_notificationMinAmount.IsEnabled = true;
+            tb_notificationMaxAmount.IsEnabled = true;
+        }
+
+        // Выбор файла
+        private void btn_selectNotificationMusic_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                var dlg = new OpenFileDialog
+                {
+                    Title = "Выберите звук для оповещения",
+                    Filter = "Аудио (*.mp3;*.wav;*.ogg)|*.mp3;*.wav;*.ogg|Все файлы (*.*)|*.*",
+                    InitialDirectory = System.IO.Path.Combine(
+                        AppContext.BaseDirectory, "Model", "SoundFolder", "SoundFile")
+                };
+
+                if (dlg.ShowDialog() == true)
+                {
+                    _pendingNotificationMusicPath = dlg.FileName;
+                    tb_notificationMusicName.Text = System.IO.Path.GetFileName(dlg.FileName);
+                }
+            }
+            catch (Exception ex)
+            {
+                Service.SendMessage($"[Setting] Ошибка выбора файла: {ex.Message}");
+                Service.AddCrashlog(ex);
+            }
+        }
+
+        // Создать
+        private void btn_addDonationNotification_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(_pendingNotificationMusicPath))
+                {
+                    Service.SendMessage("[Setting] Не выбран файл для оповещения.");
+                    return;
+                }
+
+                if (!System.IO.File.Exists(_pendingNotificationMusicPath))
+                {
+                    Service.SendMessage($"[Setting] Файл не найден: {_pendingNotificationMusicPath}");
+                    return;
+                }
+
+                var model = new DonationNotification
+                {
+                    MusicPath = _pendingNotificationMusicPath,
+                    MusicName = System.IO.Path.GetFileName(_pendingNotificationMusicPath)
+                };
+
+                if (rb_notificationExact.IsChecked == true)
+                {
+                    if (!double.TryParse(tb_notificationExactAmount.Text, out double exact))
+                    {
+                        Service.SendMessage("[Setting] Некорректная сумма.");
+                        return;
+                    }
+
+                    model.Mode = AmountMode.Exact;
+                    model.ExactAmount = exact;
+                }
+                else // Range
+                {
+                    double? min = null;
+                    double? max = null;
+
+                    if (!string.IsNullOrWhiteSpace(tb_notificationMinAmount.Text))
+                    {
+                        if (!double.TryParse(tb_notificationMinAmount.Text, out double m))
+                        {
+                            Service.SendMessage("[Setting] Некорректный минимум.");
+                            return;
+                        }
+                        min = m;
+                    }
+
+                    if (!string.IsNullOrWhiteSpace(tb_notificationMaxAmount.Text))
+                    {
+                        if (!double.TryParse(tb_notificationMaxAmount.Text, out double m))
+                        {
+                            Service.SendMessage("[Setting] Некорректный максимум.");
+                            return;
+                        }
+                        max = m;
+                    }
+
+                    if (min is null && max is null)
+                    {
+                        Service.SendMessage("[Setting] Укажите хотя бы одну границу диапазона.");
+                        return;
+                    }
+
+                    if (min.HasValue && max.HasValue && min > max)
+                    {
+                        Service.SendMessage("[Setting] Минимум больше максимума.");
+                        return;
+                    }
+
+                    model.Mode = AmountMode.Range;
+                    model.MinAmount = min;
+                    model.MaxAmount = max;
+                }
+
+                // В глобальную модель
+                DonationNotification.Notifications.Add(model);
+
+                // В UI-список
+                var ctx = (SettingMainContext)DataContext;
+                ctx.DonationNotifications.Add(new DonationNotificationViewModel(model));
+
+                // Сохранение в JSON — актуальное состояние
+                DonationNotificationStorage.Save(DonationNotification.Notifications);
+
+                // Сброс формы
+                tb_notificationExactAmount.Text = "";
+                tb_notificationMinAmount.Text = "";
+                tb_notificationMaxAmount.Text = "";
+                tb_notificationMusicName.Text = "";
+                _pendingNotificationMusicPath = null;
+                rb_notificationExact.IsChecked = true;
+            }
+            catch (Exception ex)
+            {
+                Service.SendMessage($"[Setting] Ошибка создания оповещения: {ex.Message}");
+                Service.AddCrashlog(ex);
+            }
+        }
+
+        // Тест
+        private async void btn_testPlayNotification_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                var button = sender as Button;
+                var vm = button?.DataContext as DonationNotificationViewModel;
+                if (vm is null) return;
+
+                if (string.IsNullOrWhiteSpace(vm.MusicPath) || !System.IO.File.Exists(vm.MusicPath))
+                {
+                    Service.SendMessage($"[Setting] Файл не найден: {vm.MusicPath}");
+                    return;
+                }
+
+                await SoundQueue.RunBasicSound(vm.MusicPath);
+            }
+            catch (Exception ex)
+            {
+                Service.SendMessage($"[Setting] Ошибка теста оповещения: {ex.Message}");
+                Service.AddCrashlog(ex);
+            }
+        }
+
+        // Изменить (удаляем из списков и заполняем форму — после «Создать» добавится заново)
+        // Изменить (удаляем из списков и заполняем форму — после «Создать» добавится заново)
+        private void btn_editNotification_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                var button = sender as Button;
+                var vm = button?.DataContext as DonationNotificationViewModel;
+                if (vm is null) return;
+
+                // Заполняем форму
+                _pendingNotificationMusicPath = vm.MusicPath;
+                tb_notificationMusicName.Text = vm.MusicName;
+
+                if (vm.Mode == AmountMode.Exact)
+                {
+                    rb_notificationExact.IsChecked = true;
+                    tb_notificationExactAmount.Text = vm.ExactAmount?.ToString("0.##") ?? "";
+                }
+                else
+                {
+                    rb_notificationRange.IsChecked = true;
+                    tb_notificationMinAmount.Text = vm.MinAmount?.ToString("0.##") ?? "";
+                    tb_notificationMaxAmount.Text = vm.MaxAmount?.ToString("0.##") ?? "";
+                }
+
+                // Удаляем из глобальной модели и из UI (в JSON НЕ пишем — ждём «Создать»)
+                DonationNotification.Notifications.Remove(vm.Model);
+                var ctx = (SettingMainContext)DataContext;
+                ctx.DonationNotifications.Remove(vm);
+            }
+            catch (Exception ex)
+            {
+                Service.SendMessage($"[Setting] Ошибка редактирования оповещения: {ex.Message}");
+                Service.AddCrashlog(ex);
+            }
+        }
     }
 }

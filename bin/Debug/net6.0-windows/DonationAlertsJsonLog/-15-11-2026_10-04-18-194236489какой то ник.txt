@@ -1,0 +1,23 @@
+{
+  "id": 194236489,
+  "name": "Donations",
+  "username": "какой то ник",
+  "message": "тест доната",
+  "message_type": "text",
+  "payin_system": null,
+  "amount": 999,
+  "currency": "RUB",
+  "is_shown": 0,
+  "amount_in_user_currency": 999,
+  "recipient_name": "InfantryMovie",
+  "recipient": {
+    "user_id": 30624,
+    "code": "infantrymovie",
+    "name": "InfantryMovie",
+    "avatar": null
+  },
+  "created_at": "2026-11-15 07:04:16",
+  "created_at_ts": 1794726256,
+  "shown_at": null,
+  "shown_at_ts": null
+}

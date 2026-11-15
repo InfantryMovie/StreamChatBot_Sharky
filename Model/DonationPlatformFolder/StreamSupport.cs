@@ -770,6 +770,7 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
             await UpdateTopStreamAsync();
             await UpdateTopStreamersAsync();
             await Server.SendDonationMsg(support);
+            await DonationNotification.TryPlayAsync(amount_in_user_currency);
         }
 
         public static async Task<bool> Contains(string id)

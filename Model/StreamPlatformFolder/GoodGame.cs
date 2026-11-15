@@ -1022,7 +1022,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                 }
                 else
                 {
-                    if(amount == 666)
+                    /*if(amount == 666)
                     {
                         string folderPath = @"C:\Users\Damir\Documents\Project\в разработке\ChatBot_Sharky\Model\SoundFolder\SoundFile\screamers";
                         var mp3Files = Directory.GetFiles(folderPath, "GromkiyKrik.mp3");
@@ -1039,7 +1039,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                         var fullPath = Path.GetFullPath(randomFilePath);
                         var name = Path.GetFileName(randomFilePath);
                         await SoundQueue.AddScreamerQueue(name, fullPath);
-                    }
+                    }*/
                 }
 
                 if (!string.IsNullOrEmpty(message))

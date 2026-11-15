@@ -1,0 +1,26 @@
+{
+  "type": "update_user_info_in_room",
+  "data": {
+    "id": 1664422,
+    "name": "AshSeal",
+    "nickname": "AshSeal",
+    "username": "AshSeal",
+    "premiums": [
+      "211476"
+    ],
+    "notifies": {
+      "211476": 0
+    },
+    "resubs": {
+      "211476": 1
+    },
+    "paymentsAll": {},
+    "gg_plus_tier": 0,
+    "invites": {
+      "0": 0
+    },
+    "inviteLevels": {
+      "0": 0
+    }
+  }
+}
