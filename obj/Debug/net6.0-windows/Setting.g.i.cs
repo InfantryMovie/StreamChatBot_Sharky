@@ -1019,7 +1019,7 @@ namespace ChatBot_Sharky {
                 return;
             }
             _contentLoaded = true;
-            System.Uri resourceLocater = new System.Uri("/ChatBot_Sharky;V1.0.0.0;component/setting.xaml", System.UriKind.Relative);
+            System.Uri resourceLocater = new System.Uri("/ChatBot_Sharky;component/setting.xaml", System.UriKind.Relative);
             
             #line 1 "..\..\..\Setting.xaml"
             System.Windows.Application.LoadComponent(this, resourceLocater);

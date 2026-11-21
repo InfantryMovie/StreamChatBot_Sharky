@@ -1,6 +1,7 @@
 ﻿using ChatBot_Sharky.Model.CommandsFolder;
 using ChatBot_Sharky.Model.DonationPlatformFolder;
 using ChatBot_Sharky.Model.FundRaisingFolder;
+using ChatBot_Sharky.Model.VoiceFolder;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
@@ -11,6 +12,7 @@ using System.Net.WebSockets;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using System.Windows.Interop;
 
 namespace ChatBot_Sharky.Model
 {
@@ -422,6 +424,10 @@ namespace ChatBot_Sharky.Model
 
                 }
 
+                if(!string.IsNullOrEmpty(donation.Message))
+                {
+                    await Voice.VoiceRunAsync(donation.Name + " говорит, " + donation.Message);
+                }
 
             }
             catch (Exception ex)
@@ -430,7 +436,9 @@ namespace ChatBot_Sharky.Model
                 Service.SendMessage($"Server chat: ошибка в методе Server.SendDonationMsg {ex.Message}");
 
             }
-            finally { semaphoreSlim.Release(); }
+            finally {
+                semaphoreSlim.Release(); 
+            }
         }
 
         public static async Task SendDonateProgressBarMsg(BaseFundRaising progress)
