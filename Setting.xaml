@@ -1247,7 +1247,7 @@
                                             BorderBrush="{x:Null}"
                                             Click="btn_testPlayNotification_Click"
                                             Foreground="White">
-                                                        <TextBlock Text="Проиграть" />
+                                                        <TextBlock Text="Play" />
                                                     </Button>
                                                 </Border>
 
@@ -1264,7 +1264,7 @@
                                             BorderBrush="{x:Null}"
                                             Click="btn_editNotification_Click"
                                             Foreground="White">
-                                                        <TextBlock Text="Изменить" />
+                                                        <TextBlock Text="Edit" />
                                                     </Button>
                                                 </Border>
                                             </Grid>

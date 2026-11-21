@@ -177,6 +177,27 @@ namespace ChatBot_Sharky.Model
                          // Service.SendMessage($"Server chat: получено сообщение от клиента: {request}");
                         }
 
+                        if (request == "shaihulud_connect")
+                        {
+                            var state = await ShaihuludStateStore.GetSnapshotAsync();
+                            var packet = new { Type = "shaihulud_state", Message = state };
+                            var bytes = Encoding.UTF8.GetBytes(JsonConvert.SerializeObject(packet));
+
+                            // Твой общий семафор на операции SendAsync для одного и того же сокета.
+                            await semaphoreSlim.WaitAsync();
+                            try
+                            {
+                                if (webSocket.State == WebSocketState.Open)
+                                {
+                                    await webSocket.SendAsync(new ArraySegment<byte>(bytes),
+                                        WebSocketMessageType.Text, true, CancellationToken.None);
+                                }
+                            }
+                            finally { semaphoreSlim.Release(); }
+
+                            
+                        }
+
                         Array.Clear(buffer, 0, buffer.Length);
                     }
                 }
@@ -368,7 +389,15 @@ namespace ChatBot_Sharky.Model
 
         public static async Task SendDonationMsg(StreamSupport? donation)
         {
+            if (donation == null) return;
+
+            ShaihuludDonationEvent shaiEvent =
+                await ShaihuludStateStore.AddDonationAsync(donation);
+
+            if (shaiEvent != null)
+                await Server.SendMessage(shaiEvent, "shaihulud_donation");
             await semaphoreSlim.WaitAsync();
+
             try
             {
                 if (webSockets.Count == 0) return;

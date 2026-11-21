@@ -22,13 +22,6 @@
     },
     {
       "Mode": "Range",
-      "MinAmount": 500,
-      "MaxAmount": 665,
-      "MusicPath": "C:\\Users\\Damir\\Documents\\Project\\\u0432 \u0440\u0430\u0437\u0440\u0430\u0431\u043E\u0442\u043A\u0435\\ChatBot_Sharky\\Model\\SoundFolder\\SoundFile\\300-2499.mp3",
-      "MusicName": "300-2499.mp3"
-    },
-    {
-      "Mode": "Range",
       "MinAmount": 2500,
       "MaxAmount": 4999,
       "MusicPath": "C:\\Users\\Damir\\Documents\\Project\\\u0432 \u0440\u0430\u0437\u0440\u0430\u0431\u043E\u0442\u043A\u0435\\ChatBot_Sharky\\Model\\SoundFolder\\SoundFile\\2500.mp3",
@@ -40,6 +33,27 @@
       "MaxAmount": 99999,
       "MusicPath": "C:\\Users\\Damir\\Documents\\Project\\\u0432 \u0440\u0430\u0437\u0440\u0430\u0431\u043E\u0442\u043A\u0435\\ChatBot_Sharky\\Model\\SoundFolder\\SoundFile\\5000.mp3",
       "MusicName": "5000.mp3"
+    },
+    {
+      "Mode": "Range",
+      "MinAmount": 667,
+      "MaxAmount": 998,
+      "MusicPath": "G:\\\u0441\u0442\u0440\u0438\u043C\u044B\\\u0417\u0432\u0443\u043A\u0438\u0414\u043E\u043D\u0430\u0442\u043E\u0432\\300-2499.mp3",
+      "MusicName": "300-2499.mp3"
+    },
+    {
+      "Mode": "Range",
+      "MinAmount": 500,
+      "MaxAmount": 665,
+      "MusicPath": "G:\\\u0441\u0442\u0440\u0438\u043C\u044B\\\u0417\u0432\u0443\u043A\u0438\u0414\u043E\u043D\u0430\u0442\u043E\u0432\\strongHold3.mp3.mp3",
+      "MusicName": "strongHold3.mp3.mp3"
+    },
+    {
+      "Mode": "Range",
+      "MinAmount": 1000,
+      "MaxAmount": 2499,
+      "MusicPath": "G:\\\u0441\u0442\u0440\u0438\u043C\u044B\\\u0417\u0432\u0443\u043A\u0438\u0414\u043E\u043D\u0430\u0442\u043E\u0432\\\u043A\u0430\u043A\u043E\u0439\u0411\u043E\u043B\u044C\u0448\u043E\u0439.mp3",
+      "MusicName": "\u043A\u0430\u043A\u043E\u0439\u0411\u043E\u043B\u044C\u0448\u043E\u0439.mp3"
     }
   ]
 }
