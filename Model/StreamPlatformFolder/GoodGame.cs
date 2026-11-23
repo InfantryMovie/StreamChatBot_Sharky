@@ -1045,7 +1045,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                 if (!string.IsNullOrEmpty(message))
                 {
                     string msgToVoice = $"{userName} Отправил {(int)Math.Round(amount)} рублей и говорит: {message}";
-                    await Voice.VoiceRunAsync(msgToVoice);
+                    //await Voice.VoiceRunAsync(msgToVoice);
                     string pathToFile = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Logo", "gg.png");
                     SettingMainContext.AddNotification(new NotificationViewModel()
                     {
@@ -1058,7 +1058,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                     if(amount != 666 || amount != 999)
                     {
                         string msgToVoice = $"{userName} Отправил {(int)Math.Round(amount)} рублей.";
-                        await Voice.VoiceRunAsync(msgToVoice);
+                        //await Voice.VoiceRunAsync(msgToVoice);
                         string pathToFile = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Logo", "gg.png");
                         SettingMainContext.AddNotification(new NotificationViewModel()
                         {

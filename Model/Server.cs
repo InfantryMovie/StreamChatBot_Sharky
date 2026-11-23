@@ -424,10 +424,6 @@ namespace ChatBot_Sharky.Model
 
                 }
 
-                if(!string.IsNullOrEmpty(donation.Message))
-                {
-                    await Voice.VoiceRunAsync(donation.Name + " говорит, " + donation.Message);
-                }
 
             }
             catch (Exception ex)

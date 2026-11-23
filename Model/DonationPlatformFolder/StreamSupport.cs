@@ -15,6 +15,7 @@ using System.Linq;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement.StartPanel;
 
 namespace ChatBot_Sharky.Model.DonationPlatformFolder
 {
@@ -771,6 +772,13 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
             await UpdateTopStreamersAsync();
             await Server.SendDonationMsg(support);
             await DonationNotification.TryPlayAsync(amount_in_user_currency);
+
+            if (!string.IsNullOrEmpty(support.Message))
+            {
+                string msgToVoice = $"{support.Name} Отправил {(int)Math.Round(amount_in_user_currency)} рублей и говорит: {message}";
+                await Voice.VoiceRunAsync(msgToVoice);
+            }
+                
         }
 
         public static async Task<bool> Contains(string id)
