@@ -171,6 +171,9 @@ namespace ChatBot_Sharky.Model.CommandsFolder
             StopLinkAccountCommand stopLinkAccountCommand = new StopLinkAccountCommand();
             await stopLinkAccountCommand.AddCommandAsync();
 
+            HarvestSpaysCommand harvestSpaysCommand = new HarvestSpaysCommand();
+            await harvestSpaysCommand.AddCommandAsync();
+
             Service.SendMessage("Команды для игры Minecraft загружены.");
         }
         public static async void LoadWarFaceCommand()
@@ -278,6 +281,9 @@ namespace ChatBot_Sharky.Model.CommandsFolder
 
             StopLinkAccountCommand stopLinkAccountCommand = new StopLinkAccountCommand();
             await stopLinkAccountCommand.AddCommandAsync();
+
+            HarvestSpaysCommand harvestSpaysCommand = new HarvestSpaysCommand();
+            await harvestSpaysCommand.AddCommandAsync();
 
             Service.SendMessage("Команды для игры WarFace загружены.");
         }

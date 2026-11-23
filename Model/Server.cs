@@ -1,6 +1,8 @@
 ﻿using ChatBot_Sharky.Model.CommandsFolder;
 using ChatBot_Sharky.Model.DonationPlatformFolder;
 using ChatBot_Sharky.Model.FundRaisingFolder;
+using ChatBot_Sharky.Model.StreamPlatformFolder;
+using ChatBot_Sharky.Model.UserFolder;
 using ChatBot_Sharky.Model.VoiceFolder;
 using Newtonsoft.Json;
 using System;
@@ -177,6 +179,48 @@ namespace ChatBot_Sharky.Model
                         if (request != "stream_viewers" && request != "minecraft_command" && request != "chin_chin" && request != "chat_connect" && request != "pochta")
                         {
                          // Service.SendMessage($"Server chat: получено сообщение от клиента: {request}");
+                        }
+                        if (request.TrimStart().StartsWith("{"))
+                        {
+                            try
+                            {
+                                var packet = Newtonsoft.Json.Linq.JObject.Parse(request);
+
+                                if (string.Equals(
+                                    (string?)packet["Type"],
+                                    "shaihulud_spays_harvested",
+                                    StringComparison.OrdinalIgnoreCase))
+                                {
+                                    string username = (string?)packet["Message"]?["username"] ?? "";
+                                    int spayscount = (int?)packet["Message"]?["spayscount"] ?? 0;
+                                    string userId = packet["Message"]?["userId"]?.ToString() ?? "";
+                                    string platformName = (string?)packet["Message"]?["platformName"] ?? "";
+
+                                    if (!string.IsNullOrWhiteSpace(username) &&
+                                        spayscount > 0)
+                                    {
+                                        var user = await User.GetUserAsync(userId);
+                                        if(user == null)
+                                        {
+                                            Service.SendMessage($"Не смог найти пользователя с ником {username} и id {userId}, чтобы начислить 500 баллов за спайс");
+                                        }
+                                        else
+                                        {
+                                            await user.AddUserScoreAsync(500, "spays");
+                                            //await Voice.VoiceRunAsync($"{username} успешно собрал спайс!");
+                                            Service.SendMessage($"{username}, успешно собрал спайс! Баллов теперь: {user.Score}");
+                                            await StreamPlatform.SendMessageHandler($"{username}, успешно собрал спайс! Баллов теперь: {user.Score}",platformName);
+                                        }
+
+                                        HarvestSpaysCommand.ResetCooldownByUsername(username);
+                                    }
+                                }
+                            }
+                            catch (Newtonsoft.Json.JsonException ex)
+                            {
+                                Service.SendMessage($"При попытке обработать json с типом shaihulud_spays_harvested произошла ошибка: {ex.Message}");
+                                Service.AddCrashlog(ex);
+                            }
                         }
 
                         if (request == "shaihulud_connect")
