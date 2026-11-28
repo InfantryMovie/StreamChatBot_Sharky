@@ -62,11 +62,11 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
         DateTime AppTokenObtainedAt { get; set; }
         private bool _isReconnecting = false;
         private readonly object _reconnectLock = new object();
-        public static string PlatformUrl { get; set; } = @"https://i.yapx.ru/eWDWr.png";
+        public static string PlatformUrl { get; set; } = @"https://i.ibb.co/M586Sqj5/twitch-logo-png-1858.png";
 
         public Twitch() : base()
         {
-            PlatformUrl = @"https://i.yapx.ru/eWDWr.png";
+            PlatformUrl = @"https://i.ibb.co/M586Sqj5/twitch-logo-png-1858.png";
             StreamTags = new List<string>();
             PlatformName = "twitch";
             cts = new CancellationTokenSource();
@@ -647,6 +647,13 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                         if (stream != null)
                         {
                             MainContextViewModel.TwitchStat.Viewers = stream.ViewerCount.ToString();
+                            var info = new
+                            {
+                                PlatformName = PlatformName,
+                                PlatformUrl = PlatformUrl,
+                                Viewers = stream.ViewerCount
+                            };
+                            await Server.SendMessage(info, "stream_viewers");
                             await MainContextViewModel.UpdateStreamViewersAsync(PlatformUrl, stream.ViewerCount);
                         }
                     }
@@ -996,7 +1003,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                 string[] badges = await GetBadges(e.ChatMessage.Badges, @"https://i.ibb.co/YRP31Hs/twitch-logo-png-1858.png");
 
                 await StreamMessage.AddStreamMessageAsync(e.ChatMessage.Id, e.ChatMessage.DisplayName, userAvatar, userId, e.ChatMessage.IsModerator, e.ChatMessage.IsBroadcaster, msg,
-                    false, messageDateTimeMoscow, vipUser, @"https://i.ibb.co/bLMhsXy/32-OAq-R1a-M4-I.jpg", "", dedicated, PlatformUrl, "twitch", badges, e.ChatMessage.IsSubscriber);
+                    false, messageDateTimeMoscow, vipUser, @"https://i.ibb.co/LDZ2Z3gP/twitch-Moderator.webp", "", dedicated, PlatformUrl, "twitch", badges, e.ChatMessage.IsSubscriber);
             }
             catch (Exception ex)
             {

@@ -771,13 +771,18 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
             await UpdateTopStreamAsync();
             await UpdateTopStreamersAsync();
             await Server.SendDonationMsg(support);
-            await DonationNotification.TryPlayAsync(amount_in_user_currency);
+            
 
-            if (!string.IsNullOrEmpty(support.Message))
+            await DonationNotification.TryPlayAsync(amount_in_user_currency);
+            if (type == "donation" || type == "basic")
             {
-                string msgToVoice = $"{support.Name} Отправил {(int)Math.Round(amount_in_user_currency)} рублей и говорит: {message}";
-                await Voice.VoiceRunAsync(msgToVoice);
+                if (!string.IsNullOrEmpty(support.Message))
+                {
+                    string msgToVoice = $"{support.Name} Отправил {(int)Math.Round(amount_in_user_currency)} рублей и говорит: {message}";
+                    await Voice.VoiceRunAsync(msgToVoice);
+                }
             }
+            
                 
         }
 

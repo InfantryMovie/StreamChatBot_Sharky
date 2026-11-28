@@ -1,0 +1,39 @@
+{
+  "type": "message",
+  "data": {
+    "channel_id": "211476",
+    "user_id": 1664422,
+    "user_name": "AshSeal",
+    "user_rights": 0,
+    "premium": 1,
+    "premiums": [
+      "211411",
+      "211413",
+      "211476"
+    ],
+    "resubs": {
+      "211411": 3,
+      "211413": 2,
+      "211476": 1
+    },
+    "staff": 0,
+    "color": "simple",
+    "icon": "none",
+    "role": "",
+    "mobile": 0,
+    "payments": 0,
+    "paymentsAll": {},
+    "gg_plus_tier": 0,
+    "isStatus": 0,
+    "message_id": 1795449705941,
+    "timestamp": 1795449706,
+    "text": "места где прятаться ест на больших островах, там на некоторых есть прям домики из камушков",
+    "regtime": 1734793340,
+    "invites": {
+      "0": 0
+    },
+    "inviteLevels": {
+      "0": 0
+    }
+  }
+}

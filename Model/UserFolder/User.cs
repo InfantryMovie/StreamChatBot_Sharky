@@ -1,4 +1,5 @@
 ﻿using ChatBot_Sharky.Model.DonationPlatformFolder;
+using ChatBot_Sharky.Model.SoundFolder;
 using ChatBot_Sharky.Model.StreamPlatformFolder;
 using ChatBot_Sharky.ViewModel;
 using Google.Apis.Util;
@@ -418,8 +419,12 @@ namespace ChatBot_Sharky.Model.UserFolder
                     return;
                 
                 await UserThisStream.AddUserOnlineList(message);
+                await Server.SendMessage(message,"chinchin");
+                ChinChinSound chinChin = new ChinChinSound();
+                await chinChin.RunSound();
+                
 
-                if(user.IsVip || user.IsSub )
+                /*if(user.IsVip || user.IsSub )
                 {
                     TimeZoneInfo moscowTimeZone = TimeZoneInfo.FindSystemTimeZoneById("Europe/Moscow");
                     DateTimeOffset moscowTime = TimeZoneInfo.ConvertTime(DateTime.Parse(message.PublishedAt), moscowTimeZone);
@@ -467,7 +472,7 @@ namespace ChatBot_Sharky.Model.UserFolder
                         //await StreamPlatform.SendMessageHandler($"@{user.Name}, {greetings}", message.PlatformName);
 
                     }
-                }
+                }*/
 
             }
             catch (Exception ex)

@@ -147,6 +147,8 @@ namespace ChatBot_Sharky
 
             DonationNotification.Notifications = DonationNotificationStorage.Load();
 
+           
+
             Service.SendMessage($"Готов к работе!");
         }
 

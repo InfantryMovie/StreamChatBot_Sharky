@@ -46,13 +46,17 @@
           "auditLevel": "low",
           "auditMode": "direct"
         },
-        "SdkAnalysisLevel": "10.0.300"
+        "SdkAnalysisLevel": "10.0.400"
       },
       "frameworks": {
         "net6.0-windows": {
           "framework": "net6.0-windows7.0",
           "targetAlias": "net6.0-windows",
           "dependencies": {
+            "EdgeTtsSharp": {
+              "target": "Package",
+              "version": "[2.0.7, )"
+            },
             "Emoji.Wpf": {
               "target": "Package",
               "version": "[0.3.4, )"
@@ -149,7 +153,7 @@
               "privateAssets": "none"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.303\\RuntimeIdentifierGraph.json"
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.404\\RuntimeIdentifierGraph.json"
         }
       }
     }

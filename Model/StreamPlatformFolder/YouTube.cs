@@ -1,30 +1,31 @@
-﻿using Google.Apis.Auth.OAuth2;
+﻿using ChatBot_Sharky.Model.UserFolder;
+using ChatBot_Sharky.ViewModel;
+using Google;
+using Google.Apis.Auth.OAuth2;
+using Google.Apis.Auth.OAuth2.Flows;
+using Google.Apis.Auth.OAuth2.Responses;
+using Google.Apis.Http;
 using Google.Apis.Services;
 using Google.Apis.Util;
+using Google.Apis.Util.Store;
 using Google.Apis.YouTube.v3;
 using Google.Apis.YouTube.v3.Data;
+using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
-using ChatBot_Sharky.Model.UserFolder;
-using Google.Apis.Auth.OAuth2.Flows;
-using Google.Apis.Auth.OAuth2.Responses;
-using Google.Apis.Util.Store;
-using ChatBot_Sharky.ViewModel;
-using Google;
-using System.Windows.Documents;
+using System.Net;
+using System.Net.Http;
+using System.Net.Http.Headers;
 using System.Text;
 using System.Text.RegularExpressions;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Windows.Documents;
 using System.Windows.Threading;
-using System.Net.Http.Headers;
-using Newtonsoft.Json;
+using TwitchLib.Api.Helix.Models.Extensions.ReleasedExtensions;
 using static ChatBot_Sharky.Model.StreamPlatformFolder.YouTube;
-using Google.Apis.Http;
-using System.Net.Http;
-using System.Net;
 using IHttpClientFactory = Google.Apis.Http.IHttpClientFactory;
 
 namespace ChatBot_Sharky.Model.StreamPlatformFolder
@@ -946,6 +947,13 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
                         if (item.Id == VideoId)
                         {
                             MainContextViewModel.YoutubeStat.Viewers = item.Statistics.ConcurrentViewers.ToString();
+                            var info = new
+                            {
+                                PlatformName = PlatformName,
+                                PlatformUrl = PlatformUrl,
+                                Viewers = Convert.ToInt32(item.Statistics.ConcurrentViewers)
+                            };
+                            await Server.SendMessage(info, "stream_viewers");
                             await MainContextViewModel.UpdateStreamViewersAsync(PlatformUrl, Convert.ToInt32(item.Statistics.ConcurrentViewers));
                             await Server.SendMessage(item.Statistics.ConcurrentViewers.ToString(), "youtube_viewers");
                             break;

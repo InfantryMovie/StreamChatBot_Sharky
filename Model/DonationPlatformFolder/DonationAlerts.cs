@@ -54,7 +54,7 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
         public DonationAlerts() : base()
         {
             Name = "DonationAlerts";
-            PlatformLogoUrl = @"https://i.yapx.ru/eWDFC.png";
+            PlatformLogoUrl = @"https://i.ibb.co/bRr5Cywp/donation-Alerts-Logo.png";
             PlatformUrl = PlatformLogoUrl;
         }
 

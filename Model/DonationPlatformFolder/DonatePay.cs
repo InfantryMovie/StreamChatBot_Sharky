@@ -30,12 +30,12 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
         static string _client { get; set; }
         static string _channelToken { get; set; }
         static WebSocketSharp.WebSocket _socket { get; set; }
-        public static string PlatformUrl { get; set; } = @"https://i.yapx.ru/eWDGN.png";
+        public static string PlatformUrl { get; set; } = @"https://i.ibb.co/ns7BwKQh/logo-new-mini.png";
 
         public DonatePay() : base()
         {
             Name = "DonatePay";
-            PlatformLogoUrl = @"https://i.yapx.ru/eWDGN.png";
+            PlatformLogoUrl = @"https://i.ibb.co/ns7BwKQh/logo-new-mini.png";
             PlatformUrl = PlatformLogoUrl;
         }
 

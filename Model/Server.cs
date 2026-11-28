@@ -1,6 +1,7 @@
 ﻿using ChatBot_Sharky.Model.CommandsFolder;
 using ChatBot_Sharky.Model.DonationPlatformFolder;
 using ChatBot_Sharky.Model.FundRaisingFolder;
+using ChatBot_Sharky.Model.SoundFolder;
 using ChatBot_Sharky.Model.StreamPlatformFolder;
 using ChatBot_Sharky.Model.UserFolder;
 using ChatBot_Sharky.Model.VoiceFolder;
@@ -179,6 +180,12 @@ namespace ChatBot_Sharky.Model
                         if (request != "stream_viewers" && request != "minecraft_command" && request != "chin_chin" && request != "chat_connect" && request != "pochta")
                         {
                          // Service.SendMessage($"Server chat: получено сообщение от клиента: {request}");
+                        }
+                        if (request == "shaihulud_spays_spawn")
+                        {
+                            ElexirSound elexirSound = new ElexirSound();
+                            await elexirSound.RunSound();
+
                         }
                         if (request.TrimStart().StartsWith("{"))
                         {

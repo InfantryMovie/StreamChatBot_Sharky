@@ -57,7 +57,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
         bool _isStopSharky;
         SemaphoreSlim _semaphoreReconnect;
         SemaphoreSlim _semaphoreSendMessage;
-        public static string PlatformUrl { get; set; } = "https://i.yapx.ru/eWDJz.png";
+        public static string PlatformUrl { get; set; } = "https://i.ibb.co/FLnSzkHD/Good-Game-New-Logov3.png";
         /*
          CREATED = 0;
          ACTIVE = 1;
@@ -69,7 +69,7 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
 
         public GoodGame() : base()
         {
-            PlatformUrl = "https://i.yapx.ru/eWDJz.png";
+            PlatformUrl = "https://i.ibb.co/FLnSzkHD/Good-Game-New-Logov3.png";
             StreamTags = new List<string>();
             PlatformName = "GoodGame";
             IsOnline = true;
@@ -841,6 +841,13 @@ namespace ChatBot_Sharky.Model.StreamPlatformFolder
 
                         MainContextViewModel.GoodGameStat.Viewers = viewers.ToString();
                         await MainContextViewModel.UpdateStreamViewersAsync(PlatformUrl, viewers);
+                        var info = new
+                        {
+                            PlatformName = PlatformName,
+                            PlatformUrl = PlatformUrl,
+                            Viewers = viewers
+                        };
+                        await Server.SendMessage(info, "stream_viewers");
                         /*await System.Windows.Application.Current.Dispatcher.BeginInvoke(() =>
                         {
                             if (MainContextViewModel.StreamStats.Any(y => y.LogoUrl == PlatformUrl))

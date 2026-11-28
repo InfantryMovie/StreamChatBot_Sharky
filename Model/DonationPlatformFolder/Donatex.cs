@@ -40,7 +40,7 @@ namespace ChatBot_Sharky.Model.DonationPlatformFolder
         public Donatex() : base()
         {
             Name = "Donatex";
-            PlatformLogoUrl = @"https://images.live.vkvideo.ru/image/9947fa20-6765-45f4-a1a4-02671655977c?change_time=1789990512&mw=640";
+            PlatformLogoUrl = @"https://i.ibb.co/tPh0K4zP/donatexgg.png";
             PlatformUrl = PlatformLogoUrl;
             ExternalToken = File.ReadAllText("C:/Users/Damir/Documents/Project/в разработке/Keys/donatex.txt");
             IsStoped = false;
